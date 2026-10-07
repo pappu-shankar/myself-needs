@@ -1,0 +1,103 @@
+# Phase 10 — Finance Redesign: Net-Worth-First Overview
+
+**Related:** [../../ROADMAP.md](../../ROADMAP.md) · [phase-9-finance-remodel.md](./phase-9-finance-remodel.md) · [../prd/finance/information-architecture.md](../prd/finance/information-architecture.md)
+
+**Status:** Step 0 complete. Migration `0034`. `pnpm verify` green.
+
+## What this phase is
+
+Phase 9 built the wealth computation layer (net-worth scopes, allocation dimensions, cash flow, wealth history, FIFO lots, batched queries). This phase replaces the six-section hub with a **net-worth-first overview** that drills category → platform → instrument, showing Value, Invested, P&L and XIRR at every level.
+
+The redesign reorganises `/finance` around five sections — Overview, Wealth, Cash flow, Plan, Settings — replaces the card-grid hub with a statement-style table, and introduces the `wealth-tree` service that powers the drill-down without growing query count with holdings.
+
+**Scale:** ~3–4k lines new or rewritten. Old URLs permanently redirect. No new runtime dependencies.
+
+## How to use this document
+
+Same convention as Phase 9: every step's `Status` changes to `Done` **plus a note saying how it was verified** in the same commit as the code.
+
+---
+
+## Step 0 — Tracking doc and gitignore
+
+| # | Task | Status |
+|---|---|---|
+| 0.1 | Add `/data-*/` to `.gitignore` (replacing `/data-dev/`) | Done — broader glob covers `data-dev`, `data-rehearsal`, any ad-hoc test directory |
+| 0.2 | This tracking doc | Done |
+
+## Step 1 — ISIN column, NetWorthComponent fields, homeCategoryOf
+
+| # | Task | Status |
+|---|---|---|
+| 1.1 | Migration `0034`: add nullable `isin TEXT` on `finance_investment_holdings`, validated as `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` at the application layer | Not started |
+| 1.2 | Migration test: column exists, null by default, populated ISIN survives | Not started |
+| 1.3 | Add `isin` and `institutionId` to `HOLDING_COLUMNS` in the investments query; join `institutions` for name | Not started |
+| 1.4 | Add `platform`, `accountId`, `isin`, `category` to `NetWorthComponent`; resolve platform from account institution → holding institution → "Unassigned" | Not started |
+| 1.5 | `homeCategoryOf()` in `home-categories.ts` + tests for every mapping | Not started |
+| 1.6 | ISIN field on holding form, optional, shown for unit-priced types | Not started |
+
+## Step 2 — wealth-tree service
+
+| # | Task | Status |
+|---|---|---|
+| 2.1 | `wealth-tree.ts`: pure, DB-free service built on `collectComponents` and the Phase 5.6 batched preload. Builds category → platform → position and category → instrument → platform trees. Every node gets Value, Invested, P&L, XIRR | Not started |
+| 2.2 | ISIN merge: instruments across platforms merge only when ISIN matches; combined avg cost = combined invested ÷ combined quantity; no-ISIN holdings stay separate with hint | Not started |
+| 2.3 | Bank accounts and loans: value only (no invested/P&L/XIRR) | Not started |
+| 2.4 | XIRR "—" with reason when first flow < 365 days old or no dated flows | Not started |
+| 2.5 | ITC fixture test (320 shares, combined value/invested/P&L/XIRR, per-platform XIRR) | Not started |
+| 2.6 | Query-count test: count must not grow with holdings | Not started |
+
+## Step 3 — Navigation, sidebar and redirects
+
+| # | Task | Status |
+|---|---|---|
+| 3.1 | Replace `ia-config.ts` with five sections: Overview, Wealth (10 sub-pages), Cash flow (5), Plan (4), Settings (2) | Not started |
+| 3.2 | Sidebar sub-links under Finance: two-level collapsible (sections, then sub-pages under Wealth/Cash flow/Plan/Settings) | Not started |
+| 3.3 | Update `section-nav.tsx` and `layout.tsx` for new IA | Not started |
+| 3.4 | Permanent redirects from old URLs to new ones in `next.config.ts` | Not started |
+| 3.5 | Update `ia-config.test.ts` | Not started |
+
+## Step 4 — Overview page
+
+| # | Task | Status |
+|---|---|---|
+| 4.1 | Net-worth headline with monthly change: "You saved ₹A and markets added ₹B" from wealth-history (change only if attribution incomplete) | Not started |
+| 4.2 | Statement table: "You own" (one row per category, expandable to platforms), "Total you own", "You owe" (loans & cards), "Net worth". Columns: Value, Invested, P&L, XIRR, Share (bar + %) | Not started |
+| 4.3 | Panel: "How soon you can use it" — liquid/semi-liquid/illiquid with category names | Not started |
+| 4.4 | Panel: last complete month — income, spent, invested, loan principal, kept in bank, savings rate | Not started |
+| 4.5 | Panel: "Needs attention" — top 3 from stale prices, unclassified funds, no-platform holdings, reconciliation queue | Not started |
+
+## Step 5 — Category page, Bank accounts, Platforms
+
+| # | Task | Status |
+|---|---|---|
+| 5.1 | Generic category page component: summary sentence, Value/Invested/P&L/XIRR, "Group by" toggle (?by= URL param) | Not started |
+| 5.2 | Platform mode: header per platform with subtotals, "Prices from" date, Refresh when stale | Not started |
+| 5.3 | Instrument mode: one row per instrument, expandable when held on 2+ platforms | Not started |
+| 5.4 | Bank accounts: grouped by bank, Account/Type/Last activity/Balance source/Balance columns | Not started |
+| 5.5 | Platforms page: one row per institution with everything held there | Not started |
+
+## Step 6 — Cleanup
+
+| # | Task | Status |
+|---|---|---|
+| 6.1 | Delete superseded pages and dead code | Not started |
+| 6.2 | Update `docs/prd/finance/information-architecture.md` | Not started |
+| 6.3 | Live check on data-dev: Overview → Stocks & ETFs → Instrument view → expand a stock held on two platforms | Not started |
+
+---
+
+## Decisions log
+
+1. **Sidebar has two-level sub-links under Finance.** Sections (Overview, Wealth, Cash flow, Plan, Settings) are always visible; each section's sub-pages are collapsible. This matches the Health → Gym pattern but extends it.
+2. **ISIN is application-validated, not DB-constrained.** SQLite has no CHECK regex; the Zod schema on the form and action enforces `^[A-Z]{2}[A-Z0-9]{9}[0-9]$`. Null means not yet entered.
+3. **`homeCategoryOf` lives next to `assetClassOf`.** Both classify a `NetWorthComponent`; home categories are a coarser, user-facing grouping over the same dimension.
+4. **wealth-tree is pure and DB-free.** It takes the output of `collectComponents` (already batched) and builds trees in memory. This keeps the query count invariant tested and the arithmetic testable over fixtures.
+5. **Instruments merge by ISIN only.** Name matching is fragile ("ITC Ltd" vs "ITC Limited"); ISIN is the only reliable identifier. Holdings without an ISIN stay separate with a hint to add one.
+6. **XIRR is per-slice, never averaged from children.** An averaged XIRR from sub-positions is mathematically wrong (it ignores timing); each slice's XIRR is solved from its own dated flows plus its current value.
+7. **Old URLs redirect permanently (308).** Configured in `next.config.ts` so they work even after the old page files are deleted. Deeper paths (e.g. `/finance/investments/holdings/123`) redirect to the parent.
+8. **Accounting-statement look.** Hierarchy from rules and font weight, not boxes. Colour only for gain/loss and category swatches. Real `<table>` markup, numbers right-aligned. No card grids, pills, ALL-CAPS labels, decorative gradients or icons.
+
+## Out of scope
+
+Imports, FIRE, price providers, removing entities — same as the brief states.

@@ -45,7 +45,7 @@ next-env.d.ts
 
 # local encrypted data — never committed
 /data/
-/data-dev/
+/data-*/
 /drizzle/*.db
 
 # vendored MediaPipe models/wasm for the fashion module (see
