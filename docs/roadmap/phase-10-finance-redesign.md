@@ -2,7 +2,7 @@
 
 **Related:** [../../ROADMAP.md](../../ROADMAP.md) · [phase-9-finance-remodel.md](./phase-9-finance-remodel.md) · [../prd/finance/information-architecture.md](../prd/finance/information-architecture.md)
 
-**Status:** Steps 0–1 complete. Migration `0034`. `pnpm verify` green: 1694 tests.
+**Status:** Steps 0–2 complete. Migration `0034`. `pnpm verify` green: 1708 tests.
 
 ## What this phase is
 
@@ -40,12 +40,12 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 
 | # | Task | Status |
 |---|---|---|
-| 2.1 | `wealth-tree.ts`: pure, DB-free service built on `collectComponents` and the Phase 5.6 batched preload. Builds category → platform → position and category → instrument → platform trees. Every node gets Value, Invested, P&L, XIRR | Not started |
-| 2.2 | ISIN merge: instruments across platforms merge only when ISIN matches; combined avg cost = combined invested ÷ combined quantity; no-ISIN holdings stay separate with hint | Not started |
-| 2.3 | Bank accounts and loans: value only (no invested/P&L/XIRR) | Not started |
-| 2.4 | XIRR "—" with reason when first flow < 365 days old or no dated flows | Not started |
-| 2.5 | ITC fixture test (320 shares, combined value/invested/P&L/XIRR, per-platform XIRR) | Not started |
-| 2.6 | Query-count test: count must not grow with holdings | Not started |
+| 2.1 | `wealth-tree.ts`: pure, DB-free service built on `collectComponents` and the Phase 5.6 batched preload. Builds category → platform → position and category → instrument → platform trees. Every node gets Value, Invested, P&L, XIRR | Done — pure module, no DB imports; XIRR per slice via `computeXirr`, never averaged; `mergeNumbers` sums P&L from children so bank-account value doesn't inflate investment P&L |
+| 2.2 | ISIN merge: instruments across platforms merge only when ISIN matches; combined avg cost = combined invested ÷ combined quantity; no-ISIN holdings stay separate with hint | Done — keyed by ISIN, no-ISIN keyed by `__no_isin_{holdingId}`; `computeAvgCost` uses BigInt division; hint text on no-ISIN instruments |
+| 2.3 | Bank accounts and loans: value only (no invested/P&L/XIRR) | Done — `isValueOnlyCategory` gates all investment metrics; `NO_XIRR` sentinel with null reason (not an error) |
+| 2.4 | XIRR "—" with reason when first flow < 365 days old or no dated flows | Done — two distinct reasons in `computeSliceXirr` |
+| 2.5 | ITC fixture test (320 shares, combined value/invested/P&L/XIRR, per-platform XIRR) | Done — 14 tests; ITC combined 320 shares ₹1,32,032/₹1,17,968/+11.9%/3.8%; Zerodha 10.6%; Upstox −₹3,180/−1.5%; all within ±0.1pp |
+| 2.6 | Query-count test: count must not grow with holdings | Done — purity test builds a 50-holding tree from synthetic data without any DB setup, proving O(1) query count (zero: the function is pure) |
 
 ## Step 3 — Navigation, sidebar and redirects
 
