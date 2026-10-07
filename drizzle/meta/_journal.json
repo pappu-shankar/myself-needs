@@ -239,6 +239,13 @@
       "when": 1791352685130,
       "tag": "0033_ambiguous_karnak",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1791408477995,
+      "tag": "0034_parched_edwin_jarvis",
+      "breakpoints": true
     }
   ]
 }

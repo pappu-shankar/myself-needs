@@ -1,10 +1,12 @@
 import { listAccountsWithBalances } from "../../db/queries/domain/accounts";
 import { listHoldings } from "../../db/queries/domain/investments";
 import { listEntities, listEntityStakes, getSelfEntity } from "../../db/queries/domain/entities";
+import { listAllInstitutions } from "../../db/queries/domain/institutions";
 import { allCashFlowsByHolding, allValuationsByHolding } from "../../db/queries/domain/net-worth";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 import { getHoldingValue, type HoldingLedgerSource } from "./investments";
+import { homeCategoryOf, type HomeCategory } from "./home-categories";
 import { aggregateToBase, weakestConfidence, type MoneyAggregate } from "../utility/aggregate";
 import { stakeBpsAt, prorate, BPS_FULL } from "../utility/ownership";
 import { convert } from "../utility/fx";
@@ -77,6 +79,16 @@ export interface NetWorthComponent {
   id: number;
   name: string;
   entityId: number | null;
+  /** The account this holding is linked to, or the account's own id. */
+  accountId: number | null;
+  /** ISO 6166 identifier, holdings only. Used to merge the same instrument
+   * across platforms in the wealth tree. */
+  isin: string | null;
+  /** The institution name: account's institution → holding's institution →
+   * "Unassigned". Never guessed. */
+  platform: string;
+  /** The overview category (Bank accounts, Stocks & ETFs, etc.). */
+  category: HomeCategory;
   currency: Currency;
   /** The entity's own figure, before any stake is applied. */
   minor: number;
@@ -108,6 +120,30 @@ export interface NetWorthView {
   scopes: Record<NetWorthScope, NetWorthByScope>;
 }
 
+export const UNASSIGNED_PLATFORM = "Unassigned";
+
+/**
+ * Resolve the platform name for a component.
+ *
+ * Chain: account's institution → holding's own institution → "Unassigned".
+ * Never guessed from the account or holding name.
+ */
+function resolvePlatform(
+  accountInstitutionId: number | null,
+  holdingInstitutionId: number | null,
+  institutionNames: ReadonlyMap<number, string>,
+): string {
+  if (accountInstitutionId !== null) {
+    const name = institutionNames.get(accountInstitutionId);
+    if (name) return name;
+  }
+  if (holdingInstitutionId !== null) {
+    const name = institutionNames.get(holdingInstitutionId);
+    if (name) return name;
+  }
+  return UNASSIGNED_PLATFORM;
+}
+
 /**
  * Collect every account and holding once, with its entity, liquidity, kind and
  * the stake in force — the single pass every scope then filters.
@@ -119,17 +155,21 @@ export function collectComponents(asOf: string, selfEntityId: number): NetWorthC
     valuationsByHolding: allValuationsByHolding(),
   };
 
+  const accountRows = listAccountsWithBalances(asOf, { includeArchived: true });
+  const holdingRows = listHoldings({ includeArchived: true });
+
+  const institutionNames = new Map(listAllInstitutions().map((i) => [i.id, i.name]));
+
   const components: NetWorthComponent[] = [];
 
-  for (const account of listAccountsWithBalances(asOf, { includeArchived: true })) {
+  for (const account of accountRows) {
     if (account.excludeFromNetWorth) continue;
     const entityId = account.entityId ?? selfEntityId;
     const bps = stakeFor(stakes, entityId, selfEntityId, asOf);
     if (bps === null) continue;
-    components.push({
-      kind: "account",
+    const partial = {
+      kind: "account" as const,
       type: account.type,
-      // An account is cash or debt; the fund dimensions do not apply to it.
       fundCategory: null,
       sector: null,
       country: null,
@@ -137,26 +177,34 @@ export function collectComponents(asOf: string, selfEntityId: number): NetWorthC
       id: account.id,
       name: account.name,
       entityId,
+      accountId: account.id,
+      isin: null,
       currency: account.currency,
       minor: account.balanceMinor,
       ownedMinor: prorate(account.balanceMinor, bps),
       ownershipBps: bps,
       liquidity: account.liquidity,
       isLiability: account.kind === "liability",
-      // Every account is a financial instrument — a bank balance, a card, a
-      // loan. Property and vehicles are recorded as holdings.
       isFinancial: true,
       confidence: account.confidence,
+    };
+    components.push({
+      ...partial,
+      platform: resolvePlatform(account.institutionId, null, institutionNames),
+      category: homeCategoryOf(partial),
     });
   }
 
-  for (const holding of listHoldings({ includeArchived: true })) {
+  for (const holding of holdingRows) {
     const value = getHoldingValue(holding, asOf, preloaded);
     const entityId = holding.entityId ?? selfEntityId;
     const bps = stakeFor(stakes, entityId, selfEntityId, asOf);
     if (bps === null) continue;
-    components.push({
-      kind: "holding",
+    const accountInstitutionId = holding.accountId
+      ? (accountRows.find((a) => a.id === holding.accountId)?.institutionId ?? null)
+      : null;
+    const partial = {
+      kind: "holding" as const,
       type: holding.type,
       fundCategory: holding.fundCategory,
       sector: holding.sector,
@@ -165,6 +213,8 @@ export function collectComponents(asOf: string, selfEntityId: number): NetWorthC
       id: holding.id,
       name: holding.name,
       entityId,
+      accountId: holding.accountId,
+      isin: holding.isin,
       currency: value.currency,
       minor: value.currentValueMinor,
       ownedMinor: prorate(value.currentValueMinor, bps),
@@ -173,6 +223,11 @@ export function collectComponents(asOf: string, selfEntityId: number): NetWorthC
       isLiability: false,
       isFinancial: !NON_FINANCIAL_HOLDING_TYPES.has(holding.type),
       confidence: value.confidence,
+    };
+    components.push({
+      ...partial,
+      platform: resolvePlatform(accountInstitutionId, holding.institutionId, institutionNames),
+      category: homeCategoryOf(partial),
     });
   }
 

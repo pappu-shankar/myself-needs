@@ -2,7 +2,7 @@
 
 **Related:** [../../ROADMAP.md](../../ROADMAP.md) · [phase-9-finance-remodel.md](./phase-9-finance-remodel.md) · [../prd/finance/information-architecture.md](../prd/finance/information-architecture.md)
 
-**Status:** Step 0 complete. Migration `0034`. `pnpm verify` green.
+**Status:** Steps 0–1 complete. Migration `0034`. `pnpm verify` green: 1694 tests.
 
 ## What this phase is
 
@@ -29,12 +29,12 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 
 | # | Task | Status |
 |---|---|---|
-| 1.1 | Migration `0034`: add nullable `isin TEXT` on `finance_investment_holdings`, validated as `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` at the application layer | Not started |
-| 1.2 | Migration test: column exists, null by default, populated ISIN survives | Not started |
-| 1.3 | Add `isin` and `institutionId` to `HOLDING_COLUMNS` in the investments query; join `institutions` for name | Not started |
-| 1.4 | Add `platform`, `accountId`, `isin`, `category` to `NetWorthComponent`; resolve platform from account institution → holding institution → "Unassigned" | Not started |
-| 1.5 | `homeCategoryOf()` in `home-categories.ts` + tests for every mapping | Not started |
-| 1.6 | ISIN field on holding form, optional, shown for unit-priced types | Not started |
+| 1.1 | Migration `0034`: add nullable `isin TEXT` on `finance_investment_holdings`, validated as `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` at the application layer | Done — generated via `drizzle-kit generate` with snapshot; simple `ALTER TABLE ADD` |
+| 1.2 | Migration test: column exists, null by default, populated ISIN survives | Done — 3 tests in `isin-migration.test.ts` |
+| 1.3 | Add `isin` and `institutionId` to `HOLDING_COLUMNS` in the investments query; join `institutions` for name | Done — added institution join to `listHoldings` and `listHoldingsByGoalId`; new `listAllInstitutions` query |
+| 1.4 | Add `platform`, `accountId`, `isin`, `category` to `NetWorthComponent`; resolve platform from account institution → holding institution → "Unassigned" | Done — platform resolved via institution name lookup; `homeCategoryOf` applied to each component |
+| 1.5 | `homeCategoryOf()` in `home-categories.ts` + tests for every mapping | Done — 28 test cases covering all account and holding types, MF fund categories, exports for labels/slugs/order |
+| 1.6 | ISIN field on holding form, optional, shown for unit-priced types | Done — Zod validation with `^[A-Z]{2}[A-Z0-9]{9}[0-9]$`, uppercase transform, passed through to `createHolding` |
 
 ## Step 2 — wealth-tree service
 

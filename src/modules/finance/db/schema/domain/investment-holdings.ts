@@ -78,6 +78,11 @@ export const investmentHoldings = sqliteTable("finance_investment_holdings", {
   // govt schemes only — reference info, doesn't feed valuation
   schemeTemplateId: integer("scheme_template_id").references(() => schemeTemplates.id),
 
+  /** ISO 6166 identifier. Validated as `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` at the
+   * application layer. Used to merge the same instrument across platforms in
+   * the wealth tree — holdings without one stay separate. */
+  isin: text("isin"),
+
   /** Identifier a `PriceProvider` uses to look up prices — e.g. the AMFI scheme code for a domestic mutual fund. */
   externalCode: text("external_code"),
 

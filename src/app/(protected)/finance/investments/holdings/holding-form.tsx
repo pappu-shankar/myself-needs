@@ -85,10 +85,27 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
       </FormField>
 
       {isUnitPriced && (
-        <p className="text-muted-foreground text-sm sm:col-span-4">
-          Units come from your buys and sells: after adding the holding, record each purchase as a
-          contribution with its units.
-        </p>
+        <>
+          <FormField
+            label="ISIN"
+            htmlFor="holdingIsin"
+            hint="Matches this instrument across platforms"
+            error={fieldError("isin")}
+          >
+            <Input
+              type="text"
+              name="isin"
+              id="holdingIsin"
+              placeholder="e.g. INE154A01025"
+              className="uppercase"
+              maxLength={12}
+            />
+          </FormField>
+          <p className="text-muted-foreground text-sm sm:col-span-4">
+            Units come from your buys and sells: after adding the holding, record each purchase as a
+            contribution with its units.
+          </p>
+        </>
       )}
 
       {isAccrual && (

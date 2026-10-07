@@ -4,6 +4,7 @@ import { investmentHoldings } from "../../schema/domain/investment-holdings";
 import { investmentCashFlows } from "../../schema/domain/investment-cash-flows";
 import { investmentValuations } from "../../schema/domain/investment-valuations";
 import { accounts } from "../../schema/domain/accounts";
+import { institutions } from "../../schema/domain/institutions";
 import { schemeTemplates } from "../../schema/domain/scheme-templates";
 import { live, unarchived, type LifecycleScope } from "../lifecycle";
 
@@ -21,6 +22,9 @@ const HOLDING_COLUMNS = {
   name: investmentHoldings.name,
   accountId: investmentHoldings.accountId,
   accountName: accounts.name,
+  institutionId: investmentHoldings.institutionId,
+  institutionName: institutions.name,
+  isin: investmentHoldings.isin,
   /** Scaled by UNITS_SCALE (1e6) — never a decimal unit count. Value it
    * with `valueOfUnits`, never by multiplying it yourself. */
   unitsScaled: investmentHoldings.unitsScaled,
@@ -50,6 +54,7 @@ export function listHoldings(scope: LifecycleScope = {}) {
     .select(HOLDING_COLUMNS)
     .from(investmentHoldings)
     .leftJoin(accounts, eq(investmentHoldings.accountId, accounts.id))
+    .leftJoin(institutions, eq(investmentHoldings.institutionId, institutions.id))
     .leftJoin(schemeTemplates, eq(investmentHoldings.schemeTemplateId, schemeTemplates.id));
   return (scope.includeArchived ? query : query.where(unarchived(investmentHoldings.archivedAt)))
     .orderBy(investmentHoldings.name)
@@ -62,6 +67,7 @@ export function listHoldingsByGoalId(goalId: number) {
     .select(HOLDING_COLUMNS)
     .from(investmentHoldings)
     .leftJoin(accounts, eq(investmentHoldings.accountId, accounts.id))
+    .leftJoin(institutions, eq(investmentHoldings.institutionId, institutions.id))
     .leftJoin(schemeTemplates, eq(investmentHoldings.schemeTemplateId, schemeTemplates.id))
     .where(
       and(eq(investmentHoldings.linkedGoalId, goalId), unarchived(investmentHoldings.archivedAt)),

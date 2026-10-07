@@ -44,6 +44,12 @@ const holdingSchema = z
     interestRate: zPercent.optional(),
     maturityDate: zIsoDate.optional(),
     schemeTemplateId: zId.optional(),
+    isin: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/, "Enter a valid 12-character ISIN, e.g. INE154A01025")
+      .optional(),
     externalCode: z
       .string()
       .trim()
@@ -83,6 +89,7 @@ export const addHoldingAction = defineFormAction(
       rateBps: isAccrual && input.interestRate !== undefined ? toRateBps(input.interestRate) : null,
       maturityDate: isAccrual ? (input.maturityDate ?? null) : null,
       schemeTemplateId: input.type === "govt_scheme" ? (input.schemeTemplateId ?? null) : null,
+      isin: input.isin ?? null,
       externalCode: input.type === "mutual_fund_domestic" ? (input.externalCode ?? null) : null,
       notes: input.notes ?? null,
       is80cEligible: input.is80cEligible,

@@ -1,0 +1,1 @@
+ALTER TABLE `finance_investment_holdings` ADD `isin` text;

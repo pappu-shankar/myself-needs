@@ -63,7 +63,7 @@ const CASH_ACCOUNT_TYPES = new Set(["checking", "savings", "cash", "investment"]
  * that is the whole point of the column. Everything else maps from its type,
  * where the type genuinely determines the class.
  */
-function assetClassOf(c: NetWorthComponent): AssetClass {
+export function assetClassOf(c: NetWorthComponent): AssetClass {
   if (c.kind === "account") {
     if (c.isLiability) return "debt";
     if (CASH_ACCOUNT_TYPES.has(c.type)) return "cash";
