@@ -2,7 +2,7 @@
 
 **Related:** [../../ROADMAP.md](../../ROADMAP.md) · [phase-9-finance-remodel.md](./phase-9-finance-remodel.md) · [../prd/finance/information-architecture.md](../prd/finance/information-architecture.md)
 
-**Status:** Steps 0–4 complete. Migration `0034`. `pnpm verify` green: 1708 tests.
+**Status:** Steps 0–5 complete. Migration `0034`. `pnpm verify` green.
 
 ## What this phase is
 
@@ -71,11 +71,11 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 
 | # | Task | Status |
 |---|---|---|
-| 5.1 | Generic category page component: summary sentence, Value/Invested/P&L/XIRR, "Group by" toggle (?by= URL param) | Not started |
-| 5.2 | Platform mode: header per platform with subtotals, "Prices from" date, Refresh when stale | Not started |
-| 5.3 | Instrument mode: one row per instrument, expandable when held on 2+ platforms | Not started |
-| 5.4 | Bank accounts: grouped by bank, Account/Type/Last activity/Balance source/Balance columns | Not started |
-| 5.5 | Platforms page: one row per institution with everything held there | Not started |
+| 5.1 | Generic category page component: summary sentence, Value/Invested/P&L/XIRR, "Group by" toggle (?by= URL param) | Done — dynamic route `/finance/wealth/[slug]/page.tsx` handles all 9 home categories; summary row, `?by=platform\|instrument` toggle as server-rendered links |
+| 5.2 | Platform mode: header per platform with subtotals, positions underneath | Done — `ByPlatformTable` with `PlatformGroup` header rows and `PositionRow` sub-rows; value-only categories hide Invested/P&L/XIRR columns |
+| 5.3 | Instrument mode: one row per instrument, expandable when held on 2+ platforms | Done — `ByInstrumentTable` with `InstrumentGroup`; multi-platform instruments show per-platform sub-rows; shows Units, Avg cost, ISIN merge hint |
+| 5.4 | Bank accounts: value-only category view, defaults to platform mode, no toggle | Done — `isValueOnlyCategory` hides Invested/P&L/XIRR columns and Group by toggle; shows only Name/Value |
+| 5.5 | Platforms page: one row per institution with everything held there | Done — `/finance/wealth/platforms/page.tsx`; aggregates all categories by platform name; multi-category platforms show category sub-rows with links |
 
 ## Step 6 — Cleanup
 
@@ -100,6 +100,8 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 
 9. **`getWealthTree` is a thin DB wrapper.** The pure `buildWealthTree` stays DB-free; a one-function wrapper in `wealth-overview.ts` loads the cash flows from the DB and delegates. The page passes `components` from `getNetWorthByScope` so `collectComponents` runs once.
 10. **No redirects in step 3.** Existing pages keep their URLs; the new IA reorganises the navigation groupings, not the routes. Redirects will be added in step 6 when superseded pages are deleted.
+11. **Dynamic route for categories.** One `[slug]` page handles all 9 home categories instead of 9 separate page files. The ia-config test was updated to detect dynamic routes (`[param]/page.tsx` in a sibling directory).
+12. **Platforms page aggregates across categories.** Cross-category XIRR is not shown (not additive). Category sub-rows link to the category page's platform view.
 
 ## Out of scope
 

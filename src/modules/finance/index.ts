@@ -102,7 +102,20 @@ export {
   type WealthAttribution,
 } from "./service/domain/wealth-history";
 export { getWealthTree } from "./service/domain/wealth-overview";
-export type { WealthTree, CategoryNode, XirrResult } from "./service/domain/wealth-tree";
+export type {
+  WealthTree,
+  CategoryNode,
+  PlatformNode,
+  InstrumentNode,
+  PositionNode,
+  XirrResult,
+} from "./service/domain/wealth-tree";
+export {
+  HOME_CATEGORY_SLUGS,
+  HOME_CATEGORY_LABELS,
+  isValueOnlyCategory,
+  type HomeCategory,
+} from "./service/domain/home-categories";
 export {
   getGoals,
   getGoal,

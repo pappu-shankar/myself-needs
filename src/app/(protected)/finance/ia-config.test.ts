@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import {
   FINANCE_BUILT_PAGES,
@@ -10,6 +10,16 @@ import {
   sectionOfPath,
 } from "./ia-config";
 
+function routeFileExists(appDir: string, href: string): boolean {
+  const dir = path.join(appDir, href.replace(/^\//, ""));
+  if (existsSync(path.join(dir, "page.tsx"))) return true;
+  const parentDir = path.dirname(dir);
+  if (!existsSync(parentDir)) return false;
+  const siblings = readdirSync(parentDir);
+  const dynamicDir = siblings.find((s) => s.startsWith("[") && s.endsWith("]"));
+  return !!dynamicDir && existsSync(path.join(parentDir, dynamicDir, "page.tsx"));
+}
+
 describe("finance IA config", () => {
   it("lists every section in order", () => {
     expect(FINANCE_SECTIONS.map((s) => s.id)).toEqual(["wealth", "cash-flow", "plan", "settings"]);
@@ -18,9 +28,8 @@ describe("finance IA config", () => {
   it("points every built page at a route that exists", () => {
     const appDir = path.join(process.cwd(), "src", "app", "(protected)");
     for (const page of FINANCE_BUILT_PAGES) {
-      const dir = path.join(appDir, page.href.replace(/^\//, ""));
       expect(
-        existsSync(path.join(dir, "page.tsx")),
+        routeFileExists(appDir, page.href),
         `${page.href} is in the IA config but has no page.tsx`,
       ).toBe(true);
     }
@@ -29,9 +38,8 @@ describe("finance IA config", () => {
   it("marks a page planned only when its route does not exist yet", () => {
     const appDir = path.join(process.cwd(), "src", "app", "(protected)");
     for (const page of FINANCE_PAGES.filter((p) => p.planned)) {
-      const dir = path.join(appDir, page.href.replace(/^\//, ""));
       expect(
-        existsSync(path.join(dir, "page.tsx")),
+        routeFileExists(appDir, page.href),
         `${page.href} is marked planned but the route exists — drop the flag`,
       ).toBe(false);
     }
@@ -58,6 +66,8 @@ describe("finance IA config", () => {
     expect(sectionOfPath("/finance/debts")?.id).toBe("cash-flow");
     expect(sectionOfPath("/finance/budgets")?.id).toBe("plan");
     expect(sectionOfPath("/finance/settings")?.id).toBe("settings");
+    expect(sectionOfPath("/finance/wealth/stocks-etfs")?.id).toBe("wealth");
+    expect(sectionOfPath("/finance/wealth/platforms")?.id).toBe("wealth");
   });
 
   it("resolves nothing for the hub itself or an unknown route", () => {

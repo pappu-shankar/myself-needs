@@ -12,6 +12,7 @@ import {
   getFinanceSettings,
   getInsights,
   getWealthTree,
+  HOME_CATEGORY_SLUGS,
   type WealthTree,
   type CategoryNode,
   type WealthAttribution,
@@ -233,7 +234,14 @@ function CategoryRow({
   const share = sharePercent(cat.valueMinor, assetTotal);
   return (
     <tr className="border-b border-border/50">
-      <td className="py-2">{cat.label}</td>
+      <td className="py-2">
+        <Link
+          href={`/finance/wealth/${HOME_CATEGORY_SLUGS[cat.category]}`}
+          className="hover:text-foreground hover:underline"
+        >
+          {cat.label}
+        </Link>
+      </td>
       <td className="py-2 text-right tabular-nums">{fmt(cat.valueMinor, currency)}</td>
       <td className="py-2 text-right tabular-nums">
         {cat.investedMinor !== null ? fmt(cat.investedMinor, currency) : "—"}
