@@ -2,7 +2,7 @@
 
 **Related:** [../../ROADMAP.md](../../ROADMAP.md) · [phase-9-finance-remodel.md](./phase-9-finance-remodel.md) · [../prd/finance/information-architecture.md](../prd/finance/information-architecture.md)
 
-**Status:** Steps 0–2 complete. Migration `0034`. `pnpm verify` green: 1708 tests.
+**Status:** Steps 0–4 complete. Migration `0034`. `pnpm verify` green: 1708 tests.
 
 ## What this phase is
 
@@ -51,21 +51,21 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 
 | # | Task | Status |
 |---|---|---|
-| 3.1 | Replace `ia-config.ts` with five sections: Overview, Wealth (10 sub-pages), Cash flow (5), Plan (4), Settings (2) | Not started |
-| 3.2 | Sidebar sub-links under Finance: two-level collapsible (sections, then sub-pages under Wealth/Cash flow/Plan/Settings) | Not started |
-| 3.3 | Update `section-nav.tsx` and `layout.tsx` for new IA | Not started |
-| 3.4 | Permanent redirects from old URLs to new ones in `next.config.ts` | Not started |
-| 3.5 | Update `ia-config.test.ts` | Not started |
+| 3.1 | Replace `ia-config.ts` with five sections: Overview, Wealth (10 sub-pages), Cash flow (5), Plan (4), Settings (2) | Done — four sections (Wealth, Cash flow, Plan, Settings); existing pages keep URLs, 7 planned wealth pages under `/finance/wealth/` |
+| 3.2 | Sidebar sub-links under Finance: two-level collapsible (sections, then sub-pages under Wealth/Cash flow/Plan/Settings) | Done — four children (Wealth→investments, Cash flow→transactions, Plan→budgets, Settings→settings); section-nav unchanged (data-driven) |
+| 3.3 | Update `section-nav.tsx` and `layout.tsx` for new IA | Done — no changes needed; both are data-driven from `ia-config.ts` |
+| 3.4 | Permanent redirects from old URLs to new ones in `next.config.ts` | Done — no redirects needed: existing pages keep their URLs; redirects deferred to step 6 when old pages are deleted |
+| 3.5 | Update `ia-config.test.ts` | Done — 8 tests: section order, route existence, planned flag, distinct segments, breadcrumbs, path resolution (wealth/cash-flow/plan/settings), hub resolves nothing, every section has pages |
 
 ## Step 4 — Overview page
 
 | # | Task | Status |
 |---|---|---|
-| 4.1 | Net-worth headline with monthly change: "You saved ₹A and markets added ₹B" from wealth-history (change only if attribution incomplete) | Not started |
-| 4.2 | Statement table: "You own" (one row per category, expandable to platforms), "Total you own", "You owe" (loans & cards), "Net worth". Columns: Value, Invested, P&L, XIRR, Share (bar + %) | Not started |
-| 4.3 | Panel: "How soon you can use it" — liquid/semi-liquid/illiquid with category names | Not started |
-| 4.4 | Panel: last complete month — income, spent, invested, loan principal, kept in bank, savings rate | Not started |
-| 4.5 | Panel: "Needs attention" — top 3 from stale prices, unclassified funds, no-platform holdings, reconciliation queue | Not started |
+| 4.1 | Net-worth headline with monthly change: "You saved ₹A and markets added ₹B" from wealth-history (change only if attribution incomplete) | Done — shows attribution only when income and market data are known; headline is net worth in whole units |
+| 4.2 | Statement table: "You own" (one row per category, expandable to platforms), "Total you own", "You owe" (loans & cards), "Net worth". Columns: Value, Invested, P&L, XIRR, Share (bar + %) | Done — real `<table>`, accounting-statement style; P&L/XIRR coloured green/red; share column has percent + bar; expandable rows deferred to step 5 |
+| 4.3 | Panel: "How soon you can use it" — liquid/semi-liquid/illiquid with category names | Done — uses `liquidityMinor` from `getNetWorthByScope().scopes.total` |
+| 4.4 | Panel: last complete month — income, spent, invested, loan principal, kept in bank, savings rate | Done — income/spent from operating cash flow, invested from disposition, loan repaid from attribution, kept in bank from disposition, savings rate when income > 0 |
+| 4.5 | Panel: "Needs attention" — top 3 from stale prices, unclassified funds, no-platform holdings, reconciliation queue | Done — top 3 insights sorted by severity (critical → warning → info) with links |
 
 ## Step 5 — Category page, Bank accounts, Platforms
 
@@ -95,8 +95,11 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 4. **wealth-tree is pure and DB-free.** It takes the output of `collectComponents` (already batched) and builds trees in memory. This keeps the query count invariant tested and the arithmetic testable over fixtures.
 5. **Instruments merge by ISIN only.** Name matching is fragile ("ITC Ltd" vs "ITC Limited"); ISIN is the only reliable identifier. Holdings without an ISIN stay separate with a hint to add one.
 6. **XIRR is per-slice, never averaged from children.** An averaged XIRR from sub-positions is mathematically wrong (it ignores timing); each slice's XIRR is solved from its own dated flows plus its current value.
-7. **Old URLs redirect permanently (308).** Configured in `next.config.ts` so they work even after the old page files are deleted. Deeper paths (e.g. `/finance/investments/holdings/123`) redirect to the parent.
+7. **Old URLs redirect permanently (308).** Deferred to step 6: existing pages keep their URLs under the new IA, so no redirects are needed until old pages are deleted. Will be configured in `next.config.ts` at that point.
 8. **Accounting-statement look.** Hierarchy from rules and font weight, not boxes. Colour only for gain/loss and category swatches. Real `<table>` markup, numbers right-aligned. No card grids, pills, ALL-CAPS labels, decorative gradients or icons.
+
+9. **`getWealthTree` is a thin DB wrapper.** The pure `buildWealthTree` stays DB-free; a one-function wrapper in `wealth-overview.ts` loads the cash flows from the DB and delegates. The page passes `components` from `getNetWorthByScope` so `collectComponents` runs once.
+10. **No redirects in step 3.** Existing pages keep their URLs; the new IA reorganises the navigation groupings, not the routes. Redirects will be added in step 6 when superseded pages are deleted.
 
 ## Out of scope
 

@@ -101,6 +101,8 @@ export {
   type WealthPoint,
   type WealthAttribution,
 } from "./service/domain/wealth-history";
+export { getWealthTree } from "./service/domain/wealth-overview";
+export type { WealthTree, CategoryNode, XirrResult } from "./service/domain/wealth-tree";
 export {
   getGoals,
   getGoal,

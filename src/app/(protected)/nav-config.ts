@@ -9,6 +9,8 @@ import {
   Settings,
   Dumbbell,
   ShieldCheck,
+  TrendingUp,
+  ArrowRightLeft,
   type LucideIcon,
 } from "lucide-react";
 // Type-only: erased at build time, so this client-shared file never pulls in the registry.
@@ -21,7 +23,18 @@ import type { SpaceModule } from "@/modules/core/auth/spaces-store";
  */
 export const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/finance", label: "Finance", icon: Wallet, module: "finance" },
+  {
+    href: "/finance",
+    label: "Finance",
+    icon: Wallet,
+    module: "finance",
+    children: [
+      { href: "/finance/investments", label: "Wealth", icon: TrendingUp },
+      { href: "/finance/transactions", label: "Cash flow", icon: ArrowRightLeft },
+      { href: "/finance/budgets", label: "Plan", icon: Target },
+      { href: "/finance/settings", label: "Settings", icon: Settings },
+    ],
+  },
   {
     href: "/health",
     label: "Health",

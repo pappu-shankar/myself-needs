@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
 
   poweredByHeader: false,
 
+  allowedDevOrigins: ["localhost", "127.0.0.1"],
+
   experimental: {
     serverActions: {
       // Fashion photo/garment uploads go through Server Actions; the 1MB default

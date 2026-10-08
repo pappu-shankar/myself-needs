@@ -10,22 +10,9 @@ import {
   sectionOfPath,
 } from "./ia-config";
 
-/**
- * The IA config replaced five hand-synced copies of the same structure, which
- * had drifted. These tests are what stops it drifting again — in particular the
- * route-existence check, which is the failure the old arrangement produced most
- * often: a card or a nav item pointing at a page nobody built.
- */
 describe("finance IA config", () => {
-  it("lists every section the PRD defines, in order", () => {
-    expect(FINANCE_SECTIONS.map((s) => s.id)).toEqual([
-      "money",
-      "wealth",
-      "debt",
-      "goals",
-      "tax",
-      "intelligence",
-    ]);
+  it("lists every section in order", () => {
+    expect(FINANCE_SECTIONS.map((s) => s.id)).toEqual(["wealth", "cash-flow", "plan", "settings"]);
   });
 
   it("points every built page at a route that exists", () => {
@@ -40,8 +27,6 @@ describe("finance IA config", () => {
   });
 
   it("marks a page planned only when its route does not exist yet", () => {
-    // A `planned` page that has actually been built is a nav item left greyed
-    // out after the work landed — invisible to the person who built it.
     const appDir = path.join(process.cwd(), "src", "app", "(protected)");
     for (const page of FINANCE_PAGES.filter((p) => p.planned)) {
       const dir = path.join(appDir, page.href.replace(/^\//, ""));
@@ -68,14 +53,16 @@ describe("finance IA config", () => {
   it("resolves a nested route to its own page, not to a shorter prefix", () => {
     expect(pageOfPath("/finance/investments/holdings")?.href).toBe("/finance/investments");
     expect(sectionOfPath("/finance/investments/holdings")?.id).toBe("wealth");
-    expect(sectionOfPath("/finance/tax/capital-gains")?.id).toBe("tax");
-    expect(sectionOfPath("/finance/accounts")?.id).toBe("money");
+    expect(sectionOfPath("/finance/tax/capital-gains")?.id).toBe("plan");
+    expect(sectionOfPath("/finance/accounts")?.id).toBe("wealth");
+    expect(sectionOfPath("/finance/debts")?.id).toBe("cash-flow");
+    expect(sectionOfPath("/finance/budgets")?.id).toBe("plan");
+    expect(sectionOfPath("/finance/settings")?.id).toBe("settings");
   });
 
   it("resolves nothing for the hub itself or an unknown route", () => {
     expect(sectionOfPath("/finance")).toBeUndefined();
     expect(sectionOfPath("/finance/not-a-page")).toBeUndefined();
-    // And not on a mere prefix of a segment.
     expect(sectionOfPath("/finance/accountsomething")).toBeUndefined();
   });
 
