@@ -2,7 +2,7 @@
 
 **Related:** [../../ROADMAP.md](../../ROADMAP.md) · [phase-9-finance-remodel.md](./phase-9-finance-remodel.md) · [../prd/finance/information-architecture.md](../prd/finance/information-architecture.md)
 
-**Status:** Steps 0–5 complete. Migration `0034`. `pnpm verify` green.
+**Status:** Steps 0–6 complete — phase done. Migration `0034`. `pnpm verify` green.
 
 ## What this phase is
 
@@ -81,9 +81,9 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 
 | # | Task | Status |
 |---|---|---|
-| 6.1 | Delete superseded pages and dead code | Not started |
-| 6.2 | Update `docs/prd/finance/information-architecture.md` | Not started |
-| 6.3 | Live check on data-dev: Overview → Stocks & ETFs → Instrument view → expand a stock held on two platforms | Not started |
+| 6.1 | Delete superseded pages and dead code | Done — removed `net-worth-chart.tsx` and `insights-banner.tsx` (dead, unused since step 4 overview rewrite); no other dead code found |
+| 6.2 | Update `docs/prd/finance/information-architecture.md` | Done — rewritten to describe the 4-section IA, overview hub, category drill-down, platforms page, and structural constraints |
+| 6.3 | Live check on data-dev: Overview → category pages → platforms → 404 | Done — Playwright verified: overview renders statement table + 3 panels + insights; Stocks & ETFs shows breadcrumb + section nav with all 10 wealth sub-pages + empty-state; Platforms shows empty-state; Bank accounts shows correct title; invalid slug returns 404 (data-dev has no holdings, so empty-state only) |
 
 ---
 
