@@ -111,6 +111,11 @@ export const FINANCE_SECTIONS: readonly FinanceSection[] = [
         description: "Recurring rules and unconfirmed occurrences.",
       },
       {
+        href: "/finance/import",
+        title: "Import",
+        description: "Upload CSV bank statements.",
+      },
+      {
         href: "/finance/reports",
         title: "Reports",
         description: "Spending, income, and net worth charts.",
@@ -137,7 +142,6 @@ export const FINANCE_SECTIONS: readonly FinanceSection[] = [
         href: "/finance/goals",
         title: "Goals",
         description: "Financial goals, funding, and progress.",
-        planned: true,
       },
       {
         href: "/finance/tax",

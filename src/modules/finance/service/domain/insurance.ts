@@ -164,8 +164,8 @@ export function deleteInsurancePolicyById(id: number) {
   if (!getInsurancePolicyById(id)) throw new DomainError("That insurance policy no longer exists.");
   if (insurancePolicyHasPremiumHistory(id)) {
     throw new DomainError(
-      "Premiums have already been logged against this policy, so it can't be deleted. Archive " +
-        "it instead — it will be hidden from listings and the premium history stays intact.",
+      "Premiums have already been logged against this policy, so it can't be deleted. " +
+        "Archive it instead.",
     );
   }
   deleteInsurancePolicy(id);

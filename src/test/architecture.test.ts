@@ -252,7 +252,8 @@ describe("Isomorphic health code", () => {
       spec.startsWith("./") ||
       spec === "../gym-types" ||
       spec.startsWith("../engine/") ||
-      spec === "@/lib/dates";
+      spec === "@/lib/dates" ||
+      spec === "@/lib/csv";
     const offenders = sourceFiles
       .filter(({ file }) => /^src\/modules\/health\/(engine|importers)\//.test(file))
       .flatMap(({ file, text }) =>

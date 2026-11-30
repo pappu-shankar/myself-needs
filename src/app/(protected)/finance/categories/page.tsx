@@ -2,7 +2,18 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getCategories } from "@/modules/finance";
 import { PageHeader } from "@/components/ui/page-header";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { EmptyState } from "@/components/ui/empty-state";
 import { AddCategoryDialog } from "./add-category-dialog";
+import { CategoryRowActions } from "./category-row-actions";
 
 export const metadata: Metadata = {
   title: "Categories — Personal Life OS",
@@ -10,7 +21,7 @@ export const metadata: Metadata = {
 
 export default async function CategoriesPage() {
   await requireUser();
-  const categories = getCategories();
+  const categories = getCategories({ includeArchived: true });
 
   return (
     <>
@@ -24,8 +35,46 @@ export default async function CategoriesPage() {
         <AddCategoryDialog />
       </div>
 
-      {categories.length > 0 && (
-        <p className="text-muted-foreground text-sm">{categories.map((c) => c.name).join(", ")}</p>
+      {categories.length === 0 ? (
+        <EmptyState
+          title="No categories yet"
+          description="Add your first category to get started."
+        />
+      ) : (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {categories.map((c) => (
+                <TableRow key={c.id} className={c.archivedAt ? "opacity-50" : undefined}>
+                  <TableCell>
+                    {c.name}
+                    {c.archivedAt && (
+                      <span className="text-muted-foreground ml-2 text-xs">(archived)</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground capitalize">{c.type}</TableCell>
+                  <TableCell>
+                    <CategoryRowActions
+                      category={{
+                        id: c.id,
+                        name: c.name,
+                        type: c.type,
+                        archivedAt: c.archivedAt,
+                      }}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </>
   );

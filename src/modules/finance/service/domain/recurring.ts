@@ -364,16 +364,10 @@ export function unarchiveRecurringRuleById(id: number) {
  */
 export function deleteRecurringRuleById(id: number) {
   if (!getRecurringRuleById(id)) throw new DomainError("Recurring rule not found");
-  if (recurringRuleHasConfirmations(id)) {
+  if (recurringRuleHasConfirmations(id) || recurringRuleHasLinkedPolicy(id)) {
     throw new DomainError(
-      "This rule already has confirmed transactions, so it can't be deleted. Archive it " +
-        "instead — it will stop appearing anywhere and the logged history stays intact.",
-    );
-  }
-  if (recurringRuleHasLinkedPolicy(id)) {
-    throw new DomainError(
-      "An insurance policy uses this rule for its premium schedule, so it can't be deleted. " +
-        "Unlink it from the policy first, or archive it instead.",
+      "This rule has confirmed transactions or a linked insurance policy, so it can't be " +
+        "deleted. Archive it instead.",
     );
   }
   deleteRecurringRule(id);

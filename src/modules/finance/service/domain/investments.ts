@@ -10,11 +10,14 @@ import {
   listHoldingsByGoalId,
   listValuationsForHolding,
   markCashFlowVoided,
+  updateHolding,
+  deleteHoldingCascade,
   setCashFlowSupersededBy,
   type NewCashFlow,
   type NewHolding,
   type NewValuation,
 } from "../../db/queries/domain/investments";
+import type { LifecycleScope } from "../../db/queries/lifecycle";
 import type { Currency } from "../../db/schema/currency";
 import type { ConfidenceLevel } from "../../db/schema/provenance";
 import {
@@ -27,13 +30,48 @@ import { weakestConfidence } from "../utility/aggregate";
 import { divRound, toSafeNumber } from "../utility/integer-math";
 import { mutualFundNavProvider } from "../utility/price-providers/mutual-fund-nav";
 import { computeXirr, type CashFlowInput } from "../utility/returns";
-import { applyRateBps, fromUnitsScaled, valueOfUnits } from "../utility/units";
+import { applyRateBps, fromUnitsScaled, toRateBps, valueOfUnits } from "../utility/units";
 import { daysBetween, todayIso } from "@/lib/dates";
 import { DomainError } from "@/modules/core/errors";
 import { getDb } from "@/modules/core/db/client";
 
 export function createHolding(entry: NewHolding) {
   return insertHolding(entry);
+}
+
+export function editHolding(
+  id: number,
+  updates: {
+    name?: string;
+    accountId?: number | null;
+    interestRate?: number;
+    maturityDate?: string | null;
+    schemeTemplateId?: number | null;
+    isin?: string | null;
+    externalCode?: string | null;
+    notes?: string | null;
+    is80cEligible?: boolean;
+    linkedGoalId?: number | null;
+  },
+) {
+  if (!getHoldingById(id)) throw new DomainError("Holding not found");
+  const dbUpdates: Partial<NewHolding> = {};
+  if (updates.name !== undefined) dbUpdates.name = updates.name;
+  if (updates.accountId !== undefined) dbUpdates.accountId = updates.accountId;
+  if (updates.interestRate !== undefined) dbUpdates.rateBps = toRateBps(updates.interestRate);
+  if (updates.maturityDate !== undefined) dbUpdates.maturityDate = updates.maturityDate;
+  if (updates.schemeTemplateId !== undefined) dbUpdates.schemeTemplateId = updates.schemeTemplateId;
+  if (updates.isin !== undefined) dbUpdates.isin = updates.isin;
+  if (updates.externalCode !== undefined) dbUpdates.externalCode = updates.externalCode;
+  if (updates.notes !== undefined) dbUpdates.notes = updates.notes;
+  if (updates.is80cEligible !== undefined) dbUpdates.is80cEligible = updates.is80cEligible;
+  if (updates.linkedGoalId !== undefined) dbUpdates.linkedGoalId = updates.linkedGoalId;
+  return updateHolding(id, dbUpdates);
+}
+
+export function deleteHoldingById(id: number) {
+  if (!getHoldingById(id)) throw new DomainError("Holding not found");
+  return deleteHoldingCascade(id);
 }
 
 export function getHolding(id: number) {
@@ -49,8 +87,8 @@ export function createCashFlow(entry: NewCashFlow) {
   return insertCashFlow(entry);
 }
 
-export function getCashFlowsForHolding(holdingId: number) {
-  return listCashFlowsForHolding(holdingId);
+export function getCashFlowsForHolding(holdingId: number, scope: LifecycleScope = {}) {
+  return listCashFlowsForHolding(holdingId, undefined, scope);
 }
 
 /** Records the price for a day; a second price for the same holding and day replaces the first. */

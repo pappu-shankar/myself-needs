@@ -12,6 +12,9 @@ const settingsSchema = z.object({
   recurringPileupThreshold: z.coerce.number().int().min(1),
   budgetHeadroomPercent: z.coerce.number().min(0).max(100),
   ltcgApproachingPercent: z.coerce.number().min(0).max(100),
+  goalDriftPercent: z.coerce.number().min(0).max(100),
+  concentrationPercent: z.coerce.number().min(0).max(100),
+  staleFxRateDays: z.coerce.number().int().min(0),
 });
 
 export interface UpdateInsightsSettingsState {

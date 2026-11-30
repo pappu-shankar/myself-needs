@@ -152,6 +152,54 @@ export function ConversionBasis({ aggregate }: { aggregate: MoneyAggregate }) {
   );
 }
 
+const SOURCE_LABEL: Record<string, string> = {
+  user: "Manual",
+  import: "Imported",
+  connector: "Synced",
+  market: "Market",
+  computed: "Computed",
+  unknown: "Unknown",
+};
+
+const METHOD_LABEL: Record<string, string> = {
+  manual: "Typed in",
+  statement_import: "Statement import",
+  document_extract: "Document extract",
+  api_quote: "API quote",
+  accrual: "Accrual",
+  derived: "Derived",
+  user_estimate: "User estimate",
+  unknown: "Unknown method",
+};
+
+export function ProvenanceBadge({
+  source,
+  method,
+  confidence,
+}: {
+  source: string;
+  method: string;
+  confidence: string;
+}) {
+  if (source === "user" && method === "manual" && confidence === "reported") return null;
+  const variant: "secondary" | "outline" =
+    confidence === "estimated" || confidence === "unknown" ? "outline" : "secondary";
+  const label = SOURCE_LABEL[source] ?? source;
+  const tip = `${METHOD_LABEL[method] ?? method} · ${CONFIDENCE_LABEL[confidence as ConfidenceLevel] ?? confidence}`;
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Badge variant={variant} className="ml-1 cursor-default align-middle text-[10px]" />
+        }
+      >
+        {label}
+      </TooltipTrigger>
+      <TooltipContent>{tip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 /** A plain money value that is not an aggregate — a single row's own amount,
  * already in its own currency. Still never formatted without that currency. */
 export function Money({

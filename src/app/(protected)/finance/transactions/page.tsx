@@ -77,6 +77,8 @@ export default async function TransactionsPage({
       <TransactionsTable
         transactions={transactions}
         hasAccounts={accounts.length > 0}
+        accounts={accounts}
+        categories={categories}
         filterAccountName={filterAccount?.name}
         olderHref={olderHref}
         newerHref={newerHref}

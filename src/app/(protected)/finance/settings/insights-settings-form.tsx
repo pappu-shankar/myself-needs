@@ -26,7 +26,7 @@ function NumberField({
   hint?: string;
 }) {
   return (
-    <FormField label={label} htmlFor={name} hint={hint}>
+    <FormField label={label} htmlFor={name} required hint={hint}>
       <Input
         type="number"
         step="any"
@@ -48,6 +48,9 @@ export function InsightsSettingsForm({ settings }: { settings: InsightsSettings 
     settings.recurringPileupThreshold,
     settings.budgetHeadroomPercent,
     settings.ltcgApproachingPercent,
+    settings.goalDriftPercent,
+    settings.concentrationPercent,
+    settings.staleFxRateDays,
   ].join(",");
 
   return (
@@ -84,6 +87,24 @@ export function InsightsSettingsForm({ settings }: { settings: InsightsSettings 
         name="ltcgApproachingPercent"
         defaultValue={settings.ltcgApproachingPercent}
         hint="% of your LTCG exemption used before flagging"
+      />
+      <NumberField
+        label="Goal drift %"
+        name="goalDriftPercent"
+        defaultValue={settings.goalDriftPercent}
+        hint="Percentage-point gap between pace and funding before flagging"
+      />
+      <NumberField
+        label="Concentration threshold %"
+        name="concentrationPercent"
+        defaultValue={settings.concentrationPercent}
+        hint="Flag when one institution holds more than this % of assets"
+      />
+      <NumberField
+        label="Stale FX rate (days)"
+        name="staleFxRateDays"
+        defaultValue={settings.staleFxRateDays}
+        hint="Days before a foreign-currency rate is flagged as stale"
       />
       <div className="flex flex-col justify-end gap-1.5">
         <Button type="submit" disabled={isPending}>

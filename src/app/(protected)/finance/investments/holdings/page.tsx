@@ -32,7 +32,7 @@ export default async function HoldingsPage() {
   const goalNameById = new Map(goals.map((g) => [g.id, g.name]));
 
   const cashFlowsByHolding = Object.fromEntries(
-    holdings.map((h) => [h.id, getCashFlowsForHolding(h.id)]),
+    holdings.map((h) => [h.id, getCashFlowsForHolding(h.id, { includeVoided: true })]),
   );
   const valuationsByHolding = Object.fromEntries(
     holdings.map((h) => [h.id, getValuationsForHolding(h.id)]),
@@ -56,7 +56,16 @@ export default async function HoldingsPage() {
 
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="text-lg font-medium">All holdings</h2>
-        <AddHoldingDialog accounts={accounts} schemeTemplates={schemeTemplates} goals={goals} />
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/finance/investments/holdings/import" />}
+          >
+            Import broker file
+          </Button>
+          <AddHoldingDialog accounts={accounts} schemeTemplates={schemeTemplates} goals={goals} />
+        </div>
       </div>
 
       {holdings.length === 0 ? (
@@ -68,7 +77,13 @@ export default async function HoldingsPage() {
       ) : (
         <Card className="mb-6">
           <CardContent>
-            <HoldingsTable holdings={holdings} goalNameById={goalNameById} />
+            <HoldingsTable
+              holdings={holdings}
+              goalNameById={goalNameById}
+              accounts={accounts}
+              schemeTemplates={schemeTemplates}
+              goals={goals}
+            />
           </CardContent>
         </Card>
       )}

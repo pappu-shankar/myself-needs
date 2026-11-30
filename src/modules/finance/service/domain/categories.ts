@@ -12,8 +12,8 @@ import {
   archiveCategory,
 } from "../../db/queries/domain/categories";
 
-export function getCategories() {
-  return listCategories();
+export function getCategories(scope: { includeArchived?: boolean } = {}) {
+  return listCategories(scope);
 }
 
 export function getCategoriesByType(type: "income" | "expense") {
@@ -89,7 +89,7 @@ export function deleteCategoryById(id: number) {
   if (categoryHasReferences(id)) {
     throw new DomainError(
       "This category is used by transactions, budgets, recurring rules or sub-categories, so " +
-        "it can't be deleted. Rename it instead — every record filed under it stays intact.",
+        "it can't be deleted. Archive it instead.",
     );
   }
   deleteCategory(id);

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AddRecurringRuleDialog } from "./add-recurring-rule-dialog";
+import { RecurringRowActions } from "./recurring-row-actions";
 import { DueWorklist } from "./due-worklist";
 import { formatMoney } from "@/lib/format";
 
@@ -26,7 +27,7 @@ export default async function RecurringPage() {
   await requireUser();
   const accounts = getAccounts();
   const categories = getCategories();
-  const recurringRules = getRecurringRules();
+  const recurringRules = getRecurringRules({ includeArchived: true });
   const dueItems = getDueWorklist();
   // Cross-module composition at the app layer — see docs/prd/finance/goal-linked-investments.md.
   const goals = getGoals();
@@ -86,12 +87,21 @@ export default async function RecurringPage() {
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead>Frequency</TableHead>
                 <TableHead>Start date</TableHead>
+                <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {recurringRules.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell>{r.note ?? "—"}</TableCell>
+                <TableRow key={r.id} className={r.archivedAt ? "opacity-50" : undefined}>
+                  <TableCell>
+                    {r.note ?? "—"}
+                    {r.archivedAt && (
+                      <span className="text-muted-foreground ml-2 text-xs">(archived)</span>
+                    )}
+                    {r.pausedAt && !r.archivedAt && (
+                      <span className="text-muted-foreground ml-2 text-xs">(paused)</span>
+                    )}
+                  </TableCell>
                   <TableCell className="text-muted-foreground capitalize">{r.type}</TableCell>
                   <TableCell>
                     {r.type === "transfer"
@@ -104,6 +114,29 @@ export default async function RecurringPage() {
                   </TableCell>
                   <TableCell className="text-muted-foreground capitalize">{r.frequency}</TableCell>
                   <TableCell className="tabular-nums">{r.startDate}</TableCell>
+                  <TableCell>
+                    <RecurringRowActions
+                      rule={{
+                        id: r.id,
+                        type: r.type,
+                        accountId: r.accountId,
+                        toAccountId: r.toAccountId,
+                        categoryId: r.categoryId,
+                        amountMinor: r.amountMinor,
+                        currency: r.currency,
+                        frequency: r.frequency,
+                        startDate: r.startDate,
+                        endDate: r.endDate,
+                        note: r.note,
+                        linkedGoalId: r.linkedGoalId,
+                        pausedAt: r.pausedAt,
+                        archivedAt: r.archivedAt,
+                      }}
+                      accounts={accounts}
+                      categories={categories}
+                      goals={goals}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

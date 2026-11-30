@@ -11,6 +11,8 @@ import {
   getCashFlowStatement,
   getFinanceSettings,
   getInsights,
+  getGoals,
+  getGoalProgress,
   getWealthTree,
   HOME_CATEGORY_SLUGS,
   type WealthTree,
@@ -48,7 +50,7 @@ function sharePercent(part: number, whole: number): string {
   return pct + "%";
 }
 
-const SEVERITY_ORDER: Record<string, number> = { critical: 3, warning: 2, info: 1 };
+const SEVERITY_ORDER: Record<string, number> = { critical: 4, action: 3, warning: 2, info: 1 };
 
 export default async function FinancePage() {
   await requireUser();
@@ -100,6 +102,14 @@ export default async function FinancePage() {
 
   const insights = getInsights();
 
+  const allGoals = getGoals();
+  const goalProgressList = allGoals.slice(0, 5).map((g) => ({
+    id: g.id,
+    name: g.name,
+    priority: g.priority,
+    progress: getGoalProgress(g.id),
+  }));
+
   const assetTotal = tree.categories.reduce((sum, c) => sum + c.valueMinor, 0);
   const cur = nw.baseCurrency;
 
@@ -107,12 +117,15 @@ export default async function FinancePage() {
     <>
       {showGettingStarted && <GettingStartedChecklist steps={gettingStartedSteps} />}
 
-      <div className="mb-8">
-        <p className="text-muted-foreground text-sm font-medium">Net worth</p>
-        <p className="text-3xl font-bold tabular-nums tracking-tight">
-          {fmt(tree.totalValueMinor, cur)}
-        </p>
-        <AttrLine attr={attr} currency={cur} />
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <div>
+          <p className="text-muted-foreground text-sm font-medium">Net worth</p>
+          <p className="text-3xl font-bold tabular-nums tracking-tight">
+            {fmt(tree.totalValueMinor, cur)}
+          </p>
+          <AttrLine attr={attr} currency={cur} />
+        </div>
+        <QuickActions />
       </div>
 
       <StatementTable tree={tree} assetTotal={assetTotal} currency={cur} />
@@ -127,6 +140,12 @@ export default async function FinancePage() {
         <LastMonthPanel attr={attr} cashFlow={cashFlow} currency={cur} />
         <AttentionPanel insights={insights} />
       </div>
+
+      {goalProgressList.length > 0 && (
+        <div className="mt-10">
+          <GoalsPanel goals={goalProgressList} />
+        </div>
+      )}
     </>
   );
 }
@@ -348,6 +367,96 @@ function LastMonthPanel({
           </div>
         )}
       </dl>
+    </div>
+  );
+}
+
+function QuickActions() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Link
+        href="/finance/transactions"
+        className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-8 items-center rounded-md px-3 text-sm font-medium"
+      >
+        + Transaction
+      </Link>
+      <Link
+        href="/finance/import"
+        className="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium"
+      >
+        Import
+      </Link>
+      <Link
+        href="/finance/recurring"
+        className="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium"
+      >
+        Recurring
+      </Link>
+    </div>
+  );
+}
+
+function GoalsPanel({
+  goals,
+}: {
+  goals: {
+    id: number;
+    name: string;
+    priority: string;
+    progress: ReturnType<typeof getGoalProgress>;
+  }[];
+}) {
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-sm font-medium">Goals</h3>
+        <Link href="/finance/goals" className="text-primary text-sm hover:underline">
+          All goals
+        </Link>
+      </div>
+      <div className="space-y-3">
+        {goals.map((g) => {
+          const pct = g.progress.fundedFraction;
+          return (
+            <div key={g.id} className="flex items-center gap-4">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="truncate text-sm font-medium">{g.name}</span>
+                  <span className="text-muted-foreground text-xs capitalize">{g.priority}</span>
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all",
+                        (pct ?? 0) >= 1
+                          ? "bg-emerald-500"
+                          : (pct ?? 0) >= 0.5
+                            ? "bg-primary"
+                            : "bg-amber-500",
+                      )}
+                      style={{
+                        width: `${Math.min(100, Math.round((pct ?? 0) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="text-muted-foreground w-12 text-right text-xs tabular-nums">
+                    {pct !== null ? formatPercent(pct, 0) : "—"}
+                  </span>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-sm tabular-nums">
+                  {fmt(g.progress.fundedMinor, g.progress.currency)}
+                </p>
+                <p className="text-muted-foreground text-xs tabular-nums">
+                  of {fmt(g.progress.targetMinor, g.progress.currency)}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

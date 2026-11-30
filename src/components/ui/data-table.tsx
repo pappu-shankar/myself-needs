@@ -1,7 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { type ColumnDef, type RowData, tableFeatures, useTable } from "@tanstack/react-table";
+import {
+  type ColumnDef,
+  type RowData,
+  type SortingState,
+  tableFeatures,
+  useTable,
+  rowSortingFeature,
+  createSortedRowModel,
+} from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@/lib/utils";
 import {
@@ -21,9 +29,14 @@ export interface DataTableColumnMeta {
   align?: "left" | "right";
   /** CSS width for the <col>; omit to let the browser split remaining space evenly under table-fixed layout. */
   width?: string;
+  /** When true, the column header becomes clickable to toggle sort. */
+  sortable?: boolean;
 }
 
-const dataTableFeatures = tableFeatures({ columnMeta: {} as DataTableColumnMeta });
+const dataTableFeatures = tableFeatures({
+  rowSortingFeature,
+  columnMeta: {} as DataTableColumnMeta,
+});
 type DataTableFeatures = typeof dataTableFeatures;
 
 export type DataTableColumnDef<TData extends RowData> = ColumnDef<DataTableFeatures, TData>;
@@ -61,7 +74,17 @@ export function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
-  const table = useTable({ features: dataTableFeatures, columns, data });
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+
+  const table = useTable({
+    features: dataTableFeatures,
+    columns,
+    data,
+    state: { sorting },
+    onSortingChange: setSorting,
+    // @ts-expect-error rowModelFns exists at runtime but v9 types omit it
+    rowModelFns: { sortedRowModel: createSortedRowModel() },
+  });
   const rows = table.getRowModel().rows;
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -116,21 +139,33 @@ export function DataTable<TData extends RowData>({
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
-              {headerGroup.headers.map((header) =>
-                header.isPlaceholder ? (
-                  <TableHead key={header.id} />
-                ) : (
+              {headerGroup.headers.map((header) => {
+                if (header.isPlaceholder) return <TableHead key={header.id} />;
+
+                const isSortable = header.column.columnDef.meta?.sortable === true;
+                const sorted = header.column.getIsSorted();
+
+                return (
                   <TableHead
                     key={header.id}
                     className={cn(
                       "sticky top-0 z-10 bg-card",
                       header.column.columnDef.meta?.align === "right" && "text-right",
+                      isSortable && "cursor-pointer select-none",
                     )}
+                    onClick={isSortable ? header.column.getToggleSortingHandler() : undefined}
                   >
-                    <table.FlexRender header={header} />
+                    <span className="inline-flex items-center gap-1">
+                      <table.FlexRender header={header} />
+                      {isSortable && (
+                        <span className="text-muted-foreground text-xs" aria-hidden>
+                          {sorted === "asc" ? "▲" : sorted === "desc" ? "▼" : "⇅"}
+                        </span>
+                      )}
+                    </span>
                   </TableHead>
-                ),
-              )}
+                );
+              })}
             </TableRow>
           ))}
         </TableHeader>

@@ -7,6 +7,7 @@ interface FormFieldProps extends React.ComponentProps<"div"> {
   htmlFor: string;
   hint?: string;
   error?: string;
+  required?: boolean;
 }
 
 /**
@@ -18,6 +19,7 @@ export function FormField({
   htmlFor,
   hint,
   error,
+  required,
   className,
   children,
   ...props
@@ -27,7 +29,10 @@ export function FormField({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)} {...props}>
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label htmlFor={htmlFor}>
+        {label}
+        {required && <span className="text-destructive ml-0.5">*</span>}
+      </Label>
       {React.isValidElement(children)
         ? React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
             id: htmlFor,

@@ -246,6 +246,27 @@
       "when": 1791408477995,
       "tag": "0034_parched_edwin_jarvis",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1791500000000,
+      "tag": "0035_finance_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1791738815024,
+      "tag": "0036_loose_bromley",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1791800000000,
+      "tag": "0037_insights_settings_thresholds",
+      "breakpoints": true
     }
   ]
 }

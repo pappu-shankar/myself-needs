@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import {
   addHoldingAction,
+  editHoldingAction,
   type AddHoldingState,
 } from "@/modules/finance/actions/domain/investments";
 import {
@@ -32,16 +33,45 @@ const TYPE_LABELS: Record<InvestmentType, string> = {
   other_asset: "Other (jewellery, silver, etc.)",
 };
 
+export interface HoldingFormData {
+  id: number;
+  type: InvestmentType;
+  name: string;
+  accountId: number | null;
+  /** Percent (rateBps / 100), not basis points. */
+  interestRate?: number;
+  maturityDate?: string | null;
+  schemeTemplateId?: number | null;
+  isin?: string | null;
+  externalCode?: string | null;
+  notes?: string | null;
+  is80cEligible: boolean;
+  linkedGoalId?: number | null;
+}
+
 interface HoldingFormProps {
   accounts: { id: number; name: string }[];
   schemeTemplates: { id: number; name: string }[];
   goals: { id: number; name: string }[];
+  initialValues?: HoldingFormData;
+  holdingId?: number;
   onSuccess?: () => void;
 }
 
-export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: HoldingFormProps) {
-  const [state, formAction, isPending] = useActionState(addHoldingAction, initialState);
-  const [type, setType] = useState<InvestmentType>("mutual_fund_domestic");
+export function HoldingForm({
+  accounts,
+  schemeTemplates,
+  goals,
+  initialValues,
+  holdingId,
+  onSuccess,
+}: HoldingFormProps) {
+  const isEdit = holdingId !== undefined;
+  const [state, formAction, isPending] = useActionState(
+    isEdit ? editHoldingAction : addHoldingAction,
+    initialState,
+  );
+  const [type, setType] = useState<InvestmentType>(initialValues?.type ?? "mutual_fund_domestic");
 
   useActionSuccess(state, () => onSuccess?.());
   const fieldError = (name: string) => state.fieldErrors?.[name]?.[0];
@@ -53,6 +83,7 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+      {isEdit && <input type="hidden" name="id" value={holdingId} />}
       <FormField label="Type" htmlFor="holdingType">
         <select
           name="type"
@@ -67,12 +98,19 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
           ))}
         </select>
       </FormField>
-      <FormField label="Name" htmlFor="holdingName" error={fieldError("name")}>
-        <Input type="text" name="name" id="holdingName" required />
+      <FormField label="Name" htmlFor="holdingName" required error={fieldError("name")}>
+        <Input
+          type="text"
+          name="name"
+          id="holdingName"
+          required
+          defaultValue={initialValues?.name}
+        />
       </FormField>
       <FormField label="Account" htmlFor="holdingAccountId">
         <select
           name="accountId"
+          defaultValue={initialValues?.accountId ?? ""}
           className="border-input bg-background h-8 rounded-md border px-3 text-sm"
         >
           <option value="">Standalone (no account)</option>
@@ -99,6 +137,7 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
               placeholder="e.g. INE154A01025"
               className="uppercase"
               maxLength={12}
+              defaultValue={initialValues?.isin ?? ""}
             />
           </FormField>
           <p className="text-muted-foreground text-sm sm:col-span-4">
@@ -113,6 +152,7 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
           <FormField
             label="Interest rate %"
             htmlFor="interestRate"
+            required
             error={fieldError("interestRate")}
           >
             <Input
@@ -122,6 +162,7 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
               id="interestRate"
               required
               className="tabular-nums"
+              defaultValue={initialValues?.interestRate}
             />
           </FormField>
           <FormField
@@ -130,7 +171,12 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
             hint="Interest stops accruing here"
             error={fieldError("maturityDate")}
           >
-            <Input type="date" name="maturityDate" id="maturityDate" />
+            <Input
+              type="date"
+              name="maturityDate"
+              id="maturityDate"
+              defaultValue={initialValues?.maturityDate ?? ""}
+            />
           </FormField>
         </>
       )}
@@ -139,6 +185,7 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
         <FormField label="Scheme template" htmlFor="schemeTemplateId">
           <select
             name="schemeTemplateId"
+            defaultValue={initialValues?.schemeTemplateId ?? ""}
             className="border-input bg-background h-8 rounded-md border px-3 text-sm"
           >
             <option value="">None / custom</option>
@@ -158,12 +205,23 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
           hint="Enables the Refresh NAV button"
           error={fieldError("externalCode")}
         >
-          <Input type="text" inputMode="numeric" name="externalCode" id="externalCode" />
+          <Input
+            type="text"
+            inputMode="numeric"
+            name="externalCode"
+            id="externalCode"
+            defaultValue={initialValues?.externalCode ?? ""}
+          />
         </FormField>
       )}
 
       <FormField label="Notes" htmlFor="holdingNotes" hint="Optional">
-        <Input type="text" name="notes" id="holdingNotes" />
+        <Input
+          type="text"
+          name="notes"
+          id="holdingNotes"
+          defaultValue={initialValues?.notes ?? ""}
+        />
       </FormField>
 
       <FormFieldAction label="80C eligible">
@@ -173,6 +231,7 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
             name="is80cEligible"
             id="holdingIs80cEligible"
             className="size-4"
+            defaultChecked={initialValues?.is80cEligible}
           />
           <label htmlFor="holdingIs80cEligible" className="text-sm font-medium">
             80C eligible
@@ -184,6 +243,7 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
         <FormField label="Linked goal" htmlFor="holdingLinkedGoalId">
           <select
             name="linkedGoalId"
+            defaultValue={initialValues?.linkedGoalId ?? ""}
             className="border-input bg-background h-8 rounded-md border px-3 text-sm"
           >
             <option value="">Not linked</option>
@@ -196,9 +256,9 @@ export function HoldingForm({ accounts, schemeTemplates, goals, onSuccess }: Hol
         </FormField>
       )}
 
-      <FormFieldAction label="Add holding">
+      <FormFieldAction label={isEdit ? "Save" : "Add holding"}>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Adding…" : "Add holding"}
+          {isPending ? (isEdit ? "Saving…" : "Adding…") : isEdit ? "Save" : "Add holding"}
         </Button>
       </FormFieldAction>
 

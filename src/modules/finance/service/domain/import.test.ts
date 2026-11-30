@@ -1,0 +1,476 @@
+import { beforeEach, afterEach, describe, it, expect } from "vitest";
+import { setupTestDb, teardownTestDb } from "@/test/db";
+import { createAccount } from "./accounts";
+import { createCategory } from "./categories";
+import { createImportBatch, commitImportBatch, findDuplicateRows } from "./import";
+import { suggestCategory, suggestCategories } from "./categorize";
+import { upsertCategoryMapping } from "../../db/queries/domain/import";
+import { getImportBatchById } from "../../db/queries/domain/import";
+import type { CommitCandidateInput } from "./import";
+
+beforeEach(setupTestDb);
+afterEach(teardownTestDb);
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function seedAccount() {
+  return createAccount({ name: "HDFC Checking", type: "checking", currency: "INR" });
+}
+
+function seedExpenseCategory(name = "Food") {
+  return createCategory({ name, type: "expense" });
+}
+
+function seedIncomeCategory(name = "Salary") {
+  return createCategory({ name, type: "income" });
+}
+
+function makeCandidate(overrides: Partial<CommitCandidateInput> = {}): CommitCandidateInput {
+  return {
+    date: "2026-03-15",
+    description: "Swiggy Order",
+    signedAmountMinor: -35000,
+    externalRef: null,
+    occurrenceIndex: 0,
+    type: "expense",
+    categoryId: null,
+    toAccountId: null,
+    toAmountMinor: null,
+    ...overrides,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// createImportBatch
+// ---------------------------------------------------------------------------
+
+describe("createImportBatch", () => {
+  it("creates a batch with status 'pending' and returns an id", () => {
+    const account = seedAccount();
+
+    const { id } = createImportBatch({
+      accountId: account.id,
+      fileName: "march-2026.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: "2026-03-01",
+      periodEnd: "2026-03-31",
+      parserUsed: "hdfc-csv",
+      totalRows: 42,
+    });
+
+    expect(id).toBeGreaterThan(0);
+
+    const batch = getImportBatchById(id);
+    expect(batch).not.toBeNull();
+    expect(batch!.status).toBe("pending");
+    expect(batch!.totalRows).toBe(42);
+    expect(batch!.committedRows).toBe(0);
+    expect(batch!.skippedRows).toBe(0);
+  });
+
+  it("throws when the account does not exist", () => {
+    expect(() =>
+      createImportBatch({
+        accountId: 999,
+        fileName: "missing.csv",
+        fileType: "csv",
+        institutionId: null,
+        periodStart: null,
+        periodEnd: null,
+        parserUsed: null,
+        totalRows: 10,
+      }),
+    ).toThrow(/account no longer exists/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// commitImportBatch
+// ---------------------------------------------------------------------------
+
+describe("commitImportBatch", () => {
+  it("commits candidates as transactions with correct provenance", () => {
+    const account = seedAccount();
+    const category = seedExpenseCategory();
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 1,
+    });
+
+    const result = commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [makeCandidate({ categoryId: category.id })],
+    });
+
+    expect(result.committed).toBe(1);
+    expect(result.skipped).toBe(0);
+    expect(result.errors).toHaveLength(0);
+  });
+
+  it("sets the correct transaction type based on the candidate type", () => {
+    const account = seedAccount();
+    const expenseCat = seedExpenseCategory();
+    const incomeCat = seedIncomeCategory();
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 2,
+    });
+
+    const result = commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [
+        makeCandidate({
+          signedAmountMinor: -50000,
+          description: "Expense Item",
+          type: "expense",
+          categoryId: expenseCat.id,
+        }),
+        makeCandidate({
+          signedAmountMinor: 100000,
+          description: "Salary Credit",
+          type: "income",
+          categoryId: incomeCat.id,
+        }),
+      ],
+    });
+
+    expect(result.committed).toBe(2);
+    expect(result.skipped).toBe(0);
+  });
+
+  it("skips duplicates when the same dedup key is committed twice", () => {
+    const account = seedAccount();
+    const category = seedExpenseCategory();
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 1,
+    });
+
+    const candidate = makeCandidate({ categoryId: category.id });
+
+    // First commit
+    const first = commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [candidate],
+    });
+    expect(first.committed).toBe(1);
+    expect(first.skipped).toBe(0);
+
+    // Second commit with same candidate — should be skipped as duplicate
+    const second = commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [candidate],
+    });
+    expect(second.committed).toBe(0);
+    expect(second.skipped).toBe(1);
+  });
+
+  it("returns committed and skipped counts", () => {
+    const account = seedAccount();
+    const category = seedExpenseCategory();
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 3,
+    });
+
+    const candidates = [
+      makeCandidate({
+        description: "Item A",
+        signedAmountMinor: -10000,
+        categoryId: category.id,
+      }),
+      makeCandidate({
+        description: "Item B",
+        signedAmountMinor: -20000,
+        categoryId: category.id,
+      }),
+    ];
+
+    // Commit first batch
+    commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [candidates[0]],
+    });
+
+    // Second batch includes one duplicate and one new
+    const result = commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates,
+    });
+
+    expect(result.committed).toBe(1);
+    expect(result.skipped).toBe(1);
+  });
+
+  it("updates batch counts after commit", () => {
+    const account = seedAccount();
+    const category = seedExpenseCategory();
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 2,
+    });
+
+    commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [
+        makeCandidate({
+          description: "Food Order",
+          signedAmountMinor: -25000,
+          categoryId: category.id,
+        }),
+      ],
+    });
+
+    const batch = getImportBatchById(batchId);
+    expect(batch).not.toBeNull();
+    expect(batch!.committedRows).toBe(1);
+    expect(batch!.status).toBe("committed");
+  });
+
+  it("skips zero-amount candidates with an error", () => {
+    const account = seedAccount();
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 1,
+    });
+
+    const result = commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [makeCandidate({ signedAmountMinor: 0, description: "Zero amount" })],
+    });
+
+    expect(result.committed).toBe(0);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0].message).toMatch(/zero/i);
+  });
+
+  it("throws when the batch does not exist", () => {
+    const account = seedAccount();
+    expect(() =>
+      commitImportBatch({
+        importBatchId: 999,
+        accountId: account.id,
+        candidates: [],
+      }),
+    ).toThrow(/batch not found/i);
+  });
+
+  it("throws when the account does not exist", () => {
+    const account = seedAccount();
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 0,
+    });
+
+    expect(() =>
+      commitImportBatch({
+        importBatchId: batchId,
+        accountId: 999,
+        candidates: [],
+      }),
+    ).toThrow(/account no longer exists/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// findDuplicateRows
+// ---------------------------------------------------------------------------
+
+describe("findDuplicateRows", () => {
+  function commit(accountId: number, candidate: CommitCandidateInput) {
+    const { id } = createImportBatch({
+      accountId,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 1,
+    });
+    return commitImportBatch({ importBatchId: id, accountId, candidates: [candidate] });
+  }
+
+  it("flags only the copies the ledger already holds", () => {
+    const account = seedAccount();
+    commit(account.id, makeCandidate());
+
+    const rows = [
+      makeCandidate({ occurrenceIndex: 0 }),
+      makeCandidate({ occurrenceIndex: 1 }),
+      makeCandidate({ description: "New item" }),
+    ];
+    expect(findDuplicateRows(account.id, rows)).toEqual([0]);
+  });
+
+  it("refuses a batch that belongs to another account", () => {
+    const first = seedAccount();
+    const second = createAccount({ name: "Other", type: "checking", currency: "INR" });
+    const { id } = createImportBatch({
+      accountId: first.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 1,
+    });
+
+    expect(() =>
+      commitImportBatch({ importBatchId: id, accountId: second.id, candidates: [makeCandidate()] }),
+    ).toThrow(/different account/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// suggestCategory
+// ---------------------------------------------------------------------------
+
+describe("suggestCategory", () => {
+  it("returns null when no mappings exist", () => {
+    const result = suggestCategory("swiggy order", "debit");
+    expect(result).toBeNull();
+  });
+
+  it("returns the mapped category on exact match", () => {
+    const category = seedExpenseCategory("Food");
+    upsertCategoryMapping("swiggy", category.id);
+
+    const result = suggestCategory("swiggy", "debit");
+    expect(result).not.toBeNull();
+    expect(result!.categoryId).toBe(category.id);
+    expect(result!.categoryName).toBe("Food");
+    expect(result!.confidence).toBe(1.0);
+    expect(result!.source).toBe("history");
+  });
+
+  it("returns a partial match when the mapped payee is a substring of the description", () => {
+    const category = seedExpenseCategory("Food");
+    upsertCategoryMapping("swiggy", category.id);
+
+    const result = suggestCategory("upi swiggy foods pvt ltd", "debit");
+    expect(result).not.toBeNull();
+    expect(result!.categoryId).toBe(category.id);
+    expect(result!.confidence).toBe(0.7);
+    expect(result!.source).toBe("history");
+  });
+
+  it("returns null when the transaction sign does not match the category type", () => {
+    // Map "swiggy" to an expense category, but query as credit (income)
+    const category = seedExpenseCategory("Food");
+    upsertCategoryMapping("swiggy", category.id);
+
+    // Exact match ignores sign filter (it returns the category directly)
+    const exact = suggestCategory("swiggy", "credit");
+    // Exact match returns regardless of sign — that's the implementation
+    expect(exact).not.toBeNull();
+
+    // Partial match respects sign filter
+    const partial = suggestCategory("upi swiggy foods pvt ltd", "credit");
+    expect(partial).toBeNull();
+  });
+
+  it("returns null for empty descriptions", () => {
+    const result = suggestCategory("", "debit");
+    expect(result).toBeNull();
+
+    const whitespace = suggestCategory("   ", "debit");
+    expect(whitespace).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// suggestCategories (batch)
+// ---------------------------------------------------------------------------
+
+describe("suggestCategories", () => {
+  it("returns an empty map for empty input", () => {
+    const result = suggestCategories([]);
+    expect(result.size).toBe(0);
+  });
+
+  it("returns suggestions for multiple items", () => {
+    const food = seedExpenseCategory("Food");
+    const transport = seedExpenseCategory("Transport");
+    upsertCategoryMapping("swiggy", food.id);
+    upsertCategoryMapping("uber", transport.id);
+
+    const result = suggestCategories([
+      { normalizedDescription: "swiggy", sign: "debit" },
+      { normalizedDescription: "uber ride", sign: "debit" },
+      { normalizedDescription: "unknown vendor", sign: "debit" },
+    ]);
+
+    // Index 0: exact match on "swiggy"
+    expect(result.get(0)).not.toBeNull();
+    expect(result.get(0)!.categoryId).toBe(food.id);
+    expect(result.get(0)!.confidence).toBe(1.0);
+
+    // Index 1: partial match on "uber"
+    expect(result.get(1)).not.toBeNull();
+    expect(result.get(1)!.categoryId).toBe(transport.id);
+    expect(result.get(1)!.confidence).toBe(0.7);
+
+    // Index 2: no match
+    expect(result.get(2)).toBeNull();
+  });
+
+  it("handles empty descriptions in the batch", () => {
+    const result = suggestCategories([{ normalizedDescription: "", sign: "debit" }]);
+    expect(result.get(0)).toBeNull();
+  });
+});

@@ -48,6 +48,7 @@ export function listRecurringRules(scope: LifecycleScope = {}) {
       /** Selected so `getDueWorklist` can skip a paused rule — pausing that
        * still produced due periods would be indistinguishable from not pausing. */
       pausedAt: recurringRules.pausedAt,
+      archivedAt: recurringRules.archivedAt,
     })
     .from(recurringRules)
     .leftJoin(accounts, eq(recurringRules.accountId, accounts.id))

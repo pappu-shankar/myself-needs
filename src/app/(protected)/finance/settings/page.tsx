@@ -6,6 +6,7 @@ import {
   getTaxPolicyView,
   listTaxPolicyYears,
   getInsightsSettingsView,
+  getInstitutions,
   currentFiscalYear,
   parseFiscalYearLabel,
   shiftFiscalYear,
@@ -17,6 +18,7 @@ import { AllocationSection } from "./allocation-section";
 import { TaxSettingsForm } from "./tax-settings-form";
 import { SlabsTable } from "./slabs-table";
 import { InsightsSettingsForm } from "./insights-settings-form";
+import { InstitutionsSection } from "./institutions-section";
 import { StartFiscalYearForm } from "./start-fiscal-year-form";
 import { FiscalYearPicker } from "../tax/fiscal-year-picker";
 
@@ -61,6 +63,7 @@ export default async function FinanceSettingsPage({
   ).label;
   const defaultStart = [selectedFy.label, nextAfterLatest].find((fy) => startable.includes(fy));
   const insightsSettings = getInsightsSettingsView();
+  const institutions = getInstitutions();
 
   return (
     <>
@@ -159,7 +162,7 @@ export default async function FinanceSettingsPage({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="mb-6">
         <CardHeader>
           <CardTitle className="text-base font-medium">Insight thresholds</CardTitle>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -168,6 +171,18 @@ export default async function FinanceSettingsPage({
         </CardHeader>
         <CardContent>
           <InsightsSettingsForm settings={insightsSettings} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-medium">Institutions</CardTitle>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Banks, brokers, AMCs, and other institutions where you hold accounts or investments.
+          </p>
+        </CardHeader>
+        <CardContent>
+          <InstitutionsSection institutions={institutions} />
         </CardContent>
       </Card>
     </>

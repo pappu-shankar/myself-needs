@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { categoryMappings } from "../../schema/domain/category-mappings";
 import { getDb } from "@/modules/core/db/client";
 import { categories } from "../../schema/domain/categories";
 import { transactions } from "../../schema/domain/transactions";
@@ -89,7 +90,12 @@ export function categoryHasReferences(id: number): boolean {
   );
 }
 
-/** Only reached for a category nothing references — the service checks first. */
+/** Only reached for a category nothing references — the service checks first.
+ * Learned payee mappings are a cache of past choices, so they go with it. */
 export function deleteCategory(id: number) {
-  getDb().delete(categories).where(eq(categories.id, id)).run();
+  const db = getDb();
+  db.transaction(() => {
+    db.delete(categoryMappings).where(eq(categoryMappings.categoryId, id)).run();
+    db.delete(categories).where(eq(categories.id, id)).run();
+  });
 }

@@ -1,13 +1,16 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { addAccountAction, type AddAccountState } from "@/modules/finance/actions/domain/accounts";
+import {
+  addAccountAction,
+  editAccountAction,
+  type AddAccountState,
+} from "@/modules/finance/actions/domain/accounts";
+import type { ActionState } from "@/modules/core/action/types";
 import { ACCOUNT_TYPES, type AccountType } from "@/modules/finance/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
-
-const initialState: AddAccountState = {};
 
 const LABELS: Record<AccountType, string> = {
   checking: "Checking",
@@ -22,9 +25,26 @@ const LABELS: Record<AccountType, string> = {
 
 const LIABILITY_TYPES = new Set<AccountType>(["credit_card", "revolving_credit", "loan"]);
 
-export function AccountForm({ onSuccess }: { onSuccess?: () => void } = {}) {
-  const [state, formAction, isPending] = useActionState(addAccountAction, initialState);
-  const [type, setType] = useState<AccountType>("checking");
+export interface AccountFormData {
+  id: number;
+  name: string;
+  type: AccountType;
+  openingBalanceMinor: number;
+  currency: string;
+  excludeFromNetWorth: boolean;
+}
+
+interface AccountFormProps {
+  onSuccess?: () => void;
+  account?: AccountFormData;
+}
+
+export function AccountForm({ onSuccess, account }: AccountFormProps) {
+  const isEdit = !!account;
+  const action = isEdit ? editAccountAction : addAccountAction;
+  const initialState: ActionState | AddAccountState = {};
+  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [type, setType] = useState<AccountType>(account?.type ?? "checking");
   const isLiability = LIABILITY_TYPES.has(type);
 
   const wasPending = useRef(false);
@@ -35,8 +55,10 @@ export function AccountForm({ onSuccess }: { onSuccess?: () => void } = {}) {
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
-      <FormField label="Name" htmlFor="name">
-        <Input type="text" name="name" required />
+      {isEdit && <input type="hidden" name="id" value={account.id} />}
+
+      <FormField label="Name" htmlFor="name" required>
+        <Input type="text" name="name" required defaultValue={account?.name} />
       </FormField>
 
       <FormField label="Type" htmlFor="accountType">
@@ -64,7 +86,7 @@ export function AccountForm({ onSuccess }: { onSuccess?: () => void } = {}) {
           type="number"
           step="any"
           name="openingBalance"
-          defaultValue={0}
+          defaultValue={account ? Math.abs(account.openingBalanceMinor) / 100 : 0}
           className="tabular-nums"
         />
       </FormField>
@@ -103,6 +125,7 @@ export function AccountForm({ onSuccess }: { onSuccess?: () => void } = {}) {
               name="includeInNetWorth"
               id="includeInNetWorth"
               className="size-4"
+              defaultChecked={account ? !account.excludeFromNetWorth : undefined}
             />
             <label htmlFor="includeInNetWorth" className="text-sm font-medium">
               Include in net worth
@@ -111,9 +134,9 @@ export function AccountForm({ onSuccess }: { onSuccess?: () => void } = {}) {
         </FormFieldAction>
       )}
 
-      <FormFieldAction label="Add account">
+      <FormFieldAction label={isEdit ? "Save" : "Add account"}>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Adding…" : "Add account"}
+          {isPending ? "Saving…" : isEdit ? "Save" : "Add account"}
         </Button>
       </FormFieldAction>
 

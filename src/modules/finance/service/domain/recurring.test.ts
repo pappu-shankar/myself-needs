@@ -695,7 +695,7 @@ describe("deleteRecurringRuleById", () => {
       note: "Rent",
     });
 
-    expect(() => deleteRecurringRuleById(rule.id)).toThrow(/Archive it instead/);
+    expect(() => deleteRecurringRuleById(rule.id)).toThrow(/confirmed transactions/);
     expect(getRecurringRules({ includeArchived: true })).toHaveLength(1);
   });
 
@@ -715,7 +715,7 @@ describe("deleteRecurringRuleById", () => {
 
     // The voided row still carries (recurring_rule_id, period_start), which is
     // what tells the worklist the period was settled.
-    expect(() => deleteRecurringRuleById(rule.id)).toThrow(/can't be deleted/);
+    expect(() => deleteRecurringRuleById(rule.id)).toThrow(/confirmed transactions/);
   });
 
   it("refuses to delete a rule an insurance policy uses for its premium schedule", () => {
@@ -731,7 +731,7 @@ describe("deleteRecurringRuleById", () => {
       recurringRuleId: rule.id,
     });
 
-    expect(() => deleteRecurringRuleById(rule.id)).toThrow(/insurance policy uses this rule/);
+    expect(() => deleteRecurringRuleById(rule.id)).toThrow(/linked insurance policy/);
   });
 
   it("throws when the rule is missing", () => {

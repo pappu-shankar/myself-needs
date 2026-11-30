@@ -15,6 +15,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatMoney } from "@/lib/format";
 import { AddInsuranceDialog } from "./add-insurance-dialog";
+import { InsuranceRowActions } from "./insurance-row-actions";
 
 export const metadata: Metadata = {
   title: "Insurance — Personal Life OS",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 export default async function InsurancePage() {
   await requireUser();
   const recurringRules = getRecurringRules();
-  const insurancePolicies = getInsurancePolicies();
+  const insurancePolicies = getInsurancePolicies({ includeArchived: true });
   const today = todayIso();
 
   return (
@@ -54,15 +55,19 @@ export default async function InsurancePage() {
                 <TableHead>Frequency</TableHead>
                 <TableHead>Renewal date</TableHead>
                 <TableHead>Tax</TableHead>
+                <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {insurancePolicies.map((p) => {
                 const renewalPassed = p.renewalDate != null && p.renewalDate < today;
                 return (
-                  <TableRow key={p.id}>
+                  <TableRow key={p.id} className={p.archivedAt ? "opacity-50" : undefined}>
                     <TableCell>
                       {p.provider} — {p.name}
+                      {p.archivedAt && (
+                        <span className="text-muted-foreground ml-2 text-xs">(archived)</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-muted-foreground capitalize">{p.type}</TableCell>
                     <TableCell className="text-right tabular-nums">
@@ -81,6 +86,29 @@ export default async function InsurancePage() {
                       {[p.is80cEligible ? "80C" : null, p.is80dEligible ? "80D" : null]
                         .filter(Boolean)
                         .join(", ") || "—"}
+                    </TableCell>
+                    <TableCell>
+                      <InsuranceRowActions
+                        policy={{
+                          id: p.id,
+                          type: p.type,
+                          provider: p.provider,
+                          name: p.name,
+                          policyNumber: p.policyNumber,
+                          currency: p.currency,
+                          sumAssuredMinor: p.sumAssuredMinor,
+                          premiumAmountMinor: p.premiumAmountMinor,
+                          premiumFrequency: p.premiumFrequency,
+                          startDate: p.startDate,
+                          renewalDate: p.renewalDate,
+                          notes: p.notes,
+                          is80cEligible: p.is80cEligible,
+                          is80dEligible: p.is80dEligible,
+                          recurringRuleId: p.recurringRuleId,
+                          archivedAt: p.archivedAt,
+                        }}
+                        recurringRules={recurringRules}
+                      />
                     </TableCell>
                   </TableRow>
                 );
