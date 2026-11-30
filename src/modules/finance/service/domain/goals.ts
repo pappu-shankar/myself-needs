@@ -18,7 +18,7 @@ import { aggregateToBase, weakestConfidence, type MoneyAggregate } from "../util
 import { divRound, toSafeNumber } from "../utility/integer-math";
 import type { Currency } from "../../db/schema/currency";
 import type { ConfidenceLevel } from "../../db/schema/provenance";
-import { GOAL_PRIORITIES } from "../../db/schema/domain/goals";
+import type { GOAL_PRIORITIES } from "../../db/schema/domain/goals";
 
 /**
  * Financial goals: progress, required funding, and who gets funded when there

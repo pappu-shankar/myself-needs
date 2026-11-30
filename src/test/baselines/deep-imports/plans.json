@@ -1,0 +1,4 @@
+[
+  "src/app/(protected)/plans/goal-form.tsx -> @/modules/plans/types",
+  "src/app/(protected)/plans/goal-row.tsx -> @/modules/plans/types"
+]

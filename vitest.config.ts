@@ -9,6 +9,12 @@ export default defineConfig({
     passWithNoTests: true,
     setupFiles: ["./vitest.setup.ts"],
     exclude: ["e2e/**", "node_modules/**"],
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      reporter: ["text-summary"],
+      // Floors that only ever rise.
+      thresholds: { statements: 59, branches: 48, functions: 54, lines: 60 },
+    },
   },
   resolve: {
     alias: {

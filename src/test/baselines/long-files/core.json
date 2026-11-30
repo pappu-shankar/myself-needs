@@ -1,0 +1,5 @@
+[
+  "src/modules/core/auth/auth-service.ts",
+  "src/modules/core/db/crypto.ts",
+  "src/modules/core/spaces/spaces-service.ts"
+]

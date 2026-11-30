@@ -1,0 +1,6 @@
+[
+  "src/app/(protected)/fashion/photo-editor/[photoId]/contrast-badge.tsx -> @/modules/fashion/types",
+  "src/app/(protected)/fashion/photo-editor/[photoId]/editor-workspace.tsx -> @/modules/fashion/service/lab-color",
+  "src/app/(protected)/fashion/wardrobe/garment-upload-form.tsx -> @/modules/fashion/service/lab-color",
+  "src/app/(protected)/fashion/wardrobe/garment-upload-form.tsx -> @/modules/fashion/types"
+]

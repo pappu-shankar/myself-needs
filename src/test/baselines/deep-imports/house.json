@@ -1,0 +1,14 @@
+[
+  "src/app/(protected)/house/fixture-form.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/floor-plan-2d.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/furniture-catalog.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/furniture-form.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/house-viewer.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/light-fixture-form.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/opening-form.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/plan-2d-geometry.ts -> @/modules/house/types",
+  "src/app/(protected)/house/project-form.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/room-form.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/stair-form.tsx -> @/modules/house/types",
+  "src/app/(protected)/house/wall-style-form.tsx -> @/modules/house/types"
+]

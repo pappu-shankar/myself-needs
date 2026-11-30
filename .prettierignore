@@ -16,3 +16,4 @@ storybook-static
 .claude
 skills-lock.json
 next-env.d.ts
+eslint-suppressions.json

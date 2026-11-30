@@ -1,0 +1,612 @@
+{
+  "e2e/finance/accounts.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 3
+    }
+  },
+  "e2e/finance/budgets.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 4
+    }
+  },
+  "e2e/finance/calculators.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 2
+    }
+  },
+  "e2e/finance/categories.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 2
+    }
+  },
+  "e2e/finance/insurance.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 2
+    }
+  },
+  "e2e/finance/investments.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 2
+    }
+  },
+  "e2e/finance/navigation.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 2
+    }
+  },
+  "e2e/finance/overview-and-wealth.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 4
+    }
+  },
+  "e2e/finance/recurring.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 1
+    }
+  },
+  "e2e/finance/transactions.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 4
+    }
+  },
+  "e2e/finance/visual-snapshots.spec.ts": {
+    "playwright/no-networkidle": {
+      "count": 1
+    }
+  },
+  "src/app/(auth)/_components/new-password-fields.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/app/(auth)/_components/recovery-key-reveal.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/fashion/photo-editor/[photoId]/editor-workspace.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/fashion/wardrobe/garment-upload-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/_components/money.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    },
+    "jsx-a11y/no-noninteractive-tabindex": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/accounts/account-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/finance/budgets/budget-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/categories/category-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/debts/loan-amortization.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/goals/goal-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/finance/import/statement-import.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/app/(protected)/finance/insurance/insurance-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/app/(protected)/finance/investments/holdings/broker-holdings-import.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/investments/holdings/holding-detail.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/app/(protected)/finance/investments/holdings/holding-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/app/(protected)/finance/investments/holdings/holdings-table.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/finance/page.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 4
+    }
+  },
+  "src/app/(protected)/finance/recurring/recurring-rule-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/app/(protected)/finance/settings/institutions-section.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/settings/start-fiscal-year-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/finance/transactions/transaction-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/app/(protected)/finance/transactions/transaction-row-actions.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "src/app/(protected)/health/gym/_components/activity-heatmap.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/_components/body-map.test.tsx": {
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/_components/camera/rep-counter-panel.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/app/(protected)/health/gym/_components/camera/set-replay.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/_components/exercise-picker.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/health/gym/_components/readiness-card.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/_components/readiness-checkin.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/body/measurements-section.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/body/photos/photo-camera.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/body/photos/photo-compare.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 2
+    },
+    "jsx-a11y/aria-role": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/health/gym/body/photos/photo-review.tsx": {
+    "jsx-a11y/img-redundant-alt": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/body/profile-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/body/weight-section.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/history/[workoutId]/workout-actions.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/health/gym/import/workout-import.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/library/exercise-form-dialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "src/app/(protected)/health/gym/library/favorite-button.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/library/notes-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/library/page.tsx": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "src/app/(protected)/health/gym/plan/week-calendar.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/plan/weekday-plan-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/programs/program-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/health/gym/programs/training-max-section.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/routines/[routineId]/entry-editor.tsx": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/app/(protected)/health/gym/routines/[routineId]/routine-header-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/health/gym/routines/create-routine-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/routines/templates-section.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/settings/gym-settings-form.tsx": {
+    "jsx-a11y/label-has-associated-control": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "src/app/(protected)/health/gym/stats/muscle-map-card.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/tools/one-rm-calculator.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/tools/rpe-tool.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/workout/_components/finish-dialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/health/gym/workout/_components/rest-bar.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/workout/_components/set-row.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/gym/workout/start-workout-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/metric-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/health/metric-trend-chart.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/house/fixture-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/house/furniture-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/house/house-workspace.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/app/(protected)/house/light-fixture-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/house/opening-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/app/(protected)/house/project-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/house/room-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/house/stair-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "src/app/(protected)/house/wall-style-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/plans/goal-form.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "src/app/(protected)/sidebar-nav.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/spaces/[spaceId]/member-list.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/spaces/[spaceId]/space-forms.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/(protected)/spaces/module-checkboxes.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/claim/claim-form.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/app/invite/invite-form.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/app/login/login-form.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/app/login/recover/recover-form.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 2
+    }
+  },
+  "src/app/setup/setup-form.tsx": {
+    "jsx-a11y/no-autofocus": {
+      "count": 1
+    }
+  },
+  "src/components/ui/autocomplete.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 2
+    }
+  },
+  "src/components/ui/chart-card.stories.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/components/ui/data-table.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 1
+    }
+  },
+  "src/components/ui/dialog.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 2
+    }
+  },
+  "src/components/ui/dropdown-menu.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 3
+    }
+  },
+  "src/components/ui/label.tsx": {
+    "jsx-a11y/label-has-associated-control": {
+      "count": 1
+    }
+  },
+  "src/components/ui/tooltip.tsx": {
+    "better-tailwindcss/no-restricted-classes": {
+      "count": 4
+    }
+  },
+  "src/modules/core/auth/audit-store.test.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/modules/core/auth/audit-store.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/modules/core/auth/password-policy.test.ts": {
+    "vitest/no-conditional-expect": {
+      "count": 4
+    }
+  },
+  "src/modules/core/auth/username.test.ts": {
+    "vitest/no-conditional-expect": {
+      "count": 1
+    }
+  },
+  "src/modules/core/db/client.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 5
+    }
+  },
+  "src/modules/core/db/crypto.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    }
+  },
+  "src/modules/core/db/request-scope.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/modules/core/db/sealing.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 4
+    }
+  },
+  "src/modules/core/env/paths.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    }
+  },
+  "src/modules/core/log.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/modules/finance/db/foundation-migration.test.ts": {
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  },
+  "src/modules/finance/db/queries/lifecycle-recall.test.ts": {
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  },
+  "src/modules/finance/service/domain/insights/types.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/modules/finance/service/utility/units.test.ts": {
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  },
+  "src/modules/health/engine/rpe.test.ts": {
+    "vitest/no-conditional-expect": {
+      "count": 2
+    }
+  },
+  "src/modules/health/engine/strength.test.ts": {
+    "vitest/no-conditional-expect": {
+      "count": 2
+    }
+  },
+  "src/modules/health/engine/warmup.test.ts": {
+    "vitest/no-conditional-expect": {
+      "count": 1
+    }
+  },
+  "src/modules/health/importers/backup.test.ts": {
+    "vitest/no-conditional-expect": {
+      "count": 1
+    }
+  },
+  "src/modules/health/service/gym/routines.test.ts": {
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  },
+  "src/modules/health/service/gym/settings.test.ts": {
+    "vitest/valid-expect": {
+      "count": 1
+    }
+  }
+}

@@ -199,7 +199,6 @@ export function duplicateRoutine(id: number): Routine {
     const entries = listRawRoutineEntries(id);
     const groups = normalizeSupersetGroups(entries.map((e) => e.supersetGroup));
     insertRoutineEntries(
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       entries.map(({ id: _id, routineId: _routine, ...entry }, index) => ({
         ...entry,
         routineId: copy.id,
