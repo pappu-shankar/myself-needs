@@ -14,3 +14,5 @@ security, P1 wrong behaviour, P2 quality.
 | F-07 | P1 | open | Statement import cannot record transfers; saved column mappings are never reused (Phase 6). |
 | F-08 | P2 | open | The import batch stores the parser name as its file name. |
 | F-09 | P2 | open | `pnpm audit --prod` also reports advisories under `sharp`, `zod`, `brace-expansion`, `source-map-js` and `uuid`. |
+| F-10 | P1 | open | Deleting a holding still removes its cash flows and valuations (now atomic). Decide whether it should be refused and archived instead, like accounts. |
+| F-11 | P2 | open | If an imported row is corrected (amount, date or note), re-importing the same statement adds the original again. |
