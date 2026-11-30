@@ -106,6 +106,21 @@ Category is what stops a debt fund counting as equity in [allocation.md](./alloc
 | Government schemes                                            | Scheme balance basis, from `scheme_templates`                                                  |
 | Dividends                                                     | Not a holding type; a `dividend` flow against the paying holding                               |
 
+## Broker holdings imports
+
+The holdings importer accepts Upstox `HOLDING` workbooks and equity portfolio
+workbooks with ISIN, security name, quantity and market price columns. Parsing
+and review happen in the browser. A workbook's value date is used when present;
+otherwise the user-selected snapshot date is used.
+
+New positions are imported as opening units plus a dated market valuation with
+`import` / `statement_import` provenance. This seeds a current portfolio; it
+does not fabricate historical trades or cost basis from an average price or
+invested amount. For an existing position, the importer refreshes the dated
+price only when the quantity agrees with recorded units. A quantity mismatch
+is reported and left untouched so an imported snapshot cannot rewrite ledger
+history.
+
 ## Price providers
 
 All sit behind one `PriceProvider` interface. Domestic mutual-fund NAV comes from the free `mfapi.in` AMFI feed, on manual refresh. Other markets need a licensed feed; the interface means adding one touches no schema or calculation. Market data is reference data, not personal data, so it lives in a shared plaintext store and is joined to a vault at read time.
