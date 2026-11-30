@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getGymSettings, getLandmarkOverrides, listEquipmentOptions } from "@/modules/health";
-import { DEFAULT_LANDMARKS } from "@/modules/health/engine/volume";
+import { DEFAULT_LANDMARKS } from "@/modules/health/contracts";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GymSettingsForm } from "./gym-settings-form";

@@ -15,10 +15,10 @@ import {
   POLICY_LABELS,
   type ExerciseMode,
   type ProgressionPolicy,
-} from "@/modules/health/types";
+} from "@/modules/health/contracts";
 import type { RoutineEntry } from "@/modules/health";
-import { fromDisplayWeight, toDisplayWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import { fromDisplayWeight, toDisplayWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

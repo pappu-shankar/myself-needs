@@ -12,7 +12,11 @@ import {
 } from "recharts";
 import { ChartCard } from "@/components/ui/chart-card";
 import { FormField } from "@/components/ui/form-field";
-import { HEALTH_METRIC_TYPES, DEFAULT_UNITS, type HealthMetricType } from "@/modules/health/types";
+import {
+  HEALTH_METRIC_TYPES,
+  DEFAULT_UNITS,
+  type HealthMetricType,
+} from "@/modules/health/contracts";
 import type { getMetricTrend } from "@/modules/health";
 
 type MetricPoint = ReturnType<typeof getMetricTrend>[number];

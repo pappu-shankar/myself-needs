@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, Pause, Play, ShieldCheck } from "lucide-react";
-import type { CameraMovement } from "@/modules/health/types";
+import type { CameraMovement } from "@/modules/health/contracts";
 import { getMovementConfig } from "@/modules/health/client/pose/movements";
 import { drawPoseOverlay, readOverlayColors } from "@/modules/health/client/pose/overlay";
 import { frameAt, framePose, type TimelineFrame } from "@/modules/health/client/pose/replay";

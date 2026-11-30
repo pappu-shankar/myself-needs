@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { expectRatchet } from "./ratchet";
@@ -77,6 +77,14 @@ describe("Layers", () => {
     expectRatchet("revalidate-in-modules", offenders, OWNERS);
   });
 
+  it("marks every module's server entry as server-only", () => {
+    const offenders = files
+      .filter(({ file }) => /^src\/modules\/(?!core\/)[^/]+\/index\.ts$/.test(file))
+      .filter(({ text }) => !text.startsWith('import "server-only";'))
+      .map(({ file }) => file);
+    expect(offenders).toEqual([]);
+  });
+
   // A cache shared across requests would serve one user's vault to another.
   it("never caches vault data across requests", () => {
     const offenders = files
@@ -106,7 +114,9 @@ describe("Code health", () => {
 describe("Repository hygiene", () => {
   const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
     .split("\0")
-    .filter(Boolean);
+    .filter(Boolean)
+    // A file deleted but not yet staged is still listed.
+    .filter((file) => existsSync(file));
 
   it("tracks no data directory, env file or database", () => {
     const offenders = tracked.filter((file) =>

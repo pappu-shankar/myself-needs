@@ -6,9 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { exportPlanFileAction, importPlanFileAction } from "@/modules/health/actions/gym/import";
-import { parsePlanFile } from "@/modules/health/importers/plan-file";
-import { ImportFormatError } from "@/modules/health/importers/validate";
-import type { PlanFileV1 } from "@/modules/health/importers/types";
+import { parsePlanFile } from "@/modules/health/contracts";
+import { ImportFormatError } from "@/modules/health/contracts";
+import type { PlanFileV1 } from "@/modules/health/contracts";
 import { downloadJson, errorMessage, nf } from "./download";
 import { ErrorLine, Stats, SummaryBox } from "./shared";
 

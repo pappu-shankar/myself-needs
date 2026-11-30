@@ -18,7 +18,7 @@ import {
   UNIT_PRICED_TYPES,
   type CashFlowType,
   type InvestmentType,
-} from "@/modules/finance/types";
+} from "@/modules/finance/contracts";
 import type {
   getHoldingsWithValue,
   getCashFlowsForHolding,
@@ -52,7 +52,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { formatMoney, toMajor } from "@/lib/format";
 import { ProvenanceBadge } from "../../_components/money";
-import { fromUnitsScaled, PRICE_SCALE } from "@/modules/finance/service/utility/units";
+import { fromUnitsScaled, PRICE_SCALE } from "@/modules/finance/contracts";
 
 type Holding = ReturnType<typeof getHoldingsWithValue>[number];
 type CashFlow = ReturnType<typeof getCashFlowsForHolding>[number];

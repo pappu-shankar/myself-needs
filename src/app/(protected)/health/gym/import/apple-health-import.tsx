@@ -6,8 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { importWeighInsAction } from "@/modules/health/actions/gym/import";
-import { parseAppleHealthBlob } from "@/modules/health/importers/apple-health";
-import type { ParseResult } from "@/modules/health/importers/types";
+import { parseAppleHealthBlob } from "@/modules/health/contracts";
+import type { ParseResult } from "@/modules/health/contracts";
 import { dateRange, errorMessage, nf } from "./download";
 import { Collapsible, ErrorLine, ProgressStatus, Stats, SummaryBox } from "./shared";
 

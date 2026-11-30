@@ -1,4 +1,4 @@
-import type { WallSide } from "@/modules/house/types";
+import type { WallSide } from "@/modules/house/contracts";
 
 /**
  * Pure geometry for the 2D CAD-style plan view (`floor-plan-2d.tsx`) — same

@@ -1,4 +1,4 @@
-import { WEEKDAY_LABELS } from "@/modules/health/types";
+import { WEEKDAY_LABELS } from "@/modules/health/contracts";
 import { parseIsoDate } from "@/lib/dates";
 
 /** Weekdays Monday-first (the plan's display order); 0 = Sunday. */

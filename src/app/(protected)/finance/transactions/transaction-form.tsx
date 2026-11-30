@@ -6,7 +6,7 @@ import {
   addTransactionAction,
   type AddTransactionState,
 } from "@/modules/finance/actions/domain/transactions";
-import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/types";
+import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

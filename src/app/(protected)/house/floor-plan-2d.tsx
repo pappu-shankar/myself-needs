@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { addRoomAction, updateRoomAction, addFurnitureAction } from "@/modules/house/actions";
-import type { FurnitureCategory } from "@/modules/house/types";
+import type { FurnitureCategory } from "@/modules/house/contracts";
 import type { RoomFormValues } from "./room-form";
 import type { OpeningFormValues } from "./opening-form";
 import type { FurnitureFormValues } from "./furniture-form";

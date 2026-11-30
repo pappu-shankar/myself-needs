@@ -8,7 +8,7 @@ import {
   type AddInsurancePolicyState,
 } from "@/modules/finance/actions/domain/insurance";
 import type { ActionState } from "@/modules/core/action/types";
-import { INSURANCE_TYPES, RECURRING_FREQUENCIES } from "@/modules/finance/types";
+import { INSURANCE_TYPES, RECURRING_FREQUENCIES } from "@/modules/finance/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

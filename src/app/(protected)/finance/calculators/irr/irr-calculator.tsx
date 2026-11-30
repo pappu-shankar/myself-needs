@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { computeIrr } from "@/modules/finance/service/utility/returns";
+import { computeIrr } from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

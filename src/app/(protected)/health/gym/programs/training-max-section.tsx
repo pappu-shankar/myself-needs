@@ -6,8 +6,8 @@ import {
   setTrainingMaxAction,
   type SetTrainingMaxState,
 } from "@/modules/health/actions/gym/programs";
-import { formatWeight, fromDisplayWeight, toDisplayWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import { formatWeight, fromDisplayWeight, toDisplayWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import type { TrainingMax } from "@/modules/health";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";

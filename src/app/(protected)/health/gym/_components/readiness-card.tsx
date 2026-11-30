@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ReadinessOverview } from "@/modules/health";
-import type { ReadinessBand } from "@/modules/health/types";
+import type { ReadinessBand } from "@/modules/health/contracts";
 
 const BAND_INFO: Record<ReadinessBand, { label: string; color: string }> = {
   push: { label: "Push", color: "var(--chart-6)" },

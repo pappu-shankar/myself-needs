@@ -5,7 +5,7 @@ import {
   createProgramAction,
   type CreateProgramState,
 } from "@/modules/health/actions/gym/programs";
-import { PROGRAM_KINDS, PROGRAM_KIND_LABELS, type ProgramKind } from "@/modules/health/types";
+import { PROGRAM_KINDS, PROGRAM_KIND_LABELS, type ProgramKind } from "@/modules/health/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

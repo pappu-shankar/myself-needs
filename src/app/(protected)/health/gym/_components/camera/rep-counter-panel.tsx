@@ -18,7 +18,7 @@ import {
   CAMERA_MOVEMENTS,
   CAMERA_MOVEMENT_LABELS,
   type CameraMovement,
-} from "@/modules/health/types";
+} from "@/modules/health/contracts";
 import type { Pose } from "@/modules/health/client/pose/geometry";
 import { getMovementConfig, type MovementConfig } from "@/modules/health/client/pose/movements";
 import { RepCounter, type RepCounterSnapshot } from "@/modules/health/client/pose/rep-counter";

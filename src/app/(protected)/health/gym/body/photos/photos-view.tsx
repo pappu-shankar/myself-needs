@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Camera, LoaderCircle, Upload } from "lucide-react";
-import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/types";
+import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PhotoCamera } from "./photo-camera";

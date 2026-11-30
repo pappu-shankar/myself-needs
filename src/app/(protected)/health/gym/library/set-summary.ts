@@ -1,5 +1,5 @@
-import { formatDuration, formatKg, formatWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import { formatDuration, formatKg, formatWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 /** A bare number in the formatter's style ("62.5", "1,250"). */
 const num = (value: number, unit: WeightUnit = "kg") =>

@@ -12,7 +12,7 @@ import {
   TRANSACTION_TYPES,
   RECURRING_FREQUENCIES,
   type TransactionType,
-} from "@/modules/finance/types";
+} from "@/modules/finance/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

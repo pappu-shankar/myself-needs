@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/modules/core/session/guard";
 import { todayIso, parseIsoDate } from "@/lib/dates";
 import { getGymOverview } from "@/modules/health";
-import { formatWeight } from "@/modules/health/engine/units";
+import { formatWeight } from "@/modules/health/contracts";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

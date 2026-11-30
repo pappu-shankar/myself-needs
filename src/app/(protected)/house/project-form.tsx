@@ -8,7 +8,7 @@ import {
   updateProjectAction,
   type AddProjectState,
 } from "@/modules/house/actions";
-import { ROOF_TYPES, type RoofType } from "@/modules/house/types";
+import { ROOF_TYPES, type RoofType } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

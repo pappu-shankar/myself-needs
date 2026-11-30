@@ -3,8 +3,8 @@ import {
   formatWeight,
   smallestStepKg,
   toDisplayWeight,
-} from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/types";
+} from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 /** A positive finite number from a text field, or null when blank/invalid. */
 export function parsePositive(text: string): number | null {

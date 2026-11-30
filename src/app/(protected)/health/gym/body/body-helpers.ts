@@ -3,10 +3,10 @@ import {
   MEASUREMENT_SITES,
   measurementUnit,
   type MeasurementSite,
-} from "@/modules/health/types";
-import type { StrengthLevel, StrengthStandard } from "@/modules/health/engine/types";
-import { fromDisplayWeight, toDisplayWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/types";
+} from "@/modules/health/contracts";
+import type { StrengthLevel, StrengthStandard } from "@/modules/health/contracts";
+import { fromDisplayWeight, toDisplayWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 export interface SeriesPoint {
   id: number;

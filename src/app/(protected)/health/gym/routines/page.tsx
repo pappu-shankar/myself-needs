@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Dumbbell } from "lucide-react";
 import { requireUser } from "@/modules/core/session/guard";
 import { listRoutines, listTemplates } from "@/modules/health";
-import { POLICY_LABELS } from "@/modules/health/types";
+import { POLICY_LABELS } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

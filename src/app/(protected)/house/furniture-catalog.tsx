@@ -1,6 +1,6 @@
 "use client";
 
-import { FURNITURE_CATEGORIES, type FurnitureCategory } from "@/modules/house/types";
+import { FURNITURE_CATEGORIES, type FurnitureCategory } from "@/modules/house/contracts";
 
 /** The `dataTransfer` MIME type a drag from this catalog carries — `floor-plan-2d.tsx`'s drop handler reads it. */
 export const FURNITURE_CATEGORY_MIME = "application/x-house-furniture-category";

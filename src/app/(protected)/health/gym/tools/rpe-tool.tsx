@@ -11,15 +11,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { REP_CAP } from "@/modules/health/engine/e1rm";
-import {
-  loadForRpe,
-  percentOf1rm,
-  RPE_STEPS,
-  RTS_PERCENT_CHART,
-} from "@/modules/health/engine/rpe";
-import { formatWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/types";
+import { REP_CAP } from "@/modules/health/contracts";
+import { loadForRpe, percentOf1rm, RPE_STEPS, RTS_PERCENT_CHART } from "@/modules/health/contracts";
+import { formatWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { parsePositive, typedToKg } from "./tool-utils";
 
 export function RpeTool({ stepKg, unit }: { stepKg: number; unit: WeightUnit }) {

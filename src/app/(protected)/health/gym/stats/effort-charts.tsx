@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { ChartCard } from "@/components/ui/chart-card";
-import type { EffortHistogramBin, WeeklyEffort } from "@/modules/health/engine/effort";
+import type { EffortHistogramBin, WeeklyEffort } from "@/modules/health/contracts";
 import { AXIS_LINE, AXIS_TICK, PointTooltip, shortDate, yAxisLabel } from "./chart-style";
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;

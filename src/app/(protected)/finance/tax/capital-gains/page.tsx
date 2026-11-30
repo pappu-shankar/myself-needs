@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { currentFiscalYear, getCapitalGainsEstimate } from "@/modules/finance";
-import { STATUTORY_CURRENCY } from "@/modules/finance/service/config/tax";
+import { STATUTORY_CURRENCY } from "@/modules/finance";
 import { Money } from "../../_components/money";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

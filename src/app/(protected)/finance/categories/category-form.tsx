@@ -7,7 +7,7 @@ import {
   type AddCategoryState,
 } from "@/modules/finance/actions/domain/categories";
 import type { ActionState } from "@/modules/core/action/types";
-import type { CategoryType } from "@/modules/finance/types";
+import type { CategoryType } from "@/modules/finance/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

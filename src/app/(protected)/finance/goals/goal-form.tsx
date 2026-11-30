@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { addGoalAction, editGoalAction } from "@/modules/finance/actions/domain/goals";
 import type { ActionState } from "@/modules/core/action/types";
-import { GOAL_KINDS, GOAL_PRIORITIES } from "@/modules/finance/types";
+import { GOAL_KINDS, GOAL_PRIORITIES } from "@/modules/finance/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

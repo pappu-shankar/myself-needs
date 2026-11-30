@@ -1,3 +1,4 @@
+import "server-only";
 /** Public surface — the only thing other modules/app routes may import from `house`. */
 export { getProjects, getProject, createProject, updateProject } from "./service/projects";
 export { getFloorsForProject, getFloor, createFloor, updateFloor } from "./service/floors";

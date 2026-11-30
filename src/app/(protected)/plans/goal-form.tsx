@@ -9,7 +9,7 @@ import {
   GOAL_PRIORITIES,
   type GoalType,
   type GoalPriority,
-} from "@/modules/plans/types";
+} from "@/modules/plans/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

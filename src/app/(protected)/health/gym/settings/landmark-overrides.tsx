@@ -6,8 +6,8 @@ import {
   setLandmarkOverrideAction,
 } from "@/modules/health/actions/gym/landmarks";
 import type { ActionState } from "@/modules/core/action/types";
-import type { VolumeLandmark } from "@/modules/health/engine/types";
-import { MUSCLES, MUSCLE_LABELS, type Muscle } from "@/modules/health/types";
+import type { VolumeLandmark } from "@/modules/health/contracts";
+import { MUSCLES, MUSCLE_LABELS, type Muscle } from "@/modules/health/contracts";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 

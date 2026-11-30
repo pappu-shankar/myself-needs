@@ -10,7 +10,7 @@ import {
   POLICY_LABELS,
   PROGRESSION_POLICIES,
   type ProgressionPolicy,
-} from "@/modules/health/types";
+} from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";

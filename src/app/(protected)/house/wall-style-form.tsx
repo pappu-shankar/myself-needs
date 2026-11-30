@@ -6,7 +6,12 @@ import {
   updateWallStyleAction,
   type AddWallStyleState,
 } from "@/modules/house/actions";
-import { WALL_SIDES, WALL_STYLES, type WallSide, type WallStyleValue } from "@/modules/house/types";
+import {
+  WALL_SIDES,
+  WALL_STYLES,
+  type WallSide,
+  type WallStyleValue,
+} from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

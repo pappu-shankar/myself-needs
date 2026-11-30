@@ -6,7 +6,7 @@ import {
   searchExercisesAction,
   type ExerciseSearchResult,
 } from "@/modules/health/actions/gym/exercise-search";
-import { BODY_PARTS } from "@/modules/health/types";
+import { BODY_PARTS } from "@/modules/health/contracts";
 import {
   Dialog,
   DialogContent,

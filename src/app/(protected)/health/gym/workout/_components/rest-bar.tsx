@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatDuration } from "@/modules/health/engine/units";
+import { formatDuration } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { adjustRest, remainingSec, restProgress } from "../_lib/rest";
 import { useNow } from "../_hooks/clock";

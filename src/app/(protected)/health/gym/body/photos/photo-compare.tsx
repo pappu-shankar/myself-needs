@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/types";
+import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {

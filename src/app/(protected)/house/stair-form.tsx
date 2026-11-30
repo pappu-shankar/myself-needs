@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { addStairAction, updateStairAction, type AddStairState } from "@/modules/house/actions";
-import { STAIR_RAILING_SIDES, type StairRailingSide } from "@/modules/house/types";
+import { STAIR_RAILING_SIDES, type StairRailingSide } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

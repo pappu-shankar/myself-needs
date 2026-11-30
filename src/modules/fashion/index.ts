@@ -1,3 +1,4 @@
+import "server-only";
 /** Public surface — the only thing other modules/app routes may import from `fashion`. */
 export { getPhotos, getPhoto, getPhotoFileBytes } from "./service/photos";
 export { getOutfitsForPhoto, getOutfit } from "./service/outfits";

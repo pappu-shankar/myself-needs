@@ -12,7 +12,7 @@ import {
   listRoutines,
   type SessionPlan,
 } from "@/modules/health";
-import type { ExerciseSession } from "@/modules/health/engine/types";
+import type { ExerciseSession } from "@/modules/health/contracts";
 import { PageHeader } from "@/components/ui/page-header";
 import { condenseHistory } from "./_lib/history";
 import { SessionPreview, type PreviewPlan } from "./session-preview";

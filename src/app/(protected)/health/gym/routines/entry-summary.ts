@@ -1,12 +1,12 @@
-import { formatDuration, formatWeight } from "@/modules/health/engine/units";
+import { formatDuration, formatWeight } from "@/modules/health/contracts";
 import {
   LOADING_SCHEME_LABELS,
   POLICY_LABELS,
   type ExerciseMode,
   type LoadingScheme,
   type ProgressionPolicy,
-} from "@/modules/health/types";
-import type { WeightUnit } from "@/modules/health/gym-types";
+} from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 export interface SummaryEntry {
   mode: ExerciseMode;

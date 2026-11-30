@@ -10,9 +10,9 @@ import {
   type ExerciseMode,
   type SetKind,
   type WeightUnit,
-} from "@/modules/health/types";
-import type { ExerciseSession, SetRecord } from "@/modules/health/engine/types";
-import { formatWeight } from "@/modules/health/engine/units";
+} from "@/modules/health/contracts";
+import type { ExerciseSession, SetRecord } from "@/modules/health/contracts";
+import { formatWeight } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

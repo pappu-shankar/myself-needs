@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { applyTemplateAction } from "@/modules/health/actions/gym/routines";
-import { WEEKDAY_LABELS } from "@/modules/health/types";
+import { WEEKDAY_LABELS } from "@/modules/health/contracts";
 import type { TemplateSummary } from "@/modules/health";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

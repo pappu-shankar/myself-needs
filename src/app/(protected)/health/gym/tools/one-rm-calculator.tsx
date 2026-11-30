@@ -11,9 +11,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { estimate1rm, REP_CAP, repMaxTable } from "@/modules/health/engine/e1rm";
-import { formatWeight } from "@/modules/health/engine/units";
-import { E1RM_FORMULAS, type E1rmFormula, type WeightUnit } from "@/modules/health/types";
+import { estimate1rm, REP_CAP, repMaxTable } from "@/modules/health/contracts";
+import { formatWeight } from "@/modules/health/contracts";
+import { E1RM_FORMULAS, type E1rmFormula, type WeightUnit } from "@/modules/health/contracts";
 import { parsePositive, typedToKg } from "./tool-utils";
 
 const FORMULA_LABELS: Record<E1rmFormula, string> = {

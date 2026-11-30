@@ -11,7 +11,7 @@ import {
 import type { getPhoto } from "@/modules/fashion";
 // lab-color.ts is pure math, safe to import directly in client code — see
 // the note in recolor-canvas.ts.
-import { scoreContrast, type LabColor } from "@/modules/fashion/service/lab-color";
+import { scoreContrast, type LabColor } from "@/modules/fashion/contracts";
 import {
   analyzePhoto,
   type PoseSegmentationResult,

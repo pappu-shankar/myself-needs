@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { platesPerSide } from "@/modules/health/engine/plates";
-import { formatWeight, toDisplayWeight } from "@/modules/health/engine/units";
-import { warmupSets } from "@/modules/health/engine/warmup";
+import { platesPerSide } from "@/modules/health/contracts";
+import { formatWeight, toDisplayWeight } from "@/modules/health/contracts";
+import { warmupSets } from "@/modules/health/contracts";
 import { describePlates } from "./plate-layout";
-import type { WeightUnit } from "@/modules/health/types";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { parsePositive, plateSizesInUnit, typedToKg } from "./tool-utils";
 
 export function WarmupGenerator({

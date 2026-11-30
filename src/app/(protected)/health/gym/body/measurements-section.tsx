@@ -33,7 +33,7 @@ import {
   MEASUREMENT_SITES,
   measurementUnit,
   type MeasurementSite,
-} from "@/modules/health/types";
+} from "@/modules/health/contracts";
 import { AXIS_LINE, AXIS_TICK, PointTooltip, shortDate, yAxisLabel } from "../stats/chart-style";
 import { formatChange, measurementRows, type SeriesPoint } from "./body-helpers";
 

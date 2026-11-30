@@ -12,8 +12,8 @@ import {
   YAxis,
 } from "recharts";
 import { addDays } from "@/lib/dates";
-import { formatWeight, toDisplayWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/types";
+import { formatWeight, toDisplayWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { ChartCard } from "@/components/ui/chart-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

@@ -13,7 +13,7 @@ import {
   EXERCISE_MODES,
   EXERCISE_MODE_LABELS,
   type ExerciseMode,
-} from "@/modules/health/types";
+} from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

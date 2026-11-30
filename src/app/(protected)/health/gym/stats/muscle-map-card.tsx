@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import type { GymStats } from "@/modules/health";
-import type { Sex } from "@/modules/health/types";
+import type { Sex } from "@/modules/health/contracts";
 import { BodyMap, MuscleChips } from "../_components/body-map";
 import { hasMuscleLoad } from "./stats-helpers";
 

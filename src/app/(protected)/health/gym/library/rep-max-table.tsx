@@ -1,5 +1,5 @@
-import { formatWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import { formatWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import {
   Table,
   TableBody,

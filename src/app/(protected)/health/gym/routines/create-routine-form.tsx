@@ -6,7 +6,7 @@ import {
   createRoutineAction,
   type CreateRoutineState,
 } from "@/modules/health/actions/gym/routines";
-import { PROGRESSION_POLICIES, POLICY_LABELS } from "@/modules/health/types";
+import { PROGRESSION_POLICIES, POLICY_LABELS } from "@/modules/health/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

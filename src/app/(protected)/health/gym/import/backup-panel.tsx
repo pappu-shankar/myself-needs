@@ -6,8 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { exportBackupAction, importBackupAction } from "@/modules/health/actions/gym/import";
-import { parseBackup, splitBackup, type GymBackupV1 } from "@/modules/health/importers/backup";
-import { ImportFormatError } from "@/modules/health/importers/validate";
+import { parseBackup, splitBackup, type GymBackupV1 } from "@/modules/health/contracts";
+import { ImportFormatError } from "@/modules/health/contracts";
 import { downloadJson, errorMessage, nf } from "./download";
 import { ErrorLine, ProgressStatus, Stats, SummaryBox } from "./shared";
 

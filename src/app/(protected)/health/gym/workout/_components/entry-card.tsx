@@ -14,8 +14,8 @@ import {
   Trophy,
 } from "lucide-react";
 import type { GymSettings, WorkoutDetailEntry, WorkoutSet } from "@/modules/health";
-import type { ExerciseSession, PersonalRecord } from "@/modules/health/engine/types";
-import { formatDuration } from "@/modules/health/engine/units";
+import type { ExerciseSession, PersonalRecord } from "@/modules/health/contracts";
+import { formatDuration } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

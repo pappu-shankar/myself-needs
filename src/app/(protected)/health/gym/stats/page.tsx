@@ -4,7 +4,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { getGymSettings, getGymStats, STATS_RANGES } from "@/modules/health";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { toDisplayWeight } from "@/modules/health/engine/units";
+import { toDisplayWeight } from "@/modules/health/contracts";
 import { cn } from "@/lib/utils";
 import { ActivityHeatmap } from "../_components/activity-heatmap";
 import { EffortCharts } from "./effort-charts";

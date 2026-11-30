@@ -1,4 +1,4 @@
-import { MUSCLES, type Muscle } from "@/modules/health/types";
+import { MUSCLES, type Muscle } from "@/modules/health/contracts";
 
 export const LIBRARY_PAGE_SIZE = 50;
 const MAX_PAGE = 10_000;

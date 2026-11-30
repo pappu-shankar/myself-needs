@@ -6,7 +6,7 @@ import {
   updateLightFixtureAction,
   type AddLightFixtureState,
 } from "@/modules/house/actions";
-import { LIGHT_FIXTURE_TYPES, type LightFixtureType } from "@/modules/house/types";
+import { LIGHT_FIXTURE_TYPES, type LightFixtureType } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

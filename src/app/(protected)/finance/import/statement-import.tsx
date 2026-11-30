@@ -9,8 +9,8 @@ import type {
   ImportCandidate,
   StatementParseResult,
   ColumnMapping,
-} from "@/modules/finance/importers/types";
-import { parseStatement } from "@/modules/finance/importers/parse-csv";
+} from "@/modules/finance/contracts";
+import { parseStatement } from "@/modules/finance/contracts";
 import {
   createImportBatchAction,
   commitImportChunkAction,
@@ -18,7 +18,7 @@ import {
   saveColumnMappingAction,
   findDuplicateRowsAction,
 } from "@/modules/finance/actions/domain/import";
-import { numberCopies } from "@/modules/finance/importers/identity";
+import { numberCopies } from "@/modules/finance/contracts";
 
 const CHUNK = 200;
 const PREVIEW_CHUNK = 500;

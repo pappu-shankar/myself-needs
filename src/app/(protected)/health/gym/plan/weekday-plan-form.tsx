@@ -5,7 +5,7 @@ import {
   setWeekdayRoutineAction,
   type SetWeekdayRoutineState,
 } from "@/modules/health/actions/gym/schedule";
-import { WEEKDAY_LABELS } from "@/modules/health/types";
+import { WEEKDAY_LABELS } from "@/modules/health/contracts";
 import type { WeekScheduleDay } from "@/modules/health";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";

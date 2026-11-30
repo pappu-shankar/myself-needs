@@ -9,10 +9,10 @@ import {
   listEquipmentOptions,
   getExercise,
 } from "@/modules/health";
-import { formatWeight } from "@/modules/health/engine/units";
-import { primaryMuscleOf } from "@/modules/health/engine/muscles";
-import { MUSCLE_LABELS, EXERCISE_MODE_LABELS, type Muscle } from "@/modules/health/types";
-import type { MuscleLevel } from "@/modules/health/engine/muscles";
+import { formatWeight } from "@/modules/health/contracts";
+import { primaryMuscleOf } from "@/modules/health/contracts";
+import { MUSCLE_LABELS, EXERCISE_MODE_LABELS, type Muscle } from "@/modules/health/contracts";
+import type { MuscleLevel } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";

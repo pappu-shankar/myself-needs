@@ -1,7 +1,7 @@
-import type { E1rmFormula, ExerciseMode, SetKind, WeightUnit } from "@/modules/health/types";
-import type { ExerciseSession, SetRecord } from "@/modules/health/engine/types";
-import { estimate1rm, isWorkSet } from "@/modules/health/engine/e1rm";
-import { formatDuration, roundTo, toDisplayWeight } from "@/modules/health/engine/units";
+import type { E1rmFormula, ExerciseMode, SetKind, WeightUnit } from "@/modules/health/contracts";
+import type { ExerciseSession, SetRecord } from "@/modules/health/contracts";
+import { estimate1rm, isWorkSet } from "@/modules/health/contracts";
+import { formatDuration, roundTo, toDisplayWeight } from "@/modules/health/contracts";
 import { speedAndPace } from "./format";
 
 /**

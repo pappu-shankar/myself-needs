@@ -5,7 +5,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { todayIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { listProgressPhotos } from "@/modules/health";
-import { PHOTO_POSES, PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/types";
+import { PHOTO_POSES, PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { PageHeader } from "@/components/ui/page-header";
 import { PhotosView } from "./photos-view";
 

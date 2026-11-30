@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { bmiCategory, bodyFatCategory } from "@/modules/health/engine/body-composition";
-import type { BodyComposition } from "@/modules/health/engine/types";
-import type { Sex } from "@/modules/health/types";
+import { bmiCategory, bodyFatCategory } from "@/modules/health/contracts";
+import type { BodyComposition } from "@/modules/health/contracts";
+import type { Sex } from "@/modules/health/contracts";
 
 interface CompositionCardsProps {
   composition: BodyComposition;

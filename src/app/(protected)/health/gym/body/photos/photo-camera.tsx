@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { Pose } from "@/modules/health/client/pose/geometry";
 import { readOverlayColors, type OverlayColors } from "@/modules/health/client/pose/overlay";
-import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/types";
+import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {

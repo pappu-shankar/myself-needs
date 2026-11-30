@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { toDisplayWeight } from "@/modules/health/engine/units";
-import { nearestLoadable, platesPerSide } from "@/modules/health/engine/plates";
-import type { WeightUnit } from "@/modules/health/types";
+import { toDisplayWeight } from "@/modules/health/contracts";
+import { nearestLoadable, platesPerSide } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { describePlates, loadableAbove, plateShapes } from "./plate-layout";
 import { formatInUnit, parsePlates, parsePositive, plateSizesInUnit } from "./tool-utils";
 

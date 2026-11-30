@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import type { BrokerHoldingCandidate } from "@/modules/finance/importers/broker-holdings-xlsx";
+import type { BrokerHoldingCandidate } from "@/modules/finance/client/broker-workbook";
 import { importBrokerHoldingsAction } from "@/modules/finance/actions/domain/investments";
 
 interface InvestmentAccountOption {
@@ -76,7 +76,7 @@ export function BrokerHoldingsImport({
     setBusy(true);
     try {
       const { readBrokerHoldingsWorkbook } =
-        await import("@/modules/finance/importers/broker-holdings-xlsx");
+        await import("@/modules/finance/client/broker-workbook");
       const parsed = await readBrokerHoldingsWorkbook(await file.arrayBuffer(), snapshotDate);
       setHoldings(parsed);
       setFileName(file.name);

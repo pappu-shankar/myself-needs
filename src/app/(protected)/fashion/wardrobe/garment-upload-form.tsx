@@ -8,8 +8,8 @@ import { removeSolidBackground } from "@/modules/fashion/client/background-remov
 import { extractGarmentColor } from "@/modules/fashion/client/garment-color";
 // lab-color.ts is pure math, safe to import directly in client code — see
 // the note in recolor-canvas.ts.
-import { labToHex } from "@/modules/fashion/service/lab-color";
-import { GARMENT_CATEGORIES, type GarmentCategory } from "@/modules/fashion/types";
+import { labToHex } from "@/modules/fashion/contracts";
+import { GARMENT_CATEGORIES, type GarmentCategory } from "@/modules/fashion/contracts";
 import { FormField } from "@/components/ui/form-field";
 
 const CATEGORY_LABELS: Record<GarmentCategory, string> = { shirt: "Shirt", pants: "Pants" };

@@ -7,7 +7,7 @@ import {
   MATERIAL_FINISHES,
   type RoomType,
   type MaterialFinish,
-} from "@/modules/house/types";
+} from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

@@ -12,9 +12,9 @@ import {
   programContext,
   type TrainingMax,
 } from "@/modules/health";
-import { formatWeight } from "@/modules/health/engine/units";
-import { TM_FACTOR, tmIncrementKg } from "@/modules/health/engine/wendler";
-import { PROGRAM_KIND_LABELS } from "@/modules/health/types";
+import { formatWeight } from "@/modules/health/contracts";
+import { TM_FACTOR, tmIncrementKg } from "@/modules/health/contracts";
+import { PROGRAM_KIND_LABELS } from "@/modules/health/contracts";
 import { todayIso } from "@/lib/dates";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

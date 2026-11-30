@@ -7,7 +7,7 @@ import {
   voidTransactionAction,
 } from "@/modules/finance/actions/domain/transactions";
 import type { TransactionRow } from "@/modules/finance";
-import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/types";
+import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/contracts";
 import { toMajor } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

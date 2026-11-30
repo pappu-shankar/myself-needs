@@ -11,7 +11,7 @@ import {
   UNIT_PRICED_TYPES,
   ACCRUAL_TYPES,
   type InvestmentType,
-} from "@/modules/finance/types";
+} from "@/modules/finance/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

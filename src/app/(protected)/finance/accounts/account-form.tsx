@@ -7,7 +7,7 @@ import {
   type AddAccountState,
 } from "@/modules/finance/actions/domain/accounts";
 import type { ActionState } from "@/modules/core/action/types";
-import { ACCOUNT_TYPES, type AccountType } from "@/modules/finance/types";
+import { ACCOUNT_TYPES, type AccountType } from "@/modules/finance/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

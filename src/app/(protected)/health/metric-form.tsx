@@ -3,7 +3,11 @@
 import { useActionState, useState } from "react";
 import { todayIso } from "@/lib/dates";
 import { addMetricAction, type AddMetricState } from "@/modules/health/actions/metrics";
-import { HEALTH_METRIC_TYPES, DEFAULT_UNITS, type HealthMetricType } from "@/modules/health/types";
+import {
+  HEALTH_METRIC_TYPES,
+  DEFAULT_UNITS,
+  type HealthMetricType,
+} from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

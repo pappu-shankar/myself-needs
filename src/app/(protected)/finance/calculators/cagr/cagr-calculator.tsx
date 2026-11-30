@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { computeCagr } from "@/modules/finance/service/utility/returns";
+import { computeCagr } from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";

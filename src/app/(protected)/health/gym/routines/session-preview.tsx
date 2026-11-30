@@ -1,6 +1,6 @@
-import { formatDuration, formatWeight } from "@/modules/health/engine/units";
-import { SET_KIND_LABELS, type ExerciseMode, type SetKind } from "@/modules/health/types";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import { formatDuration, formatWeight } from "@/modules/health/contracts";
+import { SET_KIND_LABELS, type ExerciseMode, type SetKind } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 
 export interface PreviewSet {
