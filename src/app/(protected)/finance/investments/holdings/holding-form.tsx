@@ -89,7 +89,7 @@ export function HoldingForm({
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as InvestmentType)}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {INVESTMENT_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -111,7 +111,7 @@ export function HoldingForm({
         <select
           name="accountId"
           defaultValue={initialValues?.accountId ?? ""}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">Standalone (no account)</option>
           {accounts.map((a) => (
@@ -140,7 +140,7 @@ export function HoldingForm({
               defaultValue={initialValues?.isin ?? ""}
             />
           </FormField>
-          <p className="text-muted-foreground text-sm sm:col-span-4">
+          <p className="text-sm text-muted-foreground sm:col-span-4">
             Units come from your buys and sells: after adding the holding, record each purchase as a
             contribution with its units.
           </p>
@@ -186,7 +186,7 @@ export function HoldingForm({
           <select
             name="schemeTemplateId"
             defaultValue={initialValues?.schemeTemplateId ?? ""}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="">None / custom</option>
             {schemeTemplates.map((s) => (
@@ -244,7 +244,7 @@ export function HoldingForm({
           <select
             name="linkedGoalId"
             defaultValue={initialValues?.linkedGoalId ?? ""}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="">Not linked</option>
             {goals.map((g) => (
@@ -263,7 +263,7 @@ export function HoldingForm({
       </FormFieldAction>
 
       {state.error && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-4">
+        <p role="alert" className="text-sm text-destructive sm:col-span-4">
           {state.error}
         </p>
       )}

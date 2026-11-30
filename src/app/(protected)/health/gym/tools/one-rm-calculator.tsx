@@ -78,7 +78,7 @@ export function OneRmCalculator({
           <dl className="m-0 grid grid-cols-3 gap-3">
             {estimates.map((e) => (
               <div key={e.formula} className="rounded-lg border p-3">
-                <dt className="text-muted-foreground text-sm">{FORMULA_LABELS[e.formula]}</dt>
+                <dt className="text-sm text-muted-foreground">{FORMULA_LABELS[e.formula]}</dt>
                 <dd className="m-0 mt-1 text-lg font-semibold tabular-nums">
                   {e.kg === null ? "—" : formatWeight(e.kg, unit)}
                 </dd>
@@ -89,7 +89,7 @@ export function OneRmCalculator({
             <select
               value={formula}
               onChange={(e) => setFormula(e.target.value as E1rmFormula)}
-              className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+              className="h-8 rounded-md border border-input bg-background px-3 text-sm"
             >
               {E1RM_FORMULAS.map((f) => (
                 <option key={f} value={f}>
@@ -125,10 +125,10 @@ export function OneRmCalculator({
         </div>
       ) : (
         !repsError && (
-          <p className="text-muted-foreground text-sm">Enter the weight and reps of a hard set.</p>
+          <p className="text-sm text-muted-foreground">Enter the weight and reps of a hard set.</p>
         )
       )}
-      <p className="text-muted-foreground text-xs">
+      <p className="text-xs text-muted-foreground">
         An estimate, not a test: the formulas agree closely for 1–5 reps and drift apart as reps
         rise. Epley (1985), Brzycki (1993) and Lombardi (1989).
       </p>

@@ -43,28 +43,28 @@ export default async function InvestmentsPage() {
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Total current value
             </CardTitle>
           </CardHeader>
           <CardContent>
             {totals.length === 0 ? (
-              <p className="tabular-nums text-2xl font-semibold">—</p>
+              <p className="text-2xl font-semibold tabular-nums">—</p>
             ) : (
               totals.map(({ currency, minor }) => (
-                <p key={currency} className="tabular-nums text-2xl font-semibold">
+                <p key={currency} className="text-2xl font-semibold tabular-nums">
                   {formatMoney({ minor, currency })}
                 </p>
               ))
             )}
             {unvalued > 0 && (
-              <p className="text-muted-foreground mt-1 text-xs">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {unvalued} holding{unvalued === 1 ? "" : "s"} not valued yet (missing units or
                 price) — not included.
               </p>
             )}
             {maturedUnpaid > 0 && (
-              <p className="text-muted-foreground mt-1 text-xs">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {maturedUnpaid} matured deposit{maturedUnpaid === 1 ? "" : "s"} awaiting a payout
                 entry.
               </p>
@@ -73,19 +73,19 @@ export default async function InvestmentsPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Portfolio XIRR
             </CardTitle>
           </CardHeader>
           <CardContent>
             {xirrByCurrency.length === 0 ? (
-              <p className="tabular-nums text-2xl font-semibold">—</p>
+              <p className="text-2xl font-semibold tabular-nums">—</p>
             ) : (
               xirrByCurrency.map(([currency, xirr]) => (
-                <p key={currency} className="tabular-nums text-2xl font-semibold">
+                <p key={currency} className="text-2xl font-semibold tabular-nums">
                   {formatPercent(xirr)}
                   {xirrByCurrency.length > 1 && (
-                    <span className="text-muted-foreground ml-1 text-xs">{currency}</span>
+                    <span className="ml-1 text-xs text-muted-foreground">{currency}</span>
                   )}
                 </p>
               ))
@@ -94,10 +94,10 @@ export default async function InvestmentsPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">Holdings</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Holdings</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">{holdings.length}</p>
+            <p className="text-2xl font-semibold tabular-nums">{holdings.length}</p>
           </CardContent>
         </Card>
       </div>

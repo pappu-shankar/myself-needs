@@ -113,7 +113,7 @@ export function ExercisePicker({
             id={bodyPartId}
             value={bodyPart}
             onChange={(e) => setBodyPart(e.target.value)}
-            className="border-input bg-background h-8 rounded-md border px-2 text-sm capitalize"
+            className="h-8 rounded-md border border-input bg-background px-2 text-sm capitalize"
           >
             <option value="">All body parts</option>
             {BODY_PARTS.map((part) => (
@@ -131,11 +131,11 @@ export function ExercisePicker({
             Only equipment I have
           </label>
         </div>
-        <p className="text-muted-foreground text-xs" aria-live="polite">
+        <p className="text-xs text-muted-foreground" aria-live="polite">
           {loading ? "Searching…" : `${total.toLocaleString("en-IN")} exercises`}
         </p>
         {error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -145,18 +145,18 @@ export function ExercisePicker({
               <button
                 type="button"
                 onClick={() => pick(exercise)}
-                className="hover:bg-muted focus-visible:bg-muted flex w-full items-start justify-between gap-3 rounded-md px-2 py-2 text-left text-sm outline-none"
+                className="flex w-full items-start justify-between gap-3 rounded-md px-2 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted"
               >
                 <span className="min-w-0">
                   <span className="block font-medium">{exercise.name}</span>
-                  <span className="text-muted-foreground block text-xs capitalize">
+                  <span className="block text-xs text-muted-foreground capitalize">
                     {exercise.bodyPart} · {exercise.equipment}
                     {exercise.isCustom ? " · custom" : ""}
                   </span>
                 </span>
                 {exercise.isFavorite && (
                   <Star
-                    className={cn("text-primary mt-0.5 size-4 shrink-0 fill-current")}
+                    className={cn("mt-0.5 size-4 shrink-0 fill-current text-primary")}
                     aria-label="Favorite"
                   />
                 )}

@@ -43,7 +43,7 @@ export function IrrCalculator() {
     <Card>
       <CardHeader>
         <CardTitle className="text-base font-medium">IRR</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="mt-1 text-sm text-muted-foreground">
           Internal rate of return. Evenly-spaced periods, not real dates — period 0 is the initial
           outflow.
         </p>
@@ -52,7 +52,7 @@ export function IrrCalculator() {
         <div className="flex flex-col gap-2">
           {rows.map((row, i) => (
             <div key={row.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
-              <span className="text-muted-foreground w-16 text-sm tabular-nums">Period {i}</span>
+              <span className="w-16 text-sm text-muted-foreground tabular-nums">Period {i}</span>
               <Input
                 type="number"
                 step="any"
@@ -79,8 +79,8 @@ export function IrrCalculator() {
           </Button>
         </div>
         <div>
-          <p className="text-muted-foreground text-sm">IRR</p>
-          <p className="tabular-nums text-xl font-semibold">{formatPercent(irr)}</p>
+          <p className="text-sm text-muted-foreground">IRR</p>
+          <p className="text-xl font-semibold tabular-nums">{formatPercent(irr)}</p>
         </div>
       </CardContent>
     </Card>

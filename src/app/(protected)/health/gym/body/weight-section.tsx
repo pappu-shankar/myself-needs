@@ -86,12 +86,12 @@ function LogForm({ today, unit }: { today: string; unit: WeightUnit }) {
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-4">
+        <p role="alert" className="text-sm text-destructive sm:col-span-4">
           {state.error}
         </p>
       )}
       {state.ok && !pending && (
-        <p role="status" className="text-muted-foreground text-sm sm:col-span-4">
+        <p role="status" className="text-sm text-muted-foreground sm:col-span-4">
           Saved.
         </p>
       )}
@@ -126,13 +126,13 @@ export function WeightSection({
       <div className="grid gap-4 sm:grid-cols-3">
         <Card size="sm">
           <CardContent>
-            <p className="text-muted-foreground text-sm">Current</p>
+            <p className="text-sm text-muted-foreground">Current</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
               {weight.latest ? toDisplayWeight(weight.latest.weightKg, unit) : "—"}
-              <span className="text-muted-foreground ml-1 text-sm font-normal">{unit}</span>
+              <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
             </p>
             {weight.latest && (
-              <p className="text-muted-foreground mt-1 text-xs tabular-nums">
+              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                 {weight.latest.date}
               </p>
             )}
@@ -140,11 +140,11 @@ export function WeightSection({
         </Card>
         <Card size="sm">
           <CardContent>
-            <p className="text-muted-foreground text-sm">28-day trend</p>
+            <p className="text-sm text-muted-foreground">28-day trend</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
               {weight.trend ? formatTrend(weight.trend.perWeekKg, unit) : "—"}
             </p>
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1 text-xs text-muted-foreground">
               {weight.trend
                 ? `${weight.trend.perWeekPct > 0 ? "+" : ""}${weight.trend.perWeekPct}% of body weight per week, a straight-line fit so daily water swings average out`
                 : "Needs two weigh-ins at least a week apart in the last 28 days"}
@@ -153,11 +153,11 @@ export function WeightSection({
         </Card>
         <Card size="sm">
           <CardContent>
-            <p className="text-muted-foreground text-sm">Goal</p>
+            <p className="text-sm text-muted-foreground">Goal</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
               {goalDisplay ?? "—"}
               {goalDisplay !== null && (
-                <span className="text-muted-foreground ml-1 text-sm font-normal">{unit}</span>
+                <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
               )}
             </p>
             {weight.progress !== null && weight.startKg !== null ? (
@@ -168,20 +168,20 @@ export function WeightSection({
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(weight.progress * 100)}
-                  className="bg-muted mt-2 h-2 overflow-hidden rounded-full"
+                  className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
                 >
                   <div
-                    className="bg-primary h-full"
+                    className="h-full bg-primary"
                     style={{ width: `${Math.round(weight.progress * 100)}%` }}
                   />
                 </div>
-                <p className="text-muted-foreground mt-1 text-xs tabular-nums">
+                <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                   {Math.round(weight.progress * 100)}% of the way from{" "}
                   {formatWeight(weight.startKg, unit)}
                 </p>
               </>
             ) : (
-              <p className="text-muted-foreground mt-1 text-xs">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {goal === null
                   ? "Set a goal weight in the profile below"
                   : "Log more weigh-ins to see progress"}
@@ -216,7 +216,7 @@ export function WeightSection({
           <select
             value={rangeKey}
             onChange={(e) => setRangeKey(e.target.value as typeof rangeKey)}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {WEIGHT_RANGES.map((r) => (
               <option key={r.key} value={r.key}>
@@ -265,7 +265,7 @@ export function WeightSection({
                     render={(p) => (
                       <>
                         <p className="font-semibold">{formatWeight(p.weightKg, unit)}</p>
-                        <p className="text-muted-foreground text-xs">{p.date}</p>
+                        <p className="text-xs text-muted-foreground">{p.date}</p>
                         {p.change !== null && (
                           <p className="text-xs">
                             {formatChange(p.change)} {unit} · {DIRECTION_TEXT[p.direction]}
@@ -304,13 +304,13 @@ export function WeightSection({
           </ResponsiveContainer>
         </div>
         {goal === null ? (
-          <p className="text-muted-foreground mt-3 text-xs">
+          <p className="mt-3 text-xs text-muted-foreground">
             Set a goal weight in the profile below to colour each change toward or away from it.
           </p>
         ) : (
           <ul
             aria-label="Chart legend"
-            className="text-muted-foreground mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs"
+            className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground"
           >
             <li className="flex items-center gap-1.5">
               <span

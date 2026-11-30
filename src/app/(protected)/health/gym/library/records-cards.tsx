@@ -44,16 +44,16 @@ export function RecordsCards({
         <li key={`${record.type}-${record.context}`}>
           <Card size="sm" className="h-full">
             <CardContent className="flex flex-col gap-1">
-              <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
+              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {LABELS[record.type]}
               </p>
               <p className="text-2xl font-semibold tabular-nums">
                 {formatRecordValue(record, weightUnit)}
               </p>
-              <p className="text-muted-foreground text-sm">{record.context}</p>
+              <p className="text-sm text-muted-foreground">{record.context}</p>
               <Link
                 href={`/health/gym/history/${record.workoutId}`}
-                className="text-primary text-sm underline-offset-4 hover:underline"
+                className="text-sm text-primary underline-offset-4 hover:underline"
               >
                 <time dateTime={record.date}>{record.date}</time>
                 <span className="sr-only"> — open that workout</span>

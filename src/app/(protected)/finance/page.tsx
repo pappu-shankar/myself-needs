@@ -119,8 +119,8 @@ export default async function FinancePage() {
 
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <p className="text-muted-foreground text-sm font-medium">Net worth</p>
-          <p className="text-3xl font-bold tabular-nums tracking-tight">
+          <p className="text-sm font-medium text-muted-foreground">Net worth</p>
+          <p className="text-3xl font-bold tracking-tight tabular-nums">
             {fmt(tree.totalValueMinor, cur)}
           </p>
           <AttrLine attr={attr} currency={cur} />
@@ -161,7 +161,7 @@ function AttrLine({ attr, currency }: { attr: WealthAttribution; currency: strin
     parts.push("markets " + (markets >= 0 ? "added " : "took ") + fmt(Math.abs(markets), currency));
   }
   if (parts.length === 0) return null;
-  return <p className="text-muted-foreground mt-1 text-sm">Last month: {parts.join(" and ")}</p>;
+  return <p className="mt-1 text-sm text-muted-foreground">Last month: {parts.join(" and ")}</p>;
 }
 
 function StatementTable({
@@ -188,7 +188,7 @@ function StatementTable({
         </thead>
         <tbody>
           <tr>
-            <td colSpan={6} className="text-muted-foreground pb-1 pt-3 text-xs font-medium">
+            <td colSpan={6} className="pt-3 pb-1 text-xs font-medium text-muted-foreground">
               You own
             </td>
           </tr>
@@ -213,13 +213,13 @@ function StatementTable({
           {tree.liabilities && (
             <>
               <tr>
-                <td colSpan={6} className="text-muted-foreground pb-1 pt-5 text-xs font-medium">
+                <td colSpan={6} className="pt-5 pb-1 text-xs font-medium text-muted-foreground">
                   You owe
                 </td>
               </tr>
               <tr className="border-b border-border/50">
                 <td className="py-2">{tree.liabilities.label}</td>
-                <td className="py-2 text-right tabular-nums text-red-600 dark:text-red-400">
+                <td className="py-2 text-right text-red-600 tabular-nums dark:text-red-400">
                   {fmt(Math.abs(tree.liabilities.valueMinor), currency)}
                 </td>
                 <td className="py-2 text-right">—</td>
@@ -272,11 +272,11 @@ function CategoryRow({
         {formatPercent(cat.xirr.rate, 1)}
       </td>
       <td className="py-2 text-right">
-        <span className="tabular-nums text-xs">{share}</span>
+        <span className="text-xs tabular-nums">{share}</span>
         {assetTotal > 0 && (
-          <div className="bg-muted mt-0.5 h-1 overflow-hidden rounded-full">
+          <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-muted">
             <div
-              className="bg-foreground/20 h-full rounded-full"
+              className="h-full rounded-full bg-foreground/20"
               style={{ width: sharePercent(cat.valueMinor, assetTotal) }}
             />
           </div>
@@ -362,8 +362,8 @@ function LastMonthPanel({
         </div>
         {savingsRate !== null && (
           <div className="flex justify-between border-t pt-2">
-            <dt className="text-muted-foreground font-medium">Savings rate</dt>
-            <dd className="tabular-nums font-medium">{formatPercent(savingsRate, 0)}</dd>
+            <dt className="font-medium text-muted-foreground">Savings rate</dt>
+            <dd className="font-medium tabular-nums">{formatPercent(savingsRate, 0)}</dd>
           </div>
         )}
       </dl>
@@ -376,19 +376,19 @@ function QuickActions() {
     <div className="flex flex-wrap gap-2">
       <Link
         href="/finance/transactions"
-        className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-8 items-center rounded-md px-3 text-sm font-medium"
+        className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
       >
         + Transaction
       </Link>
       <Link
         href="/finance/import"
-        className="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium"
+        className="inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
       >
         Import
       </Link>
       <Link
         href="/finance/recurring"
-        className="border-input bg-background hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium"
+        className="inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
       >
         Recurring
       </Link>
@@ -410,7 +410,7 @@ function GoalsPanel({
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium">Goals</h3>
-        <Link href="/finance/goals" className="text-primary text-sm hover:underline">
+        <Link href="/finance/goals" className="text-sm text-primary hover:underline">
           All goals
         </Link>
       </div>
@@ -422,10 +422,10 @@ function GoalsPanel({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-medium">{g.name}</span>
-                  <span className="text-muted-foreground text-xs capitalize">{g.priority}</span>
+                  <span className="text-xs text-muted-foreground capitalize">{g.priority}</span>
                 </div>
                 <div className="mt-1 flex items-center gap-2">
-                  <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                     <div
                       className={cn(
                         "h-full rounded-full transition-all",
@@ -440,7 +440,7 @@ function GoalsPanel({
                       }}
                     />
                   </div>
-                  <span className="text-muted-foreground w-12 text-right text-xs tabular-nums">
+                  <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">
                     {pct !== null ? formatPercent(pct, 0) : "—"}
                   </span>
                 </div>
@@ -449,7 +449,7 @@ function GoalsPanel({
                 <p className="text-sm tabular-nums">
                   {fmt(g.progress.fundedMinor, g.progress.currency)}
                 </p>
-                <p className="text-muted-foreground text-xs tabular-nums">
+                <p className="text-xs text-muted-foreground tabular-nums">
                   of {fmt(g.progress.targetMinor, g.progress.currency)}
                 </p>
               </div>
@@ -470,14 +470,14 @@ function AttentionPanel({ insights }: { insights: Insight[] }) {
     <div>
       <h3 className="mb-3 text-sm font-medium">Needs attention</h3>
       {top.length === 0 ? (
-        <p className="text-muted-foreground text-sm">Nothing right now.</p>
+        <p className="text-sm text-muted-foreground">Nothing right now.</p>
       ) : (
         <ul className="space-y-2">
           {top.map((insight) => (
             <li key={insight.id} className="text-sm">
               <Link
                 href={insight.link}
-                className="hover:text-foreground text-muted-foreground hover:underline"
+                className="text-muted-foreground hover:text-foreground hover:underline"
               >
                 {insight.message}
               </Link>

@@ -73,7 +73,7 @@ export const WithTrailingIconPasswordToggle: Story = {
                 type="button"
                 onClick={() => setVisible((v) => !v)}
                 aria-label={visible ? "Hide password" : "Show password"}
-                className="text-muted-foreground hover:text-foreground flex size-6 items-center justify-center"
+                className="flex size-6 items-center justify-center text-muted-foreground hover:text-foreground"
               >
                 {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>

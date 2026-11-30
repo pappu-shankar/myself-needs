@@ -92,7 +92,7 @@ export default async function AdminOverviewPage() {
             hint={`${vaults.length} vaults`}
           />
         </div>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           For uptime monitoring, point a checker at{" "}
           <Link href="/healthz" className="underline underline-offset-4">
             /healthz
@@ -104,12 +104,12 @@ export default async function AdminOverviewPage() {
         <h2 id="security-h" className="text-lg font-semibold">
           Recent security events
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Failed and locked-out sign-ins, invite activity and new-device sign-ins to admin accounts.
           Networks are IP prefixes only.
         </p>
         {events.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Nothing recorded yet.</p>
+          <p className="text-sm text-muted-foreground">Nothing recorded yet.</p>
         ) : (
           <Table>
             <TableHeader>
@@ -146,13 +146,13 @@ export default async function AdminOverviewPage() {
         <h2 id="storage-h" className="text-lg font-semibold">
           Storage &amp; migrations
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Size on disk includes automatic pre-migration backups. A vault&apos;s schema version can
           only be read while it&apos;s open (its owner is signed in) — it&apos;s never opened for
           this page.
         </p>
         {vaults.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No vaults yet.</p>
+          <p className="text-sm text-muted-foreground">No vaults yet.</p>
         ) : (
           <Table>
             <TableHeader>

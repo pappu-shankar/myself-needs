@@ -64,7 +64,7 @@ export function FixtureForm({
           name="category"
           id="fixtureCategory"
           defaultValue={initial?.category ?? "water_inlet"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {FIXTURE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -109,7 +109,7 @@ export function FixtureForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
           {state.error}
         </p>
       )}

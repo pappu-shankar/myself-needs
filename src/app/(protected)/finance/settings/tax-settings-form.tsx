@@ -204,7 +204,7 @@ export function TaxSettingsForm({
         </p>
       )}
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3 lg:col-span-4">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3 lg:col-span-4">
           {state.error}
         </p>
       )}

@@ -84,7 +84,7 @@ export function FurnitureForm({
           name="category"
           id="furnitureCategory"
           defaultValue={initial?.category ?? "bed"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {FURNITURE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -169,7 +169,7 @@ export function FurnitureForm({
           name="material"
           id="furnitureMaterial"
           defaultValue={initial?.material ?? ""}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">Default</option>
           {MATERIAL_FINISHES.map((m) => (
@@ -193,7 +193,7 @@ export function FurnitureForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
           {state.error}
         </p>
       )}

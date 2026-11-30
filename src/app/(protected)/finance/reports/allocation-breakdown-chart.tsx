@@ -101,7 +101,7 @@ export function AllocationBreakdownChart({ allocation }: { allocation: Allocatio
       emptyDescription="Add accounts or investment holdings to see your allocation."
     >
       {!netWorthPositive && (
-        <p className="text-muted-foreground mb-4 text-sm">
+        <p className="mb-4 text-sm text-muted-foreground">
           Net worth is currently zero or negative, so a share-of-net-worth breakdown isn&apos;t
           meaningful yet — values below are still exact.
         </p>

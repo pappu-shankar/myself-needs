@@ -19,7 +19,7 @@ export function FiscalYearPicker({
 }) {
   return (
     <nav aria-label="Financial year" className="mb-4 flex flex-wrap items-center gap-2">
-      <span className="text-muted-foreground text-sm">Financial year:</span>
+      <span className="text-sm text-muted-foreground">Financial year:</span>
       {years.map((fy) => (
         <Button
           key={fy}

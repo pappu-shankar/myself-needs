@@ -117,8 +117,8 @@ export function InviteForm({ pendingReveal = false }: { pendingReveal?: boolean 
           role="status"
           className={
             current?.status === "invalid"
-              ? "text-destructive text-sm"
-              : "text-muted-foreground text-sm"
+              ? "text-sm text-destructive"
+              : "text-sm text-muted-foreground"
           }
         >
           {current === null

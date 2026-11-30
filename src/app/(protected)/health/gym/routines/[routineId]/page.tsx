@@ -82,7 +82,7 @@ export default async function RoutineEditorPage({
             {archived && <Badge variant="secondary">Archived</Badge>}
             <Link
               href="/health/gym/routines"
-              className="text-primary text-sm underline-offset-4 hover:underline"
+              className="text-sm text-primary underline-offset-4 hover:underline"
             >
               All routines
             </Link>
@@ -144,11 +144,11 @@ export default async function RoutineEditorPage({
             )}
           </div>
           {archived ? (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Restore this routine to preview or start it.
             </p>
           ) : previewError ? (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {previewError}
             </p>
           ) : (

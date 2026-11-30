@@ -66,7 +66,7 @@ export default async function InsurancePage() {
                     <TableCell>
                       {p.provider} — {p.name}
                       {p.archivedAt && (
-                        <span className="text-muted-foreground ml-2 text-xs">(archived)</span>
+                        <span className="ml-2 text-xs text-muted-foreground">(archived)</span>
                       )}
                     </TableCell>
                     <TableCell className="text-muted-foreground capitalize">{p.type}</TableCell>
@@ -82,7 +82,7 @@ export default async function InsurancePage() {
                       {p.renewalDate ?? "—"}
                       {renewalPassed ? " (passed)" : ""}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-sm text-muted-foreground">
                       {[p.is80cEligible ? "80C" : null, p.is80dEligible ? "80D" : null]
                         .filter(Boolean)
                         .join(", ") || "—"}

@@ -38,7 +38,7 @@ export default async function RegimeComparisonPage({
       <PolicyNote fiscalYear={fy.label} policyFiscalYear={regime.policyFiscalYear} />
 
       {!regime.complete && (
-        <p role="alert" className="text-destructive mb-4 text-sm">
+        <p role="alert" className="mb-4 text-sm text-destructive">
           This comparison is incomplete: some income or deduction currencies had no exchange rate to
           INR, so both tax figures are computed on only what converted.
         </p>
@@ -51,22 +51,22 @@ export default async function RegimeComparisonPage({
         <CardContent>
           <p className="text-lg">
             <span className="font-semibold capitalize">{regime.betterRegime} regime</span> saves you{" "}
-            <span className="tabular-nums font-semibold">
+            <span className="font-semibold tabular-nums">
               <Money minor={regime.savingsMinor} currency={STATUTORY_CURRENCY} />
             </span>{" "}
             in FY {fy.label}.
           </p>
-          <p className="text-muted-foreground mt-1 text-sm">{regime.reason}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{regime.reason}</p>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-muted-foreground text-sm">Old regime tax (including cess)</p>
-              <p className="tabular-nums text-xl font-semibold">
+              <p className="text-sm text-muted-foreground">Old regime tax (including cess)</p>
+              <p className="text-xl font-semibold tabular-nums">
                 <Money minor={regime.oldRegimeTaxMinor} currency={STATUTORY_CURRENCY} />
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-sm">New regime tax (including cess)</p>
-              <p className="tabular-nums text-xl font-semibold">
+              <p className="text-sm text-muted-foreground">New regime tax (including cess)</p>
+              <p className="text-xl font-semibold tabular-nums">
                 <Money minor={regime.newRegimeTaxMinor} currency={STATUTORY_CURRENCY} />
               </p>
             </div>

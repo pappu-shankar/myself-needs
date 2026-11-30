@@ -40,9 +40,7 @@ export function countWorkSetsByExercise(
         eq(gymWorkoutSets.completed, true),
         sql`${gymWorkoutSets.kind} <> 'warmup'`,
         // Rated hard: within 3 reps of failure (RIR ≤ 3, i.e. RPE ≥ 7) — engine/effort.ts HARD_RIR.
-        hardOnly
-          ? sql`(${gymWorkoutSets.rir} <= 3 or ${gymWorkoutSets.rpe} >= 7)`
-          : undefined,
+        hardOnly ? sql`(${gymWorkoutSets.rir} <= 3 or ${gymWorkoutSets.rpe} >= 7)` : undefined,
       ),
     )
     .groupBy(gymWorkoutExercises.exerciseId, gymWorkoutExercises.mode)

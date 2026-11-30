@@ -42,7 +42,7 @@ export function MedicationForm() {
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3 lg:col-span-6">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3 lg:col-span-6">
           {state.error}
         </p>
       )}

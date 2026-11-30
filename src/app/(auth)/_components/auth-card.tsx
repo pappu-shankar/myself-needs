@@ -33,7 +33,7 @@ export function AuthCard({
         {children && <CardContent>{children}</CardContent>}
       </Card>
       {footer && (
-        <div className="text-muted-foreground flex flex-col items-center gap-2 text-sm">
+        <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
           {footer}
         </div>
       )}

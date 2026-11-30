@@ -331,7 +331,7 @@ export function FloorPlan2D({
         <button
           type="button"
           onClick={handleExport}
-          className="border-input bg-background text-foreground rounded-md border px-3 py-1 text-sm"
+          className="rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground"
         >
           Export SVG
         </button>
@@ -361,7 +361,7 @@ export function FloorPlan2D({
                   stroke="currentColor"
                   strokeWidth={0.05}
                   vectorEffect="non-scaling-stroke"
-                  className="text-foreground cursor-move"
+                  className="cursor-move text-foreground"
                   onPointerDown={(e) => handleRoomPointerDown(e, room)}
                 />
                 <text
@@ -370,7 +370,7 @@ export function FloorPlan2D({
                   fontSize={0.22}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  className="fill-foreground pointer-events-none"
+                  className="pointer-events-none fill-foreground"
                 >
                   {room.name}
                 </text>
@@ -431,7 +431,7 @@ export function FloorPlan2D({
                   cx={r.x + r.width}
                   cy={r.z + r.depth}
                   r={0.12}
-                  className="fill-background stroke-foreground cursor-nwse-resize"
+                  className="cursor-nwse-resize fill-background stroke-foreground"
                   strokeWidth={0.04}
                   vectorEffect="non-scaling-stroke"
                   onPointerDown={(e) => handleResizePointerDown(e, room)}
@@ -447,7 +447,7 @@ export function FloorPlan2D({
               strokeDasharray="0.1 0.1"
               strokeWidth={0.04}
               vectorEffect="non-scaling-stroke"
-              className="text-foreground pointer-events-none"
+              className="pointer-events-none text-foreground"
             />
           )}
         </svg>
@@ -476,7 +476,7 @@ function DimensionLine({
 
   return (
     <g
-      className="text-muted-foreground pointer-events-none"
+      className="pointer-events-none text-muted-foreground"
       stroke="currentColor"
       strokeWidth={0.02}
       vectorEffect="non-scaling-stroke"

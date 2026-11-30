@@ -81,7 +81,7 @@ export function SpaceSwitcher({
           aria-label={`Switch space (current: ${currentName})`}
           disabled={isPending}
           className={cn(
-            "hover:bg-sidebar-accent/60 focus-visible:ring-sidebar-ring flex min-w-0 items-center gap-2 rounded-md text-left text-sm transition-colors outline-none focus-visible:ring-2 disabled:opacity-60",
+            "flex min-w-0 items-center gap-2 rounded-md text-left text-sm transition-colors outline-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60",
             compact ? "max-w-44 px-2 py-1.5" : "w-full border px-2.5 py-2",
           )}
         >
@@ -99,7 +99,7 @@ export function SpaceSwitcher({
             </Badge>
           )}
           <ChevronsUpDown
-            className="text-sidebar-foreground/60 size-3.5 shrink-0"
+            className="size-3.5 shrink-0 text-sidebar-foreground/60"
             aria-hidden="true"
           />
         </DropdownMenuTrigger>
@@ -139,7 +139,7 @@ export function SpaceSwitcher({
         </DropdownMenuContent>
       </DropdownMenu>
       {error && (
-        <p role="alert" className="text-destructive px-1 text-xs">
+        <p role="alert" className="px-1 text-xs text-destructive">
           {error}
         </p>
       )}

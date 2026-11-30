@@ -63,11 +63,11 @@ export function RestBar({ workoutId, sound, notifications }: RestBarProps) {
       </p>
       {(rest || showOver) && (
         <div className="fixed inset-x-0 bottom-[calc(3.375rem+env(safe-area-inset-bottom))] z-30 sm:bottom-0 sm:left-56 sm:pb-[env(safe-area-inset-bottom)]">
-          <div className="bg-card/95 supports-backdrop-filter:backdrop-blur border-border border-t shadow-lg">
+          <div className="border-t border-border bg-card/95 shadow-lg supports-backdrop-filter:backdrop-blur">
             {rest && (
-              <div className="bg-muted h-1" aria-hidden="true">
+              <div className="h-1 bg-muted" aria-hidden="true">
                 <div
-                  className="bg-primary h-full transition-[width] duration-200 ease-linear motion-reduce:transition-none"
+                  className="h-full bg-primary transition-[width] duration-200 ease-linear motion-reduce:transition-none"
                   style={{ width: `${progress * 100}%` }}
                 />
               </div>
@@ -76,7 +76,7 @@ export function RestBar({ workoutId, sound, notifications }: RestBarProps) {
               {rest ? (
                 <>
                   <div className="min-w-0 flex-1">
-                    <p className="text-muted-foreground text-xs">Rest</p>
+                    <p className="text-xs text-muted-foreground">Rest</p>
                     <p className="text-2xl leading-tight font-semibold tabular-nums">
                       {left === null ? formatDuration(rest.totalSec) : formatDuration(left)}
                     </p>

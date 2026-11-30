@@ -101,7 +101,7 @@ export default async function DebtsPage() {
               action={
                 <Link
                   href="/finance/accounts"
-                  className="text-primary text-sm underline-offset-4 hover:underline"
+                  className="text-sm text-primary underline-offset-4 hover:underline"
                 >
                   Go to Accounts
                 </Link>
@@ -156,12 +156,12 @@ export default async function DebtsPage() {
                 </TableBody>
               </Table>
               {overallUtilization.length > 0 && (
-                <p className="text-muted-foreground mt-4 text-sm">
+                <p className="mt-4 text-sm text-muted-foreground">
                   Overall utilization across all cards:{" "}
                   {overallUtilization.map(({ currency, percent }, i) => (
                     <span key={currency}>
                       {i > 0 && ", "}
-                      <span className="text-foreground tabular-nums font-medium">
+                      <span className="font-medium text-foreground tabular-nums">
                         {percent.toFixed(0)}%
                       </span>
                       {overallUtilization.length > 1 && ` (${currency})`}
@@ -186,7 +186,7 @@ export default async function DebtsPage() {
               action={
                 <Link
                   href="/finance/accounts"
-                  className="text-primary text-sm underline-offset-4 hover:underline"
+                  className="text-sm text-primary underline-offset-4 hover:underline"
                 >
                   Go to Accounts
                 </Link>

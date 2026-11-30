@@ -36,7 +36,7 @@ const initialState: ActionState<void> = {};
 function ErrorText({ state }: { state: ActionState<void> }) {
   if (!state.error) return null;
   return (
-    <p role="alert" className="text-destructive mt-1 text-xs">
+    <p role="alert" className="mt-1 text-xs text-destructive">
       {state.error}
     </p>
   );
@@ -73,7 +73,7 @@ function RateInput({ form, defaultValue }: { form: string; defaultValue: number 
         defaultValue={defaultValue}
         className="w-20 text-right tabular-nums"
       />
-      <span className="text-muted-foreground text-sm">%</span>
+      <span className="text-sm text-muted-foreground">%</span>
     </div>
   );
 }
@@ -158,7 +158,7 @@ function AddSlabRow({ fiscalYear, regime }: { fiscalYear: string; regime: "old" 
 
   return (
     <TableRow>
-      <TableCell className="text-muted-foreground text-sm">New bracket</TableCell>
+      <TableCell className="text-sm text-muted-foreground">New bracket</TableCell>
       <TableCell className="text-right">
         <UptoInput
           key={`u-${inputKey}`}

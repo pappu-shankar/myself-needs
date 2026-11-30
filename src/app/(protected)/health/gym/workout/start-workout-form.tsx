@@ -96,7 +96,7 @@ export function StartWorkoutForm({
                 name="routineId"
                 value={selected}
                 onChange={(e) => setSelected(e.target.value)}
-                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-11 w-full rounded-lg border px-3 text-base outline-none focus-visible:ring-3"
+                className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {routines.map((routine) => (
                   <option key={routine.id} value={routine.id}>
@@ -125,7 +125,7 @@ export function StartWorkoutForm({
               </FormField>
             )}
             {state.error && !state.fieldErrors?.bodyweightKg && (
-              <p role="alert" className="text-destructive text-sm">
+              <p role="alert" className="text-sm text-destructive">
                 {state.error}
               </p>
             )}
@@ -139,7 +139,7 @@ export function StartWorkoutForm({
               {pending ? "Starting…" : "Start workout"}
             </Button>
             {routines.length === 0 && (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 No routines yet — start an empty workout, or{" "}
                 <Link
                   href="/health/gym/routines"
@@ -156,7 +156,7 @@ export function StartWorkoutForm({
       {plannedAvailable && selected === String(plannedRoutineId) ? (
         preview
       ) : selected !== "" ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Sets are filled in from this routine&apos;s progression when you start.
         </p>
       ) : null}

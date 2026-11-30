@@ -110,7 +110,7 @@ export function SearchPalette({
                     >
                       <span className="font-medium">{item.label}</span>
                       {item.subtitle && (
-                        <span className="text-muted-foreground text-xs">{item.subtitle}</span>
+                        <span className="text-xs text-muted-foreground">{item.subtitle}</span>
                       )}
                     </AutocompleteItem>
                   ))}

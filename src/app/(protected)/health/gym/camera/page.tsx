@@ -47,7 +47,7 @@ export default async function CameraRepCounterPage() {
                 <div key={movement}>
                   <dt className="font-medium">
                     {CAMERA_MOVEMENT_LABELS[movement]}{" "}
-                    <span className="text-muted-foreground font-normal">
+                    <span className="font-normal text-muted-foreground">
                       · {config.view === "side" ? "side view" : "front view"}
                     </span>
                   </dt>

@@ -43,7 +43,7 @@ export default async function ProgressPhotosPage({
     <>
       <Link
         href="/health/gym/body"
-        className="text-muted-foreground hover:text-foreground mb-2 inline-flex items-center gap-1 text-sm"
+        className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Body
@@ -52,13 +52,13 @@ export default async function ProgressPhotosPage({
         title="Progress photos"
         description="Front, side and back photos taken the same way each time, lined up so you can see the change."
       />
-      <p className="text-muted-foreground mb-6 flex items-start gap-2 text-sm">
+      <p className="mb-6 flex items-start gap-2 text-sm text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         Photos are stored inside your encrypted vault and never leave this device.
       </p>
 
       <nav aria-label="Photo pose" className="mb-6">
-        <ul className="bg-muted inline-flex gap-1 rounded-lg p-1">
+        <ul className="inline-flex gap-1 rounded-lg bg-muted p-1">
           {PHOTO_POSES.map((p) => (
             <li key={p}>
               <Link
@@ -67,7 +67,7 @@ export default async function ProgressPhotosPage({
                 className={cn(
                   "block rounded-md px-4 py-1.5 text-sm transition-colors",
                   p === pose
-                    ? "bg-background text-foreground font-medium shadow-sm"
+                    ? "bg-background font-medium text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

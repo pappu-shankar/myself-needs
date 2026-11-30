@@ -31,7 +31,7 @@ export function FormField({
     <div className={cn("flex flex-col gap-1.5", className)} {...props}>
       <Label htmlFor={htmlFor}>
         {label}
-        {required && <span className="text-destructive ml-0.5">*</span>}
+        {required && <span className="ml-0.5 text-destructive">*</span>}
       </Label>
       {React.isValidElement(children)
         ? React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
@@ -41,12 +41,12 @@ export function FormField({
           })
         : children}
       {hint && !error && (
-        <p id={hintId} className="text-muted-foreground text-sm">
+        <p id={hintId} className="text-sm text-muted-foreground">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-destructive text-sm">
+        <p id={errorId} role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
@@ -69,7 +69,7 @@ export function FormFieldAction({
 }: { label: string } & React.ComponentProps<"div">) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)} {...props}>
-      <Label aria-hidden="true" className="hidden invisible sm:block">
+      <Label aria-hidden="true" className="invisible hidden sm:block">
         {label}
       </Label>
       {children}

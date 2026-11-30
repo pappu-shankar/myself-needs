@@ -38,7 +38,7 @@ function Section({
   return (
     <section className="mb-8">
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      {description && <p className="text-muted-foreground mt-1 mb-4 text-sm">{description}</p>}
+      {description && <p className="mt-1 mb-4 text-sm text-muted-foreground">{description}</p>}
       {!description && <div className="mb-4" />}
       {children}
     </section>
@@ -68,9 +68,9 @@ function BalanceCard({
       <CardContent>
         <p className="text-2xl font-semibold tabular-nums">
           {ratio === null ? "—" : `${ratio.toFixed(2)} : 1`}
-          <span className="text-muted-foreground ml-2 text-sm font-normal">{reading.label}</span>
+          <span className="ml-2 text-sm font-normal text-muted-foreground">{reading.label}</span>
         </p>
-        <div aria-hidden="true" className="bg-muted mt-3 flex h-3 overflow-hidden rounded-full">
+        <div aria-hidden="true" className="mt-3 flex h-3 overflow-hidden rounded-full bg-muted">
           <div style={{ width: `${leftPct}%`, background: "var(--chart-1)" }} />
           <div className="flex-1" style={{ background: "var(--chart-2)" }} />
         </div>
@@ -82,7 +82,7 @@ function BalanceCard({
             {right.label} {right.sets} sets
           </span>
         </p>
-        <p className="text-muted-foreground mt-3 text-sm">{reading.text}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{reading.text}</p>
       </CardContent>
     </Card>
   );
@@ -120,8 +120,8 @@ export default async function GymStatsPage({
             className={cn(
               "rounded-full border px-3 py-1 text-sm",
               r === range
-                ? "bg-primary text-primary-foreground border-primary"
-                : "hover:bg-muted text-foreground",
+                ? "border-primary bg-primary text-primary-foreground"
+                : "text-foreground hover:bg-muted",
             )}
           >
             {RANGE_LABELS[r]}
@@ -181,26 +181,26 @@ export default async function GymStatsPage({
       >
         <Card>
           <CardContent>
-            <dl className="text-muted-foreground mb-5 grid gap-1 text-sm sm:grid-cols-3">
+            <dl className="mb-5 grid gap-1 text-sm text-muted-foreground sm:grid-cols-3">
               <div>
-                <dt className="text-foreground inline font-medium">MEV </dt>
+                <dt className="inline font-medium text-foreground">MEV </dt>
                 <dd className="inline">minimum effective volume: below it, little growth.</dd>
               </div>
               <div>
-                <dt className="text-foreground inline font-medium">MAV </dt>
+                <dt className="inline font-medium text-foreground">MAV </dt>
                 <dd className="inline">
                   maximum adaptive volume: the shaded green band, where most progress happens.
                 </dd>
               </div>
               <div>
-                <dt className="text-foreground inline font-medium">MRV </dt>
+                <dt className="inline font-medium text-foreground">MRV </dt>
                 <dd className="inline">
                   maximum recoverable volume: beyond it, you recover poorly.
                 </dd>
               </div>
             </dl>
             <VolumeLandmarks volume={stats.volume} />
-            <p className="text-muted-foreground mt-5 text-xs">
+            <p className="mt-5 text-xs text-muted-foreground">
               Landmarks are population averages and vary by person and experience. Use them as a
               starting range, not a rule.
             </p>
@@ -279,7 +279,7 @@ export default async function GymStatsPage({
         <Card className="mb-4">
           <CardContent>
             {load.today.ratio === null || !zone ? (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 Not enough history for a ratio yet: it needs about three weeks of training.
               </p>
             ) : (
@@ -295,14 +295,14 @@ export default async function GymStatsPage({
                     {zone.label}
                   </span>
                 </p>
-                <p className="text-muted-foreground mt-1 text-sm tabular-nums">
+                <p className="mt-1 text-sm text-muted-foreground tabular-nums">
                   7-day average {load.today.acute} AU/day · 28-day average {load.today.chronic}{" "}
                   AU/day
                 </p>
                 <p className="mt-2 text-sm">{zone.text}</p>
               </>
             )}
-            <p className="text-muted-foreground mt-3 text-xs">
+            <p className="mt-3 text-xs text-muted-foreground">
               The ratio is a rough guide to how sudden your workload changes are. It does not
               predict injury for any one person, and sessions without a rating assume RPE 5.
             </p>

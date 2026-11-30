@@ -29,8 +29,8 @@ export function FinanceSectionNav() {
             className={cn(
               "inline-flex h-8 items-center rounded-md px-3 text-sm transition-colors",
               pathname === FINANCE_HOME
-                ? "bg-secondary text-secondary-foreground font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                ? "bg-secondary font-medium text-secondary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             Overview
@@ -51,8 +51,8 @@ export function FinanceSectionNav() {
                   className={cn(
                     "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors",
                     isActive
-                      ? "bg-secondary text-secondary-foreground font-medium"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                      ? "bg-secondary font-medium text-secondary-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
                   <Icon aria-hidden className="size-3.5" />
@@ -60,7 +60,7 @@ export function FinanceSectionNav() {
                 </Link>
               ) : (
                 <span
-                  className="text-muted-foreground/60 inline-flex h-8 cursor-default items-center gap-1.5 px-3 text-sm"
+                  className="inline-flex h-8 cursor-default items-center gap-1.5 px-3 text-sm text-muted-foreground/60"
                   title="Not built yet"
                 >
                   <Icon aria-hidden className="size-3.5" />
@@ -78,7 +78,7 @@ export function FinanceSectionNav() {
             page.planned ? (
               <li
                 key={page.href}
-                className="text-muted-foreground/60 text-xs"
+                className="text-xs text-muted-foreground/60"
                 title="Not built yet"
               >
                 {page.title}
@@ -91,7 +91,7 @@ export function FinanceSectionNav() {
                   className={cn(
                     "text-xs underline-offset-4 transition-colors hover:underline",
                     activePage?.href === page.href
-                      ? "text-foreground font-medium"
+                      ? "font-medium text-foreground"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >

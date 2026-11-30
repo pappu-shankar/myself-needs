@@ -51,7 +51,7 @@ export default async function SpaceDetailPage({
         description={`Shared: ${moduleList(space.modules)}. ${ROLE_DESCRIPTIONS[space.role]}.`}
         actions={<OpenSpaceButton spaceId={space.id} name={space.name} active={space.active} />}
       />
-      <p className="text-muted-foreground -mt-4 text-sm">
+      <p className="-mt-4 text-sm text-muted-foreground">
         <Link href="/spaces" className="text-primary underline-offset-4 hover:underline">
           All spaces
         </Link>
@@ -133,7 +133,7 @@ export default async function SpaceDetailPage({
         </>
       )}
 
-      <Card className="border-destructive/40 border">
+      <Card className="border border-destructive/40">
         <CardHeader>
           <CardTitle>
             <h2>Danger zone</h2>

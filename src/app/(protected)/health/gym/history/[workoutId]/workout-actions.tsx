@@ -137,7 +137,7 @@ function MetaForm({
           <select
             name="sessionRpe"
             defaultValue={values.sessionRpe ?? (workout.sessionRpe ?? "").toString()}
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full rounded-lg border px-3 text-base tabular-nums outline-none focus-visible:ring-3"
+            className="h-10 w-full rounded-lg border border-input bg-background px-3 text-base tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="">Not rated</option>
             {EFFORT_LEVELS.map((level) => (
@@ -155,11 +155,11 @@ function MetaForm({
             rows={3}
             maxLength={2000}
             defaultValue={values.notes ?? workout.notes ?? ""}
-            className="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 w-full rounded-lg border bg-transparent px-2.5 py-2 text-base outline-none focus-visible:ring-3 md:text-sm"
+            className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
           />
         </div>
         {state.error && !error("name") && !error("date") && !error("sessionRpe") && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {state.error}
           </p>
         )}

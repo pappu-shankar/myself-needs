@@ -47,7 +47,7 @@ export default async function GymPlanPage() {
               action={
                 <Link
                   href="/health/gym/routines"
-                  className="text-primary text-sm underline-offset-4 hover:underline"
+                  className="text-sm text-primary underline-offset-4 hover:underline"
                 >
                   Go to routines
                 </Link>
@@ -79,7 +79,7 @@ export default async function GymPlanPage() {
             Upcoming one-off changes
           </h2>
           {overrides.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               No one-off changes in the next 60 days. Use &ldquo;Move / replace&rdquo; on a day
               above to plan an exception.
             </p>
@@ -88,7 +88,7 @@ export default async function GymPlanPage() {
               {overrides.map((o) => (
                 <li
                   key={o.date}
-                  className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2"
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2"
                 >
                   <div>
                     <span className="font-medium tabular-nums">{formatPlanDate(o.date)}</span>

@@ -28,7 +28,7 @@ export function MetricForm() {
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as HealthMetricType)}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {HEALTH_METRIC_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -68,7 +68,7 @@ export function MetricForm() {
       </FormFieldAction>
 
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-5">
+        <p role="alert" className="text-sm text-destructive sm:col-span-5">
           {state.error}
         </p>
       )}

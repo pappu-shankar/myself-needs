@@ -12,7 +12,7 @@ export function StatTile({ label, value, hint, tone = "default" }: StatTileProps
   return (
     <div className="rounded-xl border p-4">
       <dl>
-        <dt className="text-muted-foreground text-sm">{label}</dt>
+        <dt className="text-sm text-muted-foreground">{label}</dt>
         <dd
           className={cn(
             "mt-1 text-2xl font-semibold tabular-nums",
@@ -22,7 +22,7 @@ export function StatTile({ label, value, hint, tone = "default" }: StatTileProps
           {value}
         </dd>
       </dl>
-      {hint && <p className="text-muted-foreground mt-1 text-xs">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

@@ -51,7 +51,7 @@ export function RemoveExerciseButton({
           Restore
         </Button>
         {error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -75,7 +75,7 @@ export function RemoveExerciseButton({
           </DialogDescription>
         </DialogHeader>
         {error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}

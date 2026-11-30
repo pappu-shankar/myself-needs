@@ -141,7 +141,7 @@ export function HouseWorkspace({
             id="projectPicker"
             value={project.id}
             onChange={(e) => handleProjectChange(Number(e.target.value))}
-            className="border-input bg-background h-8 w-full rounded-md border px-3 text-sm"
+            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -250,7 +250,7 @@ export function HouseWorkspace({
                 id="floorPicker"
                 value={floor?.id}
                 onChange={(e) => handleFloorChange(Number(e.target.value))}
-                className="border-input bg-background h-8 w-full rounded-md border px-3 text-sm"
+                className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {floors.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -353,7 +353,7 @@ export function HouseWorkspace({
                 id="roomPicker"
                 value={room?.id}
                 onChange={(e) => setSelectedRoomId(Number(e.target.value))}
-                className="border-input bg-background h-8 w-full rounded-md border px-3 text-sm"
+                className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 {rooms.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -583,7 +583,7 @@ export function HouseWorkspace({
         <div>
           <div className="mb-3">
             <h2 className="text-lg font-medium">Floor plan</h2>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Drag an empty area to draw a new room. Drag a room to move it, or its corner handle to
               resize it. Click a room or furniture item to edit it. Drag a category below onto a
               room to place it there.
@@ -606,7 +606,7 @@ export function HouseWorkspace({
       <div>
         <div className="mb-3">
           <h2 className="text-lg font-medium">3D view</h2>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Click a wall, door, window, furniture item, or light fixture to edit it directly.
           </p>
         </div>

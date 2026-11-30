@@ -156,7 +156,7 @@ function CashFlowRowActions({
               <Input type="text" id={`${idPrefix}-void-reason`} name="reason" required />
             </FormField>
             {voidState.error && !voidState.fieldErrors && (
-              <p role="alert" className="text-destructive text-sm">
+              <p role="alert" className="text-sm text-destructive">
                 {voidState.error}
               </p>
             )}
@@ -201,7 +201,7 @@ function CashFlowRowActions({
                 name="flowType"
                 value={flowType}
                 onChange={(e) => setFlowType(e.target.value as CashFlowType)}
-                className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+                className="h-8 rounded-md border border-input bg-background px-3 text-sm"
               >
                 {CASH_FLOW_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -267,7 +267,7 @@ function CashFlowRowActions({
               </Button>
             </FormFieldAction>
             {correctState.error && !correctState.fieldErrors && (
-              <p role="alert" className="text-destructive text-sm sm:col-span-4">
+              <p role="alert" className="text-sm text-destructive sm:col-span-4">
                 {correctState.error}
               </p>
             )}
@@ -303,7 +303,7 @@ function CashFlowSection({
     <div>
       <h3 className="mb-2 text-sm font-medium">Cash flows</h3>
       {cashFlows.length === 0 ? (
-        <p className="text-muted-foreground mb-3 text-sm">No cash flows logged yet.</p>
+        <p className="mb-3 text-sm text-muted-foreground">No cash flows logged yet.</p>
       ) : (
         <Table className="mb-3">
           <TableHeader>
@@ -379,7 +379,7 @@ function CashFlowSection({
             name="flowType"
             value={flowType}
             onChange={(e) => setFlowType(e.target.value as CashFlowType)}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {CASH_FLOW_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -432,7 +432,7 @@ function CashFlowSection({
           </Button>
         </FormFieldAction>
         {state.error && !state.fieldErrors && (
-          <p role="alert" className="text-destructive text-sm sm:col-span-5">
+          <p role="alert" className="text-sm text-destructive sm:col-span-5">
             {state.error}
           </p>
         )}
@@ -472,13 +472,13 @@ function ValuationSection({
         )}
       </div>
       {refreshState.error && (
-        <p role="alert" className="text-destructive mb-2 text-sm">
+        <p role="alert" className="mb-2 text-sm text-destructive">
           {refreshState.error}
         </p>
       )}
 
       {valuations.length === 0 ? (
-        <p className="text-muted-foreground mb-3 text-sm">No valuations recorded yet.</p>
+        <p className="mb-3 text-sm text-muted-foreground">No valuations recorded yet.</p>
       ) : (
         <Table className="mb-3">
           <TableHeader>
@@ -543,7 +543,7 @@ function ValuationSection({
           </Button>
         </FormFieldAction>
         {state.error && !state.fieldErrors && (
-          <p role="alert" className="text-destructive text-sm sm:col-span-3">
+          <p role="alert" className="text-sm text-destructive sm:col-span-3">
             {state.error}
           </p>
         )}
@@ -630,7 +630,7 @@ export function HoldingDetail({
           <select
             value={selectedId}
             onChange={(e) => setSelectedId(Number(e.target.value))}
-            className="border-input bg-background h-8 w-full rounded-md border px-3 text-sm sm:w-auto"
+            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto"
           >
             {groupedByAccount.map(([accountName, group]) => (
               <optgroup key={accountName} label={accountName}>

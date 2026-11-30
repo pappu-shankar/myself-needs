@@ -51,7 +51,7 @@ export function ReadinessCheckinForm({
               {[1, 2, 3, 4, 5].map((n) => (
                 <label
                   key={n}
-                  className="has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-ring/50 hover:bg-muted flex size-9 cursor-pointer items-center justify-center rounded-md border text-sm tabular-nums has-[:focus-visible]:ring-3"
+                  className="flex size-9 cursor-pointer items-center justify-center rounded-md border text-sm tabular-nums hover:bg-muted has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
                 >
                   <input
                     type="radio"
@@ -66,7 +66,7 @@ export function ReadinessCheckinForm({
               ))}
             </div>
             {/* End labels under the scale, so the row fits narrow columns. */}
-            <div className="text-muted-foreground flex justify-between text-xs" aria-hidden="true">
+            <div className="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
               <span>{low}</span>
               <span>{high}</span>
             </div>
@@ -81,12 +81,12 @@ export function ReadinessCheckinForm({
           {pending ? "Saving…" : existing ? "Update check-in" : "Save check-in"}
         </Button>
         {state.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {state.error}
           </p>
         )}
         {state.ok && !pending && (
-          <p role="status" className="text-muted-foreground text-sm">
+          <p role="status" className="text-sm text-muted-foreground">
             Saved.
           </p>
         )}

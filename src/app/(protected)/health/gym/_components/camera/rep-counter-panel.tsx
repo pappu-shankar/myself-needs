@@ -774,7 +774,7 @@ export function RepCounterPanel({
             value={movement}
             aria-describedby={hintId}
             onChange={(e) => changeMovement(e.target.value as CameraMovement)}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {CAMERA_MOVEMENTS.map((m) => (
               <option key={m} value={m}>
@@ -818,8 +818,8 @@ export function RepCounterPanel({
         </div>
       </div>
 
-      <p id={hintId} className="text-muted-foreground text-sm">
-        <span className="text-foreground font-medium">
+      <p id={hintId} className="text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">
           {config.view === "side" ? "Side view" : "Front view"}:
         </span>{" "}
         {config.placement}
@@ -876,7 +876,7 @@ export function RepCounterPanel({
       </div>
 
       {countdown && (
-        <div className="bg-secondary text-secondary-foreground flex flex-wrap items-center gap-3 rounded-lg px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-secondary px-4 py-3 text-secondary-foreground">
           <span aria-hidden="true" className="text-2xl font-semibold tabular-nums">
             {countdown.remaining}
           </span>
@@ -892,7 +892,7 @@ export function RepCounterPanel({
       <div className={cn("grid gap-4", !compact && "lg:grid-cols-[minmax(0,1fr)_17rem]")}>
         <div
           className={cn(
-            "bg-muted relative mx-auto w-full overflow-hidden rounded-lg",
+            "relative mx-auto w-full overflow-hidden rounded-lg bg-muted",
             compact ? "max-h-72" : "max-h-[70vh]",
           )}
           style={{ aspectRatio: String(videoAspect) }}
@@ -922,20 +922,20 @@ export function RepCounterPanel({
               <StatusIcon
                 aria-hidden="true"
                 className={cn(
-                  "text-muted-foreground size-8",
+                  "size-8 text-muted-foreground",
                   StatusIcon === LoaderCircle && "motion-safe:animate-spin",
                 )}
               />
               <p className="font-medium">{statusMessage.title}</p>
-              <p className="text-muted-foreground max-w-sm text-sm">{statusMessage.description}</p>
+              <p className="max-w-sm text-sm text-muted-foreground">{statusMessage.description}</p>
               {errorDetail && statusMessage.tone === "alert" && (
-                <p className="text-muted-foreground max-w-sm text-xs">Details: {errorDetail}</p>
+                <p className="max-w-sm text-xs text-muted-foreground">Details: {errorDetail}</p>
               )}
             </div>
           )}
 
           {running && snapshot.cue && (
-            <p className="bg-background/85 text-foreground absolute inset-x-2 bottom-2 rounded-md px-3 py-2 text-center text-sm font-medium shadow-sm">
+            <p className="absolute inset-x-2 bottom-2 rounded-md bg-background/85 px-3 py-2 text-center text-sm font-medium text-foreground shadow-sm">
               {snapshot.cue}
             </p>
           )}
@@ -943,19 +943,19 @@ export function RepCounterPanel({
 
         <div className="flex flex-col gap-4">
           <div>
-            <p className="text-muted-foreground text-sm">Reps</p>
+            <p className="text-sm text-muted-foreground">Reps</p>
             <p className="flex items-baseline gap-2">
               <span
                 key={snapshot.reps}
                 className={cn(
-                  "font-semibold tabular-nums motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:duration-200",
+                  "font-semibold tabular-nums motion-safe:animate-in motion-safe:duration-200 motion-safe:zoom-in-90",
                   compact ? "text-5xl" : "text-6xl",
                 )}
               >
                 {snapshot.reps}
               </span>
               {targetReps ? (
-                <span className="text-muted-foreground text-lg tabular-nums">/ {targetReps}</span>
+                <span className="text-lg text-muted-foreground tabular-nums">/ {targetReps}</span>
               ) : null}
             </p>
             {targetReps ? (
@@ -966,17 +966,17 @@ export function RepCounterPanel({
                   aria-valuemin={0}
                   aria-valuemax={targetReps}
                   aria-valuenow={Math.min(snapshot.reps, targetReps)}
-                  className="bg-muted h-2 overflow-hidden rounded-full"
+                  className="h-2 overflow-hidden rounded-full bg-muted"
                 >
                   <div
-                    className="bg-primary h-full rounded-full transition-[width]"
+                    className="h-full rounded-full bg-primary transition-[width]"
                     style={{ width: `${targetPct}%` }}
                   />
                 </div>
                 {targetReached && <p className="text-sm font-medium">Target reached</p>}
               </div>
             ) : null}
-            <p className="text-muted-foreground mt-2 text-sm tabular-nums">
+            <p className="mt-2 text-sm text-muted-foreground tabular-nums">
               {running
                 ? snapshot.visible && snapshot.currentAngle !== null
                   ? `${snapshot.phaseLabel} · ${Math.round(snapshot.currentAngle)}°`
@@ -992,14 +992,14 @@ export function RepCounterPanel({
                 {lastRep ? `${lastRep.romScore}%` : "—"}
               </span>
             </div>
-            <div aria-hidden="true" className="bg-muted h-2 overflow-hidden rounded-full">
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
               <div
-                className="bg-primary h-full rounded-full"
+                className="h-full rounded-full bg-primary"
                 style={{ width: `${lastRep?.romScore ?? 0}%` }}
               />
             </div>
             {lastRep && (
-              <p className="text-muted-foreground text-xs tabular-nums">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 Lowering {formatSeconds(lastRep.tempoMs.eccentric)} · Lifting{" "}
                 {formatSeconds(lastRep.tempoMs.concentric)}
               </p>
@@ -1036,7 +1036,7 @@ export function RepCounterPanel({
         </div>
       </div>
 
-      <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
         Processed on this device — video never leaves your computer. The set is recorded for replay
         on this device only and discarded on reset or when you close the replay.

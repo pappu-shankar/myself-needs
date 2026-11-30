@@ -58,11 +58,11 @@ function EntryRow({
               {name}
             </Link>
           </p>
-          <p className="text-muted-foreground text-sm tabular-nums">
+          <p className="text-sm text-muted-foreground tabular-nums">
             {summarizeEntry(entry, weightUnit)}
           </p>
           {entry.targetRpe !== null && (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Target RPE {entry.targetRpe} — load set from your recent e1RM.
             </p>
           )}
@@ -131,7 +131,7 @@ function EntryRow({
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
@@ -187,7 +187,7 @@ export function EntryList({ routineId, entries, routinePolicy, weightUnit }: Ent
         return (
           <li key={group[0].id}>
             {grouped ? (
-              <div className={cn("border-primary/40 rounded-xl border-l-4 pl-3")}>
+              <div className={cn("rounded-xl border-l-4 border-primary/40 pl-3")}>
                 <Badge variant="secondary" className="mb-2">
                   Superset
                 </Badge>

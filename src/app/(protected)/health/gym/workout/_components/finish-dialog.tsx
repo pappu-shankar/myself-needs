@@ -80,7 +80,7 @@ export function FinishDialog({
           <input type="hidden" name="workoutId" value={workoutId} />
           <fieldset className="flex flex-col gap-2" aria-describedby={hintId}>
             <legend className="text-sm font-medium">Session effort (optional)</legend>
-            <p id={hintId} className="text-muted-foreground text-sm">
+            <p id={hintId} className="text-sm text-muted-foreground">
               How hard was the whole session, all things considered? 1 is barely any effort, 10 is
               as hard as you can go. It feeds your training-load chart.
             </p>
@@ -97,9 +97,9 @@ export function FinishDialog({
                   />
                   <span
                     className={cn(
-                      "border-input flex h-10 cursor-pointer items-center justify-center rounded-lg border text-base font-medium tabular-nums transition-colors",
+                      "flex h-10 cursor-pointer items-center justify-center rounded-lg border border-input text-base font-medium tabular-nums transition-colors",
                       "peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground",
-                      "peer-focus-visible:ring-ring/50 peer-focus-visible:ring-3",
+                      "peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
                     )}
                   >
                     {level}
@@ -125,11 +125,11 @@ export function FinishDialog({
               name="notes"
               rows={3}
               maxLength={2000}
-              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 w-full rounded-lg border bg-transparent px-2.5 py-2 text-base outline-none focus-visible:ring-3 md:text-sm"
+              className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
             />
           </div>
           {error && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}

@@ -63,7 +63,7 @@ export default async function RoutinesPage({
             action={
               <a
                 href="#templates-heading"
-                className="text-primary text-sm underline-offset-4 hover:underline"
+                className="text-sm text-primary underline-offset-4 hover:underline"
               >
                 Jump to starter programs
               </a>
@@ -84,7 +84,7 @@ export default async function RoutinesPage({
                           {routine.name}
                         </Link>
                       </h3>
-                      <p className="text-muted-foreground text-sm tabular-nums">
+                      <p className="text-sm text-muted-foreground tabular-nums">
                         {routine.entryCount} {routine.entryCount === 1 ? "exercise" : "exercises"}
                       </p>
                     </div>
@@ -94,7 +94,7 @@ export default async function RoutinesPage({
                     </div>
                   </div>
                   {routine.exerciseNames.length > 0 && (
-                    <p className="text-muted-foreground text-sm">
+                    <p className="text-sm text-muted-foreground">
                       {routine.exerciseNames.join(" · ")}
                       {routine.entryCount > routine.exerciseNames.length ? " …" : ""}
                     </p>
@@ -124,7 +124,7 @@ export default async function RoutinesPage({
         <h2 id="templates-heading" className="mb-1 text-lg font-medium">
           Starter programs
         </h2>
-        <p className="text-muted-foreground mb-3 text-sm">
+        <p className="mb-3 text-sm text-muted-foreground">
           Adding one creates ordinary routines you can edit. Ticking &ldquo;Also set my weekly
           plan&rdquo; replaces your current weekly plan.
         </p>

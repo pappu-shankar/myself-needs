@@ -94,15 +94,15 @@ export default async function GoalsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <div className="bg-muted h-2 w-16 overflow-hidden rounded-full">
+                        <div className="h-2 w-16 overflow-hidden rounded-full bg-muted">
                           <div
-                            className="bg-primary h-full rounded-full transition-all"
+                            className="h-full rounded-full bg-primary transition-all"
                             style={{
                               width: `${Math.min(100, Math.round((pct ?? 0) * 100))}%`,
                             }}
                           />
                         </div>
-                        <span className="tabular-nums text-sm">
+                        <span className="text-sm tabular-nums">
                           {pct !== null ? formatPercent(pct, 0) : "—"}
                         </span>
                       </div>

@@ -27,7 +27,7 @@ export function GettingStartedChecklist({ steps }: { steps: Step[] }) {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="text-base font-medium">Getting started</CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Finance builds up in this order — each step unlocks the next.
           </p>
         </div>
@@ -42,24 +42,24 @@ export function GettingStartedChecklist({ steps }: { steps: Step[] }) {
           {steps.map((step, i) => (
             <li key={step.href} className="flex items-start gap-3">
               {step.done ? (
-                <CircleCheck className="text-primary mt-0.5 size-5 shrink-0" aria-hidden />
+                <CircleCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               ) : (
-                <Circle className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-hidden />
+                <Circle className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
               )}
               <div className="flex-1">
                 {step.done ? (
-                  <p className="text-muted-foreground text-sm line-through decoration-1">
+                  <p className="text-sm text-muted-foreground line-through decoration-1">
                     {i + 1}. {step.label}
                   </p>
                 ) : (
                   <Link
                     href={step.href}
-                    className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+                    className="text-sm font-medium text-primary underline-offset-4 hover:underline"
                   >
                     {i + 1}. {step.label}
                   </Link>
                 )}
-                <p className="text-muted-foreground text-xs">{step.description}</p>
+                <p className="text-xs text-muted-foreground">{step.description}</p>
               </div>
             </li>
           ))}

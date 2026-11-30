@@ -22,7 +22,11 @@ function todayStr() {
 
 describe("getFinanceSnapshot", () => {
   it("composes every finance sub-service into one snapshot reflecting current DB state", () => {
-    const checking = createAccount({ name: "Checking", type: "checking", openingBalanceMinor: 500000 });
+    const checking = createAccount({
+      name: "Checking",
+      type: "checking",
+      openingBalanceMinor: 500000,
+    });
     const category = createCategory({ name: "Groceries", type: "expense" });
     createTransaction({
       type: "expense",
@@ -38,7 +42,12 @@ describe("getFinanceSnapshot", () => {
       amountMinor: 10000,
       date: todayStr(),
     });
-    createTransaction({ type: "expense", accountId: checking.id, amountMinor: 5000, date: todayStr() });
+    createTransaction({
+      type: "expense",
+      accountId: checking.id,
+      amountMinor: 5000,
+      date: todayStr(),
+    });
     // Emergency-fund coverage averages the last 3 *complete* months, so the
     // rows above (dated today) fall outside it and it needs history to divide by.
     createTransaction({
@@ -52,7 +61,11 @@ describe("getFinanceSnapshot", () => {
     const holding = createHolding({ type: "equity", name: "Acme Corp" });
     createValuation({ holdingId: holding.id, date: todayStr(), priceScaled: 100000000 });
 
-    createBudget({ categoryId: category.id, monthlyLimitMinor: 100000, effectiveFrom: monthsAgo(2) });
+    createBudget({
+      categoryId: category.id,
+      monthlyLimitMinor: 100000,
+      effectiveFrom: monthsAgo(2),
+    });
 
     createInsurancePolicy({
       type: "health",

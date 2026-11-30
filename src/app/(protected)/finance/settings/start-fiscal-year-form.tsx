@@ -36,7 +36,7 @@ export function StartFiscalYearForm({
         id="start-fiscal-year"
         name="fiscalYear"
         defaultValue={defaultValue}
-        className="border-input h-8 rounded-lg border bg-transparent px-2 text-sm"
+        className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
       >
         {candidates.map((fy) => (
           <option key={fy} value={fy}>
@@ -47,12 +47,12 @@ export function StartFiscalYearForm({
       <Button type="submit" size="sm" variant="outline" disabled={isPending}>
         {isPending ? "Starting…" : "Start"}
       </Button>
-      <span className="text-muted-foreground text-xs">
+      <span className="text-xs text-muted-foreground">
         Copies FY {copyFrom}&apos;s settings and slabs — then edit what that year&apos;s budget
         changed.
       </span>
       {state.error && (
-        <p role="alert" className="text-destructive w-full text-sm">
+        <p role="alert" className="w-full text-sm text-destructive">
           {state.error}
         </p>
       )}

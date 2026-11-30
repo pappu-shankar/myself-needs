@@ -69,7 +69,7 @@ export function RecurringRuleForm({
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as TransactionType)}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {TRANSACTION_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -89,7 +89,7 @@ export function RecurringRuleForm({
           name="accountId"
           required
           defaultValue={rule?.accountId}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
@@ -106,7 +106,7 @@ export function RecurringRuleForm({
             name="toAccountId"
             required
             defaultValue={rule?.toAccountId ?? undefined}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
@@ -122,7 +122,7 @@ export function RecurringRuleForm({
             name="categoryId"
             required
             defaultValue={rule?.categoryId ?? undefined}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {categories
               .filter((c) => c.type === type)
@@ -152,7 +152,7 @@ export function RecurringRuleForm({
           id="frequency"
           name="frequency"
           defaultValue={rule?.frequency}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {RECURRING_FREQUENCIES.map((f) => (
             <option key={f} value={f}>
@@ -184,7 +184,7 @@ export function RecurringRuleForm({
             id="recurringLinkedGoalId"
             name="linkedGoalId"
             defaultValue={rule?.linkedGoalId ?? undefined}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="">Not linked</option>
             {goals.map((g) => (
@@ -203,7 +203,7 @@ export function RecurringRuleForm({
       </FormFieldAction>
 
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-4">
+        <p role="alert" className="text-sm text-destructive sm:col-span-4">
           {state.error}
         </p>
       )}

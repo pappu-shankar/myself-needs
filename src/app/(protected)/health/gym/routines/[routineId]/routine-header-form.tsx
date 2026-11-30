@@ -44,7 +44,7 @@ export function RoutineHeaderForm({ id, name, notes, progressionPolicy }: Routin
           name="progressionPolicy"
           value={policy}
           onChange={(e) => setPolicy(e.target.value as ProgressionPolicy)}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {PROGRESSION_POLICIES.filter((p) => p !== "time").map((p) => (
             <option key={p} value={p}>
@@ -53,7 +53,7 @@ export function RoutineHeaderForm({ id, name, notes, progressionPolicy }: Routin
           ))}
         </select>
       </FormField>
-      <p className="text-muted-foreground text-sm sm:col-span-2" aria-live="polite">
+      <p className="text-sm text-muted-foreground sm:col-span-2" aria-live="polite">
         {POLICY_DESCRIPTIONS[policy]}
       </p>
       <FormField
@@ -67,7 +67,7 @@ export function RoutineHeaderForm({ id, name, notes, progressionPolicy }: Routin
           rows={2}
           maxLength={1000}
           defaultValue={state.values?.notes ?? notes ?? ""}
-          className="border-input bg-background min-h-16 rounded-md border px-3 py-2 text-sm"
+          className="min-h-16 rounded-md border border-input bg-background px-3 py-2 text-sm"
         />
       </FormField>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
@@ -80,7 +80,7 @@ export function RoutineHeaderForm({ id, name, notes, progressionPolicy }: Routin
           </span>
         )}
         {state.error && !state.fieldErrors && (
-          <span role="alert" className="text-destructive text-sm">
+          <span role="alert" className="text-sm text-destructive">
             {state.error}
           </span>
         )}

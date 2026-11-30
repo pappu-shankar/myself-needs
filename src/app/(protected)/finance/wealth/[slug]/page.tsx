@@ -98,7 +98,7 @@ export default async function CategoryPage({
           )}
         </>
       ) : (
-        <p className="text-muted-foreground py-8 text-sm">
+        <p className="py-8 text-sm text-muted-foreground">
           No {label.toLowerCase()} holdings yet.{" "}
           <Link href="/finance/investments" className="text-primary hover:underline">
             Add one →
@@ -121,22 +121,22 @@ function SummaryRow({
   return (
     <dl className="mb-6 flex flex-wrap gap-x-8 gap-y-2 text-sm">
       <div>
-        <dt className="text-muted-foreground text-xs">Value</dt>
+        <dt className="text-xs text-muted-foreground">Value</dt>
         <dd className="text-lg font-semibold tabular-nums">{fmt(node.valueMinor, currency)}</dd>
       </div>
       {!valueOnly && node.investedMinor !== null && (
         <div>
-          <dt className="text-muted-foreground text-xs">Invested</dt>
+          <dt className="text-xs text-muted-foreground">Invested</dt>
           <dd className="tabular-nums">{fmt(node.investedMinor, currency)}</dd>
         </div>
       )}
       {!valueOnly && node.plMinor !== null && (
         <div>
-          <dt className="text-muted-foreground text-xs">P&amp;L</dt>
+          <dt className="text-xs text-muted-foreground">P&amp;L</dt>
           <dd className={cn("tabular-nums", plClass(node.plMinor))}>
             {fmtSigned(node.plMinor, currency)}
             {node.plPercent !== null && (
-              <span className="text-muted-foreground ml-1 text-xs">
+              <span className="ml-1 text-xs text-muted-foreground">
                 ({formatPercent(node.plPercent, 1)})
               </span>
             )}
@@ -145,7 +145,7 @@ function SummaryRow({
       )}
       {!valueOnly && node.xirr.rate !== null && (
         <div>
-          <dt className="text-muted-foreground text-xs">XIRR</dt>
+          <dt className="text-xs text-muted-foreground">XIRR</dt>
           <dd className={cn("tabular-nums", plClass(node.xirr.rate))}>
             {formatPercent(node.xirr.rate, 1)}
           </dd>
@@ -158,13 +158,13 @@ function SummaryRow({
 function GroupByToggle({ current, slug }: { current: string; slug: string }) {
   return (
     <div className="mb-4 flex items-center gap-3 text-sm">
-      <span className="text-muted-foreground text-xs">Group by</span>
+      <span className="text-xs text-muted-foreground">Group by</span>
       <Link
         href={`/finance/wealth/${slug}?by=instrument`}
         className={cn(
           "underline-offset-4",
           current === "instrument"
-            ? "text-foreground font-medium"
+            ? "font-medium text-foreground"
             : "text-muted-foreground hover:text-foreground hover:underline",
         )}
       >
@@ -176,7 +176,7 @@ function GroupByToggle({ current, slug }: { current: string; slug: string }) {
         className={cn(
           "underline-offset-4",
           current === "platform"
-            ? "text-foreground font-medium"
+            ? "font-medium text-foreground"
             : "text-muted-foreground hover:text-foreground hover:underline",
         )}
       >
@@ -233,7 +233,7 @@ function PlatformGroup({
 }) {
   return (
     <Fragment>
-      <tr className="bg-muted/30 border-b border-border/50 font-medium">
+      <tr className="border-b border-border/50 bg-muted/30 font-medium">
         <td className="py-2">{plat.platform}</td>
         <td className="py-2 text-right tabular-nums">{fmt(plat.valueMinor, currency)}</td>
         {!valueOnly && (
@@ -270,7 +270,7 @@ function PositionRow({
 }) {
   return (
     <tr className="border-b border-border/30">
-      <td className="text-muted-foreground py-1.5 pl-6">{pos.name}</td>
+      <td className="py-1.5 pl-6 text-muted-foreground">{pos.name}</td>
       <td className="py-1.5 text-right tabular-nums">{fmt(pos.valueMinor, currency)}</td>
       {!valueOnly && (
         <td className="py-1.5 text-right tabular-nums">
@@ -323,7 +323,7 @@ function InstrumentGroup({ inst, currency }: { inst: InstrumentNode; currency: s
         <td className="py-2">
           {inst.name}
           {inst.isinMergeHint && (
-            <span className="text-muted-foreground ml-2 text-xs">{inst.isinMergeHint}</span>
+            <span className="ml-2 text-xs text-muted-foreground">{inst.isinMergeHint}</span>
           )}
         </td>
         <td className="py-2 text-right tabular-nums">
@@ -343,7 +343,7 @@ function InstrumentGroup({ inst, currency }: { inst: InstrumentNode; currency: s
       {multiPlatform &&
         inst.platforms.map((plat) => (
           <tr key={plat.platform} className="border-b border-border/30">
-            <td className="text-muted-foreground py-1.5 pl-6">{plat.platform}</td>
+            <td className="py-1.5 pl-6 text-muted-foreground">{plat.platform}</td>
             <td className="py-1.5" />
             <td className="py-1.5" />
             <td className="py-1.5 text-right tabular-nums">{fmt(plat.valueMinor, currency)}</td>

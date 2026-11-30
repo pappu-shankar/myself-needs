@@ -15,12 +15,12 @@ export function StatTile({
   return (
     <Card size="sm">
       <CardContent>
-        <p className="text-muted-foreground text-sm">{label}</p>
+        <p className="text-sm text-muted-foreground">{label}</p>
         <p className="mt-1 text-2xl font-semibold tabular-nums">
           {value}
-          {unit && <span className="text-muted-foreground ml-1 text-sm font-normal">{unit}</span>}
+          {unit && <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>}
         </p>
-        {detail && <p className="text-muted-foreground mt-1 text-xs">{detail}</p>}
+        {detail && <p className="mt-1 text-xs text-muted-foreground">{detail}</p>}
       </CardContent>
     </Card>
   );

@@ -14,10 +14,10 @@ function MedicationRow({ medication, today }: { medication: TodaysMedication; to
   const [state, formAction, isPending] = useActionState(logDoseAction, initialState);
 
   return (
-    <li className="border-border flex items-center justify-between gap-4 border-b py-3 last:border-0">
+    <li className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
       <div>
         <p className="font-medium">{medication.name}</p>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           {[medication.dosage, medication.frequency].filter(Boolean).join(" · ") || "—"}
           {medication.dosesLoggedToday > 0 && (
             <span className="ml-2">
@@ -35,7 +35,7 @@ function MedicationRow({ medication, today }: { medication: TodaysMedication; to
         </Button>
       </form>
       {state.error && (
-        <p role="alert" className="text-destructive text-xs">
+        <p role="alert" className="text-xs text-destructive">
           {state.error}
         </p>
       )}

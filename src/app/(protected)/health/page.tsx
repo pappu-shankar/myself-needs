@@ -108,7 +108,7 @@ export default async function HealthPage() {
         <CardContent>
           <MedicationForm />
           {medications.length > 0 && (
-            <p className="text-muted-foreground mt-4 text-sm">
+            <p className="mt-4 text-sm text-muted-foreground">
               {medications.map((m) => m.name).join(", ")}
             </p>
           )}

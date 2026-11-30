@@ -38,7 +38,7 @@ function Toggle({
       <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1" />
       <span>
         <span className="font-medium">{label}</span>
-        <span className="text-muted-foreground block">{hint}</span>
+        <span className="block text-muted-foreground">{hint}</span>
       </span>
     </label>
   );
@@ -177,7 +177,7 @@ export function GymSettingsForm({
 
       <fieldset>
         <legend className="mb-1 text-sm font-medium">Equipment you have</legend>
-        <p className="text-muted-foreground mb-3 text-sm">
+        <p className="mb-3 text-sm text-muted-foreground">
           Used by the &ldquo;only equipment I have&rdquo; filter. Tick nothing to mean everything.
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -244,12 +244,12 @@ export function GymSettingsForm({
           {isPending ? "Saving…" : "Save settings"}
         </Button>
         {state.ok && (
-          <p className="text-muted-foreground text-sm" role="status">
+          <p className="text-sm text-muted-foreground" role="status">
             Saved.
           </p>
         )}
         {state.error && (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-sm text-destructive" role="alert">
             {state.error}
           </p>
         )}

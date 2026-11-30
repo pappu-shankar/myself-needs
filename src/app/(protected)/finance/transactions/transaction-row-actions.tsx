@@ -79,7 +79,7 @@ function VoidForm({ transaction, onClose }: { transaction: TransactionRow; onClo
         <Input id={`void-reason-${transaction.id}`} name="reason" required autoFocus />
       </FormField>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}
@@ -249,7 +249,7 @@ function CorrectForm({
       </div>
 
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}

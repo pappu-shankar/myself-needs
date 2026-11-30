@@ -30,11 +30,11 @@ function E1rmTooltip({
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
-    <div className="bg-card ring-foreground/10 rounded-md px-3 py-2 text-sm shadow-md ring-1">
-      <p className="tabular-nums font-semibold">
+    <div className="rounded-md bg-card px-3 py-2 text-sm shadow-md ring-1 ring-foreground/10">
+      <p className="font-semibold tabular-nums">
         {describeSet(point, unit)} → {formatWeight(point.e1rmKg, unit)}
       </p>
-      <p className="text-muted-foreground text-xs">{point.date}</p>
+      <p className="text-xs text-muted-foreground">{point.date}</p>
     </div>
   );
 }

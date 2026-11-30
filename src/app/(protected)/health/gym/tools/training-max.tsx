@@ -67,9 +67,9 @@ export function TrainingMaxTool({ stepKg, unit }: { stepKg: number; unit: Weight
           </div>
         </div>
       ) : (
-        <p className="text-muted-foreground text-sm">Enter an estimated 1RM.</p>
+        <p className="text-sm text-muted-foreground">Enter an estimated 1RM.</p>
       )}
-      <p className="text-muted-foreground text-xs">
+      <p className="text-xs text-muted-foreground">
         From Jim Wendler&apos;s 5/3/1: base the percentages on 90 % of your max so every set stays
         achievable. The + means as many good reps as you can on the last set.
       </p>

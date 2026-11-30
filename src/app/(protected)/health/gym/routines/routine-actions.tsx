@@ -75,7 +75,7 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
         </Button>
       </div>
       {error && !confirming && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
@@ -89,7 +89,7 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
             </DialogDescription>
           </DialogHeader>
           {error && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}

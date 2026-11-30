@@ -8,7 +8,7 @@ import "./fonts.css";
 // do in the app (tooltip delay/context, themed background). Font variables
 // come from fonts.css, not next/font/google directly — see its comment.
 const withProviders: Decorator = (Story) => (
-  <div className="bg-background text-foreground p-6 antialiased">
+  <div className="bg-background p-6 text-foreground antialiased">
     <TooltipProvider>
       <Story />
     </TooltipProvider>

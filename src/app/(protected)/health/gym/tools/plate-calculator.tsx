@@ -79,10 +79,10 @@ export function PlateCalculator({
         <div aria-live="polite" className="flex flex-col gap-3">
           <div
             aria-hidden="true"
-            className="bg-muted/50 flex h-32 items-center overflow-hidden rounded-md px-3"
+            className="flex h-32 items-center overflow-hidden rounded-md bg-muted/50 px-3"
           >
-            <div className="bg-muted-foreground/40 h-3 w-8 shrink-0 rounded-sm" />
-            <div className="bg-muted-foreground/60 h-6 w-2 shrink-0 rounded-sm" />
+            <div className="h-3 w-8 shrink-0 rounded-sm bg-muted-foreground/40" />
+            <div className="h-6 w-2 shrink-0 rounded-sm bg-muted-foreground/60" />
             <div className="flex h-full items-center gap-0.5 pl-0.5">
               {shapes.map((s, i) => (
                 <div
@@ -94,7 +94,7 @@ export function PlateCalculator({
                 </div>
               ))}
             </div>
-            <div className="bg-muted-foreground/40 h-3 min-w-4 flex-1 rounded-sm" />
+            <div className="h-3 min-w-4 flex-1 rounded-sm bg-muted-foreground/40" />
           </div>
           <p className="text-sm">
             <span className="font-medium">Per side:</span>{" "}
@@ -123,7 +123,7 @@ export function PlateCalculator({
           </p>
         </div>
       ) : (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Enter a target, a bar weight and at least one plate size.
         </p>
       )}

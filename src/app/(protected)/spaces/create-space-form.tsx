@@ -37,7 +37,7 @@ export function CreateSpaceForm({ modules }: { modules: readonly SpaceModule[] }
         idPrefix="new-space-module"
       />
       {state.error && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}

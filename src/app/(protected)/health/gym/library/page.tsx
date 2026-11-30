@@ -172,7 +172,7 @@ export default async function ExerciseLibraryPage({
         </div>
       </form>
 
-      <p role="status" className="text-muted-foreground mb-3 text-sm tabular-nums">
+      <p role="status" className="mb-3 text-sm text-muted-foreground tabular-nums">
         {total} {total === 1 ? "exercise" : "exercises"}
         {filtered ? " match" : ""}
       </p>
@@ -183,7 +183,7 @@ export default async function ExerciseLibraryPage({
           description="Try fewer filters or a different search, or add your own exercise."
         />
       ) : (
-        <ul className="border-border divide-border divide-y rounded-lg border">
+        <ul className="divide-y divide-border rounded-lg border border-border">
           {rows.map((exercise) => {
             const muscle = primaryMuscleOf(exercise);
             const primary = muscle ? MUSCLE_LABELS[muscle] : capitalize(exercise.target);
@@ -196,7 +196,7 @@ export default async function ExerciseLibraryPage({
                   >
                     {capitalize(exercise.name)}
                   </Link>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-sm text-muted-foreground">
                     {capitalize(exercise.bodyPart)} · {capitalize(exercise.equipment)} · {primary}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1 empty:hidden">

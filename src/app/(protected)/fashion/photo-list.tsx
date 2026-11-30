@@ -11,7 +11,7 @@ export function PhotoList({ photos }: { photos: Photo[] }) {
         <Link
           key={photo.id}
           href={`/fashion/photo-editor/${photo.id}`}
-          className="border-border hover:border-ring block overflow-hidden rounded-lg border transition-colors"
+          className="block overflow-hidden rounded-lg border border-border transition-colors hover:border-ring"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- served from a
               runtime, session-gated Route Handler, not a static/optimizable asset */}

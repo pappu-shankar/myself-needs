@@ -22,7 +22,7 @@ export function RotateRecoveryKeyForm() {
           again, and the previous key no longer works. Older backups of your vault still open with
           the key they were made with.
         </p>
-        <div className="bg-muted rounded-lg border p-3 text-center font-mono text-sm tracking-wide select-all">
+        <div className="rounded-lg border bg-muted p-3 text-center font-mono text-sm tracking-wide select-all">
           {recoveryKey}
         </div>
         <Button
@@ -49,7 +49,7 @@ export function RotateRecoveryKeyForm() {
         <PassphraseInput name="password" autoComplete="current-password" required />
       </FormField>
       {state.error && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}

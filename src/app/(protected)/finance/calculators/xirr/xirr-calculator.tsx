@@ -59,7 +59,7 @@ export function XirrCalculator() {
     <Card>
       <CardHeader>
         <CardTitle className="text-base font-medium">XIRR</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="mt-1 text-sm text-muted-foreground">
           Internal rate of return for cash flows on irregular dates. Same solver as real holdings —
           negative = money out, positive = money in.
         </p>
@@ -100,8 +100,8 @@ export function XirrCalculator() {
           </Button>
         </div>
         <div>
-          <p className="text-muted-foreground text-sm">XIRR</p>
-          <p className="tabular-nums text-xl font-semibold">{formatPercent(xirr)}</p>
+          <p className="text-sm text-muted-foreground">XIRR</p>
+          <p className="text-xl font-semibold tabular-nums">{formatPercent(xirr)}</p>
         </div>
       </CardContent>
     </Card>

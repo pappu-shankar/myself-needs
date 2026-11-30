@@ -40,7 +40,7 @@ function AlignedAfter({ photo, transform }: { photo: GalleryPhoto; transform: Al
 
 function Caption({ photo, role }: { photo: GalleryPhoto; role: string }) {
   return (
-    <figcaption className="text-muted-foreground mt-1 text-center text-sm">
+    <figcaption className="mt-1 text-center text-sm text-muted-foreground">
       {role} · <time dateTime={photo.date}>{photoDate(photo.date)}</time>
     </figcaption>
   );
@@ -131,7 +131,7 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
       </div>
 
       {!transform && (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           One of these photos has no body position recorded, so they can&apos;t be lined up —
           showing them as taken.
         </p>
@@ -141,7 +141,7 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
           <figure className="m-0">
             <div
-              className="bg-muted relative overflow-hidden rounded-lg"
+              className="relative overflow-hidden rounded-lg bg-muted"
               style={{ aspectRatio: beforeAspect }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- session-gated Route Handler */}
@@ -158,14 +158,14 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
               <div
                 role="img"
                 aria-label={`After: ${label} photo, ${photoDate(after.date)}, lined up with the before photo`}
-                className="bg-muted relative overflow-hidden rounded-lg"
+                className="relative overflow-hidden rounded-lg bg-muted"
                 style={{ aspectRatio: beforeAspect }}
               >
                 <AlignedAfter photo={after} transform={transform} />
               </div>
             ) : (
               <div
-                className="bg-muted overflow-hidden rounded-lg"
+                className="overflow-hidden rounded-lg bg-muted"
                 style={{ aspectRatio: after.width / after.height }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- session-gated Route Handler */}
@@ -185,7 +185,7 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
             <div
               role="img"
               aria-label={`Before (${photoDate(before.date)}) and after (${photoDate(after.date)}) ${label} photos overlaid; after shown on the right ${100 - reveal}%`}
-              className="bg-muted relative mx-auto w-full overflow-hidden rounded-lg"
+              className="relative mx-auto w-full overflow-hidden rounded-lg bg-muted"
               style={{
                 aspectRatio: beforeAspect,
                 maxWidth: `calc(70vh * ${beforeAspect})`,
@@ -205,13 +205,13 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
               </div>
               <div
                 aria-hidden="true"
-                className="bg-primary pointer-events-none absolute inset-y-0 w-0.5"
+                className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary"
                 style={{ left: `${reveal}%` }}
               />
-              <span className="bg-background/90 absolute top-2 left-2 rounded px-2 py-0.5 text-xs font-medium">
+              <span className="absolute top-2 left-2 rounded bg-background/90 px-2 py-0.5 text-xs font-medium">
                 Before
               </span>
-              <span className="bg-background/90 absolute top-2 right-2 rounded px-2 py-0.5 text-xs font-medium">
+              <span className="absolute top-2 right-2 rounded bg-background/90 px-2 py-0.5 text-xs font-medium">
                 After
               </span>
             </div>
@@ -226,7 +226,7 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
                 value={reveal}
                 aria-valuetext={`${reveal}% before, ${100 - reveal}% after`}
                 onChange={(e) => setReveal(Number(e.target.value))}
-                className="accent-primary w-full"
+                className="w-full accent-primary"
               />
             </div>
           </div>

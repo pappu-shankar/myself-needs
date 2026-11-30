@@ -82,7 +82,7 @@ export default async function GymHubPage() {
           <CardHeader>
             <CardTitle className="text-base font-medium">Today</CardTitle>
             {overview.program && (
-              <p className="text-muted-foreground text-sm">{overview.program.label}</p>
+              <p className="text-sm text-muted-foreground">{overview.program.label}</p>
             )}
           </CardHeader>
           <CardContent>
@@ -90,7 +90,7 @@ export default async function GymHubPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-medium">{active.name} is in progress</p>
-                  <p className="text-muted-foreground text-sm tabular-nums">
+                  <p className="text-sm text-muted-foreground tabular-nums">
                     {active.setsDone} of {active.setsTotal} sets done
                   </p>
                 </div>
@@ -113,7 +113,7 @@ export default async function GymHubPage() {
             ) : planned.isRestOverride ? (
               <p className="text-sm">Rest day{planned.note ? ` — ${planned.note}` : ""}.</p>
             ) : (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 Nothing planned today. Start an empty workout or{" "}
                 <Link
                   href="/health/gym/plan"
@@ -132,7 +132,7 @@ export default async function GymHubPage() {
           <Card>
             <CardContent>
               <details>
-                <summary className="text-primary cursor-pointer text-sm">
+                <summary className="cursor-pointer text-sm text-primary">
                   {checkin ? "Update today's check-in" : "Do today's check-in"}
                 </summary>
                 <div className="mt-3">
@@ -162,7 +162,7 @@ export default async function GymHubPage() {
                     key={day.date}
                     className={cn(
                       "flex flex-col items-center gap-1 rounded-md py-1.5",
-                      day.date === today && "ring-primary ring-1",
+                      day.date === today && "ring-1 ring-primary",
                     )}
                     title={day.routineName ?? (day.isRestOverride ? "Rest" : "Nothing planned")}
                   >
@@ -173,7 +173,7 @@ export default async function GymHubPage() {
                       aria-label={done ? "trained" : day.routineName ? "planned" : "free"}
                       className={cn(
                         "size-3 rounded-full",
-                        done ? "bg-primary" : day.routineName ? "ring-primary ring-1" : "bg-muted",
+                        done ? "bg-primary" : day.routineName ? "ring-1 ring-primary" : "bg-muted",
                       )}
                     />
                   </li>
@@ -181,7 +181,7 @@ export default async function GymHubPage() {
               })}
             </ol>
             {overview.bodyweight && (
-              <p className="text-muted-foreground mt-3 text-sm tabular-nums">
+              <p className="mt-3 text-sm text-muted-foreground tabular-nums">
                 Body weight{" "}
                 {formatWeight(overview.bodyweight.weightKg, overview.settings.weightUnit)} (
                 {overview.bodyweight.date})
@@ -194,7 +194,7 @@ export default async function GymHubPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-base font-medium">Insights</CardTitle>
             {overview.insights.length > 4 && (
-              <span className="text-muted-foreground text-sm">
+              <span className="text-sm text-muted-foreground">
                 {overview.insights.length} total
               </span>
             )}
@@ -212,7 +212,7 @@ export default async function GymHubPage() {
           </CardHeader>
           <CardContent>
             {overview.recentRecords.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No new records in the last 7 days.</p>
+              <p className="text-sm text-muted-foreground">No new records in the last 7 days.</p>
             ) : (
               <ul className="flex flex-col gap-2 text-sm">
                 {overview.recentRecords.slice(0, 8).map((r) => (
@@ -238,14 +238,14 @@ export default async function GymHubPage() {
             <CardTitle className="text-base font-medium">Recent workouts</CardTitle>
             <Link
               href="/health/gym/history"
-              className="text-primary text-sm underline-offset-4 hover:underline"
+              className="text-sm text-primary underline-offset-4 hover:underline"
             >
               All
             </Link>
           </CardHeader>
           <CardContent>
             {overview.recent.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No finished workouts yet.</p>
+              <p className="text-sm text-muted-foreground">No finished workouts yet.</p>
             ) : (
               <ul className="flex flex-col gap-2 text-sm">
                 {overview.recent.map((w) => (

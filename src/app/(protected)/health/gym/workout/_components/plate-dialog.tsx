@@ -89,14 +89,14 @@ export function PlateDialog({
                   {load.plates.map((plate, index) => (
                     <li
                       key={`${plate}-${index}`}
-                      className="bg-primary text-primary-foreground flex w-11 items-center justify-center rounded-md text-xs font-semibold tabular-nums"
+                      className="flex w-11 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground tabular-nums"
                       style={{ height: `${1.75 + (plate / heaviest) * 3.25}rem` }}
                     >
                       {plate}
                     </li>
                   ))}
                 </ul>
-                <p className="text-muted-foreground text-sm tabular-nums">
+                <p className="text-sm text-muted-foreground tabular-nums">
                   {fmt(perSide)} per side · {fmt(load.loadedKg)} on the bar
                 </p>
               </>

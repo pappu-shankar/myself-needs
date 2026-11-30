@@ -141,7 +141,7 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
   const id = entry.id;
 
   return (
-    <form action={formAction} className="border-border mt-3 grid gap-4 border-t pt-3">
+    <form action={formAction} className="mt-3 grid gap-4 border-t border-border pt-3">
       <input type="hidden" name="id" value={id} />
       <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-4">
         <FormField label="Logged as" htmlFor={`entry-${id}-mode`} className="col-span-2">
@@ -320,7 +320,7 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
           Cancel
         </Button>
         {state.error && (
-          <span role="alert" className="text-destructive text-sm">
+          <span role="alert" className="text-sm text-destructive">
             {state.error}
           </span>
         )}

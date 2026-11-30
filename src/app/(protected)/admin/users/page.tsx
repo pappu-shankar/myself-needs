@@ -44,8 +44,8 @@ export default async function AdminUsersPage() {
             <TableRow key={u.id}>
               <TableCell>
                 <div className="font-medium">{u.displayName ?? u.username}</div>
-                {u.displayName && <div className="text-muted-foreground text-xs">{u.username}</div>}
-                {u.id === scope.userId && <div className="text-muted-foreground text-xs">You</div>}
+                {u.displayName && <div className="text-xs text-muted-foreground">{u.username}</div>}
+                {u.id === scope.userId && <div className="text-xs text-muted-foreground">You</div>}
               </TableCell>
               <TableCell>
                 <Badge variant={u.role === "admin" ? "default" : "secondary"}>{u.role}</Badge>
@@ -64,10 +64,10 @@ export default async function AdminUsersPage() {
                       Online · {u.liveSessions} {u.liveSessions === 1 ? "session" : "sessions"}
                     </Badge>
                   ) : (
-                    <span className="text-muted-foreground text-xs">Offline</span>
+                    <span className="text-xs text-muted-foreground">Offline</span>
                   )}
                   {u.lockedUntil && (
-                    <span className="text-destructive text-xs tabular-nums">
+                    <span className="text-xs text-destructive tabular-nums">
                       Locked until {formatWhen(u.lockedUntil)}
                     </span>
                   )}

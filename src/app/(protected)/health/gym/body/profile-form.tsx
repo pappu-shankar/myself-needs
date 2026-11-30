@@ -68,7 +68,7 @@ export function ProfileForm({ sex, heightCm, goalWeightKg, weightUnit }: Profile
         <select
           name="sex"
           defaultValue={sex ?? ""}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">Not set</option>
           <option value="male">Male</option>
@@ -117,8 +117,8 @@ export function ProfileForm({ sex, heightCm, goalWeightKg, weightUnit }: Profile
           role={message.ok ? "status" : "alert"}
           className={
             message.ok
-              ? "text-muted-foreground text-sm sm:col-span-4"
-              : "text-destructive text-sm sm:col-span-4"
+              ? "text-sm text-muted-foreground sm:col-span-4"
+              : "text-sm text-destructive sm:col-span-4"
           }
         >
           {message.text}

@@ -82,7 +82,7 @@ export function ActivityHeatmap({ days, title, description }: ActivityHeatmapPro
       emptyDescription="Finish a workout to start filling the grid."
     >
       <div className="flex flex-col gap-3">
-        <p className="text-muted-foreground text-sm tabular-nums">{summary}</p>
+        <p className="text-sm text-muted-foreground tabular-nums">{summary}</p>
         <div className="overflow-x-auto pb-1">
           <div
             role="img"
@@ -99,7 +99,7 @@ export function ActivityHeatmap({ days, title, description }: ActivityHeatmapPro
               <span
                 key={i}
                 data-testid="month-label"
-                className="text-muted-foreground overflow-visible whitespace-nowrap"
+                className="overflow-visible whitespace-nowrap text-muted-foreground"
               >
                 {m}
               </span>
@@ -109,12 +109,12 @@ export function ActivityHeatmap({ days, title, description }: ActivityHeatmapPro
             ))}
           </div>
         </div>
-        <div className="text-muted-foreground flex items-center justify-end gap-1.5 text-xs">
+        <div className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
           <span>Less</span>
           {([0, 1, 2, 3, 4] as const).map((l) => (
             <span
               key={l}
-              className="border-border size-3.5 rounded-sm border"
+              className="size-3.5 rounded-sm border border-border"
               style={{ backgroundColor: CELL_FILL[l] }}
             />
           ))}
@@ -129,7 +129,7 @@ function WeekdayRow({ name, row, weeks }: { name: string; row: number; weeks: He
   return (
     <>
       <span
-        className="text-muted-foreground pr-1 leading-[14px]"
+        className="pr-1 leading-[14px] text-muted-foreground"
         style={{ gridRow: row + 2, gridColumn: 1 }}
         aria-hidden="true"
       >
@@ -144,7 +144,7 @@ function WeekdayRow({ name, row, weeks }: { name: string; row: number; weeks: He
             data-testid="heatmap-cell"
             data-level={day.level}
             title={describeDay(day)}
-            className="border-border rounded-[3px] border"
+            className="rounded-[3px] border border-border"
             style={{
               gridRow: row + 2,
               gridColumn: col + 2,

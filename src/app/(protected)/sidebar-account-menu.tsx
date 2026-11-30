@@ -26,7 +26,7 @@ export function AlertsBell({ count, className }: { count: number; className?: st
       aria-label={label}
       title={label}
       className={cn(
-        "hover:bg-sidebar-accent/60 text-sidebar-foreground/70 focus-visible:ring-sidebar-ring relative flex size-9 shrink-0 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2",
+        "relative flex size-9 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/70 transition-colors outline-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         className,
       )}
     >
@@ -34,7 +34,7 @@ export function AlertsBell({ count, className }: { count: number; className?: st
       {count > 0 && (
         <span
           aria-hidden="true"
-          className="bg-destructive absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.625rem] leading-none font-semibold text-white"
+          className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[0.625rem] leading-none font-semibold text-white"
         >
           {count > 9 ? "9+" : count}
         </span>
@@ -67,7 +67,7 @@ export function AccountMenu({
         aria-label={`Account menu for ${name}`}
         disabled={isPending}
         className={cn(
-          "hover:bg-sidebar-accent/60 focus-visible:ring-sidebar-ring flex min-w-0 items-center gap-2.5 rounded-md text-left text-sm transition-colors outline-none focus-visible:ring-2 disabled:opacity-60",
+          "flex min-w-0 items-center gap-2.5 rounded-md text-left text-sm transition-colors outline-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:opacity-60",
           compact ? "size-9 justify-center" : "w-full px-2 py-1.5",
         )}
       >
@@ -77,13 +77,13 @@ export function AccountMenu({
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate font-medium">{name}</span>
               {name !== user.username && (
-                <span className="text-sidebar-foreground/60 truncate text-xs">
+                <span className="truncate text-xs text-sidebar-foreground/60">
                   @{user.username}
                 </span>
               )}
             </span>
             <ChevronsUpDown
-              className="text-sidebar-foreground/60 size-3.5 shrink-0"
+              className="size-3.5 shrink-0 text-sidebar-foreground/60"
               aria-hidden="true"
             />
           </>

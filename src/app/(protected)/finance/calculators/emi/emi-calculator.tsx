@@ -88,7 +88,7 @@ export function EmiCalculator() {
     <Card>
       <CardHeader>
         <CardTitle className="text-base font-medium">EMI / Loan</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="mt-1 text-sm text-muted-foreground">
           Equated monthly installment — the fixed monthly payment on a loan.
         </p>
       </CardHeader>
@@ -143,20 +143,20 @@ export function EmiCalculator() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <p className="text-muted-foreground text-sm">EMI amount</p>
-            <p className="tabular-nums text-xl font-semibold">{money(emiMinor)}</p>
+            <p className="text-sm text-muted-foreground">EMI amount</p>
+            <p className="text-xl font-semibold tabular-nums">{money(emiMinor)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground text-sm">Total interest over tenure</p>
-            <p className="tabular-nums text-xl font-semibold">{money(totalInterest)}</p>
+            <p className="text-sm text-muted-foreground">Total interest over tenure</p>
+            <p className="text-xl font-semibold tabular-nums">{money(totalInterest)}</p>
           </div>
         </div>
 
         {extraPayment > 0 && (
           <p className="text-sm">
             Saves{" "}
-            <span className="tabular-nums font-medium">{money(impact.interestSavedMinor)}</span> in
-            interest and <span className="tabular-nums font-medium">{impact.monthsSaved}</span>{" "}
+            <span className="font-medium tabular-nums">{money(impact.interestSavedMinor)}</span> in
+            interest and <span className="font-medium tabular-nums">{impact.monthsSaved}</span>{" "}
             month{impact.monthsSaved === 1 ? "" : "s"} of tenure.
           </p>
         )}

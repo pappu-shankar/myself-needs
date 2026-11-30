@@ -25,7 +25,7 @@ export function RecoveryKeyReveal({ recoveryKey }: { recoveryKey?: string }) {
         onSubmit={() => setContinuing(true)}
         className="flex flex-col gap-5"
       >
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Your account is ready. Its recovery key was shown once and can&apos;t be displayed again.
           If you didn&apos;t save it, create a new one in Settings → Rotate recovery key.
         </p>
@@ -51,7 +51,7 @@ export function RecoveryKeyReveal({ recoveryKey }: { recoveryKey?: string }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <h2 className="text-sm font-medium">Your recovery key</h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Save this somewhere safe — a password manager or a printed copy. It&apos;s the only way
           back in if you forget your password (nobody else, not even the admin, can reset it), and
           it will never be shown again.
@@ -60,7 +60,7 @@ export function RecoveryKeyReveal({ recoveryKey }: { recoveryKey?: string }) {
 
       <output
         aria-label="Recovery key"
-        className="bg-muted block rounded-lg border p-3 text-center font-mono text-sm tracking-wide break-all select-all"
+        className="block rounded-lg border bg-muted p-3 text-center font-mono text-sm tracking-wide break-all select-all"
       >
         {recoveryKey}
       </output>
@@ -68,7 +68,7 @@ export function RecoveryKeyReveal({ recoveryKey }: { recoveryKey?: string }) {
       <Button type="button" variant="outline" onClick={handleCopy}>
         {copied ? "Copied" : "Copy to clipboard"}
       </Button>
-      <p aria-live="polite" className="text-muted-foreground -mt-3 text-sm empty:hidden">
+      <p aria-live="polite" className="-mt-3 text-sm text-muted-foreground empty:hidden">
         {copyFailed ? "Couldn't copy — select the key and copy it manually." : ""}
       </p>
 

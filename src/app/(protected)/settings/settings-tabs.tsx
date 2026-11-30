@@ -28,13 +28,13 @@ export function SettingsTabs({ alertCount }: { alertCount: number }) {
                 className={cn(
                   "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors",
                   active
-                    ? "border-primary text-foreground font-medium"
-                    : "text-muted-foreground hover:text-foreground border-transparent",
+                    ? "border-primary font-medium text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 {label}
                 {href === "/settings/security" && alertCount > 0 && (
-                  <span className="bg-destructive/10 text-destructive rounded-full px-1.5 text-xs font-medium">
+                  <span className="rounded-full bg-destructive/10 px-1.5 text-xs font-medium text-destructive">
                     {alertCount}
                     <span className="sr-only"> unread alerts</span>
                   </span>

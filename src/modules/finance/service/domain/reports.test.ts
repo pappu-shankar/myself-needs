@@ -14,7 +14,11 @@ describe("reports service", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-03-15T00:00:00Z"));
 
-      const checking = createAccount({ name: "Checking", type: "checking", openingBalanceMinor: 0 });
+      const checking = createAccount({
+        name: "Checking",
+        type: "checking",
+        openingBalanceMinor: 0,
+      });
       const salary = createCategory({ name: "Salary", type: "income" });
       const groceries = createCategory({ name: "Groceries", type: "expense" });
       const rent = createCategory({ name: "Rent", type: "expense" });
@@ -78,7 +82,11 @@ describe("reports service", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-03-15T00:00:00Z"));
 
-      const checking = createAccount({ name: "Checking", type: "checking", openingBalanceMinor: 0 });
+      const checking = createAccount({
+        name: "Checking",
+        type: "checking",
+        openingBalanceMinor: 0,
+      });
       const groceries = createCategory({ name: "Groceries", type: "expense" });
       createTransaction({
         type: "expense",
@@ -99,7 +107,11 @@ describe("reports service", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-03-15T00:00:00Z"));
 
-      const checking = createAccount({ name: "Checking", type: "checking", openingBalanceMinor: 600000 });
+      const checking = createAccount({
+        name: "Checking",
+        type: "checking",
+        openingBalanceMinor: 600000,
+      });
       createAccount({ name: "Home Loan", type: "loan", openingBalanceMinor: 200000 }); // not liquid, excluded
       const misc = createCategory({ name: "Misc", type: "expense" });
 
@@ -151,7 +163,11 @@ describe("reports service", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-03-15T00:00:00Z"));
 
-      const checking = createAccount({ name: "Checking", type: "checking", openingBalanceMinor: 600000 });
+      const checking = createAccount({
+        name: "Checking",
+        type: "checking",
+        openingBalanceMinor: 600000,
+      });
       const misc = createCategory({ name: "Misc", type: "expense" });
 
       // Only the current (partial) month has any expense — the trailing 3

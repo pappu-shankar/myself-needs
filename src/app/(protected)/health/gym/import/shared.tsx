@@ -17,7 +17,7 @@ export function ProgressStatus({
   return (
     <div className="flex flex-col gap-1.5">
       <progress aria-label={label} value={value} max={max} className="h-2 w-full accent-primary" />
-      <p aria-live="polite" className="text-muted-foreground text-sm tabular-nums">
+      <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">
         {status}
       </p>
     </div>
@@ -27,7 +27,7 @@ export function ProgressStatus({
 export function ErrorLine({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="text-destructive text-sm">
+    <p role="alert" className="text-sm text-destructive">
       {message}
     </p>
   );
@@ -52,7 +52,7 @@ export function Collapsible({ summary, items }: { summary: string; items: string
   return (
     <details className="text-sm">
       <summary className="cursor-pointer font-medium">{summary}</summary>
-      <ul className="text-muted-foreground mt-2 max-h-60 list-disc space-y-1 overflow-auto pl-5 break-words">
+      <ul className="mt-2 max-h-60 list-disc space-y-1 overflow-auto pl-5 break-words text-muted-foreground">
         {items.map((w, i) => (
           <li key={i}>{w}</li>
         ))}
@@ -64,7 +64,7 @@ export function Collapsible({ summary, items }: { summary: string; items: string
 /** A summary region announced to assistive tech when it appears. */
 export function SummaryBox({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div role="status" className="bg-muted/50 flex flex-col gap-3 rounded-lg p-3">
+    <div role="status" className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3">
       <p className="font-medium">{title}</p>
       {children}
     </div>

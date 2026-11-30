@@ -25,18 +25,18 @@ function MetricCard({
   return (
     <Card size="sm" data-testid="composition-card">
       <CardContent>
-        <p className="text-muted-foreground text-sm">{label}</p>
+        <p className="text-sm text-muted-foreground">{label}</p>
         {value === null ? (
-          <p className="text-muted-foreground mt-1 text-sm">{missing}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{missing}</p>
         ) : (
           <>
             <p className="mt-1 text-2xl font-semibold tabular-nums">
               {value}
               {unit && (
-                <span className="text-muted-foreground ml-1 text-sm font-normal">{unit}</span>
+                <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
               )}
             </p>
-            {detail && <p className="text-muted-foreground mt-1 text-xs">{detail}</p>}
+            {detail && <p className="mt-1 text-xs text-muted-foreground">{detail}</p>}
           </>
         )}
       </CardContent>
@@ -123,7 +123,7 @@ export function CompositionCards({ composition: c, sex, heightCm }: CompositionC
           }
         />
       </div>
-      <p className="text-muted-foreground text-xs">
+      <p className="text-xs text-muted-foreground">
         These are screening numbers. Tape estimates move with how you measure, so compare your own
         readings over time rather than chasing one value.
       </p>

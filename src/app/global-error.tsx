@@ -13,18 +13,18 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body className="bg-background text-foreground flex min-h-svh items-center justify-center p-6">
+      <body className="flex min-h-svh items-center justify-center bg-background p-6 text-foreground">
         <title>Something went wrong — Personal Life OS</title>
         <div role="alert" className="max-w-md space-y-3 text-center">
           <h1 className="text-xl font-semibold">Something went wrong</h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             The app hit an unexpected error. Your data hasn&apos;t been changed.
             {error.digest ? ` (Reference: ${error.digest})` : ""}
           </p>
           <button
             type="button"
             onClick={() => retry()}
-            className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
           >
             Try again
           </button>

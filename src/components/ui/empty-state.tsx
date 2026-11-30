@@ -21,15 +21,15 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "border-border bg-card/50 flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-16 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-card/50 px-6 py-16 text-center",
         className,
       )}
       {...props}
     >
-      <Icon className="text-muted-foreground size-8" aria-hidden="true" />
+      <Icon className="size-8 text-muted-foreground" aria-hidden="true" />
       <div>
         <p className="font-medium">{title}</p>
-        {description && <p className="text-muted-foreground mt-1 text-sm">{description}</p>}
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {action}
     </div>

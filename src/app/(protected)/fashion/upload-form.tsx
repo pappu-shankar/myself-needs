@@ -33,7 +33,7 @@ export function UploadForm() {
           accept="image/jpeg,image/png,image/webp"
           onChange={handleFileChange}
           required
-          className="border-input bg-background file:border-input file:bg-secondary block w-full rounded-md border text-sm file:mr-3 file:rounded-sm file:border file:px-2 file:py-1"
+          className="block w-full rounded-md border border-input bg-background text-sm file:mr-3 file:rounded-sm file:border file:border-input file:bg-secondary file:px-2 file:py-1"
         />
       </FormField>
       <input type="hidden" name="widthPx" value={dimensions?.width ?? ""} />
@@ -44,7 +44,7 @@ export function UploadForm() {
       </Button>
 
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}

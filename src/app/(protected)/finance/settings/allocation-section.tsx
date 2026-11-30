@@ -59,7 +59,7 @@ function DateOfBirthForm({ settings }: { settings: Settings }) {
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}
@@ -98,7 +98,7 @@ function TargetRowForm({ row }: { row: TargetRow }) {
           </Button>
         </form>
         {state.error && (
-          <p role="alert" className="text-destructive mt-1 text-right text-xs">
+          <p role="alert" className="mt-1 text-right text-xs text-destructive">
             {state.error}
           </p>
         )}
@@ -107,7 +107,7 @@ function TargetRowForm({ row }: { row: TargetRow }) {
         className={`text-right tabular-nums ${isOver || isUnder ? "text-destructive" : ""}`}
       >
         {row.variance === null ? "—" : `${row.variance > 0 ? "+" : ""}${row.variance.toFixed(1)}%`}
-        {!row.isCustom && <span className="text-muted-foreground ml-1 text-xs">(suggested)</span>}
+        {!row.isCustom && <span className="ml-1 text-xs text-muted-foreground">(suggested)</span>}
       </TableCell>
     </TableRow>
   );
@@ -118,20 +118,20 @@ export function AllocationSection({ report, settings }: { report: Report; settin
     <Card>
       <CardHeader>
         <CardTitle className="text-base font-medium">Target allocation</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="mt-1 text-sm text-muted-foreground">
           A formula-driven starting point, not financial advice — edit any target to make it yours.
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <DateOfBirthForm settings={settings} />
         {!report.netWorth.complete ? (
-          <p role="status" className="text-destructive text-sm">
+          <p role="status" className="text-sm text-destructive">
             Current split is not shown: net worth is missing a currency conversion rate, so the
             percentages would be wrong. Net worth so far:{" "}
             <MoneyFigure aggregate={report.netWorth} />.
           </p>
         ) : report.netWorth.baseMinor <= 0 ? (
-          <p role="status" className="text-muted-foreground text-sm">
+          <p role="status" className="text-sm text-muted-foreground">
             Current split is not shown while net worth is zero or negative.
           </p>
         ) : null}

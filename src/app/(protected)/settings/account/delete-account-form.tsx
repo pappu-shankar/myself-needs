@@ -33,7 +33,7 @@ export function DeleteAccountForm({ username }: { username: string }) {
         <PassphraseInput name="password" autoComplete="current-password" required />
       </FormField>
       {state.error && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}

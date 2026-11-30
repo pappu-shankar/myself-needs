@@ -56,7 +56,7 @@ export default async function CategoriesPage() {
                   <TableCell>
                     {c.name}
                     {c.archivedAt && (
-                      <span className="text-muted-foreground ml-2 text-xs">(archived)</span>
+                      <span className="ml-2 text-xs text-muted-foreground">(archived)</span>
                     )}
                   </TableCell>
                   <TableCell className="text-muted-foreground capitalize">{c.type}</TableCell>

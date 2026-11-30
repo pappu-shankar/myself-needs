@@ -27,7 +27,7 @@ export function NotesForm({ id, notes }: { id: number; notes: string | null }) {
           rows={3}
           maxLength={2000}
           defaultValue={state.values?.notes ?? notes ?? ""}
-          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-lg border px-2.5 py-1.5 text-base outline-none focus-visible:ring-3 md:text-sm"
+          className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
       </FormField>
       <div className="flex items-center gap-3">
@@ -35,12 +35,12 @@ export function NotesForm({ id, notes }: { id: number; notes: string | null }) {
           {isPending ? "Saving…" : "Save notes"}
         </Button>
         {state.ok && (
-          <p role="status" className="text-muted-foreground text-sm">
+          <p role="status" className="text-sm text-muted-foreground">
             Saved.
           </p>
         )}
         {state.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {state.error}
           </p>
         )}

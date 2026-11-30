@@ -27,7 +27,7 @@ export function ModuleCheckboxes({
                 name="modules"
                 value={module}
                 defaultChecked={defaultChecked.includes(module)}
-                className="accent-primary size-4"
+                className="size-4 accent-primary"
               />
               {MODULE_LABELS[module]}
             </label>

@@ -41,17 +41,17 @@ export default async function TaxDeductionsPage({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               80C utilization
             </CardTitle>
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1 text-xs text-muted-foreground">
               PPF, ELSS, tax-saver FDs, and eligible insurance premiums
             </p>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">
+            <p className="text-2xl font-semibold tabular-nums">
               <MoneyFigure aggregate={eightyC.used} />{" "}
-              <span className="text-muted-foreground text-base font-normal">
+              <span className="text-base font-normal text-muted-foreground">
                 / <Money minor={eightyC.limitMinor} currency={STATUTORY_CURRENCY} />
               </span>
             </p>
@@ -59,17 +59,17 @@ export default async function TaxDeductionsPage({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               80D utilization
             </CardTitle>
-            <p className="text-muted-foreground mt-1 text-xs">
+            <p className="mt-1 text-xs text-muted-foreground">
               Health insurance premiums paid in the year
             </p>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">
+            <p className="text-2xl font-semibold tabular-nums">
               <MoneyFigure aggregate={eightyD.used} />{" "}
-              <span className="text-muted-foreground text-base font-normal">
+              <span className="text-base font-normal text-muted-foreground">
                 / <Money minor={eightyD.limitMinor} currency={STATUTORY_CURRENCY} />
               </span>
             </p>

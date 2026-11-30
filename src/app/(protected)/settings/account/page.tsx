@@ -16,7 +16,7 @@ export default async function DangerZonePage() {
   if (!profile) redirect("/login");
 
   return (
-    <Card className="border-destructive/40 border">
+    <Card className="border border-destructive/40">
       <CardHeader>
         <CardTitle>Delete my account</CardTitle>
         <CardDescription>
@@ -26,7 +26,7 @@ export default async function DangerZonePage() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Spaces where you&apos;re the only member are deleted with your account.</li>
           <li>
             If you&apos;re the only owner of a space other people use, first make someone else an

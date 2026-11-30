@@ -43,7 +43,7 @@ export function GymNav() {
                 className={cn(
                   "block rounded-md px-3 py-1.5 text-sm whitespace-nowrap transition-colors",
                   current
-                    ? "bg-primary text-primary-foreground font-medium"
+                    ? "bg-primary font-medium text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >

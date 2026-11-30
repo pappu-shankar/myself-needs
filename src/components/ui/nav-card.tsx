@@ -22,11 +22,11 @@ function NavCard({ title, description, className, ...props }: NavCardProps) {
       <div className="min-w-0">
         <p className="font-medium">{title}</p>
         {description && (
-          <p className="text-muted-foreground mt-0.5 truncate text-xs">{description}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">{description}</p>
         )}
       </div>
       <ChevronRight
-        className="text-muted-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
         aria-hidden="true"
       />
     </Link>

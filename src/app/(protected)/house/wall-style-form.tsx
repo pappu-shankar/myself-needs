@@ -66,7 +66,7 @@ export function WallStyleForm({
           name="wall"
           id="wallStyleWall"
           defaultValue={initial?.wall ?? "north"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {WALL_SIDES.map((w) => (
             <option key={w} value={w}>
@@ -85,7 +85,7 @@ export function WallStyleForm({
           id="wallStyleStyle"
           value={style}
           onChange={(e) => setStyle(e.target.value as WallStyleValue)}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {WALL_STYLES.map((s) => (
             <option key={s} value={s}>
@@ -133,7 +133,7 @@ export function WallStyleForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
           {state.error}
         </p>
       )}

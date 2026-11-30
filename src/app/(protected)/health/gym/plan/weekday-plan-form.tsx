@@ -38,7 +38,7 @@ function WeekdayRow({ day, routines }: { day: WeekScheduleDay; routines: Routine
         <select
           name="routineId"
           defaultValue={day.routineId === null ? "rest" : String(day.routineId)}
-          className="border-input bg-background h-8 min-w-0 rounded-md border px-3 text-sm"
+          className="h-8 min-w-0 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="rest">Rest</option>
           {day.routineId !== null && !hasCurrent && (
@@ -69,7 +69,7 @@ function WeekdayRow({ day, routines }: { day: WeekScheduleDay; routines: Routine
         )}
       </div>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-2">
+        <p role="alert" className="text-sm text-destructive sm:col-span-2">
           {state.error}
         </p>
       )}

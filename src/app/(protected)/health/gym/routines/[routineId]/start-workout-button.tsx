@@ -28,7 +28,7 @@ export function StartWorkoutButton({ routineId }: { routineId: number }) {
         <Play aria-hidden="true" /> {pending ? "Starting…" : "Start this workout"}
       </Button>
       {error && (
-        <p role="alert" className="text-destructive text-right text-sm">
+        <p role="alert" className="text-right text-sm text-destructive">
           {error}
           {/progress|already|active/i.test(error) && (
             <>

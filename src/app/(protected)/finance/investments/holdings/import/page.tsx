@@ -33,7 +33,7 @@ export default async function ImportHoldingsPage() {
         }
       />
       {accounts.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Create an INR investment account before importing broker holdings.
         </p>
       ) : (

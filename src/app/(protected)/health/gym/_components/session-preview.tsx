@@ -33,9 +33,9 @@ export function SessionPreview({ plan, unit = "kg" }: { plan: SessionPlan; unit?
         <li key={entry.entry.id} className="text-sm">
           <div className="flex items-baseline justify-between gap-3">
             <span className="font-medium">{entry.entry.exercise.name}</span>
-            <span className="tabular-nums whitespace-nowrap">{plannedSummary(entry, unit)}</span>
+            <span className="whitespace-nowrap tabular-nums">{plannedSummary(entry, unit)}</span>
           </div>
-          <p className="text-muted-foreground text-xs">{entry.prescription.reason}</p>
+          <p className="text-xs text-muted-foreground">{entry.prescription.reason}</p>
         </li>
       ))}
     </ol>

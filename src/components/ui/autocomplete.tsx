@@ -13,7 +13,7 @@ function AutocompleteInput({ className, ...props }: AutocompletePrimitive.Input.
     <AutocompletePrimitive.Input
       data-slot="autocomplete-input"
       className={cn(
-        "border-input bg-background flex h-10 w-full rounded-md border px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
         className,
       )}
       {...props}
@@ -87,7 +87,7 @@ function AutocompleteGroupLabel({ className, ...props }: AutocompletePrimitive.G
     <AutocompletePrimitive.GroupLabel
       data-slot="autocomplete-group-label"
       className={cn(
-        "text-muted-foreground px-2 pt-2 text-xs font-medium tracking-wide uppercase",
+        "px-2 pt-2 text-xs font-medium tracking-wide text-muted-foreground uppercase",
         className,
       )}
       {...props}
@@ -115,7 +115,7 @@ function AutocompleteEmpty({ className, ...props }: AutocompletePrimitive.Empty.
   return (
     <AutocompletePrimitive.Empty
       data-slot="autocomplete-empty"
-      className={cn("text-muted-foreground px-2.5 py-6 text-center text-sm", className)}
+      className={cn("px-2.5 py-6 text-center text-sm text-muted-foreground", className)}
       {...props}
     />
   );

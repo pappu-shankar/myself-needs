@@ -34,7 +34,7 @@ export function PointTooltip<T>({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-card ring-foreground/10 rounded-md px-3 py-2 text-sm tabular-nums shadow-md ring-1">
+    <div className="rounded-md bg-card px-3 py-2 text-sm tabular-nums shadow-md ring-1 ring-foreground/10">
       {render(payload[0].payload)}
     </div>
   );

@@ -73,7 +73,7 @@ export function EffortCharts({
                         <p className="font-semibold">
                           {b.count} sets ({pct(b.pct)})
                         </p>
-                        <p className="text-muted-foreground text-xs">RIR {b.label}</p>
+                        <p className="text-xs text-muted-foreground">RIR {b.label}</p>
                       </>
                     )}
                   />
@@ -130,7 +130,7 @@ export function EffortCharts({
                     render={(w) => (
                       <>
                         <p className="font-semibold">RIR {w.avgRir}</p>
-                        <p className="text-muted-foreground text-xs">
+                        <p className="text-xs text-muted-foreground">
                           Week of {w.weekStart} · {w.rated} rated of {w.sets} sets
                         </p>
                       </>

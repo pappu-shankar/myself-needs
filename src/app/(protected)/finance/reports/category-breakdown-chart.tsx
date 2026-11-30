@@ -20,11 +20,11 @@ function CategoryTooltip({
   if (!active || !payload?.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="bg-card ring-foreground/10 rounded-md px-3 py-2 text-sm shadow-md ring-1">
-      <p className="tabular-nums font-semibold">
+    <div className="rounded-md bg-card px-3 py-2 text-sm shadow-md ring-1 ring-foreground/10">
+      <p className="font-semibold tabular-nums">
         {formatMoney({ minor: toMinor(row.total, currency), currency })}
       </p>
-      <p className="text-muted-foreground text-xs">{row.categoryName}</p>
+      <p className="text-xs text-muted-foreground">{row.categoryName}</p>
     </div>
   );
 }
@@ -67,7 +67,7 @@ export function CategoryBreakdownChart({
       emptyDescription="Log some expense transactions to see this breakdown."
     >
       {incomplete && (
-        <p className="text-muted-foreground mb-2 text-xs">
+        <p className="mb-2 text-xs text-muted-foreground">
           Some categories exclude a currency with no exchange rate, so those totals are understated.
         </p>
       )}

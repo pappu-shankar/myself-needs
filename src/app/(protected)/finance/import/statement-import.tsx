@@ -330,7 +330,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
                   setParseResult(null);
                 }}
                 disabled={busy}
-                className="border-input bg-background h-8 w-full rounded-lg border px-2 text-sm"
+                className="h-8 w-full rounded-lg border border-input bg-background px-2 text-sm"
               >
                 <option value="">Select an account…</option>
                 {accounts.map((a) => (
@@ -352,7 +352,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
             </FormField>
           </div>
           {error && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
@@ -465,7 +465,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
                 <summary className="cursor-pointer font-medium">
                   {nf.format(parseResult.warnings.length)} warnings
                 </summary>
-                <ul className="text-muted-foreground mt-2 max-h-40 list-disc space-y-1 overflow-auto pl-5">
+                <ul className="mt-2 max-h-40 list-disc space-y-1 overflow-auto pl-5 text-muted-foreground">
                   {parseResult.warnings.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
@@ -481,7 +481,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
               <Button variant="outline" size="sm" onClick={() => toggleAll(false)} disabled={busy}>
                 Deselect all
               </Button>
-              <span className="text-muted-foreground ml-auto text-sm">
+              <span className="ml-auto text-sm text-muted-foreground">
                 {nf.format(candidates.filter((c) => c.accepted && !c.isDuplicate).length)} selected
               </span>
             </div>
@@ -489,7 +489,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
             {/* Transaction review table */}
             <div className="max-h-[60vh] overflow-auto rounded-lg border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/50 sticky top-0">
+                <thead className="sticky top-0 bg-muted/50">
                   <tr>
                     <th className="w-10 px-2 py-2 text-left">
                       <span className="sr-only">Select</span>
@@ -528,7 +528,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
                   ? "Importing…"
                   : `Import ${nf.format(candidates.filter((c) => c.accepted && !c.isDuplicate).length)} transactions`}
               </Button>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 Re-running the same file is safe — duplicates are detected automatically.
               </p>
             </div>
@@ -542,7 +542,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
                   max={Math.max(candidates.filter((c) => c.accepted).length, 1)}
                   className="h-2 w-full accent-primary"
                 />
-                <p aria-live="polite" className="text-muted-foreground text-sm tabular-nums">
+                <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">
                   Importing {nf.format(progress)} /{" "}
                   {nf.format(candidates.filter((c) => c.accepted).length)}…
                 </p>
@@ -556,7 +556,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
       {step === "done" && totals && (
         <Card>
           <CardContent className="py-6">
-            <div role="status" className="bg-muted/50 flex flex-col gap-3 rounded-lg p-4">
+            <div role="status" className="flex flex-col gap-3 rounded-lg bg-muted/50 p-4">
               <p className="font-medium">Import complete</p>
               <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3 text-sm">
                 <StatItem label="Committed" value={nf.format(totals.committed)} />
@@ -570,7 +570,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
                   <summary className="cursor-pointer font-medium">
                     {totals.errors.length} errors
                   </summary>
-                  <ul className="text-muted-foreground mt-2 list-disc space-y-1 pl-5">
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
                     {totals.errors.map((e, i) => (
                       <li key={i}>
                         Row {e.rowIndex}: {e.message}
@@ -615,7 +615,7 @@ function MappingSelect({
         id={`mapping-${field}`}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        className="border-input bg-background h-8 w-full rounded-lg border px-2 text-sm"
+        className="h-8 w-full rounded-lg border border-input bg-background px-2 text-sm"
       >
         <option value="">— skip —</option>
         {headers.map((h) => (
@@ -667,15 +667,15 @@ function CandidateTableRow({
           aria-label={`Select row ${index + 1}`}
         />
       </td>
-      <td className="whitespace-nowrap px-2 py-1.5 tabular-nums">{candidate.date}</td>
+      <td className="px-2 py-1.5 whitespace-nowrap tabular-nums">{candidate.date}</td>
       <td className="max-w-xs truncate px-2 py-1.5" title={candidate.description}>
         {candidate.description}
         {candidate.isDuplicate && (
-          <span className="text-muted-foreground ml-1 text-xs">(duplicate)</span>
+          <span className="ml-1 text-xs text-muted-foreground">(duplicate)</span>
         )}
       </td>
       <td
-        className={`whitespace-nowrap px-2 py-1.5 text-right tabular-nums ${isDebit ? "text-destructive" : "text-green-600 dark:text-green-400"}`}
+        className={`px-2 py-1.5 text-right whitespace-nowrap tabular-nums ${isDebit ? "text-destructive" : "text-green-600 dark:text-green-400"}`}
       >
         {isDebit ? "−" : "+"}
         {fmt.format(Math.abs(amountMajor))}
@@ -684,13 +684,13 @@ function CandidateTableRow({
       <td className="px-2 py-1.5">
         {candidate.categorySuggestion ? (
           <span
-            className="text-muted-foreground text-xs"
+            className="text-xs text-muted-foreground"
             title={`Confidence: ${Math.round(candidate.categorySuggestion.confidence * 100)}%`}
           >
             {candidate.categorySuggestion.categoryName}
           </span>
         ) : (
-          <span className="text-muted-foreground text-xs">—</span>
+          <span className="text-xs text-muted-foreground">—</span>
         )}
       </td>
     </tr>

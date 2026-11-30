@@ -82,7 +82,7 @@ export function RoomForm({
           name="type"
           id="roomType"
           defaultValue={initial?.type ?? "bedroom"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {ROOM_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -159,7 +159,7 @@ export function RoomForm({
           name="material"
           id="roomMaterial"
           defaultValue={initial?.material ?? ""}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">Default</option>
           {MATERIAL_FINISHES.map((m) => (
@@ -178,7 +178,7 @@ export function RoomForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-4">
+        <p role="alert" className="text-sm text-destructive sm:col-span-4">
           {state.error}
         </p>
       )}

@@ -18,7 +18,7 @@ export default async function RecoverPage() {
       title="Forgot your password?"
       description="Your data is encrypted with your password, so only your recovery key can reset it."
       footer={
-        <Link href="/login" className="hover:text-foreground underline-offset-4 hover:underline">
+        <Link href="/login" className="underline-offset-4 hover:text-foreground hover:underline">
           Back to sign in
         </Link>
       }

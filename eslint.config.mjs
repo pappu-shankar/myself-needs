@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
     // binaries/bundles, not source we own or want linted.
     "public/models/**",
   ]),
-  ...storybook.configs["flat/recommended"]
+  ...storybook.configs["flat/recommended"],
 ]);
 
 export default eslintConfig;

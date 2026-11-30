@@ -75,7 +75,7 @@ export function GarmentUploadForm() {
           value={category}
           onChange={(e) => setCategory(e.target.value as GarmentCategory)}
           disabled={isUploading}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {GARMENT_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -97,13 +97,13 @@ export function GarmentUploadForm() {
           accept="image/jpeg,image/png,image/webp"
           onChange={handleFileChange}
           disabled={isUploading}
-          className="border-input bg-background file:border-input file:bg-secondary block w-full rounded-md border text-sm file:mr-3 file:rounded-sm file:border file:px-2 file:py-1"
+          className="block w-full rounded-md border border-input bg-background text-sm file:mr-3 file:rounded-sm file:border file:border-input file:bg-secondary file:px-2 file:py-1"
         />
       </FormField>
 
-      {isUploading && <p className="text-muted-foreground text-sm">Processing…</p>}
+      {isUploading && <p className="text-sm text-muted-foreground">Processing…</p>}
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

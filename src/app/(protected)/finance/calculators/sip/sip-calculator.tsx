@@ -32,7 +32,7 @@ export function SipCalculator() {
     <Card>
       <CardHeader>
         <CardTitle className="text-base font-medium">SIP</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="mt-1 text-sm text-muted-foreground">
           Systematic investment plan — a fixed amount invested every month.
         </p>
       </CardHeader>
@@ -71,16 +71,16 @@ export function SipCalculator() {
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <p className="text-muted-foreground text-sm">Future value</p>
-            <p className="tabular-nums text-xl font-semibold">{money(result.futureValueMinor)}</p>
+            <p className="text-sm text-muted-foreground">Future value</p>
+            <p className="text-xl font-semibold tabular-nums">{money(result.futureValueMinor)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground text-sm">Total invested</p>
-            <p className="tabular-nums text-xl font-semibold">{money(result.totalInvestedMinor)}</p>
+            <p className="text-sm text-muted-foreground">Total invested</p>
+            <p className="text-xl font-semibold tabular-nums">{money(result.totalInvestedMinor)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground text-sm">Total gain</p>
-            <p className="tabular-nums text-xl font-semibold">{money(result.totalGainMinor)}</p>
+            <p className="text-sm text-muted-foreground">Total gain</p>
+            <p className="text-xl font-semibold tabular-nums">{money(result.totalGainMinor)}</p>
           </div>
         </div>
       </CardContent>

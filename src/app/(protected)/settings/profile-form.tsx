@@ -43,7 +43,7 @@ export function ProfileForm({
         <ColorSwatchPicker name="color" defaultValue={state.values?.color ?? color ?? ""} />
       </FormField>
       {state.error && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}

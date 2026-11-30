@@ -237,9 +237,6 @@ export function computeInflationAdjustedValue(
 /** Real rate of return: nominal − inflation, per the PRD's explicit
  * (simplified, non-Fisher) formula. Basis points in, basis points out — an
  * exact integer subtraction, where the float version could return 5.999999. */
-export function computeRealRateOfReturn(
-  nominalRateBps: number,
-  inflationRateBps: number,
-): number {
+export function computeRealRateOfReturn(nominalRateBps: number, inflationRateBps: number): number {
   return nominalRateBps - inflationRateBps;
 }

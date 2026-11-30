@@ -75,7 +75,7 @@ export default async function FinanceSettingsPage({
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="text-base font-medium">Allocation</CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Date of birth (for the age-based suggestion) and target allocation — a formula-driven
             starting point, not financial advice.
           </p>
@@ -90,7 +90,7 @@ export default async function FinanceSettingsPage({
           <CardTitle className="text-base font-medium">
             Tax reference rates — FY {selectedFy.label}
           </CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Stored per financial year (April–March) and editable — tax rules change with every
             budget, nothing here is hardcoded. A year without its own values uses the closest
             earlier year&apos;s.
@@ -111,7 +111,7 @@ export default async function FinanceSettingsPage({
             />
           </div>
           {!taxPolicy.hasOwnSettings && (
-            <p role="status" className="bg-muted mb-4 rounded-lg p-3 text-sm">
+            <p role="status" className="mb-4 rounded-lg bg-muted p-3 text-sm">
               FY {selectedFy.label} hasn&apos;t been started, so calculations for it use FY{" "}
               {taxPolicy.settings.fiscalYear}&apos;s values shown below (read-only here). Start FY{" "}
               {selectedFy.label} above to give it its own settings and slabs.
@@ -131,7 +131,7 @@ export default async function FinanceSettingsPage({
           <CardTitle className="text-base font-medium">
             Tax slab brackets — FY {selectedFy.label}
           </CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Each bracket runs from the previous bracket&apos;s upper limit to its own; leave the top
             bracket&apos;s upper limit blank.
           </p>
@@ -165,7 +165,7 @@ export default async function FinanceSettingsPage({
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="text-base font-medium">Insight thresholds</CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Editable — set by your own judgment, nothing here is hardcoded.
           </p>
         </CardHeader>
@@ -177,7 +177,7 @@ export default async function FinanceSettingsPage({
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Institutions</CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Banks, brokers, AMCs, and other institutions where you hold accounts or investments.
           </p>
         </CardHeader>

@@ -48,7 +48,7 @@ export function CreateRoutineForm() {
         <select
           name="progressionPolicy"
           defaultValue={state.values?.progressionPolicy ?? "double"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {PROGRESSION_POLICIES.filter((p) => p !== "time").map((p) => (
             <option key={p} value={p}>
@@ -63,7 +63,7 @@ export function CreateRoutineForm() {
         </Button>
       </FormFieldAction>
       {state.error && !state.fieldErrors?.name && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
           {state.error}
         </p>
       )}

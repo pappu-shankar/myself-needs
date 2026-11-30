@@ -50,7 +50,7 @@ export function InviteForm() {
           />
         </FormField>
         {state.error && !state.fieldErrors && (
-          <p role="alert" className="text-destructive text-sm sm:col-span-2">
+          <p role="alert" className="text-sm text-destructive sm:col-span-2">
             {state.error}
           </p>
         )}
@@ -93,10 +93,10 @@ function InviteReveal({
         Copy it now and send it to the person. <strong>It won&apos;t be shown again</strong> — if
         you lose it, revoke this invite and create another.
       </p>
-      <div className="bg-muted rounded-lg border p-3 font-mono text-xs break-all select-all">
+      <div className="rounded-lg border bg-muted p-3 font-mono text-xs break-all select-all">
         {link}
       </div>
-      <p className="text-muted-foreground text-xs tabular-nums">
+      <p className="text-xs text-muted-foreground tabular-nums">
         Expires {new Date(result.expiresAt).toLocaleString("en-IN")}
       </p>
       <div className="flex gap-2">

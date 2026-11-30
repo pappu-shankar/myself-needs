@@ -13,7 +13,7 @@ function sets(n: number): string {
 export function VolumeLandmarks({ volume }: { volume: MuscleVolume[] }) {
   const rows = visibleVolumes(volume);
   if (rows.length === 0) {
-    return <p className="text-muted-foreground text-sm">No sets logged in the last 7 days.</p>;
+    return <p className="text-sm text-muted-foreground">No sets logged in the last 7 days.</p>;
   }
   return (
     <ul className="m-0 flex list-none flex-col gap-4 p-0">
@@ -39,7 +39,7 @@ export function VolumeLandmarks({ volume }: { volume: MuscleVolume[] }) {
             </div>
             <div
               aria-hidden="true"
-              className="bg-muted relative mt-1.5 h-3 overflow-hidden rounded-full"
+              className="relative mt-1.5 h-3 overflow-hidden rounded-full bg-muted"
             >
               <div
                 className="absolute inset-y-0 opacity-30"
@@ -54,15 +54,15 @@ export function VolumeLandmarks({ volume }: { volume: MuscleVolume[] }) {
                 style={{ width: `${g.value}%`, background: info.color, opacity: 0.85 }}
               />
               <div
-                className="bg-foreground/60 absolute inset-y-0 w-px"
+                className="absolute inset-y-0 w-px bg-foreground/60"
                 style={{ left: `${g.mev}%` }}
               />
               <div
-                className="bg-foreground/60 absolute inset-y-0 w-px"
+                className="absolute inset-y-0 w-px bg-foreground/60"
                 style={{ left: `${g.mrv}%` }}
               />
             </div>
-            <p className="text-muted-foreground mt-1 text-xs tabular-nums">
+            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
               MEV {landmark.mev} · MAV {landmark.mavLow}–{landmark.mavHigh} · MRV {landmark.mrv}{" "}
               sets/week
             </p>

@@ -38,8 +38,8 @@ function IncomeExpenseTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-card ring-foreground/10 rounded-md px-3 py-2 text-sm shadow-md ring-1">
-      <p className="text-muted-foreground mb-1 text-xs">{label && formatMonthLabel(label)}</p>
+    <div className="rounded-md bg-card px-3 py-2 text-sm shadow-md ring-1 ring-foreground/10">
+      <p className="mb-1 text-xs text-muted-foreground">{label && formatMonthLabel(label)}</p>
       {payload.map((entry) => (
         <p key={entry.dataKey} className="tabular-nums">
           <span className={entry.dataKey === "income" ? "text-primary" : "text-destructive"}>
@@ -100,7 +100,7 @@ export function IncomeExpenseChart({
       emptyDescription="Log some income and expenses to see this trend."
     >
       {incomplete && (
-        <p className="text-muted-foreground mb-2 text-xs">
+        <p className="mb-2 text-xs text-muted-foreground">
           Some months exclude a currency with no exchange rate, so those totals are understated.
         </p>
       )}

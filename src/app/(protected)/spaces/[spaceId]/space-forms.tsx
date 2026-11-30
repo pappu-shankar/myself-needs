@@ -35,7 +35,7 @@ function FormMessages({ state, success }: { state: ActionState<unknown>; success
   return (
     <>
       {state.error && !state.fieldErrors && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}
