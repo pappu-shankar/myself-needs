@@ -1,17 +1,18 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import {
   addLightFixtureAction,
   updateLightFixtureAction,
-  type AddLightFixtureState,
-} from "@/modules/house/actions";
+} from "@/modules/house/actions/light-fixtures";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import { LIGHT_FIXTURE_TYPES, type LightFixtureType } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 
-const initialState: AddLightFixtureState = {};
+const initialState: ActionState = {};
 
 const TYPE_LABELS: Record<LightFixtureType, string> = {
   ceiling: "Ceiling",
@@ -46,11 +47,7 @@ export function LightFixtureForm({
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(lightFixture);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">

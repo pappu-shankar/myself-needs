@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { goals } from "../../schema/domain/goals";
 import { investmentHoldings } from "../../schema/domain/investment-holdings";
@@ -76,16 +76,16 @@ export function deleteGoal(id: number) {
   getDb().delete(goals).where(eq(goals.id, id)).run();
 }
 
-/** The recurring rules contributing to a goal — what is actually being paid in,
- * to show beside what the funding calculation says is required. Paused rules
+/** The recurring rules contributing to any goal — what is actually being paid
+ * in, to show beside what the funding calculation says is required. Paused rules
  * are excluded: they produce no due periods, so they contribute nothing. */
-export function listRecurringRulesForGoal(goalId: number) {
+export function listActiveGoalRules() {
   return getDb()
     .select()
     .from(recurringRules)
     .where(
       and(
-        eq(recurringRules.linkedGoalId, goalId),
+        isNotNull(recurringRules.linkedGoalId),
         unarchived(recurringRules.archivedAt),
         isNull(recurringRules.pausedAt),
       ),

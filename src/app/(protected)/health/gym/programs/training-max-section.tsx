@@ -124,6 +124,7 @@ function TrainingMaxForm({
           <strong className="tabular-nums">{formatWeight(suggestion.tmKg, weightUnit)}</strong> — 90
           % of your best recent e1RM ({formatWeight(suggestion.e1rmKg, weightUnit)}).{" "}
           <Button
+            variant="outline"
             type="button"
             size="xs"
             onClick={() => setWeightText(String(toDisplayWeight(suggestion.tmKg, weightUnit)))}
@@ -142,7 +143,7 @@ function TrainingMaxForm({
         <Button type="submit" variant="default" disabled={pending || !selected}>
           {pending ? "Saving…" : "Set training max"}
         </Button>
-        <Button type="button" onClick={() => setPickerOpen(true)}>
+        <Button variant="outline" type="button" onClick={() => setPickerOpen(true)}>
           Pick another exercise
         </Button>
         {state.ok && (

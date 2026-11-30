@@ -27,6 +27,19 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-border-strong: var(--border-strong);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-scrim: var(--scrim);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -49,9 +62,37 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Elevation: xs cards, sm the active segment, md menus, lg modals and sheets. */
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 4%);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 6%), 0 1px 3px oklch(0 0 0 / 4%);
+  --shadow-md: 0 16px 40px oklch(0 0 0 / 14%);
+  --shadow-lg: 0 30px 80px oklch(0 0 0 / 25%);
+
+  /* Motion: fast for hover and tooltips, base for menus, dialogs and exits, slow for sheets. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --container-page: 80rem;
+  --container-form: 32rem;
 }
 
 :root {
+  color-scheme: light;
+  --success: oklch(0.5 0.13 150);
+  --warning: oklch(0.52 0.11 70);
+  --info: oklch(0.5 0.13 250);
+  --gain: var(--success);
+  --loss: var(--destructive);
+  --success-soft: color-mix(in oklch, var(--success) 10%, var(--background));
+  --warning-soft: color-mix(in oklch, var(--warning) 12%, var(--background));
+  --info-soft: color-mix(in oklch, var(--info) 10%, var(--background));
+  --gain-soft: var(--success-soft);
+  --loss-soft: var(--destructive-soft);
+  --destructive-soft: color-mix(in oklch, var(--destructive) 10%, var(--background));
+  --border-strong: oklch(0.65 0 0);
+  --scrim: oklch(0 0 0 / 40%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -95,6 +136,16 @@
 }
 
 .dark {
+  color-scheme: dark;
+  --success: oklch(0.76 0.15 152);
+  --warning: oklch(0.8 0.13 80);
+  --info: oklch(0.74 0.12 250);
+  --success-soft: color-mix(in oklch, var(--success) 16%, var(--background));
+  --warning-soft: color-mix(in oklch, var(--warning) 16%, var(--background));
+  --info-soft: color-mix(in oklch, var(--info) 16%, var(--background));
+  --destructive-soft: color-mix(in oklch, var(--destructive) 16%, var(--background));
+  --border-strong: oklch(0.55 0 0);
+  --scrim: oklch(0 0 0 / 60%);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -141,6 +192,136 @@
   html {
     @apply font-sans;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Native controls, styled so they keep native keyboard and form behaviour. */
+  input[type="checkbox"]:not([role="switch"]),
+  input[type="radio"] {
+    appearance: none;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid var(--border-strong);
+    background: var(--background);
+    cursor: pointer;
+  }
+  input[type="checkbox"]:not([role="switch"]) {
+    border-radius: 4px;
+  }
+  input[type="radio"] {
+    border-radius: 9999px;
+  }
+  input[type="checkbox"]:not([role="switch"]):checked,
+  input[type="checkbox"]:not([role="switch"]):indeterminate {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+  input[type="checkbox"]:not([role="switch"]):checked::after {
+    content: "";
+    width: 0.3rem;
+    height: 0.55rem;
+    margin-top: -0.1rem;
+    border: solid var(--primary-foreground);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  input[type="checkbox"]:not([role="switch"]):indeterminate::after {
+    content: "";
+    width: 0.5rem;
+    height: 2px;
+    background: var(--primary-foreground);
+  }
+  input[type="radio"]:checked {
+    border: 5px solid var(--primary);
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  @media (forced-colors: active) {
+    input[type="checkbox"],
+    input[type="radio"] {
+      appearance: auto;
+    }
+  }
+}
+
+/* What fixed bars must clear: the phone tab bar below, the sidebar beside. */
+:root {
+  --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
+  --nav-width: 0rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --tab-bar: 0rem;
+    --nav-width: 4rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --nav-width: 15rem;
+  }
+  :root:has(nav[data-collapsed="true"]) {
+    --nav-width: 4rem;
+  }
+}
+
+/* Named stacking layers. Menus sit above dialogs so a select inside a dialog opens. */
+@utility z-sticky {
+  z-index: 10;
+}
+@utility z-sidebar {
+  z-index: 20;
+}
+@utility z-header {
+  z-index: 30;
+}
+@utility z-overlay {
+  z-index: 40;
+}
+@utility z-modal {
+  z-index: 50;
+}
+@utility z-popover {
+  z-index: 60;
+}
+@utility z-toast {
+  z-index: 70;
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+@utility press {
+  transition:
+    transform 120ms var(--ease-standard),
+    background-color 120ms var(--ease-standard),
+    border-color 120ms var(--ease-standard);
+  &:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
 }
 
 /* Honour the OS "reduce motion" setting everywhere: dialog/tooltip zooms, skeleton
@@ -150,6 +331,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

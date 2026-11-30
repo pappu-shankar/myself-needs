@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import { uploadGarmentAction } from "@/modules/fashion/actions";
+import { uploadGarmentAction } from "@/modules/fashion/actions/garments";
 import { removeSolidBackground } from "@/modules/fashion/client/background-removal";
 import { extractGarmentColor } from "@/modules/fashion/client/garment-color";
 // lab-color.ts is pure math, safe to import directly in client code — see

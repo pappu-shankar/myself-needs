@@ -1,4 +1,5 @@
 import { DomainError } from "@/modules/core/errors";
+import { getDb } from "@/modules/core/db/client";
 import { addDays, daysBetween, nowLocalDateTime, parseIsoDate } from "@/lib/dates";
 import {
   SET_KINDS,
@@ -509,15 +510,18 @@ export function completeSet(setId: number, values: CompleteSetValues = {}): Work
     throw new DomainError("Unknown rep-tracking source.");
   }
   requireRange(values.romScore, "Range of motion score", 0, 100);
-  const done = updateSetRow(setId, {
-    ...setPatch(values),
-    ...(values.trackedBy !== undefined ? { trackedBy: values.trackedBy } : {}),
-    ...(values.romScore !== undefined ? { romScore: values.romScore } : {}),
-    completed: true,
-    completedAt: nowLocalDateTime(),
-  })!;
-  if (done.weightKg !== null && done.weightKg > 0) fillEmptyWeightsAfter(done, done.weightKg);
-  return done;
+  // The set and the weight it carries down to later sets land together.
+  return getDb().transaction(() => {
+    const done = updateSetRow(setId, {
+      ...setPatch(values),
+      ...(values.trackedBy !== undefined ? { trackedBy: values.trackedBy } : {}),
+      ...(values.romScore !== undefined ? { romScore: values.romScore } : {}),
+      completed: true,
+      completedAt: nowLocalDateTime(),
+    })!;
+    if (done.weightKg !== null && done.weightKg > 0) fillEmptyWeightsAfter(done, done.weightKg);
+    return done;
+  });
 }
 
 export function uncompleteSet(setId: number): WorkoutSet {

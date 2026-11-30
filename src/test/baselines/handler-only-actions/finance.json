@@ -1,9 +1,0 @@
-[
-  "src/modules/finance/actions/config/allocation.ts",
-  "src/modules/finance/actions/config/insights.ts",
-  "src/modules/finance/actions/domain/accounts.ts",
-  "src/modules/finance/actions/domain/categories.ts",
-  "src/modules/finance/actions/domain/insights.ts",
-  "src/modules/finance/actions/domain/insurance.ts",
-  "src/modules/finance/actions/domain/scheme-templates.ts"
-]

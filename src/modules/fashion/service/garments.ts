@@ -9,7 +9,7 @@ import {
   insertGarment,
   listGarments,
 } from "../db/queries/garments";
-import type { GarmentCategory } from "../types";
+import type { GarmentCategory } from "../contracts";
 import { DomainError } from "@/modules/core/errors";
 
 const GARMENTS_SUBDIR = "fashion-garments";

@@ -23,7 +23,7 @@ export function listMetricsByType(type: HealthMetricType, sinceDate?: string) {
         ? and(eq(healthMetrics.type, type), gte(healthMetrics.date, sinceDate))
         : eq(healthMetrics.type, type),
     )
-    .orderBy(healthMetrics.date)
+    .orderBy(healthMetrics.date, healthMetrics.id)
     .all();
 }
 

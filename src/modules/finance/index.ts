@@ -137,6 +137,9 @@ export {
   type CashFlowStatement,
   type FlowSide,
 } from "./service/domain/cash-flow";
+export { getFinanceOverview } from "./service/domain/overview";
+export { getHoldingHistories } from "./service/domain/ledger";
+export { sharePercent, savingsRateOf, attributionHeadline } from "./service/utility/overview";
 export { getCurrentAllocation, getAllocationReport } from "./service/domain/allocation";
 export {
   /** Allocation along every axis, over the same components as net worth, so

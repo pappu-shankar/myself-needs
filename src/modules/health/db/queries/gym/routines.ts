@@ -76,8 +76,9 @@ export function deleteRoutineRow(id: number): void {
   getDb().delete(gymRoutines).where(eq(gymRoutines.id, id)).run();
 }
 
-/** A routine's entries in position order, each with the exercise facts editors and the engine need. */
-export function listRoutineEntryRows(routineId: number) {
+/** Routines' entries in position order, each with the exercise facts editors and the engine need. */
+export function listEntryRowsForRoutines(routineIds: readonly number[]) {
+  if (routineIds.length === 0) return [];
   return getDb()
     .select({
       entry: gymRoutineExercises,
@@ -97,8 +98,12 @@ export function listRoutineEntryRows(routineId: number) {
     })
     .from(gymRoutineExercises)
     .innerJoin(gymExercises, eq(gymExercises.id, gymRoutineExercises.exerciseId))
-    .where(eq(gymRoutineExercises.routineId, routineId))
-    .orderBy(asc(gymRoutineExercises.position), asc(gymRoutineExercises.id))
+    .where(inArray(gymRoutineExercises.routineId, [...routineIds]))
+    .orderBy(
+      asc(gymRoutineExercises.routineId),
+      asc(gymRoutineExercises.position),
+      asc(gymRoutineExercises.id),
+    )
     .all();
 }
 

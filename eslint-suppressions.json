@@ -351,11 +351,6 @@
       "count": 2
     }
   },
-  "src/app/(protected)/health/gym/workout/_components/rest-bar.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/health/gym/workout/_components/set-row.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -426,11 +421,6 @@
       "count": 2
     }
   },
-  "src/app/(protected)/sidebar-nav.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/spaces/[spaceId]/member-list.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -474,39 +464,14 @@
       "count": 1
     }
   },
-  "src/components/ui/autocomplete.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 2
-    }
-  },
   "src/components/ui/chart-card.stories.tsx": {
     "better-tailwindcss/no-restricted-classes": {
       "count": 1
     }
   },
-  "src/components/ui/data-table.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 1
-    }
-  },
-  "src/components/ui/dialog.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 2
-    }
-  },
-  "src/components/ui/dropdown-menu.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 3
-    }
-  },
   "src/components/ui/label.tsx": {
     "jsx-a11y/label-has-associated-control": {
       "count": 1
-    }
-  },
-  "src/components/ui/tooltip.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 4
     }
   },
   "src/modules/core/auth/audit-store.test.ts": {

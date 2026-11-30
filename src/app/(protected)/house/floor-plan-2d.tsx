@@ -7,7 +7,8 @@ import {
   type DragEvent as ReactDragEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { addRoomAction, updateRoomAction, addFurnitureAction } from "@/modules/house/actions";
+import { addRoomAction, updateRoomAction } from "@/modules/house/actions/rooms";
+import { addFurnitureAction } from "@/modules/house/actions/furniture";
 import type { FurnitureCategory } from "@/modules/house/contracts";
 import type { RoomFormValues } from "./room-form";
 import type { OpeningFormValues } from "./opening-form";
@@ -68,7 +69,7 @@ interface RoomEditableFields {
   notes: string | null;
 }
 
-/** Builds the exact FormData shape `roomSchema` (actions.ts) expects — this is a full replace, not a patch, so every field (including `notes`) must round-trip even when only x/z/width/depth actually changed. */
+/** Builds the exact FormData shape `roomSchema` (validation/rooms.ts) expects — this is a full replace, not a patch, so every field (including `notes`) must round-trip even when only x/z/width/depth actually changed. */
 function roomFormData(floorId: number, room: RoomEditableFields): FormData {
   const fd = new FormData();
   if (room.id != null) fd.set("id", String(room.id));
@@ -246,7 +247,7 @@ export function FloorPlan2D({
           notes: null,
         }),
       );
-      if (result.id) onSelect?.({ kind: "room", id: result.id });
+      if (result.data) onSelect?.({ kind: "room", id: result.data.id });
       return;
     }
 
@@ -308,7 +309,7 @@ export function FloorPlan2D({
         ...size,
       }),
     );
-    if (result.id) onSelect?.({ kind: "furniture", id: result.id });
+    if (result.data) onSelect?.({ kind: "furniture", id: result.data.id });
   }
 
   /** The in-progress drag applied on top of a room's saved position/size, so the rect follows the pointer before the server round trip lands. */

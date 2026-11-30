@@ -1,12 +1,4 @@
-import { getProjectByIdRow } from "../db/queries/projects";
-import { listFloorsForProject } from "../db/queries/floors";
-import { listRoomsForProject } from "../db/queries/rooms";
-import { listOpeningsForProject } from "../db/queries/openings";
-import { listStairsForProject } from "../db/queries/stairs";
-import { listFixturesForProject } from "../db/queries/fixtures";
-import { listWallStylesForProject } from "../db/queries/wall-styles";
-import { listFurnitureForProject } from "../db/queries/furniture";
-import { listLightFixturesForProject } from "../db/queries/light-fixtures";
+import type { ProjectRows } from "./rows";
 import type {
   RoofType,
   RoomType,
@@ -194,19 +186,18 @@ export function computeFootprint(
   );
 }
 
-/** Assembles a project's floors/rooms into a plain, serializable scene description — all geometry math lives here, not in the client-side viewer. */
-export function getHouseModel(projectId: number): HouseModel | null {
-  const project = getProjectByIdRow(projectId);
-  if (!project) return null;
-
-  const floorRows = listFloorsForProject(projectId);
-  const roomRows = listRoomsForProject(projectId);
-  const openingRows = listOpeningsForProject(projectId);
-  const fixtureRows = listFixturesForProject(projectId);
-  const stairRows = listStairsForProject(projectId);
-  const wallStyleRows = listWallStylesForProject(projectId);
-  const furnitureRows = listFurnitureForProject(projectId);
-  const lightFixtureRows = listLightFixturesForProject(projectId);
+/** Assembles a project's rows into a plain, serializable scene description — all geometry math lives here, not in the client-side viewer. */
+export function buildHouseModel({
+  project,
+  floorRows,
+  roomRows,
+  openingRows,
+  fixtureRows,
+  stairRows,
+  wallStyleRows,
+  furnitureRows,
+  lightFixtureRows,
+}: ProjectRows): HouseModel {
   const offsets = computeFloorOffsets(floorRows);
 
   const floors: FloorModel[] = floorRows
@@ -218,6 +209,8 @@ export function getHouseModel(projectId: number): HouseModel | null {
       floorHeight: f.floorHeight,
       rooms: roomRows
         .filter((r) => r.floorId === f.id)
+        // The model lists rooms in the order they were added; the rows arrive by name.
+        .sort((a, b) => a.id - b.id)
         .map((r) => ({
           id: r.id,
           name: r.name,

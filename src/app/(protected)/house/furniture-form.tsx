@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import {
-  addFurnitureAction,
-  updateFurnitureAction,
-  type AddFurnitureState,
-} from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addFurnitureAction, updateFurnitureAction } from "@/modules/house/actions/furniture";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import {
   FURNITURE_CATEGORIES,
   MATERIAL_FINISHES,
@@ -17,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
 
-const initialState: AddFurnitureState = {};
+const initialState: ActionState<{ id: number }> = {};
 
 const CATEGORY_LABELS: Record<FurnitureCategory, string> = {
   bed: "Bed",
@@ -66,11 +64,7 @@ export function FurnitureForm({
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(furniture);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">

@@ -27,6 +27,7 @@ import {
   type InvestmentType,
 } from "../../types";
 import { weakestConfidence } from "../utility/aggregate";
+import { flowsNewestFirst, loadHoldingLedger, type HoldingLedger } from "./ledger";
 import { divRound, toSafeNumber } from "../utility/integer-math";
 import { mutualFundNavProvider } from "../utility/price-providers/mutual-fund-nav";
 import { computeXirr, type CashFlowInput } from "../utility/returns";
@@ -592,11 +593,11 @@ function xirrFlows(type: InvestmentType, flows: LedgerFlow[]): CashFlowInput[] {
     .map((cf) => ({ amountMinor: cf.amountMinor, date: cf.date }));
 }
 
-function withValueAndXirr<T extends ValuableHolding>(holdings: T[]) {
+function withValueAndXirr<T extends ValuableHolding>(holdings: T[], ledger: HoldingLedger) {
   const today = todayIso();
   return holdings.map((holding) => {
-    const value = getHoldingValue(holding);
-    const cashFlows = listCashFlowsForHolding(holding.id);
+    const value = getHoldingValue(holding, undefined, ledger);
+    const cashFlows = flowsNewestFirst(ledger, holding.id);
     // No value → no return: "—", not −100%.
     const xirr =
       value.missing !== null
@@ -606,13 +607,13 @@ function withValueAndXirr<T extends ValuableHolding>(holdings: T[]) {
   });
 }
 
-export function getHoldingsWithValue() {
-  return withValueAndXirr(listHoldings());
+export function getHoldingsWithValue(ledger: HoldingLedger = loadHoldingLedger()) {
+  return withValueAndXirr(listHoldings(), ledger);
 }
 
 /** For a goal's detail composition at the app layer — see docs/prd/finance/goal-linked-investments.md. */
 export function getHoldingsByGoalId(goalId: number) {
-  return withValueAndXirr(listHoldingsByGoalId(goalId));
+  return withValueAndXirr(listHoldingsByGoalId(goalId), loadHoldingLedger());
 }
 
 /**
@@ -633,13 +634,14 @@ export function getPortfolioXirrByCurrency(): Map<Currency, number | null> {
   const totals = new Map<Currency, number>();
   const flows = new Map<Currency, CashFlowInput[]>();
 
+  const ledger = loadHoldingLedger();
   for (const holding of listHoldings()) {
-    const value = getHoldingValue(holding);
+    const value = getHoldingValue(holding, undefined, ledger);
     if (value.missing !== null) continue;
     totals.set(value.currency, (totals.get(value.currency) ?? 0) + value.currentValueMinor);
     flows.set(value.currency, [
       ...(flows.get(value.currency) ?? []),
-      ...xirrFlows(holding.type, listCashFlowsForHolding(holding.id)),
+      ...xirrFlows(holding.type, flowsNewestFirst(ledger, holding.id)),
     ]);
   }
 

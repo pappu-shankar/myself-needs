@@ -19,9 +19,9 @@ import {
   insertRoutineEntries,
   insertRoutineEntry,
   listEntryNamesForRoutines,
+  listEntryRowsForRoutines,
   listRawRoutineEntries,
   listRoutineEntryOrder,
-  listRoutineEntryRows,
   listRoutineNames,
   listRoutineRows,
   nextEntryPosition,
@@ -115,18 +115,36 @@ export function listRoutines(
   return routines.map((routine) => ({ ...routine, exerciseNames: names.get(routine.id) ?? [] }));
 }
 
-export function getRoutine(id: number): RoutineDetail {
-  const routine = routineOrThrow(id);
-  const entries = listRoutineEntryRows(id).map(({ entry, exercise }) => ({
-    ...entry,
-    effectivePolicy: effectivePolicy(
-      entry.progressionPolicy,
-      routine.progressionPolicy,
-      entry.mode,
-    ),
-    exercise,
+function toDetails(routines: readonly Routine[]): RoutineDetail[] {
+  const rows = new Map<number, ReturnType<typeof listEntryRowsForRoutines>>();
+  for (const row of listEntryRowsForRoutines(routines.map((r) => r.id))) {
+    const list = rows.get(row.entry.routineId) ?? [];
+    list.push(row);
+    rows.set(row.entry.routineId, list);
+  }
+  return routines.map((routine) => ({
+    ...routine,
+    entries: (rows.get(routine.id) ?? []).map(({ entry, exercise }) => ({
+      ...entry,
+      effectivePolicy: effectivePolicy(
+        entry.progressionPolicy,
+        routine.progressionPolicy,
+        entry.mode,
+      ),
+      exercise,
+    })),
   }));
-  return { ...routine, entries };
+}
+
+export function getRoutine(id: number): RoutineDetail {
+  return toDetails([routineOrThrow(id)])[0];
+}
+
+/** `listRoutines` with every routine's entries, in a fixed number of queries. */
+export function listRoutineDetails(
+  options: Parameters<typeof listRoutines>[0] = {},
+): RoutineDetail[] {
+  return toDetails(listRoutines(options));
 }
 
 export interface RoutineInput {

@@ -1,14 +1,16 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { addStairAction, updateStairAction, type AddStairState } from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addStairAction, updateStairAction } from "@/modules/house/actions/stairs";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import { STAIR_RAILING_SIDES, type StairRailingSide } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import type { FloorFormValues } from "./floor-form";
 
-const initialState: AddStairState = {};
+const initialState: ActionState = {};
 
 const RAILING_SIDE_LABELS: Record<StairRailingSide, string> = {
   none: "None",
@@ -48,11 +50,7 @@ export function StairForm({
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(stair);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">

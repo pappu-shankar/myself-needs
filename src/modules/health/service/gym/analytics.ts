@@ -67,7 +67,7 @@ import {
 } from "./vitals";
 import { getReadinessCheckin, type ReadinessCheckin } from "./readiness";
 import { getLandmarkOverrides } from "./landmarks";
-import { getMeasurementSeries, latestMeasurements } from "./measurements";
+import { getMeasurementSeriesForSites, latestMeasurements } from "./measurements";
 import { listTrainingMaxes } from "./training-maxes";
 
 /**
@@ -388,11 +388,13 @@ export function getWorkoutSummary(workoutId: number) {
   const workout = getWorkout(workoutId);
   const { e1rmFormula, weightUnit } = getGymSettings();
   const record = workoutRecordOf(workout);
+  const histories = getRecentSessionsByExercise(
+    workout.entries.map((entry) => entry.exerciseId),
+    300,
+    { beforeWorkoutId: workout.id },
+  );
   const entries: WorkoutSummaryEntry[] = workout.entries.map((entry) => {
-    const history = getExerciseSessions(entry.exerciseId, {
-      limit: 300,
-      beforeWorkoutId: workout.id,
-    });
+    const history = histories.get(entry.exerciseId) ?? [];
     const session: ExerciseSession = {
       workoutId: workout.id,
       date: workout.date,
@@ -452,14 +454,14 @@ function bestLiftE1rm(
   ids: readonly number[],
   formula: ReturnType<typeof getGymSettings>["e1rmFormula"],
   from: string,
+  bodyweightOn: (date: string) => number | null,
 ): number | null {
   let best: number | null = null;
   for (const id of ids) {
     for (const session of sessions.get(id) ?? []) {
       if (session.date < from) continue;
       // Pull-up standards include bodyweight: a bodyweight rep at 80 kg is an 80 kg rep.
-      const bodyweight =
-        lift === "pullup" ? (getBodyweightOn(session.date)?.weightKg ?? null) : null;
+      const bodyweight = lift === "pullup" ? bodyweightOn(session.date) : null;
       const sets =
         bodyweight === null
           ? session.sets
@@ -492,10 +494,9 @@ export function getBodyOverview(today: string = todayIso()) {
     weightKg: latest?.weightKg ?? null,
     measured,
   });
-  const measurementSeries = (Object.keys(latestSites) as MeasurementSite[]).map((site) => ({
-    site,
-    points: getMeasurementSeries(site),
-  }));
+  const measurementSeries = getMeasurementSeriesForSites(
+    Object.keys(latestSites) as MeasurementSite[],
+  );
 
   // Strength standards from the canonical lifts' best recent e1RM.
   ensureExerciseCatalog();
@@ -512,10 +513,22 @@ export function getBodyOverview(today: string = todayIso()) {
   const sessions = getRecentSessionsByExercise([...idsByLift.values()].flat(), 60);
   const from = addDays(today, -STRENGTH_WINDOW_DAYS);
   const bodyweight = latest?.weightKg ?? null;
+  // The weight that applied on a session's date, looked up in memory: the series
+  // above, else the last weigh-in before it started.
+  const earlier = getBodyweightOn(addDays(today, -730));
+  const bodyweightOn = (date: string) =>
+    (weights.findLast((p) => p.date <= date) ?? earlier)?.weightKg ?? null;
   const e1rms = new Map(
     LIFTS.map((lift) => [
       lift,
-      bestLiftE1rm(lift, sessions, idsByLift.get(lift) ?? [], settings.e1rmFormula, from),
+      bestLiftE1rm(
+        lift,
+        sessions,
+        idsByLift.get(lift) ?? [],
+        settings.e1rmFormula,
+        from,
+        bodyweightOn,
+      ),
     ]),
   );
   const standards: StrengthStandard[] | null = settings.sex
@@ -562,14 +575,28 @@ export function daysAgo(date: string, today: string = todayIso()): number {
 /** Sessions looked at for a TM suggestion — recent strength, not a peak from years ago. */
 const TM_SUGGESTION_SESSIONS = 10;
 
-/** 90 % of the lift's best e1RM over its last few sessions (Wendler's TM rule), or null without history. */
-export function getTrainingMaxSuggestion(
-  exerciseId: number,
-): { e1rmKg: number; tmKg: number } | null {
+export type TrainingMaxEstimate = { e1rmKg: number; tmKg: number };
+
+/**
+ * 90 % of each lift's best e1RM over its last few sessions (Wendler's TM rule),
+ * keyed by exercise id; lifts without history are left out.
+ */
+export function getTrainingMaxSuggestions(
+  exerciseIds: readonly number[],
+): Record<number, TrainingMaxEstimate> {
   const { e1rmFormula } = getGymSettings();
-  let best = 0;
-  for (const session of getExerciseSessions(exerciseId, { limit: TM_SUGGESTION_SESSIONS })) {
-    best = Math.max(best, bestE1rm(session.sets, e1rmFormula)?.e1rmKg ?? 0);
+  const histories = getRecentSessionsByExercise(exerciseIds, TM_SUGGESTION_SESSIONS);
+  const suggestions: Record<number, TrainingMaxEstimate> = {};
+  for (const [exerciseId, sessions] of histories) {
+    let best = 0;
+    for (const session of sessions) {
+      best = Math.max(best, bestE1rm(session.sets, e1rmFormula)?.e1rmKg ?? 0);
+    }
+    if (best > 0) suggestions[exerciseId] = { e1rmKg: best, tmKg: suggestTrainingMax(best, 2.5) };
   }
-  return best > 0 ? { e1rmKg: best, tmKg: suggestTrainingMax(best, 2.5) } : null;
+  return suggestions;
+}
+
+export function getTrainingMaxSuggestion(exerciseId: number): TrainingMaxEstimate | null {
+  return getTrainingMaxSuggestions([exerciseId])[exerciseId] ?? null;
 }

@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { addRoomAction, updateRoomAction, type AddRoomState } from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addRoomAction, updateRoomAction } from "@/modules/house/actions/rooms";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import {
   ROOM_TYPES,
   MATERIAL_FINISHES,
@@ -13,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
 
-const initialState: AddRoomState = {};
+const initialState: ActionState<{ id: number }> = {};
 
 const TYPE_LABELS: Record<RoomType, string> = {
   bedroom: "Bedroom",
@@ -64,11 +66,7 @@ export function RoomForm({
   // into these already-initialized uncontrolled inputs' `defaultValue`.
   const [initial] = useState(room);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">

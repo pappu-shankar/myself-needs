@@ -30,6 +30,7 @@ export function RevertButton({ date, label }: { date: string; label?: string }) 
   return (
     <>
       <Button
+        variant="outline"
         size="sm"
         disabled={pending}
         aria-label={`Revert ${formatPlanDate(date)} to the weekly plan`}
@@ -94,6 +95,7 @@ function DayCard({
         {day.note && <p className="text-sm text-muted-foreground">{day.note}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button
+            variant="outline"
             size="sm"
             aria-expanded={changing}
             aria-label={`Move or replace ${label}`}
@@ -103,6 +105,7 @@ function DayCard({
           </Button>
           {kind !== "rest" && (
             <Button
+              variant="outline"
               size="sm"
               disabled={pending}
               aria-label={`Mark ${label} as a rest day`}

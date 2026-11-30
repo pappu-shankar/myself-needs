@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, lte, notExists, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lte, notExists, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb } from "@/modules/core/db/client";
 import { gymExercises } from "../../schema/gym/exercises";
@@ -27,6 +27,36 @@ export function listTrainingMaxRows(exerciseId: number | undefined, limit: numbe
     .orderBy(desc(gymTrainingMaxes.effectiveFrom), desc(gymTrainingMaxes.id))
     .limit(limit)
     .offset(offset)
+    .all();
+}
+
+/** The newest `perExercise` rows of each exercise, newest first within an exercise. */
+export function listRecentTrainingMaxRows(
+  exerciseIds: readonly number[],
+  perExercise: number,
+): ReturnType<typeof listTrainingMaxRows> {
+  if (exerciseIds.length === 0) return [];
+  const db = getDb();
+  const ranked = db.$with("ranked_training_maxes").as(
+    db
+      .select({
+        id: gymTrainingMaxes.id,
+        rank: sql<number>`row_number() over (
+          partition by ${gymTrainingMaxes.exerciseId}
+          order by ${gymTrainingMaxes.effectiveFrom} desc, ${gymTrainingMaxes.id} desc
+        )`.as("training_max_rank"),
+      })
+      .from(gymTrainingMaxes)
+      .where(inArray(gymTrainingMaxes.exerciseId, [...exerciseIds])),
+  );
+  return db
+    .with(ranked)
+    .select(withExercise)
+    .from(gymTrainingMaxes)
+    .innerJoin(gymExercises, eq(gymExercises.id, gymTrainingMaxes.exerciseId))
+    .innerJoin(ranked, eq(ranked.id, gymTrainingMaxes.id))
+    .where(lte(ranked.rank, perExercise))
+    .orderBy(desc(gymTrainingMaxes.effectiveFrom), desc(gymTrainingMaxes.id))
     .all();
 }
 

@@ -38,6 +38,7 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap gap-2">
         <Button
+          variant="outline"
           size="sm"
           disabled={pending}
           aria-label={`Duplicate ${name}`}
@@ -47,6 +48,7 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
         </Button>
         {archived ? (
           <Button
+            variant="outline"
             size="sm"
             disabled={pending}
             aria-label={`Restore ${name}`}
@@ -56,6 +58,7 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
           </Button>
         ) : (
           <Button
+            variant="outline"
             size="sm"
             disabled={pending}
             aria-label={`Archive ${name}`}
@@ -94,7 +97,9 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
             </p>
           )}
           <DialogFooter>
-            <Button onClick={() => setConfirming(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
             <Button
               variant="destructive"
               disabled={pending}

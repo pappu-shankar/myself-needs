@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import { addGoalAction, type AddGoalState } from "@/modules/plans/actions";
+import { addGoalAction, type AddGoalState } from "@/modules/plans/actions/goals";
 import {
   GOAL_TYPES,
   GOAL_PRIORITIES,

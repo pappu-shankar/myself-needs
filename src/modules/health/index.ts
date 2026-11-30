@@ -44,6 +44,7 @@ export {
 } from "./service/gym/exercises";
 export {
   listRoutines,
+  listRoutineDetails,
   getRoutine,
   createRoutine,
   updateRoutine,
@@ -89,6 +90,7 @@ export {
 } from "./service/gym/programs";
 export {
   listTrainingMaxes,
+  listTrainingMaxHistories,
   latestTrainingMaxes,
   setTrainingMax,
   deleteTrainingMax,
@@ -158,6 +160,7 @@ export {
   getWorkoutSummary,
   getBodyOverview,
   getTrainingMaxSuggestion,
+  getTrainingMaxSuggestions,
   STATS_RANGES,
   type StatsRange,
   type GymStats,

@@ -9,7 +9,7 @@ import {
   listPhotos,
   updatePhotoRow,
 } from "../db/queries/photos";
-import type { PhotoMimeType } from "../types";
+import type { PhotoMimeType } from "../contracts";
 import { DomainError } from "@/modules/core/errors";
 
 const PHOTOS_SUBDIR = "fashion-photos";

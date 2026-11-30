@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionState } from "react";
 import Link from "next/link";
 import { CircleCheck, Circle } from "lucide-react";
 import { dismissGettingStartedAction } from "@/modules/finance/actions/config/allocation";
@@ -22,6 +23,8 @@ interface Step {
  * explore on their own terms.
  */
 export function GettingStartedChecklist({ steps }: { steps: Step[] }) {
+  const [state, dismiss, isPending] = useActionState(dismissGettingStartedAction, {});
+
   return (
     <Card className="mb-6">
       <CardHeader className="flex flex-row items-center justify-between">
@@ -31,10 +34,15 @@ export function GettingStartedChecklist({ steps }: { steps: Step[] }) {
             Finance builds up in this order — each step unlocks the next.
           </p>
         </div>
-        <form action={dismissGettingStartedAction}>
-          <Button type="submit" variant="ghost" size="sm">
+        <form action={dismiss}>
+          <Button type="submit" variant="ghost" size="sm" disabled={isPending}>
             Skip for now
           </Button>
+          {state.error && (
+            <p role="alert" className="text-xs text-destructive">
+              {state.error}
+            </p>
+          )}
         </form>
       </CardHeader>
       <CardContent>

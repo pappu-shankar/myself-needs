@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import {
-  addWallStyleAction,
-  updateWallStyleAction,
-  type AddWallStyleState,
-} from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addWallStyleAction, updateWallStyleAction } from "@/modules/house/actions/wall-styles";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import {
   WALL_SIDES,
   WALL_STYLES,
@@ -17,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
 
-const initialState: AddWallStyleState = {};
+const initialState: ActionState = {};
 
 const WALL_LABELS: Record<WallSide, string> = {
   north: "North",
@@ -56,11 +54,7 @@ export function WallStyleForm({
   const [initial] = useState(wallStyle);
   const [style, setStyle] = useState<WallStyleValue>(initial?.style ?? "railing");
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">

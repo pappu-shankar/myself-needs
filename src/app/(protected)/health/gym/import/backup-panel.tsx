@@ -127,7 +127,7 @@ export function BackupPanel() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div>
-          <Button onClick={download} disabled={busy !== null}>
+          <Button variant="outline" onClick={download} disabled={busy !== null}>
             {busy === "download" ? "Preparing…" : "Download backup"}
           </Button>
         </div>
@@ -162,7 +162,7 @@ export function BackupPanel() {
               ]}
             />
             <div>
-              <Button onClick={restore} disabled={busy !== null}>
+              <Button variant="outline" onClick={restore} disabled={busy !== null}>
                 {busy === "restore" ? "Restoring…" : "Restore backup"}
               </Button>
             </div>

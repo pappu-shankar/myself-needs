@@ -501,7 +501,7 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
             </Button>
           ) : (
             <>
-              <Button type="button" disabled={!live} onClick={startTimer}>
+              <Button variant="outline" type="button" disabled={!live} onClick={startTimer}>
                 <Timer aria-hidden="true" />
                 {SELF_TIMER_SECONDS}-second timer
               </Button>

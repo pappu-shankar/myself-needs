@@ -3,14 +3,12 @@ import { requireUser } from "@/modules/core/session/guard";
 import {
   getActiveProgram,
   getGymSettings,
-  getRoutine,
-  getTrainingMaxSuggestion,
+  getTrainingMaxSuggestions,
   latestTrainingMaxes,
   listPrograms,
-  listRoutines,
-  listTrainingMaxes,
+  listRoutineDetails,
+  listTrainingMaxHistories,
   programContext,
-  type TrainingMax,
 } from "@/modules/health";
 import { formatWeight } from "@/modules/health/contracts";
 import { TM_FACTOR, tmIncrementKg } from "@/modules/health/contracts";
@@ -24,7 +22,7 @@ import { ActiveProgramActions } from "./active-program-actions";
 import { DeleteProgramButton } from "./confirm-delete-button";
 import { ProgramForm } from "./program-form";
 import { blockWeekNotes, weekProgress, wendlerWeekLines } from "./program-helpers";
-import { TrainingMaxSection, type LiftOption, type TmSuggestion } from "./training-max-section";
+import { TrainingMaxSection, type LiftOption } from "./training-max-section";
 
 export const metadata: Metadata = {
   title: "Programs — Gym — Personal Life OS",
@@ -33,8 +31,8 @@ export const metadata: Metadata = {
 /** Lifts that routine entries run through a 5/3/1 scheme, by exercise. */
 function wendlerLifts(): LiftOption[] {
   const lifts = new Map<number, string>();
-  for (const routine of listRoutines({ includeArchived: true })) {
-    for (const entry of getRoutine(routine.id).entries) {
+  for (const routine of listRoutineDetails({ includeArchived: true })) {
+    for (const entry of routine.entries) {
       if (entry.scheme.startsWith("wendler")) lifts.set(entry.exerciseId, entry.exercise.name);
     }
   }
@@ -53,14 +51,11 @@ export default async function GymProgramsPage() {
 
   const latest = latestTrainingMaxes();
   const lifts = wendlerLifts();
-  const history: Record<number, TrainingMax[]> = {};
-  for (const tm of latest) history[tm.exerciseId] = listTrainingMaxes(tm.exerciseId);
-
-  const suggestions: Record<number, TmSuggestion> = {};
-  for (const id of new Set([...lifts.map((l) => l.id), ...latest.map((t) => t.exerciseId)])) {
-    const suggestion = getTrainingMaxSuggestion(id);
-    if (suggestion) suggestions[id] = suggestion;
-  }
+  const history = listTrainingMaxHistories(latest.map((tm) => tm.exerciseId));
+  const suggestions = getTrainingMaxSuggestions([
+    ...lifts.map((l) => l.id),
+    ...latest.map((t) => t.exerciseId),
+  ]);
 
   const progress = active && context ? weekProgress(context.week, active.weeks) : null;
 

@@ -1,5 +1,0 @@
-[
-  "src/modules/finance/service/domain/cash-flow.ts",
-  "src/modules/finance/service/domain/insights/snapshot.ts",
-  "src/modules/finance/service/domain/wealth-history.ts"
-]

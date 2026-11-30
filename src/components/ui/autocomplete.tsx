@@ -30,7 +30,7 @@ function AutocompleteBackdrop({ className, ...props }: AutocompletePrimitive.Bac
     <AutocompletePrimitive.Backdrop
       data-slot="autocomplete-backdrop"
       className={cn(
-        "fixed inset-0 z-50 bg-black/20 duration-100 data-open:animate-in data-open:fade-in-0",
+        "fixed inset-0 z-modal bg-scrim duration-100 data-open:animate-in data-open:fade-in-0",
         className,
       )}
       {...props}
@@ -42,7 +42,7 @@ function AutocompletePositioner({ className, ...props }: AutocompletePrimitive.P
   return (
     <AutocompletePrimitive.Positioner
       data-slot="autocomplete-positioner"
-      className={cn("z-50", className)}
+      className={cn("z-modal", className)}
       sideOffset={8}
       {...props}
     />

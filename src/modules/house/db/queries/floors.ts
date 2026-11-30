@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { floors } from "../schema/floors";
 
@@ -10,6 +10,15 @@ export function listFloorsForProject(projectId: number) {
     .from(floors)
     .where(eq(floors.projectId, projectId))
     .orderBy(floors.level)
+    .all();
+}
+
+export function listFloorsForProjects(projectIds: number[]) {
+  return getDb()
+    .select()
+    .from(floors)
+    .where(inArray(floors.projectId, projectIds))
+    .orderBy(floors.level, floors.id)
     .all();
 }
 

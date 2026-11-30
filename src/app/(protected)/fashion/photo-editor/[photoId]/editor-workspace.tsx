@@ -3,11 +3,8 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import {
-  updateSkinToneAction,
-  saveOutfitAction,
-  type SaveOutfitState,
-} from "@/modules/fashion/actions";
+import { saveOutfitAction, type SaveOutfitState } from "@/modules/fashion/actions/outfits";
+import { updateSkinToneAction } from "@/modules/fashion/actions/photos";
 import type { getPhoto } from "@/modules/fashion";
 // lab-color.ts is pure math, safe to import directly in client code — see
 // the note in recolor-canvas.ts.
@@ -92,7 +89,9 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
           formData.set("labL", String(sampledLab.l));
           formData.set("labA", String(sampledLab.a));
           formData.set("labB", String(sampledLab.b));
-          void updateSkinToneAction({}, formData);
+          void updateSkinToneAction({}, formData).then((result) => {
+            if (result.error) setErrorMessage(result.error);
+          });
         }
       }
 
@@ -144,7 +143,7 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
         {status === "loading" && (
           <p className="mt-2 text-sm text-muted-foreground">Analyzing photo…</p>
         )}
-        {status === "error" && (
+        {errorMessage && (
           <p role="alert" className="mt-2 text-sm text-destructive">
             {errorMessage}
           </p>

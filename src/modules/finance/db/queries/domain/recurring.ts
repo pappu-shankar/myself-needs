@@ -1,4 +1,4 @@
-import { and, count, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb } from "@/modules/core/db/client";
 import { recurringRules } from "../../schema/domain/recurring-rules";
@@ -60,48 +60,20 @@ export function listRecurringRules(scope: LifecycleScope = {}) {
 }
 
 /**
- * How many of this rule's logged transactions predate the `period_start`
- * column (`period_start IS NULL`) — see `getDueWorklist` in
- * service/domain/recurring.ts for how this is used as a legacy fallback.
- */
-export function countLegacyLoggedForRule(ruleId: number): number {
-  return (
-    getDb()
-      .select({ value: count() })
-      .from(transactions)
-      .where(
-        and(
-          eq(transactions.recurringRuleId, ruleId),
-          isNull(transactions.periodStart),
-          live(transactions.voidedAt),
-        ),
-      )
-      .get()?.value ?? 0
-  );
-}
-
-/**
- * The exact period_start values this rule has an explicitly-tagged, still-live
- * confirmation for.
+ * Every live confirmation of any rule, in one read — see `getDueWorklist`.
+ * `periodStart` is null on rows logged before that column existed.
  *
  * Voided confirmations are excluded, which is what lets a wrongly-confirmed
  * period come back to the due worklist. Without the filter the period stayed
  * reported as confirmed forever: the user could neither re-confirm it nor see
  * that it needed attention.
  */
-export function listLoggedPeriodStartsForRule(ruleId: number): string[] {
+export function listRecurringConfirmations() {
   return getDb()
-    .select({ periodStart: transactions.periodStart })
+    .select({ ruleId: transactions.recurringRuleId, periodStart: transactions.periodStart })
     .from(transactions)
-    .where(
-      and(
-        eq(transactions.recurringRuleId, ruleId),
-        isNotNull(transactions.periodStart),
-        live(transactions.voidedAt),
-      ),
-    )
-    .all()
-    .map((row) => row.periodStart as string);
+    .where(and(isNotNull(transactions.recurringRuleId), live(transactions.voidedAt)))
+    .all();
 }
 
 /* ── Write paths: edit in place, pause, archive, delete ──────────────────────

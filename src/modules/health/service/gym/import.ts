@@ -565,6 +565,13 @@ export function exportBackup(): GymBackupV1 {
  */
 export function importBackup(backup: GymBackupV1): ImportBackupResult {
   if (backup.format !== BACKUP_FORMAT) throw new DomainError("This isn't a gym backup.");
+  // Seeded outside the transaction: the "already seeded" flag survives a rollback.
+  ensureExerciseCatalog();
+  // All or nothing; the inner transactions become savepoints.
+  return inTransaction(() => restoreBackup(backup));
+}
+
+function restoreBackup(backup: GymBackupV1): ImportBackupResult {
   const structural = inTransaction(() => {
     const index = new ExerciseIndex();
     for (const ex of backup.customExercises) index.resolvePlanExercise(ex);

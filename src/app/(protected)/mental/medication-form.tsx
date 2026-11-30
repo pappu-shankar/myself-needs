@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { todayIso } from "@/lib/dates";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import { addMedicationAction, type AddMedicationState } from "@/modules/mental/actions";
+import { addMedicationAction, type AddMedicationState } from "@/modules/mental/actions/medications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";

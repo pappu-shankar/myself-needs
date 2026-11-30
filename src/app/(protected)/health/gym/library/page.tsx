@@ -160,7 +160,7 @@ export default async function ExerciseLibraryPage({
           </label>
         </fieldset>
         <div className="flex gap-2">
-          <Button type="submit">
+          <Button variant="outline" type="submit">
             <Search aria-hidden="true" />
             Apply filters
           </Button>

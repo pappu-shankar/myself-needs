@@ -7,7 +7,8 @@ import {
 } from "../../db/queries/domain/tax";
 import { getMonthlyIncomeExpense } from "../../db/queries/domain/reports";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
-import { listCashFlowsForHolding, listHoldings } from "../../db/queries/domain/investments";
+import { listHoldings } from "../../db/queries/domain/investments";
+import { flowsNewestFirst, loadHoldingLedger, type HoldingLedger } from "./ledger";
 import {
   getTaxSettingsForYear,
   getTaxSlabsForYear,
@@ -338,12 +339,13 @@ export interface CapitalGainsEstimate {
 /** Restate one holding's cash flows in INR, each at its own date's rate. */
 function toStatutoryFlows(
   holding: { id: number; name: string },
+  ledger: HoldingLedger,
   rates: readonly FxRate[],
   conversions: StatutoryConversion[],
   unconverted: UnconvertedFlow[],
 ): StatutoryFlow[] {
   const flows: StatutoryFlow[] = [];
-  for (const cf of listCashFlowsForHolding(holding.id)) {
+  for (const cf of flowsNewestFirst(ledger, holding.id)) {
     if (cf.currency === STATUTORY_CURRENCY) {
       flows.push({
         date: cf.date,
@@ -396,6 +398,7 @@ function toStatutoryFlows(
 export function getCapitalGainsEstimate(
   fy: FiscalYear = currentFiscalYear(),
   fx?: StatutoryFxContext,
+  ledger: HoldingLedger = loadHoldingLedger(),
 ): CapitalGainsEstimate {
   const settings = getTaxSettingsForYear(fy.label);
   // Each flow converts at its *own* date, and FIFO walks the whole history
@@ -414,7 +417,7 @@ export function getCapitalGainsEstimate(
       category === "equity"
         ? settings.equityLtcgThresholdMonths
         : settings.otherLtcgThresholdMonths;
-    const flows = toStatutoryFlows(holding, rates, conversions, unconverted);
+    const flows = toStatutoryFlows(holding, ledger, rates, conversions, unconverted);
     events.push(
       ...computeFifoGains(
         holding.id,

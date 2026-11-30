@@ -140,7 +140,7 @@ export function PlanFileImport() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-2">
-          <Button onClick={download} disabled={busy !== null}>
+          <Button variant="outline" onClick={download} disabled={busy !== null}>
             {busy === "download" ? "Preparing…" : "Download plan file"}
           </Button>
           <Button variant="secondary" onClick={print} disabled={busy !== null}>

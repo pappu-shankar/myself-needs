@@ -12,10 +12,15 @@ import {
 } from "./transactions";
 import { getAccountBalanceMinor } from "../../db/queries/domain/accounts";
 import { createRecurringRule } from "./recurring";
-import { listLoggedPeriodStartsForRule } from "../../db/queries/domain/recurring";
+import { listRecurringConfirmations } from "../../db/queries/domain/recurring";
 import { todayIso } from "@/lib/dates";
 import { createAccount } from "./accounts";
 import { createCategory } from "./categories";
+
+const listLoggedPeriodStartsForRule = (ruleId: number) =>
+  listRecurringConfirmations()
+    .filter((row) => row.ruleId === ruleId && row.periodStart !== null)
+    .map((row) => row.periodStart);
 
 beforeEach(setupTestDb);
 afterEach(teardownTestDb);

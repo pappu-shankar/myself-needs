@@ -1,41 +1,31 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
+import type { ActionState } from "@/modules/core/action/types";
 import { setInsightsSettings } from "../../service/config/insights-settings";
 
-const settingsSchema = z.object({
-  creditUtilizationThresholdPercent: z.coerce.number().min(0).max(100),
-  idleCashMonthsMultiple: z.coerce.number().min(0),
-  staleValuationDays: z.coerce.number().int().min(0),
-  recurringPileupThreshold: z.coerce.number().int().min(1),
-  budgetHeadroomPercent: z.coerce.number().min(0).max(100),
-  ltcgApproachingPercent: z.coerce.number().min(0).max(100),
-  goalDriftPercent: z.coerce.number().min(0).max(100),
-  concentrationPercent: z.coerce.number().min(0).max(100),
-  staleFxRateDays: z.coerce.number().int().min(0),
-});
+/** A blank threshold means zero (and is then range-checked like any number). */
+const threshold = (schema: z.ZodType<number>) => z.preprocess((v) => v ?? 0, schema);
+const number = () => z.coerce.number();
+const percent = () => threshold(number().min(0).max(100));
 
-export interface UpdateInsightsSettingsState {
-  error?: string;
-}
+export type UpdateInsightsSettingsState = ActionState;
 
 export const updateInsightsSettingsAction = defineFormAction(
-  async (
-    _prevState: UpdateInsightsSettingsState,
-    formData: FormData,
-  ): Promise<UpdateInsightsSettingsState> => {
-    const parsed = settingsSchema.safeParse(Object.fromEntries(formData.entries()));
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid settings" };
-    }
-
-    setInsightsSettings(parsed.data);
-    // Thresholds feed the insight rules themselves, so the list on /finance/insights
-    // needs refreshing too, not just this settings page.
-    revalidatePath("/finance/insights");
-    revalidatePath("/finance/settings");
-    return {};
+  z.object({
+    creditUtilizationThresholdPercent: percent(),
+    idleCashMonthsMultiple: threshold(number().min(0)),
+    staleValuationDays: threshold(number().int().min(0)),
+    recurringPileupThreshold: threshold(number().int().min(1)),
+    budgetHeadroomPercent: percent(),
+    ltcgApproachingPercent: percent(),
+    goalDriftPercent: percent(),
+    concentrationPercent: percent(),
+    staleFxRateDays: threshold(number().int().min(0)),
+  }),
+  (input) => {
+    setInsightsSettings(input);
   },
+  { name: "finance:insights-settings" },
 );

@@ -21,6 +21,14 @@ import {
 } from "./domain/tax";
 import { findDuplicateTransactionGroups, countUncategorizedTransactions } from "./domain/insights";
 import { listAllCashFlows, listCashFlowsForHolding } from "./domain/investments";
+import {
+  sumIncomeExpenseByCurrency,
+  sumIncomeExpenseByTaxFlag,
+  sumIncomeOn,
+  sumInvestmentFlowsByType,
+  sumTransfersInto,
+} from "./domain/cash-flow";
+import { listRecurringConfirmations } from "./domain/recurring";
 
 beforeEach(setupTestDb);
 afterEach(teardownTestDb);
@@ -134,6 +142,14 @@ describe("void is honoured by every money query", () => {
 
     expect(listAllCashFlows()).toEqual([]);
     expect(listCashFlowsForHolding(1)).toEqual([]);
+
+    const year = ["2026-01-01", "2026-12-31"] as const;
+    expect(sumIncomeExpenseByCurrency(...year)).toEqual([]);
+    expect(sumIncomeExpenseByTaxFlag(...year)).toEqual([]);
+    expect(sumInvestmentFlowsByType(["contribution", "redemption"], ...year)).toEqual([]);
+    expect(sumTransfersInto([2], ...year)).toEqual([]);
+    expect(sumIncomeOn([1], ...year)).toEqual([]);
+    expect(listRecurringConfirmations()).toEqual([]);
   });
 
   it("leaves both sides of a voided transfer agreeing", () => {

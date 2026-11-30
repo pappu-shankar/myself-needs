@@ -1,5 +1,6 @@
 import { nowLocalDateTime, todayIso } from "@/lib/dates";
 import { DomainError } from "@/modules/core/errors";
+import { getDb } from "@/modules/core/db/client";
 import type {
   EntryTarget,
   ExercisePlan,
@@ -330,18 +331,20 @@ export function startWorkout(input: StartWorkoutInput = {}): WorkoutDetail {
     notes: p.entry.notes,
     sets: p.sets,
   }));
-  const workout = createWorkout({
-    date,
-    startedAt: nowLocalDateTime(),
-    routineId: plan?.routineId ?? null,
-    name: plan?.routineName ?? "Quick workout",
-    programId: plan?.program?.program.id ?? null,
-    programWeek: plan?.program?.week ?? null,
-    entries,
+  // One transaction: a rejected start logs no weigh-in, and a rejected weigh-in starts nothing.
+  return getDb().transaction(() => {
+    const workout = createWorkout({
+      date,
+      startedAt: nowLocalDateTime(),
+      routineId: plan?.routineId ?? null,
+      name: plan?.routineName ?? "Quick workout",
+      programId: plan?.program?.program.id ?? null,
+      programWeek: plan?.program?.week ?? null,
+      entries,
+    });
+    if (input.bodyweightKg != null) logBodyweight(date, input.bodyweightKg);
+    return workout;
   });
-  // After the workout exists, so a rejected start (another session open) logs nothing.
-  if (input.bodyweightKg != null) logBodyweight(date, input.bodyweightKg);
-  return workout;
 }
 
 /** Adds a warm-up ramp before an entry's first working set, from its working load and the bar. */

@@ -14,6 +14,7 @@ import {
   listLatestPerSite,
   listMeasurementRows,
   listMeasurementSeries,
+  listMeasurementSeriesRows,
   type GymBodyMeasurement,
 } from "../../db/queries/gym/measurements";
 
@@ -86,6 +87,17 @@ export function listMeasurements({
 /** One site's readings, oldest first — for its trend line. */
 export function getMeasurementSeries(site: MeasurementSite) {
   return listMeasurementSeries(site);
+}
+
+/** Each site's trend line (oldest first), in the order the sites are given. */
+export function getMeasurementSeriesForSites(sites: readonly MeasurementSite[]) {
+  const rows = listMeasurementSeriesRows(sites);
+  return sites.map((site) => ({
+    site,
+    points: rows
+      .filter((row) => row.site === site)
+      .map(({ id, date, value }) => ({ id, date, value })),
+  }));
 }
 
 /** The newest reading of each site that has one. */

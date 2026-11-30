@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import {
-  addOpeningAction,
-  updateOpeningAction,
-  type AddOpeningState,
-} from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addOpeningAction, updateOpeningAction } from "@/modules/house/actions/openings";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import {
   WALL_SIDES,
   OPENING_TYPES,
@@ -20,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 
-const initialState: AddOpeningState = {};
+const initialState: ActionState = {};
 
 const WALL_LABELS: Record<WallSide, string> = {
   north: "North",
@@ -81,11 +79,7 @@ export function OpeningForm({
   const styleLabels: Record<string, string> =
     type === "door" ? DOOR_STYLE_LABELS : WINDOW_STYLE_LABELS;
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">

@@ -89,16 +89,19 @@ export interface ExerciseSessionsOptions {
   beforeWorkoutId?: number;
 }
 
+function anchorOf(beforeWorkoutId: number | undefined) {
+  if (beforeWorkoutId === undefined) return undefined;
+  const anchor = findWorkoutAnchor(beforeWorkoutId);
+  if (!anchor) throw new DomainError("That workout no longer exists.");
+  return anchor;
+}
+
 /** An exercise's most recent sessions, oldest first. */
 export function getExerciseSessions(
   exerciseId: number,
   { limit = 20, beforeWorkoutId }: ExerciseSessionsOptions = {},
 ): ExerciseSession[] {
-  let anchor;
-  if (beforeWorkoutId !== undefined) {
-    anchor = findWorkoutAnchor(beforeWorkoutId);
-    if (!anchor) throw new DomainError("That workout no longer exists.");
-  }
+  const anchor = anchorOf(beforeWorkoutId);
   const rows = listSessionSetRows([exerciseId], clampLimit(limit, 1000), anchor);
   return groupSessions(rows).get(exerciseId) ?? [];
 }
@@ -111,9 +114,13 @@ export function getExerciseSessions(
 export function getRecentSessionsByExercise(
   exerciseIds: readonly number[],
   limitPerExercise = 10,
+  { beforeWorkoutId }: { beforeWorkoutId?: number } = {},
 ): Map<number, ExerciseSession[]> {
   const ids = [...new Set(exerciseIds)];
-  const grouped = groupSessions(listSessionSetRows(ids, clampLimit(limitPerExercise, 1000)));
+  const anchor = anchorOf(beforeWorkoutId);
+  const grouped = groupSessions(
+    listSessionSetRows(ids, clampLimit(limitPerExercise, 1000), anchor),
+  );
   return new Map(ids.map((id) => [id, grouped.get(id) ?? []]));
 }
 

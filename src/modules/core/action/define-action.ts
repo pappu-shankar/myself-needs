@@ -112,11 +112,6 @@ export function toUserMessage(err: unknown, scope: string): string {
 
 type Handler<TInput, TResult> = (input: TInput, scope: RequestScope) => TResult | Promise<TResult>;
 
-type LegacyFormHandler<TState> = (
-  previousState: TState,
-  formData: FormData,
-) => TState | Promise<TState>;
-
 async function run<TSchema extends z.ZodType, TResult>(
   schema: TSchema,
   handler: Handler<z.output<TSchema>, TResult>,
@@ -160,30 +155,11 @@ async function authorize(
  * `export const addThingAction = defineFormAction(schema, (input) => ...)` and
  * pass it to `useActionState`.
  */
-export function defineFormAction<TState>(
-  handler: LegacyFormHandler<TState>,
-): LegacyFormHandler<TState>;
 export function defineFormAction<TSchema extends z.ZodType, TResult = void>(
   schema: TSchema,
   handler: Handler<z.output<TSchema>, TResult>,
-  options?: ActionOptions,
-): (
-  previousState: ActionState<Awaited<TResult>>,
-  formData: FormData,
-) => Promise<ActionState<Awaited<TResult>>>;
-export function defineFormAction<TState, TSchema extends z.ZodType, TResult = void>(
-  schema: TSchema | LegacyFormHandler<TState>,
-  handler?: Handler<z.output<TSchema>, TResult>,
   options: ActionOptions = {},
 ) {
-  if (typeof schema === "function") {
-    return async (previousState: TState, formData: FormData): Promise<TState> => {
-      const { scope, denied } = await authorize({});
-      if (denied) return denied as TState;
-      return runWithScope(scope, () => schema(previousState, formData));
-    };
-  }
-
   return async function formAction(
     _prevState: ActionState<Awaited<TResult>>,
     formData: FormData,
@@ -192,7 +168,7 @@ export function defineFormAction<TState, TSchema extends z.ZodType, TResult = vo
     const values = options.echoValues === false ? undefined : echoTextValues(raw);
     const { scope, denied } = await authorize(options);
     if (denied) return { ...denied, values };
-    return runWithScope(scope, () => run(schema, handler!, raw, values, options, scope));
+    return runWithScope(scope, () => run(schema, handler, raw, values, options, scope));
   };
 }
 

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchAction } from "./search-action";
 import type { SearchResult } from "@/types/search";
+import type { SpaceModule } from "@/modules/core/auth/spaces-store";
+import { navDestinations } from "@/config/nav";
 import {
   Autocomplete,
   AutocompleteBackdrop,
@@ -56,9 +58,11 @@ function groupResults(results: SearchResult[]): SearchGroup[] {
 export function SearchPalette({
   open,
   onOpenChange,
+  enabledModules = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  enabledModules?: readonly SpaceModule[] | null;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -71,7 +75,22 @@ export function SearchPalette({
     return () => clearTimeout(timeout);
   }, [query]);
 
-  const groups = useMemo(() => groupResults(results), [results]);
+  // Pages come first, straight from the nav tree; records follow from the server.
+  const groups = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const pages = navDestinations(enabledModules)
+      .filter((destination) => destination.label.toLowerCase().includes(needle))
+      .map((destination) => ({
+        id: destination.href,
+        type: "page",
+        label: destination.label,
+        href: destination.href,
+      }));
+    return [
+      ...(pages.length > 0 ? [{ label: "Go to", items: pages as unknown as SearchResult[] }] : []),
+      ...groupResults(results),
+    ];
+  }, [query, results, enabledModules]);
 
   function goTo(href: string) {
     onOpenChange(false);

@@ -11,6 +11,7 @@ export function ActiveProgramActions({ id, name }: { id: number; name: string })
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap gap-2">
         <Button
+          variant="outline"
           size="sm"
           disabled={pending}
           aria-label={`End ${name} as completed`}
@@ -19,6 +20,7 @@ export function ActiveProgramActions({ id, name }: { id: number; name: string })
           End program
         </Button>
         <Button
+          variant="outline"
           size="sm"
           disabled={pending}
           aria-label={`Archive ${name}`}

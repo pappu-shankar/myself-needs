@@ -125,7 +125,7 @@ export function DataTable<TData extends RowData>({
     <div
       ref={scrollRef}
       className={cn(
-        "relative w-full overflow-auto rounded-xl bg-card ring-1 ring-foreground/10",
+        "relative w-full overflow-auto rounded-xl border bg-card shadow-xs",
         footer ? undefined : className,
       )}
       style={{ maxHeight: ROW_HEIGHT_PX * MAX_VISIBLE_ROWS }}
@@ -148,21 +148,29 @@ export function DataTable<TData extends RowData>({
                 return (
                   <TableHead
                     key={header.id}
+                    aria-sort={
+                      sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined
+                    }
                     className={cn(
-                      "sticky top-0 z-10 bg-card",
+                      "sticky top-0 z-sticky bg-card",
                       header.column.columnDef.meta?.align === "right" && "text-right",
-                      isSortable && "cursor-pointer select-none",
                     )}
-                    onClick={isSortable ? header.column.getToggleSortingHandler() : undefined}
                   >
-                    <span className="inline-flex items-center gap-1">
-                      <table.FlexRender header={header} />
-                      {isSortable && (
-                        <span className="text-muted-foreground text-xs" aria-hidden>
+                    {isSortable ? (
+                      // A real button, so sorting works from the keyboard.
+                      <button
+                        type="button"
+                        onClick={header.column.getToggleSortingHandler()}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md focus-ring select-none"
+                      >
+                        <table.FlexRender header={header} />
+                        <span className="text-xs text-muted-foreground" aria-hidden>
                           {sorted === "asc" ? "▲" : sorted === "desc" ? "▼" : "⇅"}
                         </span>
-                      )}
-                    </span>
+                      </button>
+                    ) : (
+                      <table.FlexRender header={header} />
+                    )}
                   </TableHead>
                 );
               })}

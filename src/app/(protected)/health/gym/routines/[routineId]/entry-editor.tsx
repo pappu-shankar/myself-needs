@@ -316,7 +316,7 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
         <Button type="submit" variant="default" size="sm" disabled={pending}>
           {pending ? "Saving…" : "Save exercise"}
         </Button>
-        <Button type="button" size="sm" onClick={onDone}>
+        <Button variant="outline" type="button" size="sm" onClick={onDone}>
           Cancel
         </Button>
         {state.error && (

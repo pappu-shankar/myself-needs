@@ -174,6 +174,24 @@ export function listAllCashFlows(scope: LifecycleScope = {}) {
   return (scope.includeVoided ? query : query.where(live(investmentCashFlows.voidedAt))).all();
 }
 
+/** Every holding's flows in one read, ordered as `listCashFlowsForHolding` is. */
+export function listAllCashFlowsNewestFirst(scope: LifecycleScope = {}) {
+  return getDb()
+    .select()
+    .from(investmentCashFlows)
+    .where(scope.includeVoided ? undefined : live(investmentCashFlows.voidedAt))
+    .orderBy(desc(investmentCashFlows.date), desc(investmentCashFlows.id))
+    .all();
+}
+
+export function listAllValuationsNewestFirst() {
+  return getDb()
+    .select()
+    .from(investmentValuations)
+    .orderBy(desc(investmentValuations.date), desc(investmentValuations.id))
+    .all();
+}
+
 /**
  * One price per holding per day — `(holding_id, date)` is unique, so a second
  * entry for the same day (a re-entered manual price or a repeated NAV refresh)

@@ -1,14 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useRef, useState, useTransition } from "react";
+import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 interface ConfirmDialogProps {
@@ -32,6 +26,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   function handleConfirm() {
     setError(null);
@@ -51,26 +46,38 @@ export function ConfirmDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <DialogFooter>
-          <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isPending}>
-            Cancel
-          </Button>
-          <Button variant={variant} onClick={handleConfirm} disabled={isPending}>
-            {isPending ? "…" : confirmLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop className="fixed inset-0 z-overlay bg-scrim duration-200 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        {/* Focus starts on Cancel, so Enter never destroys by accident. */}
+        <AlertDialog.Popup
+          initialFocus={cancelRef}
+          className="fixed inset-x-0 bottom-0 z-modal flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto rounded-t-2xl border bg-popover p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-sm text-popover-foreground shadow-lg duration-200 outline-none sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+        >
+          <div className="flex flex-col gap-2">
+            <AlertDialog.Title className="font-heading text-lg font-semibold">
+              {title}
+            </AlertDialog.Title>
+            <AlertDialog.Description className="text-muted-foreground">
+              {description}
+            </AlertDialog.Description>
+          </div>
+          <FormNotice error={error} />
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              ref={cancelRef}
+              variant="outline"
+              onClick={() => handleOpenChange(false)}
+              disabled={isPending}
+            >
+              Cancel
+            </Button>
+            <Button variant={variant} onClick={handleConfirm} loading={isPending}>
+              {confirmLabel}
+            </Button>
+          </div>
+        </AlertDialog.Popup>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
   );
 }

@@ -7,16 +7,18 @@ import {
   goalHasReferences,
   insertGoal,
   listGoals,
-  listRecurringRulesForGoal,
+  listActiveGoalRules,
   updateGoal,
   type NewGoal,
 } from "../../db/queries/domain/goals";
-import { listHoldingsByGoalId } from "../../db/queries/domain/investments";
+import { listHoldings } from "../../db/queries/domain/investments";
+import { loadHoldingLedger, type HoldingLedger } from "./ledger";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
 import { getHoldingValue } from "./investments";
 import { aggregateToBase, weakestConfidence, type MoneyAggregate } from "../utility/aggregate";
 import { divRound, toSafeNumber } from "../utility/integer-math";
 import type { Currency } from "../../db/schema/currency";
+import type { FxRate } from "../utility/fx";
 import type { ConfidenceLevel } from "../../db/schema/provenance";
 import type { GOAL_PRIORITIES } from "../../db/schema/domain/goals";
 
@@ -146,17 +148,47 @@ function monthsBetween(from: string, to: string): number {
 
 export function getGoalProgress(goalId: number): GoalProgress {
   const goal = getGoalById(goalId);
-  if (!goal) throw new DomainError("Goal not found.");
+  if (!goal) throw new DomainError("Goal not found.", "not_found");
+  return getGoalProgressList([goal])[0];
+}
+
+/** Progress for many goals, reading the shared inputs once. In `goals` order. */
+export function getGoalProgressList(
+  goals: readonly ReturnType<typeof listGoals>[number][],
+  ledger?: HoldingLedger,
+): GoalProgress[] {
+  if (goals.length === 0) return [];
   const today = todayIso();
-  const rates = listFxRatesAsOf(today);
+  const inputs = {
+    today,
+    rates: listFxRatesAsOf(today),
+    ledger: ledger ?? loadHoldingLedger(),
+    holdings: listHoldings(),
+    rules: listActiveGoalRules(),
+  };
+  return goals.map((goal) => computeProgress(goal, inputs));
+}
+
+function computeProgress(
+  goal: ReturnType<typeof listGoals>[number],
+  inputs: {
+    today: string;
+    rates: readonly FxRate[];
+    ledger: HoldingLedger;
+    holdings: ReturnType<typeof listHoldings>;
+    rules: ReturnType<typeof listActiveGoalRules>;
+  },
+): GoalProgress {
+  const { today, rates, ledger } = inputs;
 
   // Linked holdings, each valued in whatever its own price is quoted in, then
   // converted into the goal's currency — not into base. The goal is the frame
   // of reference here.
   const byCurrency = new Map<Currency, number>();
   const levels: ConfidenceLevel[] = [];
-  for (const holding of listHoldingsByGoalId(goalId)) {
-    const value = getHoldingValue(holding);
+  for (const holding of inputs.holdings) {
+    if (holding.linkedGoalId !== goal.id) continue;
+    const value = getHoldingValue(holding, undefined, ledger);
     byCurrency.set(value.currency, (byCurrency.get(value.currency) ?? 0) + value.currentValueMinor);
     levels.push(value.confidence);
   }
@@ -174,7 +206,8 @@ export function getGoalProgress(goalId: number): GoalProgress {
       : toSafeNumber(divRound(BigInt(shortfallMinor), BigInt(monthsRemaining)), "requiredMonthly");
 
   let contributedMonthlyMinor = 0;
-  for (const rule of listRecurringRulesForGoal(goalId)) {
+  for (const rule of inputs.rules) {
+    if (rule.linkedGoalId !== goal.id) continue;
     // Only rules already denominated in the goal's currency count directly; a
     // rule in another currency would need a rate per future period, which is a
     // forecast, not a fact.
@@ -183,7 +216,7 @@ export function getGoalProgress(goalId: number): GoalProgress {
   }
 
   return {
-    goalId,
+    goalId: goal.id,
     name: goal.name,
     currency: goal.currency,
     targetMinor: goal.targetAmountMinor,
@@ -240,8 +273,10 @@ export function getFundingPlan(
   let complete = true;
   const rows: FundingPlanRow[] = [];
 
-  for (const goal of listGoals()) {
-    const progress = getGoalProgress(goal.id);
+  const goals = listGoals();
+  const progressList = getGoalProgressList(goals);
+  for (const [index, goal] of goals.entries()) {
+    const progress = progressList[index];
     const required = progress.requiredMonthlyMinor;
     if (required === null || required === 0) {
       rows.push({ ...progress, allocatedMonthlyMinor: 0, status: "funded" });

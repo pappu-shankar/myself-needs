@@ -1,12 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { logDoseAction, type LogDoseState } from "@/modules/mental/actions";
-import type { getTodaysMedications } from "@/modules/mental";
+import { logDoseAction, type LogDoseState } from "@/modules/mental/actions/medications";
+import type { TodaysMedication } from "@/modules/mental/contracts";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-
-type TodaysMedication = ReturnType<typeof getTodaysMedications>[number];
 
 const initialState: LogDoseState = {};
 

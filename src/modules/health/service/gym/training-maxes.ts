@@ -7,6 +7,7 @@ import {
   getTrainingMaxRow,
   insertTrainingMax,
   latestTrainingMaxRows,
+  listRecentTrainingMaxRows,
   listTrainingMaxRows,
   updateTrainingMaxRow,
 } from "../../db/queries/gym/training-maxes";
@@ -30,6 +31,18 @@ export function listTrainingMaxes(
   const limit = Math.min(200, Math.max(1, Math.trunc(options.limit ?? 50)));
   const offset = Math.max(0, Math.trunc(options.offset ?? 0));
   return listTrainingMaxRows(exerciseId, limit, offset);
+}
+
+/** `listTrainingMaxes` for several exercises at once, keyed by exercise id. */
+export function listTrainingMaxHistories(
+  exerciseIds: readonly number[],
+  limitPerExercise = 50,
+): Record<number, TrainingMax[]> {
+  const histories: Record<number, TrainingMax[]> = {};
+  for (const row of listRecentTrainingMaxRows(exerciseIds, limitPerExercise)) {
+    (histories[row.exerciseId] ??= []).push(row);
+  }
+  return histories;
 }
 
 /**
