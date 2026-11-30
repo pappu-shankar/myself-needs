@@ -1,10 +1,16 @@
+/** Why a business rule refused, for UI that reacts to more than the message. */
+export type DomainErrorCode = "invalid" | "not_found" | "conflict";
+
 /**
  * An expected, user-facing failure (a business rule said no). Services throw it;
  * the action wrapper shows its message verbatim. Anything else thrown is treated
  * as unexpected, logged, and replaced with a generic message.
  */
 export class DomainError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly code: DomainErrorCode = "invalid",
+  ) {
     super(message);
     this.name = "DomainError";
   }

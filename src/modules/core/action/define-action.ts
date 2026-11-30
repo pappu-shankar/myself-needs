@@ -135,7 +135,8 @@ async function run<TSchema extends z.ZodType, TResult>(
     return data === undefined ? { ok: true } : { ok: true, data };
   } catch (err) {
     unstable_rethrow(err);
-    return { error: toUserMessage(err, options.name ?? "action"), values };
+    const error = toUserMessage(err, options.name ?? "action");
+    return err instanceof DomainError ? { error, code: err.code, values } : { error, values };
   }
 }
 

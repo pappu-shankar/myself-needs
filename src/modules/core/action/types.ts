@@ -1,3 +1,5 @@
+import type { DomainErrorCode } from "@/modules/core/errors";
+
 export type FieldErrors = Partial<Record<string, string[]>>;
 
 /**
@@ -13,6 +15,8 @@ export type FieldErrors = Partial<Record<string, string[]>>;
 export interface ActionState<T = undefined> {
   ok?: boolean;
   error?: string;
+  /** Set when a business rule refused; see `DomainError`. */
+  code?: DomainErrorCode;
   fieldErrors?: FieldErrors;
   values?: Record<string, string>;
   data?: T;
