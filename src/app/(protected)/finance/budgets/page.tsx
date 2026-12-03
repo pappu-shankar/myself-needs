@@ -42,7 +42,7 @@ export default async function BudgetsPage() {
           action={
             <Link
               href="/finance/categories"
-              className="text-primary text-sm underline-offset-4 hover:underline"
+              className="text-sm text-primary underline-offset-4 hover:underline"
             >
               Go to Categories
             </Link>

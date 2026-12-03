@@ -78,7 +78,7 @@ export function LoginForm({ profiles }: { profiles: LoginProfile[] }) {
                       focusPassword();
                     }}
                     className={cn(
-                      "focus-visible:ring-ring/50 hover:bg-muted flex w-full flex-col items-center gap-2 rounded-lg border p-3 text-sm transition-colors outline-none focus-visible:ring-3",
+                      "flex w-full flex-col items-center gap-2 rounded-lg border p-3 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
                       selected && "border-primary bg-muted",
                     )}
                   >
@@ -118,7 +118,7 @@ export function LoginForm({ profiles }: { profiles: LoginProfile[] }) {
 
       <Link
         href="/login/recover"
-        className="text-muted-foreground hover:text-foreground self-center text-sm underline-offset-4 hover:underline"
+        className="self-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
       >
         Forgot password? Use your recovery key
       </Link>

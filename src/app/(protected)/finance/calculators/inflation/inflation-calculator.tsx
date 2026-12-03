@@ -65,11 +65,11 @@ export function InflationCalculator() {
           </FormField>
         </div>
         <div>
-          <p className="text-muted-foreground text-sm">Future equivalent value</p>
-          <p className="tabular-nums text-xl font-semibold">{money(futureEquivalent)}</p>
+          <p className="text-sm text-muted-foreground">Future equivalent value</p>
+          <p className="text-xl font-semibold tabular-nums">{money(futureEquivalent)}</p>
         </div>
 
-        <div className="border-border border-t pt-4">
+        <div className="border-t border-border pt-4">
           <FormField
             label="Nominal rate of return %"
             htmlFor="nominalRate"
@@ -81,11 +81,11 @@ export function InflationCalculator() {
               id="nominalRate"
               value={nominalRate}
               onChange={(e) => setNominalRate(Number(e.target.value) || 0)}
-              className="tabular-nums max-w-40"
+              className="max-w-40 tabular-nums"
             />
           </FormField>
-          <p className="text-muted-foreground mt-3 text-sm">Real rate of return</p>
-          <p className="tabular-nums text-xl font-semibold">{realRate.toFixed(2)}%</p>
+          <p className="mt-3 text-sm text-muted-foreground">Real rate of return</p>
+          <p className="text-xl font-semibold tabular-nums">{realRate.toFixed(2)}%</p>
         </div>
       </CardContent>
     </Card>

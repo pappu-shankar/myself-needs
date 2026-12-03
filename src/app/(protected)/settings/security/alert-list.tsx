@@ -41,10 +41,10 @@ function AlertItem({ alert, onDismissed }: { alert: AlertRow; onDismissed: (id: 
             {alert.severity === "warning" && <span className="sr-only">Warning: </span>}
             {alert.title}
           </p>
-          <p className="text-muted-foreground text-sm">{alert.message}</p>
-          <p className="text-muted-foreground text-xs">{alert.when}</p>
+          <p className="text-sm text-muted-foreground">{alert.message}</p>
+          <p className="text-xs text-muted-foreground">{alert.when}</p>
           {error && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
@@ -82,7 +82,7 @@ export function AlertList({ alerts }: { alerts: AlertRow[] }) {
 
   if (visible.length === 0) {
     return (
-      <p role="status" className="text-muted-foreground text-sm">
+      <p role="status" className="text-sm text-muted-foreground">
         No security alerts. You&apos;ll see one here after a sign-in from a new device, several
         wrong-password attempts, a recovery-key reset, or an admin changing your account.
       </p>

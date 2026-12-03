@@ -172,9 +172,7 @@ export interface EmergencyFundCoverage {
  * deliberately — counting a brokerage balance as a cash buffer overstates it)
  * and it is what the user can change afterwards.
  */
-export function getEmergencyFundMonths(
-  options: BaseConversionOptions = {},
-): EmergencyFundCoverage {
+export function getEmergencyFundMonths(options: BaseConversionOptions = {}): EmergencyFundCoverage {
   const basis = resolveConversionBasis(options);
 
   const liquidIds = listAccounts()
@@ -197,9 +195,10 @@ export function getEmergencyFundMonths(
   const avgMonthlyExpenseMinor = windowExpense.baseMinor / EMERGENCY_FUND_WINDOW_MONTHS;
   const complete = liquidAssets.complete && windowExpense.complete;
   return {
-    months: complete && avgMonthlyExpenseMinor > 0
-      ? liquidAssets.baseMinor / avgMonthlyExpenseMinor
-      : null,
+    months:
+      complete && avgMonthlyExpenseMinor > 0
+        ? liquidAssets.baseMinor / avgMonthlyExpenseMinor
+        : null,
     baseCurrency: basis.baseCurrency,
     liquidAssets,
     windowExpense,

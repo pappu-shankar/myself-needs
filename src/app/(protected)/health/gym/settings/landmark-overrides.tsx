@@ -34,7 +34,7 @@ function LandmarkRow({
   const label = MUSCLE_LABELS[muscle];
 
   return (
-    <li className="border-border border-b py-3 last:border-0">
+    <li className="border-b border-border py-3 last:border-0">
       <form
         key={`${value.mev}-${value.mavLow}-${value.mavHigh}-${value.mrv}`}
         action={formAction}
@@ -43,7 +43,7 @@ function LandmarkRow({
         <input type="hidden" name="muscle" value={muscle} />
         <span className="w-28 text-sm font-medium">
           {label}
-          {overridden && <span className="text-muted-foreground block text-xs">custom</span>}
+          {overridden && <span className="block text-xs text-muted-foreground">custom</span>}
         </span>
         {FIELDS.map(([name, short]) => (
           <label key={name} className="flex flex-col gap-1 text-xs">
@@ -74,7 +74,7 @@ function LandmarkRow({
           </Button>
         )}
         {state.error && (
-          <p role="alert" className="text-destructive w-full text-sm">
+          <p role="alert" className="w-full text-sm text-destructive">
             {state.error}
           </p>
         )}

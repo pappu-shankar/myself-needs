@@ -79,7 +79,7 @@ function TrainingMaxForm({
             required
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {options.length === 0 && <option value="">Pick an exercise…</option>}
             {options.map((o) => (
@@ -133,7 +133,7 @@ function TrainingMaxForm({
         </p>
       )}
       {selected && !suggestion && (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           No recent logged sets for this lift, so there&apos;s no suggestion. A common start is 90 %
           of a rep max you could repeat with good form.
         </p>
@@ -151,7 +151,7 @@ function TrainingMaxForm({
           </span>
         )}
         {state.error && (
-          <span role="alert" className="text-destructive text-sm">
+          <span role="alert" className="text-sm text-destructive">
             {state.error}
           </span>
         )}
@@ -192,11 +192,11 @@ function TrainingMaxRow({
 }) {
   const fmt = (kg: number) => formatWeight(kg, weightUnit);
   return (
-    <li className="border-border border-b py-3 last:border-b-0">
+    <li className="border-b border-border py-3 last:border-b-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium">{tm.exerciseName}</p>
-          <p className="text-muted-foreground text-sm tabular-nums">
+          <p className="text-sm text-muted-foreground tabular-nums">
             <strong className="text-foreground">{fmt(tm.trainingMaxKg)}</strong> since{" "}
             {tm.effectiveFrom}
             {tm.note ? ` · ${tm.note}` : ""}
@@ -211,7 +211,7 @@ function TrainingMaxRow({
       </div>
       {history.length > 1 && (
         <details className="mt-2 text-sm">
-          <summary className="text-primary cursor-pointer">History ({history.length})</summary>
+          <summary className="cursor-pointer text-primary">History ({history.length})</summary>
           <ul className="m-0 mt-2 flex list-none flex-col gap-1 p-0">
             {history.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-2">

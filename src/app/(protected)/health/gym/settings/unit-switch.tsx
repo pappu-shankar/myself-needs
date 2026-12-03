@@ -42,12 +42,12 @@ export function UnitSwitch({ unit }: { unit: WeightUnit }) {
           </button>
         ))}
       </div>
-      <p className="text-muted-foreground mt-2 text-sm">
+      <p className="mt-2 text-sm text-muted-foreground">
         Weights are always stored in kg; this changes how they&apos;re shown and typed, and the
         default load jumps (2.5 / 5 kg or 5 / 10 lb).
       </p>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

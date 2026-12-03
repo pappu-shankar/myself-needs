@@ -128,7 +128,7 @@ export function BrokerHoldingsImport({
                     event.currentTarget.value ? Number(event.currentTarget.value) : undefined,
                   )
                 }
-                className="border-input bg-background h-8 w-full rounded-md border px-3 text-sm"
+                className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
                 required
               >
                 <option value="">Choose account</option>
@@ -172,12 +172,12 @@ export function BrokerHoldingsImport({
             />
           </FormField>
 
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Quantity and market price are imported. Average price and transaction history are not
             reconstructed; new positions start with an unknown cost basis.
           </p>
           {error && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
@@ -196,7 +196,7 @@ export function BrokerHoldingsImport({
           <CardContent className="space-y-4">
             <div className="max-h-96 overflow-auto rounded-lg border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/50 sticky top-0 text-left">
+                <thead className="sticky top-0 bg-muted/50 text-left">
                   <tr>
                     <th className="px-3 py-2 font-medium">Security</th>
                     <th className="px-3 py-2 font-medium">ISIN</th>
@@ -210,7 +210,7 @@ export function BrokerHoldingsImport({
                   {holdings.map((holding) => (
                     <tr key={holding.isin} className="border-t">
                       <td className="px-3 py-2">{holding.name}</td>
-                      <td className="text-muted-foreground px-3 py-2 font-mono text-xs">
+                      <td className="px-3 py-2 font-mono text-xs text-muted-foreground">
                         {holding.isin}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
@@ -251,13 +251,13 @@ export function BrokerHoldingsImport({
               {countFormat.format(result.unpriced)}.
             </p>
             {result.unpriced > 0 && (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 Holdings without a market price were saved without a valuation and will show as
                 missing a price until one is entered.
               </p>
             )}
             {result.skipped.length > 0 && (
-              <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 {result.skipped.map((item) => (
                   <li key={item.isin}>
                     {item.name} ({item.isin}): {item.reason}

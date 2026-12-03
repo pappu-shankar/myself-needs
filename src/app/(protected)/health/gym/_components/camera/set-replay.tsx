@@ -167,7 +167,7 @@ export function SetReplay({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="bg-muted relative overflow-hidden rounded-lg">
+        <div className="relative overflow-hidden rounded-lg bg-muted">
           <div className="relative -scale-x-100">
             <video
               ref={videoRef}
@@ -203,19 +203,19 @@ export function SetReplay({
               onChange={(e) => seek(Number(e.target.value))}
               aria-label="Position"
               aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
-              className="accent-primary w-full"
+              className="w-full accent-primary"
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-1 h-2">
               {recording.repMarks.map((mark, i) => (
                 <span
                   key={i}
-                  className="bg-primary absolute h-2 w-0.5 rounded-full"
+                  className="absolute h-2 w-0.5 rounded-full bg-primary"
                   style={{ left: `${Math.min(100, (mark / 1000 / max) * 100)}%` }}
                 />
               ))}
             </div>
           </div>
-          <p className="text-muted-foreground text-xs tabular-nums">
+          <p className="text-xs text-muted-foreground tabular-nums">
             {formatTime(time)} / {formatTime(duration)}
             {recording.repMarks.length > 0 && " · marks show where each rep was counted"}
           </p>
@@ -257,7 +257,7 @@ export function SetReplay({
           </a>
         </div>
 
-        <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
           This video stays on this device. Closing the replay discards it unless you download it.
         </p>

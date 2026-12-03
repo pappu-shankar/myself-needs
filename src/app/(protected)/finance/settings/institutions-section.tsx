@@ -69,7 +69,7 @@ function InstitutionForm({
           id="instKind"
           name="kind"
           defaultValue={institution?.kind ?? "bank"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {KINDS.map((k) => (
             <option key={k.value} value={k.value}>
@@ -87,7 +87,7 @@ function InstitutionForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-2">
+        <p role="alert" className="text-sm text-destructive sm:col-span-2">
           {state.error}
         </p>
       )}
@@ -99,8 +99,8 @@ function InstitutionRowActions({ institution }: { institution: InstitutionRow })
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async function submitAction(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     action: (prev: any, fd: FormData) => Promise<any>,
     data: Record<string, string>,
   ) {
@@ -173,15 +173,15 @@ export function InstitutionsSection({ institutions }: { institutions: Institutio
         </Dialog>
       </div>
       {institutions.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           No institutions yet. Add your banks and brokers so accounts can be grouped by institution.
         </p>
       ) : (
         <div className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
           {institutions.map((inst) => (
             <div key={inst.id} className="flex items-center gap-3 px-4 py-2.5">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{inst.name}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{inst.name}</p>
                 <p className="text-xs text-muted-foreground capitalize">{inst.kind}</p>
               </div>
               {inst.country && (

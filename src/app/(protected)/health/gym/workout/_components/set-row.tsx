@@ -98,7 +98,7 @@ export function SetList({
   const showEffort = effortScale !== "none";
   const labels = setLabels(entry.sets);
   if (entry.sets.length === 0) {
-    return <p className="text-muted-foreground text-sm">No sets yet — add one below.</p>;
+    return <p className="text-sm text-muted-foreground">No sets yet — add one below.</p>;
   }
   return (
     <div>
@@ -106,7 +106,7 @@ export function SetList({
         aria-hidden="true"
         className={cn(
           showEffort ? GRID_WITH_EFFORT : GRID_NO_EFFORT,
-          "text-muted-foreground px-1 pb-1 text-center text-xs font-medium",
+          "px-1 pb-1 text-center text-xs font-medium text-muted-foreground",
         )}
       >
         <span>Set</span>
@@ -318,7 +318,7 @@ function SetRow({
             aria-label={`${name} ${effortScale === "rir" ? "reps in reserve" : "RPE"}`}
             value={effort === null ? "" : String(effort)}
             onChange={(e) => saveEffort(e.target.value)}
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-10 w-full min-w-0 rounded-lg border px-0.5 text-center text-base tabular-nums outline-none focus-visible:ring-3 md:text-sm"
+            className="h-10 w-full min-w-0 rounded-lg border border-input bg-background px-0.5 text-center text-base tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
           >
             <option value="">–</option>
             {effortOptions(effortScale, effort).map((option) => (
@@ -385,7 +385,7 @@ function SetRow({
         </DropdownMenu>
       </div>
       {showMeta && (
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 pl-[2.125rem] text-xs">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 pl-[2.125rem] text-xs text-muted-foreground">
           {set.kind !== "working" && (
             <Badge variant={KIND_BADGE[set.kind] ?? "outline"}>{SET_KIND_LABELS[set.kind]}</Badge>
           )}

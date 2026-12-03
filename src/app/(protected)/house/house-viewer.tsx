@@ -857,7 +857,7 @@ export function HouseViewer({
         <button
           type="button"
           onClick={handleExport}
-          className="border-input bg-background text-foreground ml-auto rounded-md border px-3 py-1 text-sm"
+          className="ml-auto rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground"
         >
           Export PNG
         </button>

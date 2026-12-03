@@ -28,7 +28,7 @@ export function AddBudgetDialog({ categories }: AddBudgetDialogProps) {
           <DialogDescription>Monthly spending limits by category.</DialogDescription>
         </DialogHeader>
         {categories.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Add an expense category first.</p>
+          <p className="text-sm text-muted-foreground">Add an expense category first.</p>
         ) : (
           <BudgetForm categories={categories} onSuccess={() => setOpen(false)} />
         )}

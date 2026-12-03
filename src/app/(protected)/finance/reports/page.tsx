@@ -55,22 +55,22 @@ export default async function ReportsPage() {
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Savings rate
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">{formatPercent(savingsRate)}</p>
+            <p className="text-2xl font-semibold tabular-nums">{formatPercent(savingsRate)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Emergency fund
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">
+            <p className="text-2xl font-semibold tabular-nums">
               {formatMonths(emergencyFundMonths)}
             </p>
           </CardContent>

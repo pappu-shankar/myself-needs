@@ -108,7 +108,7 @@ export default async function PlatformsPage() {
       <PageHeader title="Platforms" />
 
       {platforms.length === 0 ? (
-        <p className="text-muted-foreground py-8 text-sm">
+        <p className="py-8 text-sm text-muted-foreground">
           No platforms yet.{" "}
           <Link href="/finance/investments" className="text-primary hover:underline">
             Add a holding →

@@ -92,8 +92,8 @@ export function PhotosView({ pose, photos, total, today }: PhotosViewProps) {
             role={message.tone}
             className={
               message.tone === "alert"
-                ? "text-destructive text-sm"
-                : "text-muted-foreground text-sm"
+                ? "text-sm text-destructive"
+                : "text-sm text-muted-foreground"
             }
           >
             {message.text}
@@ -101,7 +101,7 @@ export function PhotosView({ pose, photos, total, today }: PhotosViewProps) {
         )}
 
         {mode.kind === "processing" && (
-          <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
+          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
             Preparing the photo…
           </p>

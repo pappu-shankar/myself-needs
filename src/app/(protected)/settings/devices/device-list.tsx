@@ -33,7 +33,7 @@ function SignOutDeviceButton({ sid, current }: { sid: string; current: boolean }
         {isPending ? "Signing out…" : current ? "Sign out this device" : "Sign out"}
       </Button>
       {state.error && (
-        <p role="alert" className="text-destructive text-xs">
+        <p role="alert" className="text-xs text-destructive">
           {state.error}
         </p>
       )}
@@ -45,14 +45,14 @@ function DeviceItem({ row }: { row: DeviceRow }) {
   return (
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 gap-3">
-        <Laptop className="text-muted-foreground mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <Laptop className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="min-w-0 space-y-1">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
             <span className="break-words">{row.device}</span>
             {row.current && <Badge>This device</Badge>}
             {!row.live && <Badge variant="secondary">Signed out</Badge>}
           </p>
-          <dl className="text-muted-foreground grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             <dt>Network</dt>
             <dd className="break-all">
               {row.network}
@@ -97,7 +97,7 @@ function SignOutOthersButton() {
         {isPending ? "Signing out…" : "Sign out all other devices"}
       </Button>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

@@ -126,11 +126,11 @@ export function HoldingsTable({
           return (
             <>
               {formatMoneyAmount({ minor: h.currentValueMinor, currency: h.currency })}
-              <span className="text-muted-foreground ml-1 text-xs">
+              <span className="ml-1 text-xs text-muted-foreground">
                 ({h.closed ? "closed" : BASIS_LABEL[h.basis]})
               </span>
               {h.maturedOn && (
-                <span className="text-destructive block text-xs">
+                <span className="block text-xs text-destructive">
                   Matured on {h.maturedOn} — record the payout
                 </span>
               )}
@@ -169,7 +169,7 @@ export function HoldingsTable({
             id="holdingsAccountFilter"
             value={accountFilter}
             onChange={(e) => setAccountFilter(e.target.value)}
-            className="border-input bg-background h-8 w-full rounded-md border px-3 text-sm"
+            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value={ALL}>All accounts</option>
             {hasStandalone && <option value={STANDALONE}>Standalone</option>}
@@ -185,7 +185,7 @@ export function HoldingsTable({
             id="holdingsTypeFilter"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="border-input bg-background h-8 w-full rounded-md border px-3 text-sm capitalize"
+            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm capitalize"
           >
             <option value={ALL}>All types</option>
             {typeOptions.map((type) => (

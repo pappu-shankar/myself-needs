@@ -50,7 +50,7 @@ export default async function SecuritySettingsPage() {
         </CardHeader>
         <CardContent>
           {activity.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No activity recorded yet.</p>
+            <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
           ) : (
             <ul className="divide-y">
               {activity.map((e) => (
@@ -62,18 +62,18 @@ export default async function SecuritySettingsPage() {
                     <p className="text-sm font-medium">
                       {e.label}
                       {e.note && (
-                        <span className="text-muted-foreground font-normal"> ({e.note})</span>
+                        <span className="font-normal text-muted-foreground"> ({e.note})</span>
                       )}
                     </p>
                     {(e.device || e.network) && (
-                      <p className="text-muted-foreground text-xs break-words">
+                      <p className="text-xs break-words text-muted-foreground">
                         {[e.device, e.network].filter(Boolean).join(" · ")}
                       </p>
                     )}
                   </div>
                   <time
                     dateTime={new Date(e.at).toISOString()}
-                    className="text-muted-foreground shrink-0 text-xs tabular-nums"
+                    className="shrink-0 text-xs text-muted-foreground tabular-nums"
                   >
                     {formatWhen(e.at)}
                   </time>

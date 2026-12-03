@@ -50,9 +50,9 @@ export function SessionPreview({
       </CardHeader>
       <CardContent>
         {plan.entries.length === 0 ? (
-          <p className="text-muted-foreground text-sm">This routine has no exercises yet.</p>
+          <p className="text-sm text-muted-foreground">This routine has no exercises yet.</p>
         ) : (
-          <ol className="divide-border flex flex-col divide-y">
+          <ol className="flex flex-col divide-y divide-border">
             {plan.entries.map((entry) => (
               <li key={entry.id} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0">
                 <div className="flex items-baseline justify-between gap-3">
@@ -69,7 +69,7 @@ export function SessionPreview({
                     </span>
                   )}
                 </p>
-                <p className="text-muted-foreground text-xs">{entry.reason}</p>
+                <p className="text-xs text-muted-foreground">{entry.reason}</p>
               </li>
             ))}
           </ol>

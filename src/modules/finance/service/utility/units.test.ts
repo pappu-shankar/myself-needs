@@ -85,8 +85,10 @@ describe("rate basis points", () => {
 describe("CURRENCY_EXPONENT", () => {
   it("agrees with Intl for every launch currency", () => {
     for (const currency of CURRENCIES) {
-      const fromIntl = new Intl.NumberFormat("en-US", { style: "currency", currency })
-        .resolvedOptions().maximumFractionDigits;
+      const fromIntl = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+      }).resolvedOptions().maximumFractionDigits;
       expect(CURRENCY_EXPONENT[currency], currency).toBe(fromIntl);
     }
   });

@@ -28,7 +28,7 @@ export function ActiveProgramActions({ id, name }: { id: number; name: string })
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

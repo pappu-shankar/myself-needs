@@ -65,7 +65,7 @@ export function ClaimForm() {
         />
         <label htmlFor="changePassword" className="text-sm font-medium">
           Also choose a new password{" "}
-          <span className="text-muted-foreground font-normal">
+          <span className="font-normal text-muted-foreground">
             (otherwise your passphrase stays your password)
           </span>
         </label>

@@ -31,7 +31,7 @@ export default async function AdminInvitesPage() {
       <InviteForm />
       <h2 className="mt-8 mb-3 text-lg font-semibold">All invites</h2>
       {invites.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No invites yet.</p>
+        <p className="text-sm text-muted-foreground">No invites yet.</p>
       ) : (
         <Table>
           <TableHeader>

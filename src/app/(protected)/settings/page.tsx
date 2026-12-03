@@ -23,7 +23,7 @@ export default async function ProfileSettingsPage() {
         <CardHeader>
           <CardTitle>Account</CardTitle>
           <CardDescription>
-            Signed in as <span className="text-foreground font-medium">{profile.username}</span>.
+            Signed in as <span className="font-medium text-foreground">{profile.username}</span>.
             Usernames can&apos;t be changed.
           </CardDescription>
         </CardHeader>

@@ -27,11 +27,11 @@ function DueItemRow({ item }: { item: DueItem }) {
   const formId = `due-form-${item.ruleId}-${item.periodStart}`;
 
   return (
-    <li className="border-border border-b py-3 last:border-0">
+    <li className="border-b border-border py-3 last:border-0">
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="font-medium">{item.label}</p>
-          <p className="text-muted-foreground text-sm">{detail}</p>
+          <p className="text-sm text-muted-foreground">{detail}</p>
         </div>
         <Button
           type="button"
@@ -92,7 +92,7 @@ function DueItemRow({ item }: { item: DueItem }) {
             </Button>
           </FormFieldAction>
           {state.error && (
-            <p role="alert" className="text-destructive text-sm sm:col-span-4">
+            <p role="alert" className="text-sm text-destructive sm:col-span-4">
               {state.error}
             </p>
           )}

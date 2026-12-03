@@ -65,7 +65,7 @@ export function GoalForm({ onSuccess, goal }: GoalFormProps) {
           id="kind"
           name="kind"
           defaultValue={goal?.kind ?? "other"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {GOAL_KINDS.map((k) => (
             <option key={k} value={k}>
@@ -80,7 +80,7 @@ export function GoalForm({ onSuccess, goal }: GoalFormProps) {
           id="priority"
           name="priority"
           defaultValue={goal?.priority ?? "important"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {GOAL_PRIORITIES.map((p) => (
             <option key={p} value={p}>
@@ -116,7 +116,7 @@ export function GoalForm({ onSuccess, goal }: GoalFormProps) {
       </FormFieldAction>
 
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-4">
+        <p role="alert" className="text-sm text-destructive sm:col-span-4">
           {state.error}
         </p>
       )}

@@ -35,7 +35,7 @@ interface Props {
 function ErrorLine({ state }: { state: { error?: string } }) {
   if (!state.error) return null;
   return (
-    <p role="alert" className="text-destructive text-xs">
+    <p role="alert" className="text-xs text-destructive">
       {state.error}
     </p>
   );
@@ -141,7 +141,7 @@ function DeleteUserDialog({
             />
           </FormField>
           {state.error && !state.fieldErrors && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {state.error}
             </p>
           )}

@@ -97,7 +97,7 @@ export function MoneyFigure({
         <TooltipTrigger
           render={
             <span
-              className="underline decoration-dotted decoration-muted-foreground underline-offset-4"
+              className="underline decoration-muted-foreground decoration-dotted underline-offset-4"
               tabIndex={0}
             />
           }

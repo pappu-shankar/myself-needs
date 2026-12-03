@@ -32,12 +32,12 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Total balance
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">
+            <p className="text-2xl font-semibold tabular-nums">
               <MoneyFigure aggregate={totalBalance} />
             </p>
           </CardContent>
@@ -45,7 +45,7 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Latest health metric
             </CardTitle>
           </CardHeader>
@@ -53,29 +53,29 @@ export default async function DashboardPage() {
             {latestMetric ? (
               <p className="tabular-nums">
                 {latestMetric.label}: {latestMetric.value ?? "—"}{" "}
-                <span className="text-muted-foreground text-sm">({latestMetric.date})</span>
+                <span className="text-sm text-muted-foreground">({latestMetric.date})</span>
               </p>
             ) : (
-              <p className="text-muted-foreground text-sm">No entries yet</p>
+              <p className="text-sm text-muted-foreground">No entries yet</p>
             )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Training this week
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">
+            <p className="text-2xl font-semibold tabular-nums">
               {gym.sessionsThisWeek}
-              <span className="text-muted-foreground text-base font-normal">
+              <span className="text-base font-normal text-muted-foreground">
                 {" "}
                 / {gym.weeklyGoal}
               </span>
             </p>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               {gym.activeWorkoutName ? (
                 <Link href="/health/gym/workout" className="text-primary hover:underline">
                   {gym.activeWorkoutName} in progress
@@ -95,23 +95,23 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Mental health medications
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">{activeMedicationsCount}</p>
+            <p className="text-2xl font-semibold tabular-nums">{activeMedicationsCount}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-muted-foreground text-sm font-medium">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Active goals
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="tabular-nums text-2xl font-semibold">{activeGoalsCount}</p>
+            <p className="text-2xl font-semibold tabular-nums">{activeGoalsCount}</p>
           </CardContent>
         </Card>
       </div>

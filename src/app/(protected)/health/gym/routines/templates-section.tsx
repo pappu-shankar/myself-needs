@@ -29,7 +29,7 @@ function TemplateCard({ template }: { template: TemplateSummary }) {
     <Card className="gap-3 px-4">
       <div>
         <h3 className="font-medium">{template.name}</h3>
-        <p className="text-muted-foreground text-sm">{template.description}</p>
+        <p className="text-sm text-muted-foreground">{template.description}</p>
       </div>
       <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
         {template.days.map((day) => (
@@ -72,7 +72,7 @@ function TemplateCard({ template }: { template: TemplateSummary }) {
         </Button>
       </div>
       {assignWeek && (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           This replaces your current weekly plan with this program&apos;s days.
         </p>
       )}
@@ -82,7 +82,7 @@ function TemplateCard({ template }: { template: TemplateSummary }) {
         </p>
       )}
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

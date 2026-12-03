@@ -25,7 +25,7 @@ export function PassphraseInput(props: PassphraseInputProps) {
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
-          className="text-muted-foreground hover:text-foreground flex size-6 items-center justify-center rounded-md transition-colors"
+          className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
         >
           {visible ? (
             <EyeOff className="size-4" aria-hidden="true" />

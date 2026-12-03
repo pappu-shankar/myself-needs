@@ -68,8 +68,5 @@ export function fromRateBps(bps: number): number {
  * BigInt like every other money multiply here.
  */
 export function applyRateBps(amountMinor: number, bps: number): number {
-  return toSafeNumber(
-    divRound(BigInt(amountMinor) * BigInt(bps), BigInt(10_000)),
-    "applyRateBps",
-  );
+  return toSafeNumber(divRound(BigInt(amountMinor) * BigInt(bps), BigInt(10_000)), "applyRateBps");
 }

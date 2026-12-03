@@ -81,7 +81,7 @@ export default async function WorkoutPage() {
   return (
     <>
       <PageHeader title="Workout" description={description} />
-      {planProblem && <p className="text-muted-foreground mb-4 text-sm">{planProblem}</p>}
+      {planProblem && <p className="mb-4 text-sm text-muted-foreground">{planProblem}</p>}
       <StartWorkoutForm
         routines={routines}
         plannedRoutineId={preview ? planned.routineId : null}

@@ -64,7 +64,7 @@ export function LoadCharts({ series }: { series: LoadPoint[] }) {
                     render={(p) => (
                       <>
                         <p className="font-semibold">{p.load} AU</p>
-                        <p className="text-muted-foreground text-xs">{p.date}</p>
+                        <p className="text-xs text-muted-foreground">{p.date}</p>
                       </>
                     )}
                   />
@@ -121,7 +121,7 @@ export function LoadCharts({ series }: { series: LoadPoint[] }) {
                     render={(p) => (
                       <>
                         <p className="font-semibold">{p.ratio?.toFixed(2) ?? "No ratio"}</p>
-                        <p className="text-muted-foreground text-xs">{p.date}</p>
+                        <p className="text-xs text-muted-foreground">{p.date}</p>
                       </>
                     )}
                   />

@@ -52,7 +52,7 @@ export function ChartCard<T>({
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
           <CardTitle className="text-base font-medium">{title}</CardTitle>
-          {description && <p className="text-muted-foreground mt-1 text-sm">{description}</p>}
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
         {tableData.length > 0 && (
           <Button type="button" variant="ghost" size="sm" onClick={() => setShowTable((v) => !v)}>

@@ -94,7 +94,7 @@ function buildColumns(
         return (
           <span className="flex flex-col gap-0.5">
             <span className="text-muted-foreground">{t.note ?? ""}</span>
-            <span className="text-destructive text-xs">
+            <span className="text-xs text-destructive">
               Reversed {t.voidedAt}
               {t.voidReason ? ` — ${t.voidReason}` : ""}
               {t.supersededById !== null && " · replaced below"}
@@ -199,7 +199,7 @@ export function TransactionsTable({
         !hasAccounts ? (
           <Link
             href="/finance/accounts"
-            className="text-primary text-sm underline-offset-4 hover:underline"
+            className="text-sm text-primary underline-offset-4 hover:underline"
           >
             Go to Accounts
           </Link>
@@ -207,7 +207,7 @@ export function TransactionsTable({
           filterAccountName && (
             <Link
               href="/finance/transactions"
-              className="text-primary text-sm underline-offset-4 hover:underline"
+              className="text-sm text-primary underline-offset-4 hover:underline"
             >
               Clear filter
             </Link>

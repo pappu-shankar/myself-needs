@@ -80,7 +80,7 @@ export default async function WorkoutSummaryPage({
       <div>
         <Link
           href="/health/gym/history"
-          className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-sm"
+          className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
           History
@@ -88,7 +88,7 @@ export default async function WorkoutSummaryPage({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">{workout.name}</h1>
-            <p className="text-muted-foreground mt-1 text-sm tabular-nums">
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
               <time dateTime={workout.date}>{formatLongDate(workout.date)}</time>
               {start && ` · ${start}${end ? `–${end}` : ""}`}
             </p>
@@ -108,7 +108,7 @@ export default async function WorkoutSummaryPage({
       {!workout.finishedAt && (
         <Link
           href="/health/gym/workout"
-          className="bg-primary/10 hover:bg-primary/15 flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium"
+          className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium hover:bg-primary/15"
         >
           <Play className="size-4" aria-hidden="true" />
           This workout is still in progress — open the logger
@@ -117,22 +117,22 @@ export default async function WorkoutSummaryPage({
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="bg-card ring-foreground/10 rounded-xl p-3 ring-1">
-            <dt className="text-muted-foreground text-xs font-medium">{stat.label}</dt>
+          <div key={stat.label} className="rounded-xl bg-card p-3 ring-1 ring-foreground/10">
+            <dt className="text-xs font-medium text-muted-foreground">{stat.label}</dt>
             <dd className="mt-1 text-xl font-semibold tabular-nums">{stat.value}</dd>
           </div>
         ))}
       </dl>
 
       {workout.notes && (
-        <p className="text-muted-foreground text-sm whitespace-pre-line">{workout.notes}</p>
+        <p className="text-sm whitespace-pre-line text-muted-foreground">{workout.notes}</p>
       )}
 
       <Card>
         <CardHeader>
           <CardTitle>
             <h2 className="flex items-center gap-2 text-base font-medium">
-              <Trophy className="text-primary size-4" aria-hidden="true" />
+              <Trophy className="size-4 text-primary" aria-hidden="true" />
               Personal records
             </h2>
           </CardTitle>
@@ -169,7 +169,7 @@ export default async function WorkoutSummaryPage({
               </ul>
             )}
             {firstTimers.length > 0 && (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 First time logging{" "}
                 {firstTimers.map((entry) => capitalize(entry.exerciseName)).join(", ")} — this
                 session is the baseline future records are measured against.
@@ -217,7 +217,7 @@ export default async function WorkoutSummaryPage({
               </div>
             </dl>
             {avgEffort === null && (
-              <p className="text-muted-foreground mt-2 text-xs">
+              <p className="mt-2 text-xs text-muted-foreground">
                 The average shows once at least 5 sets are rated.
               </p>
             )}

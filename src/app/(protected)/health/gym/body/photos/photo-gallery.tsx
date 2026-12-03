@@ -61,7 +61,7 @@ function NoteEditor({ photo, onDone }: { photo: GalleryPhoto; onDone: () => void
       <Label htmlFor={id}>Note</Label>
       <Input id={id} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
@@ -97,7 +97,7 @@ function DeletePhoto({ photo }: { photo: GalleryPhoto }) {
           </DialogDescription>
         </DialogHeader>
         {error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -131,7 +131,7 @@ function PhotoCard({ photo }: { photo: GalleryPhoto }) {
   const [editing, setEditing] = useState(false);
   const label = PHOTO_POSE_LABELS[photo.pose];
   return (
-    <li className="border-border bg-card flex flex-col overflow-hidden rounded-lg border">
+    <li className="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
       {/* eslint-disable-next-line @next/next/no-img-element -- served from a
           runtime, session-gated Route Handler, not a static/optimizable asset */}
       <img
@@ -141,7 +141,7 @@ function PhotoCard({ photo }: { photo: GalleryPhoto }) {
         height={photo.height}
         loading="lazy"
         decoding="async"
-        className="bg-muted aspect-[3/4] w-full object-contain"
+        className="aspect-[3/4] w-full bg-muted object-contain"
       />
       <div className="flex flex-1 flex-col gap-2 p-3">
         <p className="text-sm font-medium tabular-nums">
@@ -152,7 +152,7 @@ function PhotoCard({ photo }: { photo: GalleryPhoto }) {
         ) : (
           <>
             {photo.note && (
-              <p className="text-muted-foreground text-sm break-words">{photo.note}</p>
+              <p className="text-sm break-words text-muted-foreground">{photo.note}</p>
             )}
             <div className="mt-auto flex flex-wrap gap-1">
               <Button
@@ -202,7 +202,7 @@ export function PhotoGallery({ pose, photos, total }: PhotoGalleryProps) {
         ))}
       </ul>
       {total > photos.length && (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Showing the newest {photos.length} of {total}.
         </p>
       )}

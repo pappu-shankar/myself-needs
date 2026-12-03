@@ -8,11 +8,7 @@ import type {
   Prescription,
   WeekModifiers,
 } from "../../engine/types";
-import {
-  applyPrescription,
-  nextPrescription,
-  plannedSetsFor,
-} from "../../engine/progression";
+import { applyPrescription, nextPrescription, plannedSetsFor } from "../../engine/progression";
 import { autoregulatedPrescription } from "../../engine/rpe";
 import {
   effectiveTrainingMax,

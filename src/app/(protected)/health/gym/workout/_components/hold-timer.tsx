@@ -55,14 +55,14 @@ export function HoldTimer({ setName, targetSec, sound, onDone }: HoldTimerProps)
   const elapsed = now > 0 ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
   const reached = targetSec !== null && elapsed >= targetSec;
   return (
-    <div className="bg-muted/60 flex w-full flex-wrap items-center gap-3 rounded-lg p-3">
-      <Timer className="text-muted-foreground size-5" aria-hidden="true" />
+    <div className="flex w-full flex-wrap items-center gap-3 rounded-lg bg-muted/60 p-3">
+      <Timer className="size-5 text-muted-foreground" aria-hidden="true" />
       <p className="min-w-0 flex-1">
         <span className="text-3xl font-semibold tabular-nums">{formatDuration(elapsed)}</span>
         {targetSec !== null && (
-          <span className="text-muted-foreground ml-2 text-sm tabular-nums">
+          <span className="ml-2 text-sm text-muted-foreground tabular-nums">
             / {formatDuration(targetSec)}
-            {reached && <span className="text-primary ml-1 font-medium">target reached</span>}
+            {reached && <span className="ml-1 font-medium text-primary">target reached</span>}
           </span>
         )}
       </p>

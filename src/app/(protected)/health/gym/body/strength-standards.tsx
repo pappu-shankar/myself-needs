@@ -39,7 +39,7 @@ export function StrengthStandards({ strength, sex, bodyweightKg, unit }: Strengt
   return (
     <div className="flex flex-col gap-4">
       {prompt && (
-        <p role="note" className="bg-muted rounded-md px-3 py-2 text-sm">
+        <p role="note" className="rounded-md bg-muted px-3 py-2 text-sm">
           {prompt}
         </p>
       )}
@@ -77,7 +77,7 @@ export function StrengthStandards({ strength, sex, bodyweightKg, unit }: Strengt
               ))}
             </TableBody>
           </Table>
-          <p className="text-muted-foreground mt-3 text-xs">
+          <p className="mt-3 text-xs text-muted-foreground">
             Best estimated 1RM from the last 180 days. Levels are rough general-population
             bodyweight multiples, not federation data: use them to see roughly where you are, not to
             rank yourself. Pull-ups count bodyweight plus added load.
@@ -87,21 +87,21 @@ export function StrengthStandards({ strength, sex, bodyweightKg, unit }: Strengt
 
       <Card size="sm">
         <CardContent>
-          <p className="text-muted-foreground text-sm">DOTS score</p>
+          <p className="text-sm text-muted-foreground">DOTS score</p>
           {strength.dots !== null && strength.total !== null ? (
             <>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{strength.dots.toFixed(1)}</p>
-              <p className="text-muted-foreground mt-1 text-xs tabular-nums">
+              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                 From an estimated total of {formatWeight(strength.total, unit)} (squat + bench +
                 deadlift).
               </p>
             </>
           ) : (
-            <p className="text-muted-foreground mt-1 text-sm">
+            <p className="mt-1 text-sm text-muted-foreground">
               Needs a recent squat, bench press and deadlift, plus your sex and body weight.
             </p>
           )}
-          <p className="text-muted-foreground mt-2 text-xs">
+          <p className="mt-2 text-xs text-muted-foreground">
             DOTS scales a powerlifting total by body weight so lifters of different sizes can be
             compared. Here it uses estimated, not tested, maxes.
           </p>

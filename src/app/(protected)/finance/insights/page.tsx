@@ -36,11 +36,11 @@ function CategorySection({
     <Card className="mb-6">
       <CardHeader>
         <CardTitle className="text-base font-medium">{meta.title}</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">{meta.description}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{meta.description}</p>
       </CardHeader>
       <CardContent>
         {insights.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Nothing here right now.</p>
+          <p className="text-sm text-muted-foreground">Nothing here right now.</p>
         ) : (
           <ul>
             {insights.map((insight) => (

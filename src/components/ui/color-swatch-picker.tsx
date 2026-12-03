@@ -62,9 +62,9 @@ export function ColorSwatchPicker({
             aria-pressed={value.toLowerCase() === hex}
             onClick={() => setValue(hex)}
             className={cn(
-              "border-input size-6 rounded-full border transition-shadow",
+              "size-6 rounded-full border border-input transition-shadow",
               value.toLowerCase() === hex &&
-                "ring-ring ring-offset-background ring-2 ring-offset-1",
+                "ring-2 ring-ring ring-offset-1 ring-offset-background",
             )}
             style={{ backgroundColor: hex }}
           />

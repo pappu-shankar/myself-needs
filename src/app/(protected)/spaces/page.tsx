@@ -62,7 +62,7 @@ export default async function SpacesPage() {
                     <OpenSpaceButton spaceId={space.id} name={space.name} active={space.active} />
                     <Link
                       href={`/spaces/${space.id}`}
-                      className="text-primary inline-flex h-7 items-center px-2.5 text-[0.8rem] font-medium underline-offset-4 hover:underline"
+                      className="inline-flex h-7 items-center px-2.5 text-[0.8rem] font-medium text-primary underline-offset-4 hover:underline"
                     >
                       {space.role === "owner" ? "Manage" : "Details"}
                       <span className="sr-only"> {space.name}</span>

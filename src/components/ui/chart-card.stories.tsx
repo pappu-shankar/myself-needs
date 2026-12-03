@@ -24,10 +24,10 @@ function PlaceholderChart() {
       {data.map((row) => (
         <div key={row.category} className="flex flex-1 flex-col items-center gap-1">
           <div
-            className="bg-primary w-full rounded-t"
+            className="w-full rounded-t bg-primary"
             style={{ height: `${row.percent * 1.4}px` }}
           />
-          <span className="text-muted-foreground text-xs">{row.category}</span>
+          <span className="text-xs text-muted-foreground">{row.category}</span>
         </div>
       ))}
     </div>

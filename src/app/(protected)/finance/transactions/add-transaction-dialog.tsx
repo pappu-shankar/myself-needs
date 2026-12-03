@@ -25,7 +25,7 @@ export function AddTransactionDialog({ accounts, categories }: AddTransactionDia
     return (
       <Link
         href="/finance/accounts"
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-sm text-primary underline-offset-4 hover:underline"
       >
         Add an account first →
       </Link>

@@ -57,12 +57,12 @@ export function SessionPreview({
   weightUnit?: WeightUnit;
 }) {
   if (entries.length === 0) {
-    return <p className="text-muted-foreground text-sm">Add exercises to see the next session.</p>;
+    return <p className="text-sm text-muted-foreground">Add exercises to see the next session.</p>;
   }
   return (
     <ol className="m-0 flex list-none flex-col gap-3 p-0">
       {entries.map((entry) => (
-        <li key={entry.id} className="border-border border-b pb-3 last:border-b-0 last:pb-0">
+        <li key={entry.id} className="border-b border-border pb-3 last:border-b-0 last:pb-0">
           <p className="font-medium">{entry.name}</p>
           <ul className="m-0 mt-1 flex list-none flex-wrap gap-1.5 p-0">
             {entry.sets.map((set, i) => (
@@ -78,7 +78,7 @@ export function SessionPreview({
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground mt-1 text-sm">{entry.reason}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{entry.reason}</p>
         </li>
       ))}
     </ol>

@@ -30,7 +30,7 @@ export function InsightRow({ insight }: { insight: Insight }) {
   const [state, formAction, isPending] = useActionState(dismissInsightAction, initialState);
 
   return (
-    <li className="border-border flex items-start justify-between gap-4 border-b py-3 last:border-0">
+    <li className="flex items-start justify-between gap-4 border-b border-border py-3 last:border-0">
       <div>
         <div className="mb-1 flex items-center gap-2">
           <Badge variant={SEVERITY_VARIANT[insight.severity]}>
@@ -40,7 +40,7 @@ export function InsightRow({ insight }: { insight: Insight }) {
         <p className="text-sm">{insight.message}</p>
         <Link
           href={insight.link}
-          className="text-primary text-sm underline-offset-4 hover:underline"
+          className="text-sm text-primary underline-offset-4 hover:underline"
         >
           View
         </Link>
@@ -53,7 +53,7 @@ export function InsightRow({ insight }: { insight: Insight }) {
           </Button>
         </form>
         {state.error && (
-          <p role="alert" className="text-destructive mt-1 text-right text-xs">
+          <p role="alert" className="mt-1 text-right text-xs text-destructive">
             {state.error}
           </p>
         )}

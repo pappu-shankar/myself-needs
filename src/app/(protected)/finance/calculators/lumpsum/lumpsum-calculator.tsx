@@ -60,8 +60,8 @@ export function LumpsumCalculator() {
           </FormField>
         </div>
         <div>
-          <p className="text-muted-foreground text-sm">Future value</p>
-          <p className="tabular-nums text-xl font-semibold">{money(futureValue)}</p>
+          <p className="text-sm text-muted-foreground">Future value</p>
+          <p className="text-xl font-semibold tabular-nums">{money(futureValue)}</p>
         </div>
       </CardContent>
     </Card>

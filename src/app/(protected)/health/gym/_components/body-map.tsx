@@ -147,7 +147,7 @@ export function BodyMap({
                     );
                   })}
                 </svg>
-                <figcaption className="text-muted-foreground mt-1 text-center text-xs">
+                <figcaption className="mt-1 text-center text-xs text-muted-foreground">
                   {side === "front" ? "Front" : "Back"}
                 </figcaption>
               </figure>
@@ -157,13 +157,13 @@ export function BodyMap({
         <p
           id={readoutId}
           aria-live="polite"
-          className="text-muted-foreground min-h-5 text-center text-sm tabular-nums"
+          className="min-h-5 text-center text-sm text-muted-foreground tabular-nums"
         >
           {active ? describe(rowOf(active)) : ""}
         </p>
         <MapLegend />
         {highlight.length > 0 && (
-          <p className="text-muted-foreground text-center text-xs">
+          <p className="text-center text-xs text-muted-foreground">
             Outlined: {highlight.map((m) => MUSCLE_LABELS[m]).join(", ")}
           </p>
         )}
@@ -174,12 +174,12 @@ export function BodyMap({
 
 function MapLegend() {
   return (
-    <div className="text-muted-foreground flex items-center justify-center gap-2 text-xs">
+    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
       <span>Less</span>
       {([0, 1, 2, 3, 4] as const).map((l) => (
         <span
           key={l}
-          className="border-border size-4 rounded-sm border"
+          className="size-4 rounded-sm border border-border"
           style={{ backgroundColor: LEVEL_FILL[l] }}
           title={LEVEL_NAMES[l]}
         />
@@ -194,12 +194,12 @@ export function MuscleChips({ muscles, label }: { muscles: Muscle[]; label?: str
   if (muscles.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {label && <span className="text-muted-foreground text-sm">{label}</span>}
+      {label && <span className="text-sm text-muted-foreground">{label}</span>}
       <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
         {muscles.map((m) => (
           <li
             key={m}
-            className="bg-muted text-foreground rounded-full px-2.5 py-0.5 text-xs font-medium"
+            className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground"
           >
             {MUSCLE_LABELS[m]}
           </li>

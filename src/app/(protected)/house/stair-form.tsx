@@ -73,7 +73,7 @@ export function StairForm({
           name="fromFloorId"
           id="stairFromFloor"
           defaultValue={initial?.fromFloorId ?? floors[0]?.id}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {floors.map((f) => (
             <option key={f.id} value={f.id}>
@@ -87,7 +87,7 @@ export function StairForm({
           name="toFloorId"
           id="stairToFloor"
           defaultValue={initial?.toFloorId ?? floors[1]?.id ?? floors[0]?.id}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {floors.map((f) => (
             <option key={f.id} value={f.id}>
@@ -153,7 +153,7 @@ export function StairForm({
           name="railingSide"
           id="stairRailingSide"
           defaultValue={initial?.railingSide ?? "both"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {STAIR_RAILING_SIDES.map((s) => (
             <option key={s} value={s}>
@@ -190,7 +190,7 @@ export function StairForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
           {state.error}
         </p>
       )}

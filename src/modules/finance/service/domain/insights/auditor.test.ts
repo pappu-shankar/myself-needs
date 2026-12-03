@@ -96,8 +96,18 @@ describe("duplicateTransactionsRule", () => {
 describe("uncategorizedTransactionsRule", () => {
   it("fires once, counting every uncategorized income/expense transaction", () => {
     const account = createAccount({ name: "Checking", type: "checking" });
-    createTransaction({ type: "expense", accountId: account.id, amountMinor: 2000, date: todayStr() });
-    createTransaction({ type: "income", accountId: account.id, amountMinor: 3000, date: todayStr() });
+    createTransaction({
+      type: "expense",
+      accountId: account.id,
+      amountMinor: 2000,
+      date: todayStr(),
+    });
+    createTransaction({
+      type: "income",
+      accountId: account.id,
+      amountMinor: 3000,
+      date: todayStr(),
+    });
 
     const insights = uncategorizedTransactionsRule(getFinanceSnapshot());
 

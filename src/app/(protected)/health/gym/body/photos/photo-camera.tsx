@@ -407,11 +407,11 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
       </div>
 
       {error ? (
-        <div role="alert" className="border-border flex items-start gap-3 rounded-lg border p-4">
-          <error.icon className="text-destructive mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-border p-4">
+          <error.icon className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
           <div className="flex flex-col gap-2">
             <p className="font-medium">{error.title}</p>
-            <p className="text-muted-foreground text-sm">{error.description}</p>
+            <p className="text-sm text-muted-foreground">{error.description}</p>
             {shown !== "insecure" && shown !== "no-camera" && (
               <Button type="button" variant="outline" size="sm" className="w-fit" onClick={retry}>
                 Try again
@@ -422,7 +422,7 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
       ) : null}
 
       <div
-        className={cn("bg-muted relative mx-auto overflow-hidden rounded-lg", error && "hidden")}
+        className={cn("relative mx-auto overflow-hidden rounded-lg bg-muted", error && "hidden")}
         style={{ aspectRatio: aspect, width: `min(100%, calc(70vh * ${aspect}))` }}
       >
         <video
@@ -443,7 +443,7 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
         {!live && shown !== "capturing" && (
           <div className="absolute inset-0 flex items-center justify-center">
             <LoaderCircle
-              className="text-muted-foreground size-8 animate-spin"
+              className="size-8 animate-spin text-muted-foreground"
               aria-hidden="true"
             />
           </div>
@@ -480,14 +480,14 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
       </p>
 
       {ghost && live && (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           The dashed outline is your last {PHOTO_POSE_LABELS[pose].toLowerCase()} photo — line up
           with it to keep distance and position the same.
         </p>
       )}
 
       {captureError && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {captureError}
         </p>
       )}

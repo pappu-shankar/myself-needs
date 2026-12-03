@@ -60,7 +60,7 @@ export function ProjectForm({
           id="roofType"
           value={roofType}
           onChange={(e) => setRoofType(e.target.value as RoofType)}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {ROOF_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -95,7 +95,7 @@ export function ProjectForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-2">
+        <p role="alert" className="text-sm text-destructive sm:col-span-2">
           {state.error}
         </p>
       )}

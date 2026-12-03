@@ -46,7 +46,7 @@ export function RepMaxTable({
             <TableCell className="text-right tabular-nums">
               {formatWeight(row.weightKg, weightUnit)}
             </TableCell>
-            <TableCell className="text-muted-foreground text-right tabular-nums">
+            <TableCell className="text-right text-muted-foreground tabular-nums">
               {oneRep > 0 ? `${Math.round((row.weightKg / oneRep) * 100)}%` : "—"}
             </TableCell>
           </TableRow>

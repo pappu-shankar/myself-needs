@@ -43,7 +43,7 @@ export default async function GymSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Weekly volume landmarks</CardTitle>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Hard sets per muscle per week. MEV is the least that tends to grow a muscle, MAV the
             range most people progress best in, MRV the most they can recover from. Defaults follow
             Renaissance Periodization&apos;s guidelines — adjust any muscle to fit you.

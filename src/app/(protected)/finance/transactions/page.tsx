@@ -62,7 +62,7 @@ export default async function TransactionsPage({
               Transactions for <span className="font-semibold">{filterAccount.name}</span>{" "}
               <Link
                 href="/finance/transactions"
-                className="text-primary text-sm font-normal underline-offset-4 hover:underline"
+                className="text-sm font-normal text-primary underline-offset-4 hover:underline"
               >
                 Clear filter
               </Link>

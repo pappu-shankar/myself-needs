@@ -30,7 +30,7 @@ export function BudgetForm({ categories, onSuccess }: BudgetFormProps) {
           id="budgetCategoryId"
           name="categoryId"
           required
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -65,7 +65,7 @@ export function BudgetForm({ categories, onSuccess }: BudgetFormProps) {
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-4">
+        <p role="alert" className="text-sm text-destructive sm:col-span-4">
           {state.error}
         </p>
       )}

@@ -49,7 +49,7 @@ export default async function WorkoutHistoryPage({
       {active && (
         <Link
           href="/health/gym/workout"
-          className="bg-primary/10 hover:bg-primary/15 mb-4 flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium"
+          className="mb-4 flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium hover:bg-primary/15"
         >
           <Play className="size-4" aria-hidden="true" />
           {active.name} is in progress — resume it

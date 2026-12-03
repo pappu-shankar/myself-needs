@@ -97,12 +97,12 @@ export function AvatarUploader({ user }: { user: AvatarUser }) {
           )}
         </div>
       </div>
-      <p className="text-muted-foreground text-sm">
+      <p className="text-sm text-muted-foreground">
         Square-cropped and shrunk to 256 × 256 on this device before upload. Pictures are stored
         unencrypted, like your username.
       </p>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

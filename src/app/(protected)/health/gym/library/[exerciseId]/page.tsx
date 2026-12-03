@@ -98,7 +98,7 @@ export default async function ExerciseDetailPage({
       <div>
         <Link
           href="/health/gym/library"
-          className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-sm"
+          className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
           Exercise library
@@ -175,7 +175,7 @@ export default async function ExerciseDetailPage({
                   ))}
                 </ol>
               ) : (
-                <p className="text-muted-foreground text-sm">
+                <p className="text-sm text-muted-foreground">
                   No instructions{exercise.isCustom ? " — edit the exercise to add steps." : "."}
                 </p>
               )}
@@ -238,7 +238,7 @@ export default async function ExerciseDetailPage({
           <Card>
             <CardHeader>
               <CardTitle className="text-base font-medium">Rep maxes</CardTitle>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 {repMaxes.length > 0
                   ? `From your recent best e1RM of ${formatWeight(overview.bestRecentE1rm!.e1rmKg, settings.weightUnit)} (${formulaLabel}).`
                   : "Appears once you have a weight × reps set."}

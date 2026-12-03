@@ -38,7 +38,7 @@ export function ProgramForm({ today, hasActive }: { today: string; hasActive: bo
             name="kind"
             value={kind}
             onChange={(e) => setKind(e.target.value as ProgramKind)}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {PROGRAM_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -93,11 +93,11 @@ export function ProgramForm({ today, hasActive }: { today: string; hasActive: bo
           </label>
         )}
       </div>
-      <p className="text-muted-foreground text-sm" aria-live="polite">
+      <p className="text-sm text-muted-foreground" aria-live="polite">
         {KIND_HELP[kind]}
       </p>
       {hasActive && (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Starting a program completes the one that&apos;s running now.
         </p>
       )}
@@ -111,7 +111,7 @@ export function ProgramForm({ today, hasActive }: { today: string; hasActive: bo
           </span>
         )}
         {state.error && (
-          <span role="alert" className="text-destructive text-sm">
+          <span role="alert" className="text-sm text-destructive">
             {state.error}
           </span>
         )}

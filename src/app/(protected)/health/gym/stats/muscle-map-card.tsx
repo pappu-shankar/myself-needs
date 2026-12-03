@@ -40,7 +40,7 @@ export function MuscleMapCard({
         {VIEWS.map((v) => (
           <label
             key={v.key}
-            className="has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:checked]:border-primary has-[:focus-visible]:ring-ring/50 hover:bg-muted cursor-pointer rounded-full border px-3 py-1 text-sm has-[:focus-visible]:ring-2 has-[:checked]:hover:bg-primary"
+            className="cursor-pointer rounded-full border px-3 py-1 text-sm hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:checked]:hover:bg-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50"
           >
             <input
               type="radio"
@@ -55,13 +55,13 @@ export function MuscleMapCard({
         ))}
       </fieldset>
       {view === "hard" && (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Counts only sets you rated within about 3 reps of failure (RIR 3 or less, RPE 7 or more).
           Unrated sets are left out.
         </p>
       )}
       {hardEmpty && (
-        <p role="note" className="bg-muted rounded-md px-3 py-2 text-sm">
+        <p role="note" className="rounded-md bg-muted px-3 py-2 text-sm">
           No hard sets in this period. Hard sets need an effort rating (RIR or RPE) on each set —
           turn effort ratings on in{" "}
           <Link href="/health/gym/settings" className="underline underline-offset-2">

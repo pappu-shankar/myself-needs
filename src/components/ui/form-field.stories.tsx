@@ -61,7 +61,7 @@ export const RowWithMixedHintsAndAction: Story = {
       <FormField label="Priority" htmlFor="ff-row-priority">
         <select
           id="ff-row-priority"
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option>Important</option>
         </select>

@@ -46,11 +46,11 @@ export function ReadinessCard({ readiness }: { readiness: ReadinessOverview }) {
               style={{ borderColor: info.color }}
             >
               <span className="text-xl leading-none font-semibold tabular-nums">{score}</span>
-              <span className="text-muted-foreground text-[10px] tabular-nums">/ 100</span>
+              <span className="text-[10px] text-muted-foreground tabular-nums">/ 100</span>
             </div>
             <div>
               <p className="font-medium">{info.label}</p>
-              <p className="text-muted-foreground text-sm">{recommendation}</p>
+              <p className="text-sm text-muted-foreground">{recommendation}</p>
             </div>
           </div>
         )}
@@ -69,9 +69,9 @@ export function ReadinessCard({ readiness }: { readiness: ReadinessOverview }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={sleepPct}
-              className="bg-muted mt-1 h-2 overflow-hidden rounded-full"
+              className="mt-1 h-2 overflow-hidden rounded-full bg-muted"
             >
-              <div className="bg-primary h-full" style={{ width: `${sleepPct}%` }} />
+              <div className="h-full bg-primary" style={{ width: `${sleepPct}%` }} />
             </div>
           </div>
         )}
@@ -90,7 +90,7 @@ export function ReadinessCard({ readiness }: { readiness: ReadinessOverview }) {
             );
           })}
         </ul>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-xs text-muted-foreground">
           A heuristic blend of sleep, your check-in and recent training load, not a medical measure.
         </p>
       </CardContent>

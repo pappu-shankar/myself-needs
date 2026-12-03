@@ -22,7 +22,7 @@ export function RevokeButton({ inviteId, label }: { inviteId: string; label: str
         Revoke
       </Button>
       {state.error && (
-        <p role="alert" className="text-destructive text-xs">
+        <p role="alert" className="text-xs text-destructive">
           {state.error}
         </p>
       )}

@@ -39,7 +39,7 @@ export function FurnitureCatalog() {
             e.dataTransfer.setData(FURNITURE_CATEGORY_MIME, category);
             e.dataTransfer.effectAllowed = "copy";
           }}
-          className="border-input bg-background text-foreground cursor-grab rounded-md border px-3 py-1.5 text-sm select-none active:cursor-grabbing"
+          className="cursor-grab rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground select-none active:cursor-grabbing"
         >
           {CATEGORY_LABELS[category]}
         </div>

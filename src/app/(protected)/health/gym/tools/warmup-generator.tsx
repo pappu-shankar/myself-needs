@@ -89,13 +89,13 @@ export function WarmupGenerator({
           </li>
         </ol>
       ) : (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           {workingKg !== null && workingKg <= barWeightKg
             ? "The working weight is the bar itself — no warm-up needed."
             : "Enter a working weight and reps."}
         </p>
       )}
-      <p className="text-muted-foreground text-xs">
+      <p className="text-xs text-muted-foreground">
         An empty-bar set, then roughly 40 %, 60 % and 80 % of the working weight with fewer reps
         each time, so you warm up without getting tired.
       </p>

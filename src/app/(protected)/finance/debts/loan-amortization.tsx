@@ -115,7 +115,7 @@ export function LoanAmortization({ loans }: { loans: LoanForAmortization[] }) {
               id="loanId"
               value={selectedId}
               onChange={(e) => setSelectedId(Number(e.target.value))}
-              className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+              className="h-8 rounded-md border border-input bg-background px-3 text-sm"
             >
               {loans.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -142,7 +142,7 @@ export function LoanAmortization({ loans }: { loans: LoanForAmortization[] }) {
         </div>
 
         {notAmortizing ? (
-          <p className="text-destructive text-sm">
+          <p className="text-sm text-destructive">
             This EMI doesn&apos;t cover the monthly interest — the loan won&apos;t pay off at this
             rate. Try a larger EMI or extra payment.
           </p>
@@ -151,11 +151,11 @@ export function LoanAmortization({ loans }: { loans: LoanForAmortization[] }) {
             {extraPaymentMinor > 0 && impact && loan && (
               <p className="text-sm">
                 Saves{" "}
-                <span className="tabular-nums font-medium">
+                <span className="font-medium tabular-nums">
                   {formatMoney({ minor: impact.interestSavedMinor, currency: loan.currency })}
                 </span>{" "}
                 in interest and{" "}
-                <span className="tabular-nums font-medium">{impact.monthsSaved}</span> month
+                <span className="font-medium tabular-nums">{impact.monthsSaved}</span> month
                 {impact.monthsSaved === 1 ? "" : "s"} of tenure.
               </p>
             )}

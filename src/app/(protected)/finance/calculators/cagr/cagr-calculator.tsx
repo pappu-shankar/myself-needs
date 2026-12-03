@@ -21,7 +21,7 @@ export function CagrCalculator() {
     <Card>
       <CardHeader>
         <CardTitle className="text-base font-medium">CAGR</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="mt-1 text-sm text-muted-foreground">
           Compound annual growth rate — the steady annual rate between a start and end value.
         </p>
       </CardHeader>
@@ -59,8 +59,8 @@ export function CagrCalculator() {
           </FormField>
         </div>
         <div>
-          <p className="text-muted-foreground text-sm">CAGR</p>
-          <p className="tabular-nums text-xl font-semibold">{formatPercent(cagr)}</p>
+          <p className="text-sm text-muted-foreground">CAGR</p>
+          <p className="text-xl font-semibold tabular-nums">{formatPercent(cagr)}</p>
         </div>
       </CardContent>
     </Card>

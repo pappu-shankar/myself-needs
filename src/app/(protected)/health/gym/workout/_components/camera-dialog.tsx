@@ -32,7 +32,7 @@ const RepCounterPanel: ComponentType<PanelProps> = dynamic(
   () => import("../../_components/camera/rep-counter-panel").then((m) => m.RepCounterPanel),
   {
     ssr: false,
-    loading: () => <p className="text-muted-foreground text-sm">Loading the rep counter…</p>,
+    loading: () => <p className="text-sm text-muted-foreground">Loading the rep counter…</p>,
   },
 );
 

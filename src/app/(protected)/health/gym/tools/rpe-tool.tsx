@@ -66,7 +66,7 @@ export function RpeTool({ stepKg, unit }: { stepKg: number; unit: WeightUnit }) 
           <select
             value={rpe}
             onChange={(e) => setRpe(e.target.value)}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm tabular-nums"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm tabular-nums"
           >
             {RPE_STEPS.map((r) => (
               <option key={r} value={r}>
@@ -92,7 +92,7 @@ export function RpeTool({ stepKg, unit }: { stepKg: number; unit: WeightUnit }) 
 
       <div className="overflow-x-auto">
         <Table>
-          <caption className="text-muted-foreground mb-2 text-left text-sm">
+          <caption className="mb-2 text-left text-sm text-muted-foreground">
             % of 1RM by reps and RPE (RPE 10 = no reps left, RPE 8 = about 2 left)
           </caption>
           <TableHeader>
@@ -119,7 +119,7 @@ export function RpeTool({ stepKg, unit }: { stepKg: number; unit: WeightUnit }) 
           </TableBody>
         </Table>
       </div>
-      <p className="text-muted-foreground text-xs">
+      <p className="text-xs text-muted-foreground">
         Based on Mike Tuchscherer&apos;s Reactive Training Systems chart. Individuals vary and RPE
         gets harder to judge as reps go up.
       </p>

@@ -61,7 +61,7 @@ export function PhotoReview({ photo, pose, today, onRetake, onCancel, onSaved }:
         Review {PHOTO_POSE_LABELS[pose].toLowerCase()} photo
       </h3>
       <div
-        className="bg-muted mx-auto overflow-hidden rounded-lg"
+        className="mx-auto overflow-hidden rounded-lg bg-muted"
         style={{
           aspectRatio: photo.width / photo.height,
           width: `min(100%, calc(60vh * ${photo.width / photo.height}))`,
@@ -74,7 +74,7 @@ export function PhotoReview({ photo, pose, today, onRetake, onCancel, onSaved }:
           className="h-full w-full object-contain"
         />
       </div>
-      <p className="text-muted-foreground flex items-start gap-2 text-sm">
+      <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {poseNote}
       </p>
@@ -100,7 +100,7 @@ export function PhotoReview({ photo, pose, today, onRetake, onCancel, onSaved }:
         </FormField>
       </div>
       {error && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

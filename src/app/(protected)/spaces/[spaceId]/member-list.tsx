@@ -56,7 +56,7 @@ function RoleForm({ spaceId, member }: { spaceId: string; member: MemberRow }) {
         </Button>
       </div>
       {state.error && (
-        <p role="alert" className="text-destructive text-xs">
+        <p role="alert" className="text-xs text-destructive">
           {state.error}
         </p>
       )}
@@ -101,7 +101,7 @@ function RemoveMemberButton({
           </DialogDescription>
         </DialogHeader>
         {error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -160,7 +160,7 @@ export function MemberList({
                 <Badge variant="outline">{ROLE_LABELS[member.role]}</Badge>
               )}
             </p>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               @{member.username} · added {member.addedAt}
             </p>
           </div>

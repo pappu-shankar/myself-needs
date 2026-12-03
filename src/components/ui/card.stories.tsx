@@ -45,7 +45,7 @@ export const WithDescriptionActionAndFooter: Story = {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground text-sm">62% funded — on track.</p>
+        <p className="text-sm text-muted-foreground">62% funded — on track.</p>
       </CardContent>
       <CardFooter>
         <Button size="sm" className="w-full">
@@ -63,7 +63,7 @@ export const SmallSize: Story = {
         <CardTitle>Compact card</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground text-sm">Tighter spacing via size=&quot;sm&quot;.</p>
+        <p className="text-sm text-muted-foreground">Tighter spacing via size=&quot;sm&quot;.</p>
       </CardContent>
     </Card>
   ),

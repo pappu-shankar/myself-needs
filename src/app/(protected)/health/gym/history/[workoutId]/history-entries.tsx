@@ -63,7 +63,7 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
           Exercises
         </h2>
         <div className="flex items-center gap-3">
-          {sets.pending && <span className="text-muted-foreground text-sm">Saving…</span>}
+          {sets.pending && <span className="text-sm text-muted-foreground">Saving…</span>}
           <Button
             type="button"
             variant={editing ? "default" : "outline"}
@@ -78,7 +78,7 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
       </div>
 
       {sets.entries.length === 0 && (
-        <p className="text-muted-foreground text-sm">No exercises were logged in this workout.</p>
+        <p className="text-sm text-muted-foreground">No exercises were logged in this workout.</p>
       )}
 
       {sets.entries.map((entry) => {
@@ -124,7 +124,7 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
                     onDelete={(setId) => void sets.deleteSet(setId)}
                   />
                   {entryError && (
-                    <p role="alert" className="text-destructive text-sm">
+                    <p role="alert" className="text-sm text-destructive">
                       {entryError}
                     </p>
                   )}
@@ -142,7 +142,7 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
                     <Button
                       type="button"
                       variant="ghost"
-                      className="text-destructive h-10"
+                      className="h-10 text-destructive"
                       onClick={() => setRemoving(entry)}
                     >
                       <Trash2 aria-hidden="true" />
@@ -151,7 +151,7 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
                   </div>
                 </>
               ) : entry.sets.length === 0 ? (
-                <p className="text-muted-foreground text-sm">No sets.</p>
+                <p className="text-sm text-muted-foreground">No sets.</p>
               ) : (
                 <ol className="flex flex-col gap-1.5 text-sm" aria-label={`${name} sets`}>
                   {entry.sets.map((set, index) => {
@@ -161,7 +161,7 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
                         key={set.id}
                         className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-2"
                       >
-                        <span className="text-muted-foreground text-center font-medium tabular-nums">
+                        <span className="text-center font-medium text-muted-foreground tabular-nums">
                           <span aria-hidden="true">{labels[index].label}</span>
                           <span className="sr-only">{labels[index].name}:</span>
                         </span>
@@ -178,18 +178,18 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
                             })}
                           </span>
                           {!set.completed && (
-                            <span className="text-muted-foreground text-xs">not done</span>
+                            <span className="text-xs text-muted-foreground">not done</span>
                           )}
                           {set.kind !== "working" && set.kind !== "warmup" && (
                             <Badge variant="outline">{SET_KIND_LABELS[set.kind]}</Badge>
                           )}
                           {effort && (
-                            <span className="text-muted-foreground text-xs tabular-nums">
+                            <span className="text-xs text-muted-foreground tabular-nums">
                               {effort}
                             </span>
                           )}
                           {set.trackedBy === "camera" && (
-                            <span className="text-muted-foreground text-xs tabular-nums">
+                            <span className="text-xs text-muted-foreground tabular-nums">
                               camera
                               {set.romScore !== null ? ` · ROM ${Math.round(set.romScore)}%` : ""}
                             </span>

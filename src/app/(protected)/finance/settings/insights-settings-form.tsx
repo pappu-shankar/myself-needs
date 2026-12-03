@@ -112,7 +112,7 @@ export function InsightsSettingsForm({ settings }: { settings: InsightsSettings 
         </Button>
       </div>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
           {state.error}
         </p>
       )}

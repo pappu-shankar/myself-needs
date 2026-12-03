@@ -86,7 +86,7 @@ export default async function GymProgramsPage() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 className="font-medium">{active.name}</h3>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-sm text-muted-foreground">
                     Started {active.startDate} · {active.weeks} weeks planned
                   </p>
                 </div>
@@ -103,14 +103,14 @@ export default async function GymProgramsPage() {
                       aria-valuemax={progress.total}
                       aria-valuenow={progress.current}
                       aria-valuetext={`Week ${progress.current} of ${progress.total}`}
-                      className="bg-muted h-2 overflow-hidden rounded-full"
+                      className="h-2 overflow-hidden rounded-full bg-muted"
                     >
                       <div
-                        className="bg-primary h-full"
+                        className="h-full bg-primary"
                         style={{ width: `${progress.percent}%` }}
                       />
                     </div>
-                    <p className="text-muted-foreground mt-1 text-sm tabular-nums">
+                    <p className="mt-1 text-sm text-muted-foreground tabular-nums">
                       Week {progress.current} of {progress.total}
                       {context.week > active.weeks ? " — past the planned end" : ""}
                     </p>
@@ -133,7 +133,7 @@ export default async function GymProgramsPage() {
                   </div>
                 </>
               ) : (
-                <p className="text-muted-foreground text-sm">
+                <p className="text-sm text-muted-foreground">
                   Starts on {active.startDate}. Until then your routines run as written.
                 </p>
               )}
@@ -155,7 +155,7 @@ export default async function GymProgramsPage() {
           <h2 id="tm-heading" className="mb-1 text-lg font-medium">
             Training maxes
           </h2>
-          <p className="text-muted-foreground mb-3 text-sm">
+          <p className="mb-3 text-sm text-muted-foreground">
             5/3/1 percentages are taken from a training max — about {Math.round(TM_FACTOR * 100)} %
             of what you could lift for one rep. After each four-week cycle the app looks at your
             AMRAP sets: hit the required reps and the max goes up (about{" "}
@@ -179,17 +179,17 @@ export default async function GymProgramsPage() {
             Past programs
           </h2>
           {past.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Nothing here yet.</p>
+            <p className="text-sm text-muted-foreground">Nothing here yet.</p>
           ) : (
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {past.map((p) => (
                 <li
                   key={p.id}
-                  className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2"
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2"
                 >
                   <div>
                     <span className="font-medium">{p.name}</span>
-                    <span className="text-muted-foreground text-sm tabular-nums">
+                    <span className="text-sm text-muted-foreground tabular-nums">
                       {" · "}
                       {PROGRAM_KIND_LABELS[p.kind]} · {p.startDate}
                       {p.endedAt ? ` to ${p.endedAt}` : ""} · {p.status}

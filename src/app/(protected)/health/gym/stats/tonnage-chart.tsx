@@ -65,7 +65,7 @@ export function TonnageChart({
                   render={(w) => (
                     <>
                       <p className="font-semibold">{kg(w.tonnageKg)}</p>
-                      <p className="text-muted-foreground text-xs">
+                      <p className="text-xs text-muted-foreground">
                         Week of {w.weekStart} · {w.sets} sets · {w.sessions} sessions
                       </p>
                     </>

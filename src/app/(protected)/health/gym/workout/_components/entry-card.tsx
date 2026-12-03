@@ -161,7 +161,7 @@ export function EntryCard({
               </p>
             )}
             {entry.prescriptionReason && (
-              <p className="text-muted-foreground flex gap-1.5 text-xs">
+              <p className="flex gap-1.5 text-xs text-muted-foreground">
                 <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
                 <span>
                   <span className="sr-only">Why: </span>
@@ -169,7 +169,7 @@ export function EntryCard({
                 </span>
               </p>
             )}
-            {entry.notes && <p className="text-muted-foreground text-xs italic">{entry.notes}</p>}
+            {entry.notes && <p className="text-xs text-muted-foreground italic">{entry.notes}</p>}
           </div>
         )}
 
@@ -198,7 +198,7 @@ export function EntryCard({
         />
 
         {errors[errorKey] && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {errors[errorKey]}
           </p>
         )}

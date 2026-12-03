@@ -140,12 +140,12 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
           onLoad={handleImageLoad}
           className="hidden"
         />
-        <canvas ref={canvasRef} className="border-border max-w-full rounded-lg border" />
+        <canvas ref={canvasRef} className="max-w-full rounded-lg border border-border" />
         {status === "loading" && (
-          <p className="text-muted-foreground mt-2 text-sm">Analyzing photo…</p>
+          <p className="mt-2 text-sm text-muted-foreground">Analyzing photo…</p>
         )}
         {status === "error" && (
-          <p role="alert" className="text-destructive mt-2 text-sm">
+          <p role="alert" className="mt-2 text-sm text-destructive">
             {errorMessage}
           </p>
         )}
@@ -164,7 +164,7 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
                 value={shirtHex}
                 onChange={(e) => setShirtHex(e.target.value)}
                 disabled={status !== "ready"}
-                className="border-input h-9 w-14 rounded border"
+                className="h-9 w-14 rounded border border-input"
               />
               {shirtContrast && <ContrastBadge verdict={shirtContrast} />}
             </div>
@@ -181,7 +181,7 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
                 value={pantsHex}
                 onChange={(e) => setPantsHex(e.target.value)}
                 disabled={status !== "ready"}
-                className="border-input h-9 w-14 rounded border"
+                className="h-9 w-14 rounded border border-input"
               />
               {pantsContrast && <ContrastBadge verdict={pantsContrast} />}
             </div>
@@ -207,7 +207,7 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
           </FormFieldAction>
 
           {saveState.error && (
-            <p role="alert" className="text-destructive text-sm">
+            <p role="alert" className="text-sm text-destructive">
               {saveState.error}
             </p>
           )}

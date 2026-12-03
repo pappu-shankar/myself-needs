@@ -146,7 +146,7 @@ export function WorkoutImport() {
               value={unit}
               onChange={onUnit}
               disabled={busy}
-              className="border-input bg-background h-8 rounded-lg border px-2 text-sm"
+              className="h-8 rounded-lg border border-input bg-background px-2 text-sm"
             >
               <option value="kg">kg</option>
               <option value="lb">lb</option>

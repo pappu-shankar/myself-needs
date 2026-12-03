@@ -10,7 +10,7 @@ export function PolicyNote({
 }) {
   if (fiscalYear === policyFiscalYear) return null;
   return (
-    <p className="text-muted-foreground mb-4 text-sm">
+    <p className="mb-4 text-sm text-muted-foreground">
       FY {fiscalYear} has no tax settings of its own yet, so FY {policyFiscalYear}&apos;s limits and
       rates are used.{" "}
       <Link href={`/finance/settings?fy=${fiscalYear}`} className="underline underline-offset-4">

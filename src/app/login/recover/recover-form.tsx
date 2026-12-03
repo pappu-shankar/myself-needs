@@ -27,8 +27,8 @@ export function RecoverForm() {
         <input type="hidden" name="username" value={username} />
         <input type="hidden" name="recoveryKey" value={recoveryKey} />
         <FormError message={state.error} />
-        <p className="text-muted-foreground text-sm">
-          Recovery key accepted for <span className="text-foreground font-medium">{username}</span>.
+        <p className="text-sm text-muted-foreground">
+          Recovery key accepted for <span className="font-medium text-foreground">{username}</span>.
           Choose a new password to finish signing in. Your recovery key stays the same.
         </p>
         <NewPasswordFields name="newPassword" label="New password" autoFocus />

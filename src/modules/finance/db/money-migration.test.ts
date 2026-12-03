@@ -72,7 +72,9 @@ describe("REAL rupees → INTEGER paise migration", () => {
       connection.prepare("SELECT account_id, credit_limit_minor FROM finance_credit_terms").all(),
     ).toEqual([{ account_id: 3, credit_limit_minor: 5000010 }]);
     const amounts = connection
-      .prepare("SELECT amount_minor AS amount, typeof(amount_minor) AS t FROM finance_transactions ORDER BY id")
+      .prepare(
+        "SELECT amount_minor AS amount, typeof(amount_minor) AS t FROM finance_transactions ORDER BY id",
+      )
       .all();
     expect(amounts).toEqual([
       { amount: 10, t: "integer" },
@@ -81,9 +83,9 @@ describe("REAL rupees → INTEGER paise migration", () => {
     ]);
 
     // Duplicate budgets (same category + start) collapse to the newest instead of failing the upgrade.
-    expect(connection.prepare("SELECT id, monthly_limit_minor FROM finance_budgets").all()).toEqual([
-      { id: 2, monthly_limit_minor: 600050 },
-    ]);
+    expect(connection.prepare("SELECT id, monthly_limit_minor FROM finance_budgets").all()).toEqual(
+      [{ id: 2, monthly_limit_minor: 600050 }],
+    );
 
     attachDatabase(connection);
     // 0.30 − 0.10 − 0.20 + 99.99: exactly 99.99, never 99.98999999 or −2.8e-17.

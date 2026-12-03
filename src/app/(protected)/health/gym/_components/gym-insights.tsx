@@ -27,21 +27,21 @@ function InsightItem({ insight }: { insight: GymInsight }) {
   const severity = SEVERITY[insight.severity];
 
   return (
-    <li className="border-border flex items-start justify-between gap-3 border-b py-3 last:border-0">
+    <li className="flex items-start justify-between gap-3 border-b border-border py-3 last:border-0">
       <div className="min-w-0">
         <div className="mb-1 flex items-center gap-2">
           <Badge variant={severity.variant}>{severity.label}</Badge>
-          <span className="text-muted-foreground text-xs">{CATEGORY_LABEL[insight.category]}</span>
+          <span className="text-xs text-muted-foreground">{CATEGORY_LABEL[insight.category]}</span>
         </div>
         <p className="text-sm">{insight.message}</p>
         <Link
           href={insight.link}
-          className="text-primary text-sm underline-offset-4 hover:underline"
+          className="text-sm text-primary underline-offset-4 hover:underline"
         >
           View
         </Link>
         {error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
@@ -68,7 +68,7 @@ function InsightItem({ insight }: { insight: GymInsight }) {
 export function GymInsights({ insights, limit }: { insights: GymInsight[]; limit?: number }) {
   const shown = limit ? insights.slice(0, limit) : insights;
   if (shown.length === 0) {
-    return <p className="text-muted-foreground text-sm">Nothing to flag right now.</p>;
+    return <p className="text-sm text-muted-foreground">Nothing to flag right now.</p>;
   }
   return (
     <ul>

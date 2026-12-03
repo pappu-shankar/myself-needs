@@ -51,7 +51,7 @@ export default async function CapitalGainsPage({
           <CardTitle className="text-base font-medium">
             Capital gains estimate — FY {fy.label}
           </CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             LTCG = long-term capital gains (held for more than the threshold in Settings), STCG =
             short-term. &quot;Other&quot; covers non-equity holdings — debt, gold, and the rest.
             Equity LTCG is taxed only above the{" "}
@@ -63,7 +63,7 @@ export default async function CapitalGainsPage({
           {capitalGains.unconverted.length > 0 && (
             <div
               role="alert"
-              className="border-destructive text-destructive mb-4 rounded-md border p-3 text-sm"
+              className="mb-4 rounded-md border border-destructive p-3 text-sm text-destructive"
             >
               <p className="font-medium">
                 This estimate is short: {capitalGains.unconverted.length} cash flow
@@ -86,7 +86,7 @@ export default async function CapitalGainsPage({
           {capitalGains.unmatched.length > 0 && (
             <div
               role="alert"
-              className="border-destructive text-destructive mb-4 rounded-md border p-3 text-sm"
+              className="mb-4 rounded-md border border-destructive p-3 text-sm text-destructive"
             >
               <p className="font-medium">
                 This estimate is short: {capitalGains.unmatched.length} disposal
@@ -109,9 +109,9 @@ export default async function CapitalGainsPage({
             </div>
           )}
           {capitalGains.netLossMinor > 0 && (
-            <p className="text-muted-foreground mb-4 text-sm">
+            <p className="mb-4 text-sm text-muted-foreground">
               Net capital loss available for set-off:{" "}
-              <span className="text-foreground tabular-nums font-medium">
+              <span className="font-medium text-foreground tabular-nums">
                 <Money minor={capitalGains.netLossMinor} currency={STATUTORY_CURRENCY} />
               </span>
               . No tax is owed on a loss; how it is set off or carried forward is not modelled here.
@@ -119,39 +119,39 @@ export default async function CapitalGainsPage({
           )}
           <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div>
-              <p className="text-muted-foreground text-sm">Equity LTCG</p>
-              <p className="tabular-nums font-semibold">
+              <p className="text-sm text-muted-foreground">Equity LTCG</p>
+              <p className="font-semibold tabular-nums">
                 <Money minor={capitalGains.ltcgEquityMinor} currency={STATUTORY_CURRENCY} />
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-sm">Equity STCG</p>
-              <p className="tabular-nums font-semibold">
+              <p className="text-sm text-muted-foreground">Equity STCG</p>
+              <p className="font-semibold tabular-nums">
                 <Money minor={capitalGains.stcgEquityMinor} currency={STATUTORY_CURRENCY} />
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-sm">Other LTCG</p>
-              <p className="tabular-nums font-semibold">
+              <p className="text-sm text-muted-foreground">Other LTCG</p>
+              <p className="font-semibold tabular-nums">
                 <Money minor={capitalGains.ltcgOtherMinor} currency={STATUTORY_CURRENCY} />
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-sm">Other STCG</p>
-              <p className="tabular-nums font-semibold">
+              <p className="text-sm text-muted-foreground">Other STCG</p>
+              <p className="font-semibold tabular-nums">
                 <Money minor={capitalGains.stcgOtherMinor} currency={STATUTORY_CURRENCY} />
               </p>
             </div>
           </div>
           <p className="mb-4 text-sm">
             Estimated tax:{" "}
-            <span className="tabular-nums font-semibold">
+            <span className="font-semibold tabular-nums">
               <Money minor={capitalGains.totalTaxMinor} currency={STATUTORY_CURRENCY} />
             </span>
           </p>
 
           {capitalGains.conversions.length > 0 && (
-            <div className="text-muted-foreground mb-4 text-sm">
+            <div className="mb-4 text-sm text-muted-foreground">
               <p>Non-INR cash flows were converted to INR at the rate on their own date:</p>
               <ul className="mt-1 list-disc pl-5">
                 {capitalGains.conversions.map((c, i) => (

@@ -38,7 +38,7 @@ export function RevertButton({ date, label }: { date: string; label?: string }) 
         <RotateCcw aria-hidden="true" /> {label ?? "Revert"}
       </Button>
       {error && (
-        <span role="alert" className="text-destructive text-sm">
+        <span role="alert" className="text-sm text-destructive">
           {error}
         </span>
       )}
@@ -67,7 +67,7 @@ function DayCard({
     <li>
       <Card
         size="sm"
-        className={`h-full px-3 ${isToday ? "ring-primary ring-2" : ""}`}
+        className={`h-full px-3 ${isToday ? "ring-2 ring-primary" : ""}`}
         aria-current={isToday ? "date" : undefined}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -91,7 +91,7 @@ function DayCard({
             <span className="text-muted-foreground">Nothing planned</span>
           )}
         </p>
-        {day.note && <p className="text-muted-foreground text-sm">{day.note}</p>}
+        {day.note && <p className="text-sm text-muted-foreground">{day.note}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
@@ -130,7 +130,7 @@ function DayCard({
               <select
                 value={choice}
                 onChange={(e) => setChoice(e.target.value)}
-                className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+                className="h-8 rounded-md border border-input bg-background px-3 text-sm"
               >
                 <option value="rest">Rest</option>
                 {routines.map((r) => (
@@ -145,7 +145,7 @@ function DayCard({
                 value={note}
                 maxLength={200}
                 onChange={(e) => setNote(e.target.value)}
-                className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+                className="h-8 rounded-md border border-input bg-background px-3 text-sm"
               />
             </FormField>
             <div>
@@ -156,7 +156,7 @@ function DayCard({
           </form>
         )}
         {error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}

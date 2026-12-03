@@ -34,8 +34,8 @@ function sumByCurrency(holdings: LinkedHolding[]): Map<string, number> {
 function ProgressBar({ percent }: { percent: number }) {
   const clamped = Math.max(0, Math.min(100, percent));
   return (
-    <div className="bg-muted h-2 w-24 overflow-hidden rounded-full">
-      <div className="bg-primary h-full rounded-full" style={{ width: `${clamped}%` }} />
+    <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
+      <div className="h-full rounded-full bg-primary" style={{ width: `${clamped}%` }} />
     </div>
   );
 }
@@ -69,7 +69,7 @@ function ProgressForm({ goal }: { goal: Goal }) {
         </form>
       </div>
       {state.error && (
-        <p role="alert" className="text-destructive text-xs">
+        <p role="alert" className="text-xs text-destructive">
           {state.error}
         </p>
       )}
@@ -113,12 +113,12 @@ export function GoalRow({ goal, linkedHoldings }: { goal: Goal; linkedHoldings: 
               </span>
             </div>
             {linkedHoldings.length > 0 && (
-              <span className="text-muted-foreground text-xs">
+              <span className="text-xs text-muted-foreground">
                 {linkedHoldings.map((h) => h.name).join(", ")}
               </span>
             )}
             {otherCurrencies.length > 0 && (
-              <span className="text-muted-foreground text-xs">
+              <span className="text-xs text-muted-foreground">
                 Not counted toward this {goal.currency} target:{" "}
                 {otherCurrencies
                   .map(([currency, minor]) => formatMoney({ minor, currency }))

@@ -96,7 +96,7 @@ export function OpeningForm({
           name="wall"
           id="openingWall"
           defaultValue={initial?.wall ?? "north"}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {WALL_SIDES.map((w) => (
             <option key={w} value={w}>
@@ -111,7 +111,7 @@ export function OpeningForm({
           id="openingType"
           value={type}
           onChange={(e) => setType(e.target.value as OpeningType)}
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {OPENING_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -129,7 +129,7 @@ export function OpeningForm({
               ? initial.style
               : ""
           }
-          className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">—</option>
           {styleOptions.map((s) => (
@@ -194,7 +194,7 @@ export function OpeningForm({
         </Button>
       </FormFieldAction>
       {state.error && (
-        <p role="alert" className="text-destructive text-sm sm:col-span-3">
+        <p role="alert" className="text-sm text-destructive sm:col-span-3">
           {state.error}
         </p>
       )}

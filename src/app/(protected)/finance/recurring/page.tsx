@@ -62,7 +62,7 @@ export default async function RecurringPage() {
           action={
             <Link
               href="/finance/accounts"
-              className="text-primary text-sm underline-offset-4 hover:underline"
+              className="text-sm text-primary underline-offset-4 hover:underline"
             >
               Go to Accounts
             </Link>
@@ -96,10 +96,10 @@ export default async function RecurringPage() {
                   <TableCell>
                     {r.note ?? "—"}
                     {r.archivedAt && (
-                      <span className="text-muted-foreground ml-2 text-xs">(archived)</span>
+                      <span className="ml-2 text-xs text-muted-foreground">(archived)</span>
                     )}
                     {r.pausedAt && !r.archivedAt && (
-                      <span className="text-muted-foreground ml-2 text-xs">(paused)</span>
+                      <span className="ml-2 text-xs text-muted-foreground">(paused)</span>
                     )}
                   </TableCell>
                   <TableCell className="text-muted-foreground capitalize">{r.type}</TableCell>

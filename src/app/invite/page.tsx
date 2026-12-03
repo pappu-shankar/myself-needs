@@ -24,7 +24,7 @@ export default async function InvitePage() {
       }
       footer={
         pendingReveal ? undefined : (
-          <Link href="/login" className="hover:text-foreground underline-offset-4 hover:underline">
+          <Link href="/login" className="underline-offset-4 hover:text-foreground hover:underline">
             Already have an account? Sign in
           </Link>
         )

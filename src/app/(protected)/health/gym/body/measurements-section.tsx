@@ -83,12 +83,12 @@ function EntryForm({ today }: { today: string }) {
           {pending ? "Saving…" : "Save measurements"}
         </Button>
         {state.error && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {state.error}
           </p>
         )}
         {state.ok && !pending && (
-          <p role="status" className="text-muted-foreground text-sm">
+          <p role="status" className="text-sm text-muted-foreground">
             Saved.
           </p>
         )}
@@ -119,7 +119,7 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Add measurements</CardTitle>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Measure on a relaxed, unflexed body with a soft tape. Neck and waist (plus hips for
             women) also give a body-fat estimate below.
           </p>
@@ -135,7 +135,7 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
         </CardHeader>
         <CardContent>
           {rows.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No measurements yet.</p>
+            <p className="text-sm text-muted-foreground">No measurements yet.</p>
           ) : (
             <Table>
               <TableHeader>
@@ -184,7 +184,7 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
           <select
             value={site ?? ""}
             onChange={(e) => setChosen(e.target.value as MeasurementSite)}
-            className="border-input bg-background h-8 rounded-md border px-3 text-sm"
+            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {rows.map((r) => (
               <option key={r.site} value={r.site}>
@@ -222,7 +222,7 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
                         <p className="font-semibold">
                           {p.value} {unit}
                         </p>
-                        <p className="text-muted-foreground text-xs">{p.date}</p>
+                        <p className="text-xs text-muted-foreground">{p.date}</p>
                       </>
                     )}
                   />
@@ -269,7 +269,7 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
               ))}
             </ul>
             {error && (
-              <p role="alert" className="text-destructive mt-2 text-sm">
+              <p role="alert" className="mt-2 text-sm text-destructive">
                 {error}
               </p>
             )}

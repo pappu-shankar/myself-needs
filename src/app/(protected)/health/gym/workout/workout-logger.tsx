@@ -246,7 +246,7 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{workout.name}</h1>
-          <p className="text-muted-foreground mt-1 flex flex-wrap gap-x-2 text-sm tabular-nums">
+          <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground tabular-nums">
             <Elapsed startedAt={workout.startedAt} />
             <span aria-hidden="true">·</span>
             <span>
@@ -303,9 +303,9 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
             <section
               key={`superset-${block.entries[0].id}`}
               aria-label={`Superset: ${block.entries.map((e) => capitalize(e.exercise.name)).join(", ")}`}
-              className="border-primary/40 flex flex-col gap-3 border-l-4 pl-2"
+              className="flex flex-col gap-3 border-l-4 border-primary/40 pl-2"
             >
-              <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <Link2 className="size-3.5" aria-hidden="true" />
                 Superset — go straight to the next exercise, rest after the last
               </p>
@@ -315,7 +315,7 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
         )}
 
         {notice && (
-          <p role="alert" className="text-destructive text-sm">
+          <p role="alert" className="text-sm text-destructive">
             {notice}
           </p>
         )}

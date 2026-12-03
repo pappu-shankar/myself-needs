@@ -90,7 +90,11 @@ describe("returns service", () => {
   describe("computeXirr", () => {
     it("hand-verified: a single-year 10% return solves to 0.1", () => {
       // 2023-01-01 to 2024-01-01 spans exactly 365 days (2023 is not a leap year).
-      const xirr = computeXirr([{ amountMinor: -100_000, date: "2023-01-01" }], 110_000, "2024-01-01");
+      const xirr = computeXirr(
+        [{ amountMinor: -100_000, date: "2023-01-01" }],
+        110_000,
+        "2024-01-01",
+      );
       expect(xirr).not.toBeNull();
       expect(xirr!).toBeCloseTo(0.1, 4);
     });
@@ -100,7 +104,9 @@ describe("returns service", () => {
     });
 
     it("returns null (not -100%) when there is no value to set against contributions", () => {
-      expect(computeXirr([{ amountMinor: -100_000, date: "2023-01-01" }], 0, "2024-01-01")).toBeNull();
+      expect(
+        computeXirr([{ amountMinor: -100_000, date: "2023-01-01" }], 0, "2024-01-01"),
+      ).toBeNull();
     });
 
     it("returns null when every cash flow lands on the same day", () => {

@@ -82,9 +82,9 @@ describe("loans service", () => {
       });
 
       expect(rows).toHaveLength(5);
-      expect(
-        rows.every((r) => r.principalMinor === 0 && r.closingBalanceMinor === 100_000),
-      ).toBe(true);
+      expect(rows.every((r) => r.principalMinor === 0 && r.closingBalanceMinor === 100_000)).toBe(
+        true,
+      );
     });
   });
 
