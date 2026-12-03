@@ -25,3 +25,6 @@ export * from "./domain/investment-valuations";
 export * from "./domain/goals";
 export * from "./domain/reconciliation";
 export * from "./domain/insights";
+export * from "./domain/import-batches";
+export * from "./domain/category-mappings";
+export * from "./domain/column-mappings";

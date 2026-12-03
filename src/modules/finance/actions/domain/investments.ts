@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { defineFormAction } from "@/modules/core/action/define-action";
+import { defineAction, defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
 import {
   zCheckbox,
@@ -18,6 +18,8 @@ import {
   correctCashFlow,
   createHolding,
   createValuation,
+  deleteHoldingById,
+  editHolding,
   recordCashFlow,
   refreshMutualFundNav,
   voidCashFlow,
@@ -28,42 +30,46 @@ import { toPriceScaled, toRateBps, toUnitsScaled } from "../../service/utility/u
 import { getHoldingCurrency } from "../../service/domain/investments";
 import { CURRENCIES } from "../../db/schema/currency";
 import { getBaseCurrency } from "../../db/queries/config/settings";
+import { importBrokerHoldings } from "../../service/domain/broker-holdings-import";
 
 export type AddHoldingState = ActionState;
+export type EditHoldingState = ActionState;
+export type DeleteHoldingState = ActionState;
 export type AddCashFlowState = ActionState;
 export type AddValuationState = ActionState;
 export type VoidCashFlowState = ActionState;
 export type CorrectCashFlowState = ActionState;
 export type RefreshNavState = ActionState;
 
-const holdingSchema = z
-  .object({
-    type: z.enum(INVESTMENT_TYPES, { error: "Pick a holding type" }),
-    name: zText("Name"),
-    accountId: zId.optional(),
-    interestRate: zPercent.optional(),
-    maturityDate: zIsoDate.optional(),
-    schemeTemplateId: zId.optional(),
-    isin: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .regex(/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/, "Enter a valid 12-character ISIN, e.g. INE154A01025")
-      .optional(),
-    externalCode: z
-      .string()
-      .trim()
-      .regex(/^\d{1,10}$/, "AMFI scheme codes are numbers, e.g. 119551")
-      .optional(),
-    notes: zOptionalText(),
-    currency: z.enum(CURRENCIES).optional(),
-    is80cEligible: zCheckbox,
-    linkedGoalId: zId.optional(),
-  })
-  .refine((h) => !ACCRUAL_TYPES.has(h.type) || h.interestRate !== undefined, {
-    message: "Enter the interest rate",
-    path: ["interestRate"],
-  });
+const holdingFields = z.object({
+  type: z.enum(INVESTMENT_TYPES, { error: "Pick a holding type" }),
+  name: zText("Name"),
+  accountId: zId.optional(),
+  interestRate: zPercent.optional(),
+  maturityDate: zIsoDate.optional(),
+  schemeTemplateId: zId.optional(),
+  isin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/, "Enter a valid 12-character ISIN, e.g. INE154A01025")
+    .optional(),
+  externalCode: z
+    .string()
+    .trim()
+    .regex(/^\d{1,10}$/, "AMFI scheme codes are numbers, e.g. 119551")
+    .optional(),
+  notes: zOptionalText(),
+  currency: z.enum(CURRENCIES).optional(),
+  is80cEligible: zCheckbox,
+  linkedGoalId: zId.optional(),
+});
+
+const requireRate = (h: { type: (typeof INVESTMENT_TYPES)[number]; interestRate?: number }) =>
+  !ACCRUAL_TYPES.has(h.type) || h.interestRate !== undefined;
+const requireRateIssue = { message: "Enter the interest rate", path: ["interestRate"] };
+
+const holdingSchema = holdingFields.refine(requireRate, requireRateIssue);
 
 /**
  * Units are no longer set on the holding itself: they come from the units on
@@ -97,6 +103,34 @@ export const addHoldingAction = defineFormAction(
     });
   },
   { name: "finance:add-holding" },
+);
+
+export const editHoldingAction = defineFormAction(
+  holdingFields.extend({ id: zId }).refine(requireRate, requireRateIssue),
+  (input) => {
+    const isAccrual = ACCRUAL_TYPES.has(input.type);
+    editHolding(input.id, {
+      name: input.name,
+      accountId: input.accountId ?? null,
+      interestRate: isAccrual ? input.interestRate : undefined,
+      maturityDate: isAccrual ? (input.maturityDate ?? null) : null,
+      schemeTemplateId: input.type === "govt_scheme" ? (input.schemeTemplateId ?? null) : null,
+      isin: input.isin ?? null,
+      externalCode: input.type === "mutual_fund_domestic" ? (input.externalCode ?? null) : null,
+      notes: input.notes ?? null,
+      is80cEligible: input.is80cEligible,
+      linkedGoalId: input.linkedGoalId ?? null,
+    });
+  },
+  { name: "finance:edit-holding" },
+);
+
+export const deleteHoldingAction = defineFormAction(
+  z.object({ id: zId }),
+  (input) => {
+    deleteHoldingById(input.id);
+  },
+  { name: "finance:delete-holding" },
 );
 
 const cashFlowFields = {
@@ -194,4 +228,26 @@ export const refreshNavAction = defineFormAction(
     await refreshMutualFundNav(holdingId);
   },
   { name: "finance:refresh-nav" },
+);
+
+export const importBrokerHoldingsAction = defineAction(
+  z.object({
+    accountId: zId,
+    fileName: z.string().trim().min(1).max(500),
+    holdings: z
+      .array(
+        z.object({
+          isin: z.string().regex(/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/),
+          name: z.string().trim().min(1).max(500),
+          units: z.number().finite().positive().max(1_000_000_000),
+          price: z.number().finite().positive().max(1_000_000_000).nullable(),
+          date: zIsoDate,
+          reportedValue: z.number().finite().nonnegative().max(1_000_000_000_000).nullable(),
+        }),
+      )
+      .min(1)
+      .max(2_000),
+  }),
+  (input) => importBrokerHoldings(input),
+  { name: "finance:import-broker-holdings" },
 );

@@ -26,6 +26,7 @@ import { getBaseCurrency } from "../../db/queries/config/settings";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
 import { todayIso } from "@/lib/dates";
 import { DomainError } from "@/modules/core/errors";
+import { getDb } from "@/modules/core/db/client";
 
 /**
  * Sign convention: asset accounts (checking/savings/cash/investment/receivable)
@@ -61,8 +62,10 @@ const LIQUIDITY_BY_TYPE: Record<NewAccount["type"], NewAccount["liquidity"]> = {
   loan: "liquid",
 };
 
-export function getAccounts(asOfDate?: string) {
-  return listAccountsWithBalances(asOfDate);
+export function getAccounts(asOfDate?: string, opts?: { includeArchived?: boolean }) {
+  return listAccountsWithBalances(asOfDate, {
+    includeArchived: opts?.includeArchived,
+  });
 }
 
 /** One account's balance in **its own currency's minor units** — never
@@ -192,21 +195,24 @@ export function createAccount(entry: CreateAccountInput) {
     throw new DomainError("An opening balance must be a whole number of minor units.");
   }
 
-  const account = insertAccount({
-    ...accountEntry,
-    kind,
-    normalBalance,
-    liquidity: accountEntry.liquidity ?? LIQUIDITY_BY_TYPE[accountEntry.type],
-    openingBalanceMinor: isLiability ? -Math.abs(openingBalanceMinor) : openingBalanceMinor,
+  // One transaction: an account must never be saved without its terms.
+  return getDb().transaction(() => {
+    const account = insertAccount({
+      ...accountEntry,
+      kind,
+      normalBalance,
+      liquidity: accountEntry.liquidity ?? LIQUIDITY_BY_TYPE[accountEntry.type],
+      openingBalanceMinor: isLiability ? -Math.abs(openingBalanceMinor) : openingBalanceMinor,
+    });
+
+    // The satellite's currency is pinned to the account's rather than taken from
+    // the caller: a limit denominated differently from the balance it bounds
+    // could never be compared against it.
+    if (loan) upsertLoanTerms({ ...loan, accountId: account.id, currency: account.currency });
+    if (credit) upsertCreditTerms({ ...credit, accountId: account.id, currency: account.currency });
+
+    return account;
   });
-
-  // The satellite's currency is pinned to the account's rather than taken from
-  // the caller: a limit denominated differently from the balance it bounds
-  // could never be compared against it.
-  if (loan) upsertLoanTerms({ ...loan, accountId: account.id, currency: account.currency });
-  if (credit) upsertCreditTerms({ ...credit, accountId: account.id, currency: account.currency });
-
-  return account;
 }
 
 /**
@@ -340,14 +346,16 @@ export function editAccount(id: number, patch: EditAccountInput) {
       : Math.abs(existing.openingBalanceMinor);
   }
 
-  const account = updateAccount(id, update);
+  return getDb().transaction(() => {
+    const account = updateAccount(id, update);
 
-  // Pinned to the account's currency for the same reason create does it: a
-  // limit denominated differently from the balance it bounds is uncomparable.
-  if (loan) upsertLoanTerms({ ...loan, accountId: id, currency: account.currency });
-  if (credit) upsertCreditTerms({ ...credit, accountId: id, currency: account.currency });
+    // Pinned to the account's currency for the same reason create does it: a
+    // limit denominated differently from the balance it bounds is uncomparable.
+    if (loan) upsertLoanTerms({ ...loan, accountId: id, currency: account.currency });
+    if (credit) upsertCreditTerms({ ...credit, accountId: id, currency: account.currency });
 
-  return account;
+    return account;
+  });
 }
 
 /**
@@ -381,9 +389,8 @@ export function deleteAccountById(id: number) {
   if (!getAccountByIdRow(id)) throw new DomainError("That account no longer exists.");
   if (accountHasReferences(id)) {
     throw new DomainError(
-      "This account has transactions, recurring rules or holdings recorded against it, so it " +
-        "can't be deleted. Archive it instead — it will be hidden from pickers and every " +
-        "existing record stays intact.",
+      "This account has transactions, recurring rules, holdings or imports recorded against it, " +
+        "so it can't be deleted. Archive it instead.",
     );
   }
   deleteAccount(id);

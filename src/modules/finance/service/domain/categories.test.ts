@@ -13,6 +13,7 @@ import {
   archiveCategoryById,
   unarchiveCategoryById,
 } from "./categories";
+import { listCategoryMappings, upsertCategoryMapping } from "../../db/queries/domain/import";
 import { createAccount } from "./accounts";
 import { createTransaction, getTransaction } from "./transactions";
 import { createRecurringRule } from "./recurring";
@@ -125,6 +126,15 @@ describe("editCategory", () => {
 });
 
 describe("deleteCategoryById", () => {
+  it("deletes a category that only a learned payee mapping points at", () => {
+    const category = createCategory({ name: "Food", type: "expense" });
+    upsertCategoryMapping("swiggy", category.id);
+
+    deleteCategoryById(category.id);
+
+    expect(listCategoryMappings()).toEqual([]);
+  });
+
   it("deletes a category nothing references", () => {
     const category = createCategory({ name: "Unused", type: "expense" });
 

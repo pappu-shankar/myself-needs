@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/button";
 
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { ProvenanceBadge } from "../_components/money";
+import { TransactionRowActions } from "./transaction-row-actions";
+
+type AccountOption = { id: number; name: string };
+type CategoryOption = { id: number; name: string; type: string };
 
 /**
  * The correction trail.
@@ -21,79 +26,103 @@ import { cn } from "@/lib/utils";
  * Voided rows only appear when the view asks for them (`?corrections=1`), so
  * the ordinary listing stays a listing.
  */
-const columns: DataTableColumnDef<TransactionRow>[] = [
-  {
-    accessorKey: "date",
-    header: "Date",
-    meta: { width: "110px" },
-  },
-  {
-    accessorKey: "type",
-    header: "Type",
-    meta: { width: "90px" },
-    cell: ({ row }) => (
-      <span className="text-muted-foreground capitalize">{row.original.type}</span>
-    ),
-  },
-  {
-    id: "account",
-    header: "Account",
-    cell: ({ row }) => {
-      const t = row.original;
-      return t.type === "transfer" ? `${t.accountName} → ${t.toAccountName}` : t.accountName;
+function buildColumns(
+  accounts: AccountOption[],
+  categories: CategoryOption[],
+): DataTableColumnDef<TransactionRow>[] {
+  return [
+    {
+      accessorKey: "date",
+      header: "Date",
+      meta: { width: "110px", sortable: true },
     },
-  },
-  {
-    accessorKey: "categoryName",
-    header: "Category",
-    cell: ({ row }) => row.original.categoryName ?? "—",
-  },
-  {
-    accessorKey: "amountMinor",
-    header: "Amount",
-    meta: { align: "right", width: "140px" },
-    cell: ({ row }) => {
-      const t = row.original;
-      return (
-        <span
-          className={cn(
-            t.type === "expense" && t.voidedAt === null && "text-destructive",
-            // A reversed amount is struck through, so the figure that no longer
-            // counts cannot be mistaken for one that does.
-            t.voidedAt !== null && "text-muted-foreground line-through",
-          )}
-        >
-          {t.type === "expense" ? "-" : t.type === "income" ? "+" : ""}
-          {formatMoney({ minor: t.amountMinor, currency: t.currency })}
-        </span>
-      );
+    {
+      accessorKey: "type",
+      header: "Type",
+      meta: { width: "90px", sortable: true },
+      cell: ({ row }) => (
+        <span className="text-muted-foreground capitalize">{row.original.type}</span>
+      ),
     },
-  },
-  {
-    accessorKey: "note",
-    header: "Note",
-    cell: ({ row }) => {
-      const t = row.original;
-      if (t.voidedAt === null) {
-        return <span className="text-muted-foreground">{t.note ?? ""}</span>;
-      }
-      return (
-        <span className="flex flex-col gap-0.5">
-          <span className="text-muted-foreground">{t.note ?? ""}</span>
-          <span className="text-destructive text-xs">
-            Reversed {t.voidedAt}
-            {t.voidReason ? ` — ${t.voidReason}` : ""}
-            {t.supersededById !== null && " · replaced below"}
+    {
+      id: "account",
+      header: "Account",
+      cell: ({ row }) => {
+        const t = row.original;
+        return t.type === "transfer" ? `${t.accountName} → ${t.toAccountName}` : t.accountName;
+      },
+    },
+    {
+      accessorKey: "categoryName",
+      header: "Category",
+      cell: ({ row }) => row.original.categoryName ?? "—",
+    },
+    {
+      accessorKey: "amountMinor",
+      header: "Amount",
+      meta: { align: "right", width: "140px", sortable: true },
+      cell: ({ row }) => {
+        const t = row.original;
+        return (
+          <span
+            className={cn(
+              t.type === "expense" && t.voidedAt === null && "text-destructive",
+              // A reversed amount is struck through, so the figure that no longer
+              // counts cannot be mistaken for one that does.
+              t.voidedAt !== null && "text-muted-foreground line-through",
+            )}
+          >
+            {t.type === "expense" ? "-" : t.type === "income" ? "+" : ""}
+            {formatMoney({ minor: t.amountMinor, currency: t.currency })}
           </span>
-        </span>
-      );
+        );
+      },
     },
-  },
-];
+    {
+      accessorKey: "note",
+      header: "Note",
+      cell: ({ row }) => {
+        const t = row.original;
+        if (t.voidedAt === null) {
+          return (
+            <span className="text-muted-foreground">
+              {t.note ?? ""}
+              <ProvenanceBadge source={t.source} method={t.method} confidence={t.confidence} />
+            </span>
+          );
+        }
+        return (
+          <span className="flex flex-col gap-0.5">
+            <span className="text-muted-foreground">{t.note ?? ""}</span>
+            <span className="text-destructive text-xs">
+              Reversed {t.voidedAt}
+              {t.voidReason ? ` — ${t.voidReason}` : ""}
+              {t.supersededById !== null && " · replaced below"}
+            </span>
+          </span>
+        );
+      },
+    },
+    {
+      id: "actions",
+      header: "",
+      meta: { width: "48px" },
+      cell: ({ row }) => (
+        <TransactionRowActions
+          transaction={row.original}
+          accounts={accounts}
+          categories={categories}
+        />
+      ),
+    },
+  ];
+}
 
 export function TransactionsTable({
   transactions,
   hasAccounts,
+  accounts,
+  categories,
   filterAccountName,
   olderHref,
   newerHref,
@@ -101,6 +130,8 @@ export function TransactionsTable({
 }: {
   transactions: TransactionRow[];
   hasAccounts: boolean;
+  accounts: AccountOption[];
+  categories: CategoryOption[];
   /** Set when the list is filtered to one account (via ?accountId=) — changes the empty-state copy so it's clear the filter is why nothing shows. */
   filterAccountName?: string;
   /** Keyset-pagination links — real `<a href>`s (via `Link`), so paging works without client JS. Omitted when there's no further page in that direction. */
@@ -109,6 +140,7 @@ export function TransactionsTable({
   className?: string;
 }) {
   const data = useMemo(() => transactions, [transactions]);
+  const columns = useMemo(() => buildColumns(accounts, categories), [accounts, categories]);
 
   const emptyTitle = !hasAccounts
     ? "Add an account first"

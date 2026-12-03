@@ -16,6 +16,25 @@ export function insertHolding(entry: NewHolding) {
   return getDb().insert(investmentHoldings).values(entry).returning().get();
 }
 
+export function updateHolding(id: number, updates: Partial<NewHolding>) {
+  // The holdings table has no updated_at column, so nothing is stamped here.
+  return getDb()
+    .update(investmentHoldings)
+    .set(updates)
+    .where(eq(investmentHoldings.id, id))
+    .returning()
+    .get();
+}
+
+export function deleteHoldingCascade(id: number) {
+  const db = getDb();
+  return db.transaction(() => {
+    db.delete(investmentValuations).where(eq(investmentValuations.holdingId, id)).run();
+    db.delete(investmentCashFlows).where(eq(investmentCashFlows.holdingId, id)).run();
+    return db.delete(investmentHoldings).where(eq(investmentHoldings.id, id)).returning().get();
+  });
+}
+
 const HOLDING_COLUMNS = {
   id: investmentHoldings.id,
   type: investmentHoldings.type,

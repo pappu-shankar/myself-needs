@@ -1,5 +1,5 @@
 export type InsightCategory = "audit" | "advocate" | "compliance";
-export type InsightSeverity = "info" | "warning" | "critical";
+export type InsightSeverity = "info" | "warning" | "action" | "critical";
 
 export interface Insight {
   /**

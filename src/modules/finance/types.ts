@@ -89,3 +89,17 @@ export const CASH_FLOW_TYPES = [
   "maturity",
 ] as const;
 export type CashFlowType = (typeof CASH_FLOW_TYPES)[number];
+
+export const GOAL_KINDS = [
+  "retirement",
+  "education",
+  "home",
+  "emergency_fund",
+  "vehicle",
+  "travel",
+  "other",
+] as const;
+export type GoalKind = (typeof GOAL_KINDS)[number];
+
+export const GOAL_PRIORITIES = ["essential", "important", "lifestyle"] as const;
+export type GoalPriority = (typeof GOAL_PRIORITIES)[number];

@@ -5,6 +5,7 @@ import { transactions } from "../../schema/domain/transactions";
 import { loanTerms } from "../../schema/domain/loan-terms";
 import { creditTerms } from "../../schema/domain/credit-terms";
 import { recurringRules } from "../../schema/domain/recurring-rules";
+import { importBatches } from "../../schema/domain/import-batches";
 import { investmentHoldings } from "../../schema/domain/investment-holdings";
 import type { Currency } from "../../schema/currency";
 import { unarchived, type LifecycleScope } from "../lifecycle";
@@ -267,6 +268,12 @@ export function accountHasReferences(id: number): boolean {
     .where(or(eq(recurringRules.accountId, id), eq(recurringRules.toAccountId, id)))
     .get();
   if (rule) return true;
+  const batch = db
+    .select({ id: importBatches.id })
+    .from(importBatches)
+    .where(eq(importBatches.accountId, id))
+    .get();
+  if (batch) return true;
   return (
     db
       .select({ id: investmentHoldings.id })
@@ -280,7 +287,9 @@ export function accountHasReferences(id: number): boolean {
  * first. The satellite rows go first because they hold the FK to the account. */
 export function deleteAccount(id: number) {
   const db = getDb();
-  db.delete(loanTerms).where(eq(loanTerms.accountId, id)).run();
-  db.delete(creditTerms).where(eq(creditTerms.accountId, id)).run();
-  db.delete(accounts).where(eq(accounts.id, id)).run();
+  db.transaction(() => {
+    db.delete(loanTerms).where(eq(loanTerms.accountId, id)).run();
+    db.delete(creditTerms).where(eq(creditTerms.accountId, id)).run();
+    db.delete(accounts).where(eq(accounts.id, id)).run();
+  });
 }

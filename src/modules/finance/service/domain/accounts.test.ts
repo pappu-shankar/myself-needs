@@ -15,6 +15,7 @@ import {
   getNetWorthByCurrency,
   unarchiveAccountById,
 } from "./accounts";
+import { createImportBatch } from "./import";
 import { createTransaction } from "./transactions";
 import { createCategory } from "./categories";
 import { createRecurringRule } from "./recurring";
@@ -584,6 +585,22 @@ describe("deleteAccountById", () => {
     });
 
     expect(() => deleteAccountById(account.id)).toThrow(/can't be deleted/);
+  });
+
+  it("refuses to delete an account a statement was imported into", () => {
+    const account = createAccount({ name: "Checking", type: "checking" });
+    createImportBatch({
+      accountId: account.id,
+      fileName: "march.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 0,
+    });
+
+    expect(() => deleteAccountById(account.id)).toThrow(/Archive it instead/);
   });
 
   it("throws when the account is missing", () => {

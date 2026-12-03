@@ -18,6 +18,9 @@ export const insightsSettings = sqliteTable("finance_insights_settings", {
   recurringPileupThreshold: integer("recurring_pileup_threshold").notNull().default(3),
   budgetHeadroomPercent: real("budget_headroom_percent").notNull().default(70),
   ltcgApproachingPercent: real("ltcg_approaching_percent").notNull().default(90),
+  goalDriftPercent: real("goal_drift_percent").notNull().default(20),
+  concentrationPercent: real("concentration_percent").notNull().default(50),
+  staleFxRateDays: integer("stale_fx_rate_days").notNull().default(30),
 
   updatedAt: text("updated_at")
     .notNull()

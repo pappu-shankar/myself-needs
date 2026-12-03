@@ -3,16 +3,31 @@
 import { useActionState, useEffect, useRef } from "react";
 import {
   addCategoryAction,
+  editCategoryAction,
   type AddCategoryState,
 } from "@/modules/finance/actions/domain/categories";
+import type { ActionState } from "@/modules/core/action/types";
+import type { CategoryType } from "@/modules/finance/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 
-const initialState: AddCategoryState = {};
+export interface CategoryFormData {
+  id: number;
+  name: string;
+  type: CategoryType;
+}
 
-export function CategoryForm({ onSuccess }: { onSuccess?: () => void } = {}) {
-  const [state, formAction, isPending] = useActionState(addCategoryAction, initialState);
+interface CategoryFormProps {
+  onSuccess?: () => void;
+  category?: CategoryFormData;
+}
+
+export function CategoryForm({ onSuccess, category }: CategoryFormProps) {
+  const isEdit = !!category;
+  const action = isEdit ? editCategoryAction : addCategoryAction;
+  const initialState: ActionState | AddCategoryState = {};
+  const [state, formAction, isPending] = useActionState(action, initialState);
 
   const wasPending = useRef(false);
   useEffect(() => {
@@ -22,22 +37,25 @@ export function CategoryForm({ onSuccess }: { onSuccess?: () => void } = {}) {
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
-      <FormField label="Name" htmlFor="categoryName">
-        <Input type="text" name="name" id="categoryName" required />
+      {isEdit && <input type="hidden" name="id" value={category.id} />}
+
+      <FormField label="Name" htmlFor="categoryName" required>
+        <Input type="text" name="name" id="categoryName" required defaultValue={category?.name} />
       </FormField>
       <FormField label="Type" htmlFor="categoryType">
         <select
           id="categoryType"
           name="type"
+          defaultValue={category?.type ?? "expense"}
           className="border-input bg-background h-8 rounded-md border px-3 text-sm"
         >
           <option value="expense">Expense</option>
           <option value="income">Income</option>
         </select>
       </FormField>
-      <FormFieldAction label="Add category">
+      <FormFieldAction label={isEdit ? "Save" : "Add category"}>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Adding…" : "Add category"}
+          {isPending ? "Saving…" : isEdit ? "Save" : "Add category"}
         </Button>
       </FormFieldAction>
       {state.error && (

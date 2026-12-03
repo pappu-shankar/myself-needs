@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, isNull, like, lt, lte, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { getDb } from "@/modules/core/db/client";
 import { transactions } from "../../schema/domain/transactions";
@@ -14,6 +14,16 @@ const toAccount = alias(accounts, "to_account");
 export interface TransactionsPageFilters extends LifecycleScope {
   /** Matches either side of a transfer, not just the source, so an account's history shows money in and out. */
   accountId?: number;
+  /** Filter by transaction type. */
+  type?: "income" | "expense" | "transfer";
+  /** Filter by category id. */
+  categoryId?: number;
+  /** Inclusive start date (YYYY-MM-DD). */
+  dateFrom?: string;
+  /** Inclusive end date (YYYY-MM-DD). */
+  dateTo?: string;
+  /** Case-insensitive substring match on the note column. */
+  search?: string;
 }
 
 /** Position in the `(date DESC, id DESC)` ordering that keyset pagination pages around. */
@@ -49,6 +59,9 @@ export interface TransactionRow {
   voidedAt: string | null;
   voidReason: string | null;
   supersededById: number | null;
+  source: string;
+  method: string;
+  confidence: string;
 }
 
 export interface TransactionsCursorPage {
@@ -78,6 +91,9 @@ function baseSelectQuery() {
       voidedAt: transactions.voidedAt,
       voidReason: transactions.voidReason,
       supersededById: transactions.supersededById,
+      source: transactions.source,
+      method: transactions.method,
+      confidence: transactions.confidence,
     })
     .from(transactions)
     .leftJoin(accounts, eq(transactions.accountId, accounts.id))
@@ -95,7 +111,25 @@ function listingCondition(filters: TransactionsPageFilters) {
           eq(transactions.toAccountId, filters.accountId),
         )
       : undefined;
-  return and(account, filters.includeVoided ? undefined : live(transactions.voidedAt));
+  const typeCond = filters.type != null ? eq(transactions.type, filters.type) : undefined;
+  const categoryCond =
+    filters.categoryId != null ? eq(transactions.categoryId, filters.categoryId) : undefined;
+  const dateFromCond =
+    filters.dateFrom != null ? gte(transactions.date, filters.dateFrom) : undefined;
+  const dateToCond = filters.dateTo != null ? lte(transactions.date, filters.dateTo) : undefined;
+  const searchCond =
+    filters.search != null && filters.search !== ""
+      ? like(transactions.note, `%${filters.search}%`)
+      : undefined;
+  return and(
+    account,
+    typeCond,
+    categoryCond,
+    dateFromCond,
+    dateToCond,
+    searchCond,
+    filters.includeVoided ? undefined : live(transactions.voidedAt),
+  );
 }
 
 /** Strictly after `cursor` in `(date ASC, id ASC)` order — i.e. strictly before it in `(date DESC, id DESC)` order. */

@@ -169,6 +169,7 @@ export {
 export { getInsights } from "./service/domain/insights/engine";
 export { getInsightsSettingsView } from "./service/config/insights-settings";
 export { searchFinance } from "./service/domain/search";
+export { getInstitutions, getInstitution } from "./service/domain/institutions";
 export type { Insight, InsightCategory, InsightSeverity } from "./service/domain/insights/types";
 export {
   getHoldingsWithValue,
@@ -185,6 +186,8 @@ export {
   getCashFlowCorrectionTrail,
   voidCashFlow,
   correctCashFlow,
+  editHolding,
+  deleteHoldingById,
 } from "./service/domain/investments";
 export { addAccountAction, type AddAccountState } from "./actions/domain/accounts";
 export { addCategoryAction, type AddCategoryState } from "./actions/domain/categories";
@@ -204,6 +207,10 @@ export {
 export {
   addHoldingAction,
   type AddHoldingState,
+  editHoldingAction,
+  type EditHoldingState,
+  deleteHoldingAction,
+  type DeleteHoldingState,
   addCashFlowAction,
   type AddCashFlowState,
   addValuationAction,
@@ -225,6 +232,12 @@ export {
   updateTaxSlabAction,
   deleteTaxSlabAction,
 } from "./actions/config/tax";
+export {
+  addGoalAction,
+  type AddGoalState,
+  editGoalAction,
+  retireGoalAction,
+} from "./actions/domain/goals";
 export { dismissInsightAction, type DismissInsightState } from "./actions/domain/insights";
 export {
   updateInsightsSettingsAction,
@@ -241,3 +254,5 @@ export type {
 } from "./service/utility/aggregate";
 export type { ConfidenceLevel, ProvenanceSource, ProvenanceMethod } from "./db/schema/provenance";
 export type { Currency } from "./db/schema/currency";
+
+export { listPossibleImportDuplicates } from "./service/domain/import";

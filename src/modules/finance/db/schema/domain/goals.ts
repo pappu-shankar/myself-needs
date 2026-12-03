@@ -2,34 +2,10 @@ import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { currencyColumn, minorAmount } from "../currency";
 import { archivableColumns } from "../lifecycle";
+import { GOAL_KINDS, GOAL_PRIORITIES } from "../../../types";
 
-/**
- * Financial goals live here, not in `plans`.
- *
- * Funding a goal and estimating its success probability need the portfolio,
- * allocation and cash-flow data only finance holds, and modules never import
- * each other — so keeping goals in `plans` would force that maths up into the
- * `src/app/` route layer, outside any module, where neither the risk engine
- * nor anything else could test or reuse it.
- *
- * Non-financial life goals stay in `plans` and may point here through a plain
- * soft-pointer ID column. See docs/prd/finance/goals.md.
- */
-export const GOAL_KINDS = [
-  "retirement",
-  "education",
-  "home",
-  "emergency_fund",
-  "vehicle",
-  "travel",
-  "other",
-] as const;
-export type GoalKind = (typeof GOAL_KINDS)[number];
-
-/** Funding order when surplus cannot cover everything: essential first, then
- * important, then lifestyle; earliest target date first within a tier. */
-export const GOAL_PRIORITIES = ["essential", "important", "lifestyle"] as const;
-export type GoalPriority = (typeof GOAL_PRIORITIES)[number];
+export { GOAL_KINDS, GOAL_PRIORITIES };
+export type { GoalKind, GoalPriority } from "../../../types";
 
 export const goals = sqliteTable(
   "finance_goals",

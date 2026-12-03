@@ -4,8 +4,10 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { todayIso } from "@/lib/dates";
 import {
   addRecurringRuleAction,
+  editRecurringRuleAction,
   type AddRecurringRuleState,
 } from "@/modules/finance/actions/domain/recurring";
+import type { ActionState } from "@/modules/core/action/types";
 import {
   TRANSACTION_TYPES,
   RECURRING_FREQUENCIES,
@@ -15,13 +17,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 
-const initialState: AddRecurringRuleState = {};
+export interface RecurringRuleFormData {
+  id: number;
+  type: TransactionType;
+  accountId: number;
+  toAccountId: number | null;
+  categoryId: number | null;
+  amountMinor: number;
+  currency: string;
+  frequency: string;
+  startDate: string;
+  endDate: string | null;
+  note: string | null;
+  linkedGoalId: number | null;
+}
 
 interface RecurringRuleFormProps {
   accounts: { id: number; name: string }[];
   categories: { id: number; name: string; type: string }[];
   goals: { id: number; name: string }[];
   onSuccess?: () => void;
+  rule?: RecurringRuleFormData;
 }
 
 export function RecurringRuleForm({
@@ -29,9 +45,13 @@ export function RecurringRuleForm({
   categories,
   goals,
   onSuccess,
+  rule,
 }: RecurringRuleFormProps) {
-  const [state, formAction, isPending] = useActionState(addRecurringRuleAction, initialState);
-  const [type, setType] = useState<TransactionType>("expense");
+  const isEdit = !!rule;
+  const action = isEdit ? editRecurringRuleAction : addRecurringRuleAction;
+  const initialState: ActionState | AddRecurringRuleState = {};
+  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [type, setType] = useState<TransactionType>(rule?.type ?? "expense");
 
   const wasPending = useRef(false);
   useEffect(() => {
@@ -41,6 +61,8 @@ export function RecurringRuleForm({
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+      {isEdit && <input type="hidden" name="id" value={rule.id} />}
+
       <FormField label="Type" htmlFor="recurringType">
         <select
           id="recurringType"
@@ -60,11 +82,13 @@ export function RecurringRuleForm({
       <FormField
         label={type === "transfer" ? "From account" : "Account"}
         htmlFor="recurringAccountId"
+        required
       >
         <select
           id="recurringAccountId"
           name="accountId"
           required
+          defaultValue={rule?.accountId}
           className="border-input bg-background h-8 rounded-md border px-3 text-sm"
         >
           {accounts.map((a) => (
@@ -76,11 +100,12 @@ export function RecurringRuleForm({
       </FormField>
 
       {type === "transfer" ? (
-        <FormField label="To account" htmlFor="recurringToAccountId">
+        <FormField label="To account" htmlFor="recurringToAccountId" required>
           <select
             id="recurringToAccountId"
             name="toAccountId"
             required
+            defaultValue={rule?.toAccountId ?? undefined}
             className="border-input bg-background h-8 rounded-md border px-3 text-sm"
           >
             {accounts.map((a) => (
@@ -91,11 +116,12 @@ export function RecurringRuleForm({
           </select>
         </FormField>
       ) : (
-        <FormField label="Category" htmlFor="recurringCategoryId">
+        <FormField label="Category" htmlFor="recurringCategoryId" required>
           <select
             id="recurringCategoryId"
             name="categoryId"
             required
+            defaultValue={rule?.categoryId ?? undefined}
             className="border-input bg-background h-8 rounded-md border px-3 text-sm"
           >
             {categories
@@ -109,13 +135,14 @@ export function RecurringRuleForm({
         </FormField>
       )}
 
-      <FormField label="Amount" htmlFor="recurringAmount">
+      <FormField label="Amount" htmlFor="recurringAmount" required>
         <Input
           type="number"
           step="any"
           name="amount"
           id="recurringAmount"
           required
+          defaultValue={rule ? rule.amountMinor / 100 : undefined}
           className="tabular-nums"
         />
       </FormField>
@@ -124,6 +151,7 @@ export function RecurringRuleForm({
         <select
           id="frequency"
           name="frequency"
+          defaultValue={rule?.frequency}
           className="border-input bg-background h-8 rounded-md border px-3 text-sm"
         >
           {RECURRING_FREQUENCIES.map((f) => (
@@ -134,14 +162,20 @@ export function RecurringRuleForm({
         </select>
       </FormField>
 
-      <FormField label="Start date" htmlFor="startDate">
-        <Input type="date" name="startDate" id="startDate" required defaultValue={todayIso()} />
+      <FormField label="Start date" htmlFor="startDate" required>
+        <Input
+          type="date"
+          name="startDate"
+          id="startDate"
+          required
+          defaultValue={rule?.startDate ?? todayIso()}
+        />
       </FormField>
       <FormField label="End date" htmlFor="endDate" hint="Optional">
-        <Input type="date" name="endDate" id="endDate" />
+        <Input type="date" name="endDate" id="endDate" defaultValue={rule?.endDate ?? undefined} />
       </FormField>
       <FormField label="Note" htmlFor="recurringNote">
-        <Input type="text" name="note" id="recurringNote" />
+        <Input type="text" name="note" id="recurringNote" defaultValue={rule?.note ?? undefined} />
       </FormField>
 
       {goals.length > 0 && (
@@ -149,6 +183,7 @@ export function RecurringRuleForm({
           <select
             id="recurringLinkedGoalId"
             name="linkedGoalId"
+            defaultValue={rule?.linkedGoalId ?? undefined}
             className="border-input bg-background h-8 rounded-md border px-3 text-sm"
           >
             <option value="">Not linked</option>
@@ -161,9 +196,9 @@ export function RecurringRuleForm({
         </FormField>
       )}
 
-      <FormFieldAction label="Add recurring rule">
+      <FormFieldAction label={isEdit ? "Save" : "Add recurring rule"}>
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Adding…" : "Add recurring rule"}
+          {isPending ? "Saving…" : isEdit ? "Save" : "Add recurring rule"}
         </Button>
       </FormFieldAction>
 

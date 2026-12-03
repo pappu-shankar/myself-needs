@@ -14,12 +14,14 @@ const initialState: DismissInsightState = {};
 
 const SEVERITY_VARIANT = {
   critical: "destructive",
+  action: "default",
   warning: "secondary",
   info: "outline",
 } as const;
 
 const SEVERITY_LABEL = {
   critical: "Critical",
+  action: "Action needed",
   warning: "Warning",
   info: "Info",
 } as const;

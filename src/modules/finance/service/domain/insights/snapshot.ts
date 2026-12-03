@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { getAccounts } from "../accounts";
+import { getGoals, getGoalProgress } from "../goals";
 import { getHoldingsWithValue } from "../investments";
 import { getBudgetsForMonth } from "../budgets";
 import { getEmergencyFundMonths } from "../reports";
@@ -123,6 +124,7 @@ export function getFinanceSnapshot() {
      * rate is unknown. Never a fallback rate — see service/utility/fx.ts. */
     fxRates: listFxRatesAsOf(today),
     fy,
+    goals: getGoals().map((g) => ({ goal: g, progress: getGoalProgress(g.id) })),
     duplicateGroups: findDuplicateTransactionGroups(),
     uncategorizedCount: countUncategorizedTransactions(),
     settings: getInsightsSettings(),

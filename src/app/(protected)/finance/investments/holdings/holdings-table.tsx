@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { getHoldingsWithValue } from "@/modules/finance";
 import { DataTable, type DataTableColumnDef } from "@/components/ui/data-table";
 import { FormField } from "@/components/ui/form-field";
+import { HoldingRowActions } from "./holding-row-actions";
 import { formatMoney, formatMoneyAmount } from "@/lib/format";
 
 type Holding = ReturnType<typeof getHoldingsWithValue>[number];
@@ -42,9 +43,15 @@ function typeLabel(type: string) {
 export function HoldingsTable({
   holdings,
   goalNameById,
+  accounts,
+  schemeTemplates,
+  goals,
 }: {
   holdings: Holding[];
   goalNameById: Map<number, string>;
+  accounts: { id: number; name: string }[];
+  schemeTemplates: { id: number; name: string }[];
+  goals: { id: number; name: string }[];
 }) {
   const [accountFilter, setAccountFilter] = useState(ALL);
   const [typeFilter, setTypeFilter] = useState(ALL);
@@ -137,8 +144,21 @@ export function HoldingsTable({
         meta: { align: "right", width: "90px" },
         cell: ({ row }) => formatPercent(row.original.xirr),
       },
+      {
+        id: "actions",
+        header: "",
+        meta: { width: "48px" },
+        cell: ({ row }) => (
+          <HoldingRowActions
+            holding={row.original}
+            accounts={accounts}
+            schemeTemplates={schemeTemplates}
+            goals={goals}
+          />
+        ),
+      },
     ],
-    [goalNameById],
+    [goalNameById, accounts, schemeTemplates, goals],
   );
 
   return (

@@ -106,3 +106,38 @@ Same convention as Phase 9: every step's `Status` changes to `Done` **plus a not
 ## Out of scope
 
 Imports, FIRE, price providers, removing entities — same as the brief states.
+
+---
+
+## Future enhancements checklist
+
+Items identified during the Phase 10 design audit that are not yet implemented. Each is a self-contained improvement — no ordering dependency unless noted.
+
+### Data model & CRUD
+
+- [ ] Institution picker on account and holding forms (select from institutions managed in Settings)
+- [ ] Scheme template edit/delete (currently add-only)
+- [ ] Budget edit/delete actions and row actions UI
+
+### Visualisation & analytics
+
+- [ ] Net worth trend chart (`getNetWorthTrend` / `getWealthHistory` are unused — wire into overview or a dedicated page)
+- [ ] Allocation-by-dimension views (service layer exists: `getAllocationByDimension`, `getAllocationCrossTab`)
+- [ ] FIRE progress card on overview (emergency fund months + projected FI date)
+- [ ] Calculator prefill from user data (e.g. pre-fill SIP calculator with actual monthly investment)
+
+### Table & list UX
+
+- [ ] Reports date-range picker (currently hardcoded to "last complete month")
+- [ ] Reconciliation resolution UI (reconciliation queue items are shown but can't be resolved)
+- [ ] Data export — CSV/JSON download for transactions, holdings, cash flows
+
+### Currency & FX
+
+- [ ] Currency/FX management UI (multi-currency is modelled but no UI to set base currency or manage rates)
+
+### Design polish
+
+- [ ] Loading skeletons for server-rendered pages (Suspense boundaries with skeleton cards)
+- [ ] Warm off-white background (design reference uses `#faf9f7`, currently using default theme)
+- [ ] Holding detail layout improvement (currently a flat list of sections — could benefit from a two-column layout on wide screens)
