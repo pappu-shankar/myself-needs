@@ -10,8 +10,8 @@ For anything beyond a small fix, open an issue first describing what you want to
 
 These aren't style preferences — violating them breaks the app in ways that are easy to miss locally and confusing to debug:
 
-- **Modules never import from each other.** `src/modules/{finance,health,mental,plans,core}` each expose only their `index.ts`. Cross-module composition happens at the `src/app/` route layer, and cross-module references are a plain ID column, never a database foreign key. Full detail: [`docs/architecture/system-design.md`](./docs/architecture/system-design.md).
-- **A `"use client"` component calling a Server Action must import it from `modules/<module>/actions.ts` (or `actions/*.ts`) directly** — never through the module's `index.ts` barrel. The barrel also carries service/query code that needs the native SQLite binding, which breaks the client bundle if it leaks in. The symptom is a generic build-manifest error, not an obvious import error, so this one is easy to hit by accident.
+- **Modules never import from each other.** `src/modules/{finance,health,mental,plans,core}` each expose only `index.ts`, `contracts.ts`, `actions/` and `client/`. Cross-module composition happens at the `src/app/` route layer, and cross-module references are a plain ID column, never a database foreign key. Full detail: [`docs/architecture/system-design.md`](./docs/architecture/system-design.md).
+- **A `"use client"` component calling a Server Action must import it from `modules/<module>/actions/<feature>.ts` directly** — never through the module's `index.ts` barrel. The barrel also carries service/query code that needs the native SQLite binding, which breaks the client bundle if it leaks in. The symptom is a generic build-manifest error, not an obvious import error, so this one is easy to hit by accident.
 - **Never unlock or write to `data/app.db` during development.** That's a real user's real vault. Run `APP_DATA_DIR=data-dev pnpm dev` for any live/manual testing instead — see [`AGENTS.md`](./AGENTS.md).
 
 ## Setting up

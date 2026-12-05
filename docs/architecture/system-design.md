@@ -24,11 +24,30 @@ modules/core/db (Drizzle client, vault chosen by request scope) → the signed-i
 
 | Layer | Responsibility | May import |
 |---|---|---|
-| `app/` | Routing, composition, layout | Any module's `index.ts` |
+| `app/` | Routing, composition, layout | A module's public entry points only |
 | `actions/` | Zod validation, thin adapter to `service/` | Own module's `service/`, `types.ts` |
 | `service/` | Business logic, pure functions, no Next.js imports | Own module's `queries/`, `types.ts` |
 | `db/queries/` | Drizzle query builders | Own module's `db/schema/`, `modules/core/db` |
 | `db/schema/` | Drizzle table definitions | Nothing else in the app |
+
+## Module layout and public entry points
+
+```
+modules/<module>/
+  index.ts       server entry; first line `import "server-only"`
+  contracts.ts   client-safe: types, constants, pure functions
+  actions/       one "use server" file per feature, no barrel
+  validation/    Zod schemas (health and finance still keep some inside actions/)
+  service/       business rules and transactions
+  db/schema/  db/queries/      the only place that queries
+  engine/ importers/ client/   optional
+```
+
+Outside a module, import only `index`, `contracts`, `actions/<feature>` or `client/<file>` (`core` is the exception). A client component takes values from `contracts` or `actions`, never from `index`.
+
+`src/test/layers.test.ts` checks these. Rules that still have offenders keep them in `src/test/baselines/`; the lists may only shrink (`UPDATE_BASELINES=1 pnpm test layers` after fixing some).
+
+History-shaped lists page with `src/lib/cursor.ts`. A query-budget test (`countQueries` in `src/test/db.ts`) shows that a page's query count does not grow with its rows.
 
 ## Server Actions and pages: the enforced conventions
 
@@ -67,7 +86,7 @@ This is the one rule to follow for any future cross-module feature, not just the
 
 ## Client components must import Server Actions directly, not via `index.ts`
 
-A `"use client"` component that needs a Server Action (e.g. a form calling `addMetricAction`) must import it straight from `modules/<module>/actions.ts` (or `actions/<file>.ts`), **never** from the module's `index.ts` barrel:
+A `"use client"` component that needs a Server Action (e.g. a form calling `addMetricAction`) must import it straight from `modules/<module>/actions/<feature>.ts`, **never** from the module's `index.ts` barrel:
 
 ```ts
 // ✅ correct
@@ -77,7 +96,7 @@ import { addMetricAction } from "@/modules/health/actions";
 import { addMetricAction } from "@/modules/health";
 ```
 
-`index.ts` re-exports both Server Actions (`"use server"`, safe for a client bundle — Next.js replaces them with an RPC stub) **and** plain service/query functions (server-only, transitively import the native SQLite binding). Importing anything from that barrel into a client component pulls the whole barrel into the client bundle graph, which fails to resolve the native module — surfacing as a confusing `Module not found` error (or, before that trace even shows up, as a generic `ENOENT ... build-manifest.json` on the very first request to the route, which is what makes this easy to misdiagnose as a dev-server/caching problem instead of an import-boundary one). Hit this exact failure while building the `health`/`mental`/`plans` skeletons — see `docs/roadmap/phase-1-foundation.md`.
+`index.ts` is marked `server-only` and reaches the native SQLite binding. Importing a value from it into a client component fails the build — surfacing as a confusing `Module not found` error (or, before that trace even shows up, as a generic `ENOENT ... build-manifest.json` on the very first request to the route, which is what makes this easy to misdiagnose as a dev-server/caching problem instead of an import-boundary one). Hit this exact failure while building the `health`/`mental`/`plans` skeletons — see `docs/roadmap/phase-1-foundation.md`.
 
 ## Why this gives extensibility
 

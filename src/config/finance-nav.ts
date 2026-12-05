@@ -22,6 +22,8 @@ export interface FinancePage {
 
 export interface FinanceSection {
   id: string;
+  /** Where the app sidebar sends you for this section. */
+  home: string;
   label: string;
   icon: LucideIcon;
   summary: string;
@@ -33,6 +35,7 @@ export const FINANCE_HOME = "/finance";
 export const FINANCE_SECTIONS: readonly FinanceSection[] = [
   {
     id: "wealth",
+    home: "/finance/investments",
     label: "Wealth",
     icon: TrendingUp,
     summary: "Everything you own, what it is worth, and how it got there.",
@@ -91,6 +94,7 @@ export const FINANCE_SECTIONS: readonly FinanceSection[] = [
   },
   {
     id: "cash-flow",
+    home: "/finance/transactions",
     label: "Cash flow",
     icon: ArrowRightLeft,
     summary: "What comes in, what goes out, and where it went.",
@@ -129,6 +133,7 @@ export const FINANCE_SECTIONS: readonly FinanceSection[] = [
   },
   {
     id: "plan",
+    home: "/finance/budgets",
     label: "Plan",
     icon: Target,
     summary: "What the money is for, and how to keep more of it.",
@@ -157,6 +162,7 @@ export const FINANCE_SECTIONS: readonly FinanceSection[] = [
   },
   {
     id: "settings",
+    home: "/finance/settings",
     label: "Settings",
     icon: Settings2,
     summary: "Tax policy, allocation targets, and module configuration.",

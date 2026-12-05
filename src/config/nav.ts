@@ -9,10 +9,9 @@ import {
   Settings,
   Dumbbell,
   ShieldCheck,
-  TrendingUp,
-  ArrowRightLeft,
   type LucideIcon,
 } from "lucide-react";
+import { FINANCE_SECTIONS } from "./finance-nav";
 // Type-only: erased at build time, so this client-shared file never pulls in the registry.
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
 
@@ -28,12 +27,8 @@ export const navItems = [
     label: "Finance",
     icon: Wallet,
     module: "finance",
-    children: [
-      { href: "/finance/investments", label: "Wealth", icon: TrendingUp },
-      { href: "/finance/transactions", label: "Cash flow", icon: ArrowRightLeft },
-      { href: "/finance/budgets", label: "Plan", icon: Target },
-      { href: "/finance/settings", label: "Settings", icon: Settings },
-    ],
+    // Derived, so the sidebar and finance's own section nav cannot disagree.
+    children: FINANCE_SECTIONS.map(({ home, label, icon }) => ({ href: home, label, icon })),
   },
   {
     href: "/health",

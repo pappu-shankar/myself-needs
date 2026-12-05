@@ -15,8 +15,9 @@ Phased build plan. This file is a table of contents only — detail lives one-to
 | 7 | Gym & training inside `health` (openGym parity + programming, recovery/analytics, body composition, camera rep counter) | Phase 3 | Done — built across 12 parallel agents plus a composition/integration layer; verified live | [docs/roadmap/phase-7-gym.md](./docs/roadmap/phase-7-gym.md) |
 | 8 | Multi-user: per-user encrypted vaults, shared spaces, account registry, invites, sessions/devices, security log, admin area, internet-ready edge, Docker/Caddy deploy | Phase 4 | In progress — core (vaults, request scope, auth, spaces, edge, deploy) landed; sign-in/claim/admin/settings pages and the `requireUser` sweep still finishing | [docs/roadmap/phase-8-multi-user.md](./docs/roadmap/phase-8-multi-user.md) |
 | 9 | Finance re-model — multi-entity, multi-currency, provenance-aware wealth OS (institutional portfolio depth, risk engine, what-if, document ingestion, AI planner) | Phase 2 | Phase 0 done (24 PRD docs rewritten, conventions updated); Phase 1 next, on a feature branch | [docs/roadmap/phase-9-finance-remodel.md](./docs/roadmap/phase-9-finance-remodel.md) |
+| Re-design | Structure, enforcement, design system and responsive shell, using minishop as the structural reference | Phase 9 | Phases 0–4 done; 5 (move every page), 6 (new features) and 7 (skills and process) open | [docs/roadmap/redesign.md](./docs/roadmap/redesign.md) |
 
-## Maintenance reminders (no CI to automate these — do periodically by hand)
+## Maintenance reminders (not covered by `pnpm verify` — do periodically by hand)
 
 | Check | Command | Cadence |
 |---|---|---|

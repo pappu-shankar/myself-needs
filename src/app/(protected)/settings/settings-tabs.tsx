@@ -16,7 +16,10 @@ export const SETTINGS_SECTIONS = [
 export function SettingsTabs({ alertCount }: { alertCount: number }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Settings sections" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav
+      aria-label="Settings sections"
+      className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+    >
       <ul className="flex min-w-max gap-1 border-b">
         {SETTINGS_SECTIONS.map(({ href, label }) => {
           const active = pathname === href;

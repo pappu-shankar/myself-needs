@@ -8,7 +8,7 @@ import {
   FINANCE_SEGMENT_LABELS,
   pageOfPath,
   sectionOfPath,
-} from "./ia-config";
+} from "./finance-nav";
 
 function routeFileExists(appDir: string, href: string): boolean {
   const dir = path.join(appDir, href.replace(/^\//, ""));

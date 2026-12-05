@@ -72,6 +72,7 @@ export default async function FinancePage() {
 
   return (
     <>
+      <h1 className="sr-only">Finance overview</h1>
       {gettingStarted.show && <GettingStartedChecklist steps={gettingStartedSteps} />}
 
       <div className="mb-8 flex items-end justify-between gap-4">
@@ -257,7 +258,7 @@ function LiquidityPanel({
 }) {
   return (
     <div>
-      <h3 className="mb-3 text-sm font-medium">How soon you can use it</h3>
+      <h2 className="mb-3 text-sm font-medium">How soon you can use it</h2>
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Liquid</dt>
@@ -294,7 +295,7 @@ function LastMonthPanel({
 
   return (
     <div>
-      <h3 className="mb-3 text-sm font-medium">Last month</h3>
+      <h2 className="mb-3 text-sm font-medium">Last month</h2>
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between">
           <dt className="text-muted-foreground">Income</dt>
@@ -367,7 +368,7 @@ function GoalsPanel({
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-medium">Goals</h3>
+        <h2 className="text-sm font-medium">Goals</h2>
         <Link href="/finance/goals" className="text-sm text-primary hover:underline">
           All goals
         </Link>
@@ -422,7 +423,7 @@ function GoalsPanel({
 function AttentionPanel({ insights }: { insights: Insight[] }) {
   return (
     <div>
-      <h3 className="mb-3 text-sm font-medium">Needs attention</h3>
+      <h2 className="mb-3 text-sm font-medium">Needs attention</h2>
       {insights.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nothing right now.</p>
       ) : (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { FINANCE_HOME, FINANCE_SECTIONS, pageOfPath, sectionOfPath } from "./ia-config";
+import { FINANCE_HOME, FINANCE_SECTIONS, pageOfPath, sectionOfPath } from "@/config/finance-nav";
 
 /**
  * The finance section navigation — MONEY / WEALTH / DEBT / GOALS / TAX /

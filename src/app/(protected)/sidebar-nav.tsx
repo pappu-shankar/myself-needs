@@ -92,7 +92,7 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
         aria-label="Main"
         data-collapsed={collapsed}
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-2 text-sidebar-foreground md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-2 text-sidebar-foreground md:flex",
           rail ? "w-16" : "w-16 lg:w-60 lg:p-4",
         )}
       >
@@ -115,15 +115,13 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
             <span className={labelClass}>Search</span>
           </span>
           <kbd
-            className={cn(
-              "text-xs text-sidebar-foreground/50",
-              rail ? "hidden" : "md:max-lg:hidden",
-            )}
+            className={cn("text-xs text-muted-foreground", rail ? "hidden" : "md:max-lg:hidden")}
           >
             ⌘K
           </kbd>
         </button>
-        <ul className="flex flex-1 flex-col gap-1">
+        {/* Only the links scroll, so search above and the account below stay put. */}
+        <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {items.map((item) => {
             const { href, label, icon: Icon } = item;
             const active = activeHref === href;
@@ -141,7 +139,10 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
                   <LinkPending />
                 </Link>
                 {children.length > 0 && (
-                  <ul className="mt-1 flex flex-col gap-1">
+                  <ul
+                    // The rail has no room for sub-pages; each section's own nav lists them.
+                    className={cn("mt-1 flex flex-col gap-1", rail ? "hidden" : "md:max-lg:hidden")}
+                  >
                     {children.map(({ href: childHref, label: childLabel, icon: ChildIcon }) => {
                       const childActive = activeHref === childHref;
                       return (

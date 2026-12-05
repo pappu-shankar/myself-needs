@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { ActionState } from "@/modules/core/action/types";
 
-type RecordAction = (previous: ActionState, formData: FormData) => Promise<ActionState>;
+type RecordAction = (previous: ActionState<void>, formData: FormData) => Promise<ActionState<void>>;
 
 /** Calls a form action for one record id; a refusal is thrown for the dialog to show. */
 export async function runRecordAction(action: RecordAction, id: number | string): Promise<void> {
