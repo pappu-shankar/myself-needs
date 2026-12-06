@@ -25,7 +25,7 @@ export async function createAccount(
   opts: { name: string; type: string; openingBalance?: number; currency?: string },
 ) {
   await page.goto("/finance/accounts");
-  await page.getByRole("button", { name: /add account/i }).click();
+  await page.getByRole("button", { name: /add account/i }).first().click();
   await page.getByLabel(/name/i).first().fill(opts.name);
   await page
     .getByLabel(/type/i)

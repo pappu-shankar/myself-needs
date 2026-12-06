@@ -64,3 +64,6 @@ storybook-static
 /playwright-report/
 /e2e/.auth/
 /coverage/
+
+# Tool caches created when something runs from a subfolder
+**/node_modules/

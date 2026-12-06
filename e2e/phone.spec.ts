@@ -37,7 +37,8 @@ test("a category can be added, archived and found again on a phone", async ({ pa
 
   await page.getByRole("button", { name: `Actions for ${name}` }).click();
   await page.getByRole("menuitem", { name: "Archive" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Archive" }).click();
+  // Archiving is undoable, so it happens at once and offers Undo.
+  await expect(page.getByRole("status").filter({ hasText: `Archived ${name}` })).toBeVisible();
   await expect(page.getByRole("main").getByText(name, { exact: true })).toBeHidden();
 
   await page.getByRole("link", { name: "Archived", exact: true }).click();
