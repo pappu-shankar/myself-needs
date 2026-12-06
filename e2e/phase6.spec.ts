@@ -149,7 +149,7 @@ test.describe.serial("phase 6 features", () => {
 
     const upload = async () => {
       await page.goto("/finance/import");
-      const select = page.getByLabel("Account");
+      const select = page.locator("#import-account");
       const option = select.locator("option", { hasText: importAccount });
       await select.selectOption((await option.getAttribute("value")) ?? "");
       await page
