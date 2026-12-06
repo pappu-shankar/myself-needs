@@ -16,6 +16,10 @@ security, P1 wrong behaviour, P2 quality.
 | F-09 | P1 | open | `pnpm audit --prod` still lists 10 (1 critical, 6 high, 3 moderate). Reachable: `zod` 4.4.x can exhaust memory on oversized input, and every server action uses it; fixed in 4.6.6 (same major). Build-time or unlikely: `cross-spawn` (Windows only, via `@react-three/drei`), `source-map-js` (via `next`'s postcss), and `brace-expansion`, `glob`, `uuid` under `exceljs`. |
 | F-10 | P1 | open | Deleting a holding still removes its cash flows and valuations (now atomic). Decide whether it should be refused and archived instead, like accounts. |
 | F-11 | P2 | open | If an imported row is corrected (amount, date or note), re-importing the same statement adds the original again. |
-| F-12 | P2 | open | Failed drag-to-move saves in the house floor plan are ignored silently. |
+| F-12 | P2 | fixed | Failed drag-to-move saves in the house floor plan were ignored; they now show an error. |
 | F-13 | P2 | open | New goals are always saved in INR (`modules/plans/actions/goals.ts`). |
 | F-14 | P2 | open | `health_metrics` has no index on `(type, date)`. |
+| F-15 | P2 | open | Holdings have no archive, so they use a small custom menu (edit, delete) instead of `RecordActions`; goals (retire) and institutions do the same. Either add holding archive in the service or let `RecordActions` take optional archive and delete actions. |
+| F-16 | P2 | open | Dragging furniture from the catalog into the 2D plan uses native drag, which does not work on touch screens, and the resize handle is small on a phone. On phones add furniture from the room table. |
+| F-17 | P2 | open | The amortization schedule (`debts/loan-amortization.tsx`) cannot fold on a phone and scrolls sideways inside its own table. |
+| F-18 | P2 | open | Fixed-width e2e tests used "network idle", which became slow once rows became prefetched links; the accounts test now waits for the heading. 27 other tests still use it (lint-suppressed). |
