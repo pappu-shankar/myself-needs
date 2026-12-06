@@ -12,7 +12,7 @@ import {
   shiftFiscalYear,
   type FiscalYear,
 } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
+import { SettingsPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AllocationSection } from "./allocation-section";
 import { TaxSettingsForm } from "./tax-settings-form";
@@ -66,13 +66,11 @@ export default async function FinanceSettingsPage({
   const institutions = getInstitutions();
 
   return (
-    <>
-      <PageHeader
-        title="Settings"
-        description="Every editable number Finance uses: allocation targets, tax reference rates, and insight thresholds — none of it hardcoded."
-      />
-
-      <Card className="mb-6">
+    <SettingsPage
+      title="Settings"
+      description="Every editable number Finance uses: allocation targets, tax reference rates, and insight thresholds — none of it hardcoded."
+    >
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Allocation</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -85,7 +83,7 @@ export default async function FinanceSettingsPage({
         </CardContent>
       </Card>
 
-      <Card className="mb-6">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">
             Tax reference rates — FY {selectedFy.label}
@@ -126,7 +124,7 @@ export default async function FinanceSettingsPage({
         </CardContent>
       </Card>
 
-      <Card className="mb-6">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">
             Tax slab brackets — FY {selectedFy.label}
@@ -136,7 +134,7 @@ export default async function FinanceSettingsPage({
             bracket&apos;s upper limit blank.
           </p>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-6">
           <SlabsTable
             key={`old-${selectedFy.label}`}
             title="Old regime"
@@ -162,7 +160,7 @@ export default async function FinanceSettingsPage({
         </CardContent>
       </Card>
 
-      <Card className="mb-6">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Insight thresholds</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -185,6 +183,6 @@ export default async function FinanceSettingsPage({
           <InstitutionsSection institutions={institutions} />
         </CardContent>
       </Card>
-    </>
+    </SettingsPage>
   );
 }

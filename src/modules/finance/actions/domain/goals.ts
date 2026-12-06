@@ -1,23 +1,11 @@
 "use server";
 
-import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
 import { toMinor } from "@/lib/format";
-import { zId, zIsoDate, zOptionalText, zPositiveAmount, zText } from "@/lib/validation";
 import { DomainError } from "@/modules/core/errors";
 import { createGoal, editGoal, getGoal, retireGoal } from "../../service/domain/goals";
-import { GOAL_KINDS } from "../../db/schema/domain/goals";
-import { GOAL_PRIORITIES } from "../../db/schema/domain/goals";
+import { addGoalSchema, editGoalSchema, goalIdSchema } from "../../validation/goals";
 import { getBaseCurrency } from "../../db/queries/config/settings";
-
-const addGoalSchema = z.object({
-  name: zText("Name"),
-  kind: z.enum(GOAL_KINDS).optional(),
-  targetAmount: zPositiveAmount,
-  targetDate: zIsoDate.optional(),
-  priority: z.enum(GOAL_PRIORITIES).optional(),
-  notes: zOptionalText(),
-});
 
 export interface AddGoalState {
   error?: string;
@@ -40,16 +28,6 @@ export const addGoalAction = defineFormAction(
   { name: "finance:add-goal" },
 );
 
-const editGoalSchema = z.object({
-  id: zId,
-  name: zText("Name").optional(),
-  kind: z.enum(GOAL_KINDS).optional(),
-  targetAmount: zPositiveAmount.optional(),
-  targetDate: zIsoDate.optional(),
-  priority: z.enum(GOAL_PRIORITIES).optional(),
-  notes: zOptionalText(),
-});
-
 export const editGoalAction = defineFormAction(
   editGoalSchema,
   (input) => {
@@ -71,7 +49,7 @@ export const editGoalAction = defineFormAction(
 );
 
 export const retireGoalAction = defineFormAction(
-  z.object({ id: zId }),
+  goalIdSchema,
   (input) => {
     retireGoal(input.id);
   },

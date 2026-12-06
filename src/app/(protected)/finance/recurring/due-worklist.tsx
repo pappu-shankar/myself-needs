@@ -7,9 +7,10 @@ import {
 } from "@/modules/finance/actions/domain/recurring";
 import { toMajor } from "@/lib/format";
 import type { getDueWorklist } from "@/modules/finance";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { EmptyState } from "@/components/ui/empty-state";
 
 type DueItem = ReturnType<typeof getDueWorklist>[number];
@@ -49,7 +50,7 @@ function DueItemRow({ item }: { item: DueItem }) {
         <form
           id={formId}
           action={formAction}
-          className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-4"
+          className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2"
         >
           <input type="hidden" name="ruleId" value={item.ruleId} />
           <input type="hidden" name="periodStart" value={item.periodStart} />
@@ -86,16 +87,14 @@ function DueItemRow({ item }: { item: DueItem }) {
           <FormField label="Note" htmlFor={`note-${item.ruleId}-${item.periodStart}`}>
             <Input type="text" name="note" defaultValue={item.suggestedNote ?? ""} />
           </FormField>
-          <FormFieldAction label="Confirm">
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Logging…" : "Confirm"}
-            </Button>
-          </FormFieldAction>
-          {state.error && (
-            <p role="alert" className="text-sm text-destructive sm:col-span-4">
-              {state.error}
-            </p>
-          )}
+          <FormNotice error={state.error} className="sm:col-span-2" />
+          <Button
+            type="submit"
+            loading={isPending}
+            className="self-end sm:col-span-2 sm:justify-self-end"
+          >
+            Confirm
+          </Button>
         </form>
       )}
     </li>

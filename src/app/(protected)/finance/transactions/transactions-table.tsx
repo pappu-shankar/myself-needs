@@ -5,9 +5,10 @@ import Link from "next/link";
 import type { TransactionRow } from "@/modules/finance";
 import { DataTable, type DataTableColumnDef } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { GainLoss } from "@/components/ui/gain-loss";
 
 import { formatMoney } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { ProvenanceBadge } from "../_components/money";
 import { TransactionRowActions } from "./transaction-row-actions";
 
@@ -61,22 +62,7 @@ function buildColumns(
       accessorKey: "amountMinor",
       header: "Amount",
       meta: { align: "right", width: "140px", sortable: true },
-      cell: ({ row }) => {
-        const t = row.original;
-        return (
-          <span
-            className={cn(
-              t.type === "expense" && t.voidedAt === null && "text-destructive",
-              // A reversed amount is struck through, so the figure that no longer
-              // counts cannot be mistaken for one that does.
-              t.voidedAt !== null && "text-muted-foreground line-through",
-            )}
-          >
-            {t.type === "expense" ? "-" : t.type === "income" ? "+" : ""}
-            {formatMoney({ minor: t.amountMinor, currency: t.currency })}
-          </span>
-        );
-      },
+      cell: ({ row }) => <Amount transaction={row.original} />,
     },
     {
       accessorKey: "note",
@@ -118,6 +104,69 @@ function buildColumns(
   ];
 }
 
+/**
+ * Income is a gain and an expense a loss, so each reads by sign and arrow as
+ * well as colour. A reversed amount is struck through and uncoloured: the
+ * figure that no longer counts cannot be mistaken for one that does.
+ */
+function Amount({ transaction: t }: { transaction: TransactionRow }) {
+  const money = formatMoney({ minor: t.amountMinor, currency: t.currency });
+  if (t.voidedAt !== null) {
+    return <span className="text-muted-foreground line-through">{money}</span>;
+  }
+  if (t.type === "transfer") return <span>{money}</span>;
+  return <GainLoss value={t.type === "income" ? t.amountMinor : -t.amountMinor}>{money}</GainLoss>;
+}
+
+/** What a phone shows instead of the table: the date, account and note fold under the category. */
+function PhoneList({
+  transactions,
+  accounts,
+  categories,
+  footer,
+}: {
+  transactions: TransactionRow[];
+  accounts: AccountOption[];
+  categories: CategoryOption[];
+  footer?: React.ReactNode;
+}) {
+  return (
+    <Card className="gap-0 py-0 md:hidden">
+      <ul className="divide-y">
+        {transactions.map((t) => {
+          const account =
+            t.type === "transfer" ? `${t.accountName} → ${t.toAccountName}` : t.accountName;
+          return (
+            <li key={t.id} className="flex items-start gap-2 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">
+                  {t.type === "transfer" ? "Transfer" : (t.categoryName ?? "—")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t.date} · {account}
+                </p>
+                {t.note && <p className="truncate text-xs text-muted-foreground">{t.note}</p>}
+                {t.voidedAt !== null && (
+                  <p className="text-xs text-destructive">
+                    Reversed {t.voidedAt}
+                    {t.voidReason ? ` — ${t.voidReason}` : ""}
+                    {t.supersededById !== null && " · replaced below"}
+                  </p>
+                )}
+              </div>
+              <span className="shrink-0 text-sm font-medium tabular-nums">
+                <Amount transaction={t} />
+              </span>
+              <TransactionRowActions transaction={t} accounts={accounts} categories={categories} />
+            </li>
+          );
+        })}
+      </ul>
+      {footer}
+    </Card>
+  );
+}
+
 export function TransactionsTable({
   transactions,
   hasAccounts,
@@ -126,7 +175,6 @@ export function TransactionsTable({
   filterAccountName,
   olderHref,
   newerHref,
-  className,
 }: {
   transactions: TransactionRow[];
   hasAccounts: boolean;
@@ -137,7 +185,6 @@ export function TransactionsTable({
   /** Keyset-pagination links — real `<a href>`s (via `Link`), so paging works without client JS. Omitted when there's no further page in that direction. */
   olderHref?: string;
   newerHref?: string;
-  className?: string;
 }) {
   const data = useMemo(() => transactions, [transactions]);
   const columns = useMemo(() => buildColumns(accounts, categories), [accounts, categories]);
@@ -189,7 +236,7 @@ export function TransactionsTable({
       </div>
     ) : undefined;
 
-  return (
+  const table = (
     <DataTable
       columns={columns}
       data={data}
@@ -215,7 +262,16 @@ export function TransactionsTable({
         )
       }
       footer={pager}
-      className={className}
     />
+  );
+
+  // Nothing to fold on a phone when there are no rows: the empty state serves both.
+  if (data.length === 0) return table;
+
+  return (
+    <>
+      <div className="hidden md:block">{table}</div>
+      <PhoneList transactions={data} accounts={accounts} categories={categories} footer={pager} />
+    </>
   );
 }

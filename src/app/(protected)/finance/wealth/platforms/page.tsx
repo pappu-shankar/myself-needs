@@ -12,9 +12,18 @@ import {
   type CategoryNode,
   type PlatformNode,
 } from "@/modules/finance";
-import { formatMoney } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import { PageHeader } from "@/components/ui/page-header";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { fmt, Folded, MoneyChange, WIDE } from "../../_components/overview-format";
 
 export const metadata: Metadata = {
   title: "Platforms — Finance — Personal Life OS",
@@ -33,20 +42,6 @@ interface PlatformAggregate {
     node: PlatformNode;
     valueOnly: boolean;
   }>;
-}
-
-function fmt(minor: number, currency: string): string {
-  return formatMoney({ minor, currency }, { wholeUnits: true });
-}
-
-function fmtSigned(minor: number, currency: string): string {
-  if (minor > 0) return "+" + fmt(minor, currency);
-  return fmt(minor, currency);
-}
-
-function plClass(minor: number | null): string {
-  if (minor === null || minor === 0) return "";
-  return minor > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400";
 }
 
 function aggregatePlatforms(
@@ -104,77 +99,91 @@ export default async function PlatformsPage() {
   const platforms = aggregatePlatforms(tree.categories, tree.liabilities);
 
   return (
-    <>
-      <PageHeader title="Platforms" />
-
+    <ListPage title="Platforms">
       {platforms.length === 0 ? (
-        <p className="py-8 text-sm text-muted-foreground">
-          No platforms yet.{" "}
-          <Link href="/finance/investments" className="text-primary hover:underline">
-            Add a holding →
-          </Link>
-        </p>
+        <NoRecords
+          title="No platforms yet"
+          description="Platforms appear once you add a holding."
+          action={
+            <Link href="/finance/investments" className="text-primary hover:underline">
+              Add a holding →
+            </Link>
+          }
+        />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-muted-foreground">
-                <th className="py-2 text-left text-xs font-normal">Platform</th>
-                <th className="py-2 text-right text-xs font-normal">Value</th>
-                <th className="py-2 text-right text-xs font-normal">Invested</th>
-                <th className="py-2 text-right text-xs font-normal">P&amp;L</th>
-                <th className="py-2 text-right text-xs font-normal">Holdings</th>
-              </tr>
-            </thead>
-            <tbody>
+        <Card className="py-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Platform</TableHead>
+                <TableHead className="text-right">Value</TableHead>
+                <TableHead className={WIDE}>Invested</TableHead>
+                <TableHead className={WIDE}>P&amp;L</TableHead>
+                <TableHead className={WIDE}>Holdings</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {platforms.map((agg) => (
                 <PlatformRows key={agg.platform} agg={agg} currency={cur} />
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       )}
-    </>
+    </ListPage>
   );
+}
+
+function Change({ minor, currency }: { minor: number | null; currency: string }) {
+  return minor === null ? <>—</> : <MoneyChange minor={minor} currency={currency} />;
 }
 
 function PlatformRows({ agg, currency }: { agg: PlatformAggregate; currency: string }) {
   const multiCategory = agg.categories.length > 1;
   return (
     <Fragment>
-      <tr className="border-b font-medium">
-        <td className="py-2">{agg.platform}</td>
-        <td className="py-2 text-right tabular-nums">{fmt(agg.valueMinor, currency)}</td>
-        <td className="py-2 text-right tabular-nums">
+      <TableRow className="font-medium">
+        <TableCell>
+          {agg.platform}
+          <Folded>
+            {agg.investedMinor !== null && <span>Invested {fmt(agg.investedMinor, currency)}</span>}
+            {agg.plMinor !== null && <MoneyChange minor={agg.plMinor} currency={currency} />}
+            <span>{agg.holdingCount} holdings</span>
+          </Folded>
+        </TableCell>
+        <TableCell className="text-right tabular-nums">{fmt(agg.valueMinor, currency)}</TableCell>
+        <TableCell className={WIDE}>
           {agg.investedMinor !== null ? fmt(agg.investedMinor, currency) : "—"}
-        </td>
-        <td className={cn("py-2 text-right tabular-nums", plClass(agg.plMinor))}>
-          {agg.plMinor !== null ? fmtSigned(agg.plMinor, currency) : "—"}
-        </td>
-        <td className="py-2 text-right tabular-nums">{agg.holdingCount}</td>
-      </tr>
+        </TableCell>
+        <TableCell className={WIDE}>
+          <Change minor={agg.plMinor} currency={currency} />
+        </TableCell>
+        <TableCell className={WIDE}>{agg.holdingCount}</TableCell>
+      </TableRow>
       {multiCategory &&
         agg.categories.map((c) => (
-          <tr key={c.category} className="border-b border-border/30">
-            <td className="py-1.5 pl-6">
+          <TableRow key={c.category}>
+            <TableCell className="pl-6">
               <Link
                 href={`/finance/wealth/${c.slug}?by=platform`}
-                className="text-muted-foreground hover:text-foreground hover:underline"
+                className="inline-flex min-h-6 items-center text-muted-foreground hover:text-foreground hover:underline pointer-coarse:min-h-11"
               >
                 {c.label}
               </Link>
-            </td>
-            <td className="py-1.5 text-right tabular-nums">{fmt(c.node.valueMinor, currency)}</td>
-            <td className="py-1.5 text-right tabular-nums">
+            </TableCell>
+            <TableCell className="text-right tabular-nums">
+              {fmt(c.node.valueMinor, currency)}
+            </TableCell>
+            <TableCell className={WIDE}>
               {!c.valueOnly && c.node.investedMinor !== null
                 ? fmt(c.node.investedMinor, currency)
                 : "—"}
-            </td>
-            <td className={cn("py-1.5 text-right tabular-nums", plClass(c.node.plMinor))}>
-              {!c.valueOnly && c.node.plMinor !== null ? fmtSigned(c.node.plMinor, currency) : "—"}
-            </td>
-            <td className="py-1.5 text-right tabular-nums">{c.node.positions.length}</td>
-          </tr>
+            </TableCell>
+            <TableCell className={WIDE}>
+              {!c.valueOnly ? <Change minor={c.node.plMinor} currency={currency} /> : "—"}
+            </TableCell>
+            <TableCell className={WIDE}>{c.node.positions.length}</TableCell>
+          </TableRow>
         ))}
     </Fragment>
   );

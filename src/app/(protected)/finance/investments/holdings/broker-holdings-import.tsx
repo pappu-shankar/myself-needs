@@ -7,6 +7,14 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import type { BrokerHoldingCandidate } from "@/modules/finance/client/broker-workbook";
 import { importBrokerHoldingsAction } from "@/modules/finance/actions/domain/investments";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { NativeSelect } from "@/components/ui/native-select";
 
 interface InvestmentAccountOption {
@@ -196,40 +204,54 @@ export function BrokerHoldingsImport({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="max-h-96 overflow-auto rounded-lg border">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-muted/50 text-left">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">Security</th>
-                    <th className="px-3 py-2 font-medium">ISIN</th>
-                    <th className="px-3 py-2 text-right font-medium">Quantity</th>
-                    <th className="px-3 py-2 text-right font-medium">Market price</th>
-                    <th className="px-3 py-2 text-right font-medium">Reported value</th>
-                    <th className="px-3 py-2 font-medium">As of</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader className="sticky top-0 bg-muted">
+                  <TableRow>
+                    <TableHead>Security</TableHead>
+                    <TableHead className="hidden md:table-cell">ISIN</TableHead>
+                    <TableHead className="text-right">Quantity</TableHead>
+                    <TableHead className="hidden text-right md:table-cell">Market price</TableHead>
+                    <TableHead className="hidden text-right md:table-cell">
+                      Reported value
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell">As of</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {holdings.map((holding) => (
-                    <tr key={holding.isin} className="border-t">
-                      <td className="px-3 py-2">{holding.name}</td>
-                      <td className="px-3 py-2 font-mono text-xs text-muted-foreground">
+                    <TableRow key={holding.isin}>
+                      <TableCell>
+                        {holding.name}
+                        {/* On a phone the other columns fold under the name. */}
+                        <span className="mt-1 block text-xs text-muted-foreground md:hidden">
+                          <span className="font-mono">{holding.isin}</span> ·{" "}
+                          {holding.price === null ? "no price" : moneyFormat.format(holding.price)}
+                          {holding.reportedValue !== null &&
+                            ` · value ${moneyFormat.format(holding.reportedValue)}`}{" "}
+                          · {holding.date}
+                        </span>
+                      </TableCell>
+                      <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">
                         {holding.isin}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
                         {numberFormat.format(holding.units)}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      </TableCell>
+                      <TableCell className="hidden text-right tabular-nums md:table-cell">
                         {holding.price === null ? "—" : moneyFormat.format(holding.price)}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      </TableCell>
+                      <TableCell className="hidden text-right tabular-nums md:table-cell">
                         {holding.reportedValue === null
                           ? "—"
                           : moneyFormat.format(holding.reportedValue)}
-                      </td>
-                      <td className="px-3 py-2 tabular-nums">{holding.date}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="hidden tabular-nums md:table-cell">
+                        {holding.date}
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
             <Button onClick={importHoldings} disabled={!accountId || busy}>
               {busy ? "Importing…" : `Import ${countFormat.format(holdings.length)} holdings`}

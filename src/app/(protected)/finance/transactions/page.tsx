@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
 import { getAccounts, getCategories, getTransactionsPage } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
 import { AddTransactionDialog } from "./add-transaction-dialog";
 import { TransactionsTable } from "./transactions-table";
 import { encodeCursor, parseCursor } from "./cursor";
@@ -49,30 +49,22 @@ export default async function TransactionsPage({
   const newerHref = hasNewer && newest ? pageHref("after", newest) : undefined;
 
   return (
-    <>
-      <PageHeader
-        title="Transactions"
-        description="Income, expenses, and transfers across your accounts."
-      />
-
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-lg font-medium">
-          {filterAccount ? (
-            <>
-              Transactions for <span className="font-semibold">{filterAccount.name}</span>{" "}
-              <Link
-                href="/finance/transactions"
-                className="text-sm font-normal text-primary underline-offset-4 hover:underline"
-              >
-                Clear filter
-              </Link>
-            </>
-          ) : (
-            "All transactions"
-          )}
-        </h2>
-        <AddTransactionDialog accounts={accounts} categories={categories} />
-      </div>
+    <ListPage
+      title="Transactions"
+      description="Income, expenses, and transfers across your accounts."
+      actions={<AddTransactionDialog accounts={accounts} categories={categories} />}
+    >
+      {filterAccount && (
+        <p className="text-sm">
+          Showing transactions for <span className="font-semibold">{filterAccount.name}</span>{" "}
+          <Link
+            href="/finance/transactions"
+            className="text-primary underline-offset-4 hover:underline"
+          >
+            Clear filter
+          </Link>
+        </p>
+      )}
 
       <TransactionsTable
         transactions={transactions}
@@ -82,8 +74,7 @@ export default async function TransactionsPage({
         filterAccountName={filterAccount?.name}
         olderHref={olderHref}
         newerHref={newerHref}
-        className="mb-6"
       />
-    </>
+    </ListPage>
   );
 }

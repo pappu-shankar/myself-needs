@@ -1,144 +1,88 @@
 "use client";
 
 import { useState } from "react";
+import { PauseIcon, PlayIcon } from "lucide-react";
 import {
-  MoreHorizontalIcon,
-  PencilIcon,
-  PauseIcon,
-  PlayIcon,
-  ArchiveIcon,
-  ArchiveRestoreIcon,
-  Trash2Icon,
-} from "lucide-react";
-import {
+  archiveRecurringRuleAction,
+  deleteRecurringRuleAction,
   pauseRecurringRuleAction,
   resumeRecurringRuleAction,
-  archiveRecurringRuleAction,
   unarchiveRecurringRuleAction,
-  deleteRecurringRuleAction,
 } from "@/modules/finance/actions/domain/recurring";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
+import { RecordActions, runRecordAction } from "@/components/patterns/record-actions";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { EditRecurringRuleDialog } from "./add-recurring-rule-dialog";
-import type { RecurringRuleFormData } from "./recurring-rule-form";
+import { RecurringRuleForm, type RecurringRuleFormData } from "./recurring-rule-form";
 
-interface RecurringRowActionsProps {
-  rule: RecurringRuleFormData & { pausedAt: string | null; archivedAt: string | null };
+interface Options {
   accounts: { id: number; name: string }[];
   categories: { id: number; name: string; type: string }[];
   goals: { id: number; name: string }[];
 }
 
-async function submitAction(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  action: (prev: any, fd: FormData) => Promise<any>,
-  data: Record<string, string>,
-) {
-  const fd = new FormData();
-  for (const [k, v] of Object.entries(data)) fd.append(k, v);
-  const result = await action({}, fd);
-  if (result && typeof result === "object" && "error" in result && result.error) {
-    throw new Error(result.error as string);
-  }
+export function AddRecurringRule(options: Options) {
+  return (
+    <AddRecordDialog
+      label="Add recurring rule"
+      title="Add recurring rule"
+      description="Recurring rules — rent, subscriptions, EMIs — and their unconfirmed occurrences."
+    >
+      {(close) => <RecurringRuleForm {...options} onSuccess={close} />}
+    </AddRecordDialog>
+  );
 }
 
-export function RecurringRowActions({
+export function RecurringActions({
   rule,
-  accounts,
-  categories,
-  goals,
-}: RecurringRowActionsProps) {
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmArchive, setConfirmArchive] = useState(false);
-  const isPaused = !!rule.pausedAt;
-  const isArchived = !!rule.archivedAt;
+  ...options
+}: Options & {
+  rule: RecurringRuleFormData & { pausedAt: string | null; archivedAt: string | null };
+}) {
+  const label = rule.note || "this rule";
+  return (
+    <div className="flex items-center justify-end gap-1">
+      <PauseResume id={rule.id} name={label} paused={Boolean(rule.pausedAt)} />
+      <RecordActions
+        id={rule.id}
+        name={rule.note ?? `rule ${rule.id}`}
+        noun="recurring rule"
+        archived={Boolean(rule.archivedAt)}
+        editForm={(close) => <RecurringRuleForm {...options} rule={rule} onSuccess={close} />}
+        archiveAction={archiveRecurringRuleAction}
+        unarchiveAction={unarchiveRecurringRuleAction}
+        deleteAction={deleteRecurringRuleAction}
+        archiveHint={`Archive "${label}"? It will stop producing due periods.`}
+      />
+    </div>
+  );
+}
 
+/** Pausing stops future due periods on a rule that is still current; it has its own button because it is not archiving. */
+function PauseResume({ id, name, paused }: { id: number; name: string; paused: boolean }) {
+  const [open, setOpen] = useState(false);
+  const verb = paused ? "Resume" : "Pause";
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
-          <MoreHorizontalIcon className="size-4" />
-          <span className="sr-only">Actions</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <EditRecurringRuleDialog
-            rule={rule}
-            accounts={accounts}
-            categories={categories}
-            goals={goals}
-          >
-            <DropdownMenuItem>
-              <PencilIcon className="size-4" />
-              Edit
-            </DropdownMenuItem>
-          </EditRecurringRuleDialog>
-          <DropdownMenuItem
-            onClick={() =>
-              submitAction(isPaused ? resumeRecurringRuleAction : pauseRecurringRuleAction, {
-                id: String(rule.id),
-              })
-            }
-          >
-            {isPaused ? (
-              <>
-                <PlayIcon className="size-4" /> Resume
-              </>
-            ) : (
-              <>
-                <PauseIcon className="size-4" /> Pause
-              </>
-            )}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setConfirmArchive(true)}>
-            {isArchived ? (
-              <>
-                <ArchiveRestoreIcon className="size-4" /> Unarchive
-              </>
-            ) : (
-              <>
-                <ArchiveIcon className="size-4" /> Archive
-              </>
-            )}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={() => setConfirmDelete(true)}>
-            <Trash2Icon className="size-4" />
-            Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
+      <Button variant="ghost" size="icon-sm" onClick={() => setOpen(true)}>
+        {paused ? <PlayIcon /> : <PauseIcon />}
+        <span className="sr-only">
+          {verb} {name}
+        </span>
+      </Button>
       <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title="Delete recurring rule"
-        description={`Permanently delete "${rule.note || "this rule"}"? This cannot be undone, and is only possible while nothing refers to it. Otherwise, archive it.`}
-        confirmLabel="Delete"
-        onConfirm={() => submitAction(deleteRecurringRuleAction, { id: String(rule.id) })}
-      />
-
-      <ConfirmDialog
-        open={confirmArchive}
-        onOpenChange={setConfirmArchive}
-        title={isArchived ? "Unarchive recurring rule" : "Archive recurring rule"}
+        open={open}
+        onOpenChange={setOpen}
+        title={`${verb} recurring rule`}
         description={
-          isArchived
-            ? `Restore "${rule.note || "this rule"}" to the active list?`
-            : `Archive "${rule.note || "this rule"}"? It will stop producing due periods.`
+          paused
+            ? `Resume "${name}"? It will produce due periods again.`
+            : `Pause "${name}"? It stops producing due periods until resumed.`
         }
-        confirmLabel={isArchived ? "Unarchive" : "Archive"}
+        confirmLabel={verb}
         variant="default"
         onConfirm={() =>
-          submitAction(isArchived ? unarchiveRecurringRuleAction : archiveRecurringRuleAction, {
-            id: String(rule.id),
-          })
+          runRecordAction(paused ? resumeRecurringRuleAction : pauseRecurringRuleAction, id)
         }
       />
     </>

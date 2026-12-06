@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { formatPercent } from "@/lib/format";
 import { computeCagr } from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-
-function formatPercent(rate: number | null) {
-  return rate === null ? "—" : `${(rate * 100).toFixed(2)}%`;
-}
 
 export function CagrCalculator() {
   const [startValue, setStartValue] = useState(100000);
@@ -60,7 +57,7 @@ export function CagrCalculator() {
         </div>
         <div>
           <p className="text-sm text-muted-foreground">CAGR</p>
-          <p className="text-xl font-semibold tabular-nums">{formatPercent(cagr)}</p>
+          <p className="text-xl font-semibold tabular-nums">{formatPercent(cagr, 2)}</p>
         </div>
       </CardContent>
     </Card>

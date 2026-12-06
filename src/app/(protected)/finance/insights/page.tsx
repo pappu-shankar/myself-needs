@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
 import { getInsights, type Insight, type InsightCategory } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { InsightRow } from "./insight-row";
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ function CategorySection({
 }) {
   const meta = CATEGORY_META[category];
   return (
-    <Card className="mb-6">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base font-medium">{meta.title}</CardTitle>
         <p className="mt-1 text-sm text-muted-foreground">{meta.description}</p>
@@ -65,31 +65,24 @@ export default async function InsightsPage() {
   for (const insight of insights) byCategory[insight.category].push(insight);
 
   return (
-    <>
-      <PageHeader
-        title="Insights"
-        description="Auditor, advocate, and compliance-watch rules — reading the same numbers as the rest of Finance, never a second opinion."
-        actions={
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/finance/settings" />}
-            >
-              Thresholds
-            </Button>
-            <Button variant="outline" nativeButton={false} render={<Link href="/finance" />}>
-              Back to Finance
-            </Button>
-          </div>
-        }
-      />
-
+    <ListPage
+      title="Insights"
+      description="Auditor, advocate, and compliance-watch rules — reading the same numbers as the rest of Finance, never a second opinion."
+      actions={
+        <>
+          <Link href="/finance/settings" className={buttonVariants({ variant: "outline" })}>
+            Thresholds
+          </Link>
+          <Link href="/finance" className={buttonVariants({ variant: "outline" })}>
+            Back to Finance
+          </Link>
+        </>
+      }
+    >
       {insights.length === 0 ? (
-        <EmptyState
+        <NoRecords
           title="Nothing to flag right now"
           description="Insights will show up here as your data grows."
-          className="mb-6"
         />
       ) : (
         <>
@@ -98,6 +91,6 @@ export default async function InsightsPage() {
           <CategorySection category="compliance" insights={byCategory.compliance} />
         </>
       )}
-    </>
+    </ListPage>
   );
 }

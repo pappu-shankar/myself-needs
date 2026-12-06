@@ -6,9 +6,10 @@ import {
   getEmergencyFundMonths,
   getCurrentAllocation,
 } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { StatTile } from "@/components/ui/stat-tile";
+import { DashboardPage } from "@/components/patterns/page-templates";
+import { formatPercent } from "@/lib/format";
 import { IncomeExpenseChart } from "./income-expense-chart";
 import { CategoryBreakdownChart } from "./category-breakdown-chart";
 import { AllocationBreakdownChart } from "./allocation-breakdown-chart";
@@ -21,10 +22,6 @@ function formatMonths(months: number | null) {
   return months === null ? "—" : `${months.toFixed(1)} months`;
 }
 
-function formatPercent(rate: number | null) {
-  return rate === null ? "—" : `${(rate * 100).toFixed(1)}%`;
-}
-
 export default async function ReportsPage() {
   await requireUser();
   const { trend, categoryBreakdown, savingsRate, baseCurrency } = getIncomeExpenseReport();
@@ -32,62 +29,35 @@ export default async function ReportsPage() {
   const allocation = getCurrentAllocation();
 
   return (
-    <>
-      <PageHeader
-        title="Reports"
-        description="Income, expenses, allocation, and emergency fund coverage."
-        actions={
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link href="/finance/settings" />}
-            >
-              Allocation targets
-            </Button>
-            <Button variant="outline" nativeButton={false} render={<Link href="/finance" />}>
-              Back to Finance
-            </Button>
-          </div>
-        }
-      />
-
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Savings rate
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">{formatPercent(savingsRate)}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Emergency fund
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">
-              {formatMonths(emergencyFundMonths)}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="mb-6">
+    <DashboardPage
+      title="Reports"
+      description="Income, expenses, allocation, and emergency fund coverage."
+      actions={
+        <>
+          <Link href="/finance/settings" className={buttonVariants({ variant: "outline" })}>
+            Allocation targets
+          </Link>
+          <Link href="/finance" className={buttonVariants({ variant: "outline" })}>
+            Back to Finance
+          </Link>
+        </>
+      }
+      stats={
+        <>
+          <StatTile label="Savings rate" value={formatPercent(savingsRate, 1)} />
+          <StatTile label="Emergency fund" value={formatMonths(emergencyFundMonths)} />
+        </>
+      }
+    >
+      <div className="lg:col-span-2">
         <IncomeExpenseChart trend={trend} baseCurrency={baseCurrency} />
       </div>
-
-      <div className="mb-6">
+      <div className="lg:col-span-2">
         <CategoryBreakdownChart categories={categoryBreakdown} baseCurrency={baseCurrency} />
       </div>
-
-      <div>
+      <div className="lg:col-span-2">
         <AllocationBreakdownChart allocation={allocation} />
       </div>
-    </>
+    </DashboardPage>
   );
 }

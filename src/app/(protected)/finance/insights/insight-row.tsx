@@ -7,6 +7,7 @@ import {
   type DismissInsightState,
 } from "@/modules/finance/actions/domain/insights";
 import type { Insight } from "@/modules/finance";
+import { FormNotice } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -40,7 +41,7 @@ export function InsightRow({ insight }: { insight: Insight }) {
         <p className="text-sm">{insight.message}</p>
         <Link
           href={insight.link}
-          className="text-sm text-primary underline-offset-4 hover:underline"
+          className="inline-flex min-h-6 items-center text-sm text-primary underline-offset-4 hover:underline pointer-coarse:min-h-11"
         >
           View
         </Link>
@@ -48,15 +49,11 @@ export function InsightRow({ insight }: { insight: Insight }) {
       <div>
         <form action={formAction}>
           <input type="hidden" name="id" value={insight.id} />
-          <Button type="submit" variant="ghost" size="sm" disabled={isPending}>
-            {isPending ? "…" : "Dismiss"}
+          <Button type="submit" variant="ghost" size="sm" loading={isPending}>
+            Dismiss
           </Button>
         </form>
-        {state.error && (
-          <p role="alert" className="mt-1 text-right text-xs text-destructive">
-            {state.error}
-          </p>
-        )}
+        <FormNotice error={state.error} className="mt-1" />
       </div>
     </li>
   );

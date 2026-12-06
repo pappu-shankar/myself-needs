@@ -1,9 +1,8 @@
 "use server";
 
-import { z } from "zod";
+import type { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
-import { zId, zIsoDate, zOptionalText, zPositiveAmount, zText } from "@/lib/validation";
 import { toMinor } from "@/lib/format";
 import {
   correctTransaction,
@@ -12,56 +11,15 @@ import {
 } from "../../service/domain/transactions";
 import type { NewTransaction } from "../../db/queries/domain/transactions";
 import { getAccountCurrency } from "../../service/domain/accounts";
-import { TRANSACTION_TYPES } from "../../types";
+import {
+  correctTransactionSchema,
+  transactionSchema,
+  voidTransactionSchema,
+} from "../../validation/transactions";
 
 export type AddTransactionState = ActionState;
 export type VoidTransactionState = ActionState;
 export type CorrectTransactionState = ActionState;
-
-const transactionFields = {
-  type: z.enum(TRANSACTION_TYPES, { error: "Pick a transaction type" }),
-  accountId: zId,
-  toAccountId: zId.optional(),
-  categoryId: zId.optional(),
-  amount: zPositiveAmount,
-  /** Only for a transfer between accounts in different currencies: what
-   * actually landed. The rate is then implied by the two legs, so no rate
-   * lookup can disagree with what the bank did. */
-  toAmount: zPositiveAmount.optional(),
-  date: zIsoDate,
-  note: zOptionalText(),
-};
-
-/**
- * The cross-field rules, as one callback rather than a chain of `.refine`s, so
- * the correction form is validated by exactly the same rules as the add form.
- * A correction that could be entered through a laxer schema would be a way to
- * write a row the add path refuses.
- */
-function checkTransactionRules(
-  data: { type: string; accountId: number; toAccountId?: number; categoryId?: number },
-  ctx: z.RefinementCtx,
-) {
-  if (data.type === "transfer") {
-    if (data.toAccountId === undefined) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Destination account is required for transfers",
-        path: ["toAccountId"],
-      });
-    } else if (data.toAccountId === data.accountId) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Source and destination accounts must be different",
-        path: ["toAccountId"],
-      });
-    }
-  } else if (data.categoryId === undefined) {
-    ctx.addIssue({ code: "custom", message: "Category is required", path: ["categoryId"] });
-  }
-}
-
-const transactionSchema = z.object(transactionFields).superRefine(checkTransactionRules);
 
 /**
  * Form values to a ledger row. Currency is pinned at the account, so the
@@ -106,7 +64,7 @@ export const addTransactionAction = defineFormAction(
  * wrong number it replaced.
  */
 export const voidTransactionAction = defineFormAction(
-  z.object({ id: zId, reason: zText("A reason") }),
+  voidTransactionSchema,
   (input) => {
     voidTransaction(input.id, input.reason);
   },
@@ -119,9 +77,7 @@ export const voidTransactionAction = defineFormAction(
  * uses, and points the voided row forward at the new one.
  */
 export const correctTransactionAction = defineFormAction(
-  z
-    .object({ ...transactionFields, id: zId, reason: zText("A reason") })
-    .superRefine(checkTransactionRules),
+  correctTransactionSchema,
   (input) => {
     correctTransaction(input.id, toNewTransaction(input), input.reason);
   },

@@ -8,17 +8,13 @@ import {
   deleteInstitutionAction,
 } from "@/modules/finance/actions/domain/institutions";
 import type { ActionState } from "@/modules/core/action/types";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
+import { runRecordAction } from "@/components/patterns/record-actions";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { FormField } from "@/components/ui/form-field";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,16 +73,14 @@ function InstitutionForm({
       <FormField label="Country" htmlFor="instCountry">
         <Input id="instCountry" name="country" defaultValue={institution?.country ?? ""} />
       </FormField>
-      <FormFieldAction label={isEdit ? "Save" : "Add"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : isEdit ? "Save" : "Add institution"}
-        </Button>
-      </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-2">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
+      <Button
+        type="submit"
+        loading={isPending}
+        className="self-end sm:col-span-2 sm:justify-self-end"
+      >
+        {isEdit ? "Save" : "Add institution"}
+      </Button>
     </form>
   );
 }
@@ -95,42 +89,28 @@ function InstitutionRowActions({ institution }: { institution: InstitutionRow })
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  async function submitAction(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    action: (prev: any, fd: FormData) => Promise<any>,
-    data: Record<string, string>,
-  ) {
-    const fd = new FormData();
-    for (const [k, v] of Object.entries(data)) fd.append(k, v);
-    const result = await action({}, fd);
-    if (result && typeof result === "object" && "error" in result && result.error) {
-      throw new Error(result.error as string);
-    }
-  }
-
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
-          <MoreHorizontalIcon className="size-4" />
-          <span className="sr-only">Actions</span>
+          <MoreHorizontalIcon />
+          <span className="sr-only">Actions for {institution.name}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setEditOpen(true)}>
-            <PencilIcon className="size-4" /> Edit
+            <PencilIcon /> Edit
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={() => setConfirmDelete(true)}>
-            <Trash2Icon className="size-4" /> Delete
+            <Trash2Icon /> Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>Edit institution</DialogTitle>
-            <DialogDescription>Update institution details.</DialogDescription>
           </DialogHeader>
           <InstitutionForm institution={institution} onSuccess={() => setEditOpen(false)} />
         </DialogContent>
@@ -142,31 +122,24 @@ function InstitutionRowActions({ institution }: { institution: InstitutionRow })
         title="Delete institution"
         description={`Permanently delete "${institution.name}"? Accounts and holdings linked to it will need to be reassigned.`}
         confirmLabel="Delete"
-        onConfirm={() => submitAction(deleteInstitutionAction, { id: String(institution.id) })}
+        onConfirm={() => runRecordAction(deleteInstitutionAction, institution.id)}
       />
     </>
   );
 }
 
 export function InstitutionsSection({ institutions }: { institutions: InstitutionRow[] }) {
-  const [addOpen, setAddOpen] = useState(false);
-
   return (
     <section>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-medium">Institutions</h2>
-        <Dialog open={addOpen} onOpenChange={setAddOpen}>
-          <DialogTrigger render={<Button size="sm" />}>Add institution</DialogTrigger>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Add institution</DialogTitle>
-              <DialogDescription>
-                Banks, brokers, AMCs, and other institutions where you hold accounts.
-              </DialogDescription>
-            </DialogHeader>
-            <InstitutionForm onSuccess={() => setAddOpen(false)} />
-          </DialogContent>
-        </Dialog>
+        <AddRecordDialog
+          label="Add institution"
+          title="Add institution"
+          description="Banks, brokers, AMCs, and other institutions where you hold accounts."
+        >
+          {(close) => <InstitutionForm onSuccess={close} />}
+        </AddRecordDialog>
       </div>
       {institutions.length === 0 ? (
         <p className="text-sm text-muted-foreground">

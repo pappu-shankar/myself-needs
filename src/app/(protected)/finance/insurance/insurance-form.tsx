@@ -1,17 +1,19 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { todayIso } from "@/lib/dates";
 import {
   addInsurancePolicyAction,
   editInsurancePolicyAction,
-  type AddInsurancePolicyState,
 } from "@/modules/finance/actions/domain/insurance";
 import type { ActionState } from "@/modules/core/action/types";
 import { INSURANCE_TYPES, RECURRING_FREQUENCIES } from "@/modules/finance/contracts";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 
 export interface InsurancePolicyFormData {
@@ -41,17 +43,13 @@ interface InsuranceFormProps {
 export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFormProps) {
   const isEdit = !!policy;
   const action = isEdit ? editInsurancePolicyAction : addInsurancePolicyAction;
-  const initialState: ActionState | AddInsurancePolicyState = {};
+  const initialState: ActionState = {};
   const [state, formAction, isPending] = useActionState(action, initialState);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {isEdit && <input type="hidden" name="id" value={policy.id} />}
 
       <FormField label="Type" htmlFor="insuranceType">
@@ -153,46 +151,17 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
         />
       </FormField>
 
-      <FormFieldAction label="80C eligible">
-        <div className="flex h-8 items-center gap-2">
-          <input
-            type="checkbox"
-            name="is80cEligible"
-            id="is80cEligible"
-            className="size-4"
-            defaultChecked={policy?.is80cEligible}
-          />
-          <label htmlFor="is80cEligible" className="text-sm font-medium">
-            80C eligible
-          </label>
-        </div>
-      </FormFieldAction>
-      <FormFieldAction label="80D eligible">
-        <div className="flex h-8 items-center gap-2">
-          <input
-            type="checkbox"
-            name="is80dEligible"
-            id="is80dEligible"
-            className="size-4"
-            defaultChecked={policy?.is80dEligible}
-          />
-          <label htmlFor="is80dEligible" className="text-sm font-medium">
-            80D eligible
-          </label>
-        </div>
-      </FormFieldAction>
+      <Choice name="is80cEligible" label="80C eligible" defaultChecked={policy?.is80cEligible} />
+      <Choice name="is80dEligible" label="80D eligible" defaultChecked={policy?.is80dEligible} />
 
-      <FormFieldAction label={isEdit ? "Save" : "Add policy"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : isEdit ? "Save" : "Add policy"}
-        </Button>
-      </FormFieldAction>
-
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-4">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
+      <Button
+        type="submit"
+        loading={isPending}
+        className="self-end sm:col-span-2 sm:justify-self-end"
+      >
+        {isEdit ? "Save" : "Add policy"}
+      </Button>
     </form>
   );
 }

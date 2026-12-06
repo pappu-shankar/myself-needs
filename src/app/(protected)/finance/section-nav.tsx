@@ -27,7 +27,7 @@ export function FinanceSectionNav() {
             href={FINANCE_HOME}
             aria-current={pathname === FINANCE_HOME ? "page" : undefined}
             className={cn(
-              "inline-flex h-8 items-center rounded-md px-3 text-sm transition-colors",
+              "inline-flex h-8 items-center rounded-md px-3 text-sm transition-colors pointer-coarse:h-11",
               pathname === FINANCE_HOME
                 ? "bg-secondary font-medium text-secondary-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -49,7 +49,7 @@ export function FinanceSectionNav() {
                   href={target.href}
                   aria-current={isActive ? "true" : undefined}
                   className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors",
+                    "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors pointer-coarse:h-11",
                     isActive
                       ? "bg-secondary font-medium text-secondary-foreground"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -59,12 +59,10 @@ export function FinanceSectionNav() {
                   {section.label}
                 </Link>
               ) : (
-                <span
-                  className="inline-flex h-8 cursor-default items-center gap-1.5 px-3 text-sm text-muted-foreground/60"
-                  title="Not built yet"
-                >
+                <span className="inline-flex h-8 cursor-default items-center gap-1.5 px-3 text-sm text-muted-foreground/60">
                   <Icon aria-hidden className="size-3.5" />
                   {section.label}
+                  <span className="sr-only"> (not built yet)</span>
                 </span>
               )}
             </li>
@@ -76,12 +74,9 @@ export function FinanceSectionNav() {
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-1">
           {activeSection.pages.map((page) =>
             page.planned ? (
-              <li
-                key={page.href}
-                className="text-xs text-muted-foreground/60"
-                title="Not built yet"
-              >
+              <li key={page.href} className="text-xs text-muted-foreground/60">
                 {page.title}
+                <span className="sr-only"> (not built yet)</span>
               </li>
             ) : (
               <li key={page.href}>
@@ -89,7 +84,7 @@ export function FinanceSectionNav() {
                   href={page.href}
                   aria-current={activePage?.href === page.href ? "page" : undefined}
                   className={cn(
-                    "text-xs underline-offset-4 transition-colors hover:underline",
+                    "inline-flex min-h-6 items-center text-xs underline-offset-4 transition-colors hover:underline pointer-coarse:min-h-11",
                     activePage?.href === page.href
                       ? "font-medium text-foreground"
                       : "text-muted-foreground hover:text-foreground",

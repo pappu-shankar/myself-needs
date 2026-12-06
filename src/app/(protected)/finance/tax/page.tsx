@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { currentFiscalYear } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
 import { NavCard } from "@/components/ui/nav-card";
 
 export const metadata: Metadata = {
@@ -13,12 +13,10 @@ export default async function TaxPlanningPage() {
   const fy = currentFiscalYear();
 
   return (
-    <>
-      <PageHeader
-        title="Tax planning"
-        description={`Estimates only — defaults to the current FY ${fy.label}. Not a filing tool, not a substitute for a CA.`}
-      />
-
+    <ListPage
+      title="Tax planning"
+      description={`Estimates only — defaults to the current FY ${fy.label}. Not a filing tool, not a substitute for a CA.`}
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <NavCard
           href="/finance/tax/deductions"
@@ -41,6 +39,6 @@ export default async function TaxPlanningPage() {
           description="Per-FY reference rates and slab brackets — shared with the rest of Finance"
         />
       </div>
-    </>
+    </ListPage>
   );
 }

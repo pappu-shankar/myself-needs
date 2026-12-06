@@ -3,7 +3,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { currentFiscalYear, get80cUtilization, get80dUtilization } from "@/modules/finance";
 import { STATUTORY_CURRENCY } from "@/modules/finance";
 import { Money, MoneyFigure } from "../../_components/money";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FiscalYearPicker } from "../fiscal-year-picker";
 import { PolicyNote } from "../policy-note";
@@ -24,12 +24,10 @@ export default async function TaxDeductionsPage({
   const eightyD = get80dUtilization(fy);
 
   return (
-    <>
-      <PageHeader
-        title="Deductions"
-        description={`80C and 80D utilization for FY ${fy.label} (${fy.start} to ${fy.end}).`}
-      />
-
+    <ListPage
+      title="Deductions"
+      description={`80C and 80D utilization for FY ${fy.label} (${fy.start} to ${fy.end}).`}
+    >
       <FiscalYearPicker
         basePath="/finance/tax/deductions"
         years={fiscalYearOptions(fy)}
@@ -76,6 +74,6 @@ export default async function TaxDeductionsPage({
           </CardContent>
         </Card>
       </div>
-    </>
+    </ListPage>
   );
 }

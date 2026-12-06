@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { updateTaxSettingsAction } from "@/modules/finance/actions/config/tax";
 import type { getTaxPolicyView } from "@/modules/finance";
 import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
+import { SaveBar } from "@/components/patterns/save-bar";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Button } from "@/components/ui/button";
 import { toMajor } from "@/lib/format";
 import { fromRateBps } from "@/modules/finance/contracts";
 import { STATUTORY_TAX_CURRENCY as STATUTORY_CURRENCY } from "@/modules/finance/contracts";
@@ -98,6 +100,9 @@ export function TaxSettingsForm({
   editable: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(updateTaxSettingsAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [dirty, setDirty] = useState(false);
+  useActionSuccess(state, () => setDirty(false));
   // After a failed save React resets the form, so refill it with what was submitted.
   const valueOf = (name: FormFieldName) => state.values?.[name] ?? displayValue(settings, name);
   // Keyed by the displayed values (not `updatedAt`, whose second-level SQLite
@@ -126,8 +131,10 @@ export function TaxSettingsForm({
   return (
     <form
       key={formKey}
+      ref={formRef}
       action={formAction}
-      className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+      onChange={() => setDirty(true)}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       <input type="hidden" name="fiscalYear" value={fiscalYear} />
       <fieldset disabled={!editable} className="contents">
@@ -192,22 +199,24 @@ export function TaxSettingsForm({
           defaultValue={valueOf("rebate87aThresholdNew")}
           hint="Section 87A — taxable income at or below this owes zero tax"
         />
-        <div className="flex flex-col justify-end gap-1.5">
-          <Button type="submit" disabled={isPending}>
-            {isPending ? "Saving…" : `Save FY ${fiscalYear}`}
-          </Button>
-        </div>
       </fieldset>
-      {state.ok && (
-        <p role="status" className="text-sm sm:col-span-3 lg:col-span-4">
+      {state.ok && !dirty && (
+        <p role="status" className="text-sm sm:col-span-2">
           Saved FY {fiscalYear} settings.
         </p>
       )}
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3 lg:col-span-4">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
+      <div className="sm:col-span-2">
+        <SaveBar
+          dirty={dirty}
+          pending={isPending}
+          onDiscard={() => {
+            formRef.current?.reset();
+            setDirty(false);
+          }}
+          saveLabel={`Save FY ${fiscalYear}`}
+        />
+      </div>
     </form>
   );
 }

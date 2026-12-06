@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { BanIcon, MoreHorizontalIcon, PencilIcon } from "lucide-react";
 import {
   correctTransactionAction,
@@ -9,6 +9,8 @@ import {
 import type { TransactionRow } from "@/modules/finance";
 import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/contracts";
 import { toMajor } from "@/lib/format";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
@@ -34,15 +36,6 @@ interface TransactionRowActionsProps {
   categories: { id: number; name: string; type: string }[];
 }
 
-/** Calls `onDone` once when a pending submit finishes without an error. */
-function useOnSuccess(isPending: boolean, error: string | undefined, onDone: () => void) {
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !error) onDone();
-    wasPending.current = isPending;
-  }, [isPending, error, onDone]);
-}
-
 function VoidDialog({
   transaction,
   open,
@@ -63,7 +56,7 @@ function VoidDialog({
 
 function VoidForm({ transaction, onClose }: { transaction: TransactionRow; onClose: () => void }) {
   const [state, formAction, isPending] = useActionState(voidTransactionAction, {});
-  useOnSuccess(isPending, state.error, onClose);
+  useActionSuccess(state, onClose);
 
   return (
     <form action={formAction} className="grid gap-4">
@@ -77,17 +70,13 @@ function VoidForm({ transaction, onClose }: { transaction: TransactionRow; onClo
       <FormField label="Reason" htmlFor={`void-reason-${transaction.id}`} required>
         <Input id={`void-reason-${transaction.id}`} name="reason" required autoFocus />
       </FormField>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
           Cancel
         </Button>
-        <Button type="submit" variant="destructive" disabled={isPending}>
-          {isPending ? "Voiding…" : "Void"}
+        <Button type="submit" variant="destructive" loading={isPending}>
+          Void
         </Button>
       </DialogFooter>
     </form>
@@ -103,7 +92,7 @@ function CorrectDialog({
 }: TransactionRowActionsProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent size="md">
         {open && (
           <CorrectForm
             transaction={transaction}
@@ -125,7 +114,7 @@ function CorrectForm({
 }: TransactionRowActionsProps & { onClose: () => void }) {
   const [state, formAction, isPending] = useActionState(correctTransactionAction, {});
   const [type, setType] = useState<TransactionType>(t.type);
-  useOnSuccess(isPending, state.error, onClose);
+  useActionSuccess(state, onClose);
 
   const id = `correct-${t.id}`;
 
@@ -139,7 +128,7 @@ function CorrectForm({
       </DialogHeader>
       <input type="hidden" name="id" value={t.id} />
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
         <FormField label="Type" htmlFor={`${id}-type`}>
           <NativeSelect
             id={`${id}-type`}
@@ -238,17 +227,13 @@ function CorrectForm({
         </FormField>
       </div>
 
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
           Cancel
         </Button>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : "Save correction"}
+        <Button type="submit" loading={isPending}>
+          Save correction
         </Button>
       </DialogFooter>
     </form>
@@ -269,16 +254,16 @@ export function TransactionRowActions({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
-          <MoreHorizontalIcon className="size-4" />
-          <span className="sr-only">Actions</span>
+          <MoreHorizontalIcon />
+          <span className="sr-only">Actions for {transaction.note || transaction.date}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setCorrecting(true)}>
-            <PencilIcon className="size-4" />
+            <PencilIcon />
             Correct
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => setVoiding(true)}>
-            <BanIcon className="size-4" />
+            <BanIcon />
             Void
           </DropdownMenuItem>
         </DropdownMenuContent>

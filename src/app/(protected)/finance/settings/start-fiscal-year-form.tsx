@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { startFiscalYearAction } from "@/modules/finance/actions/config/tax";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -40,18 +41,14 @@ export function StartFiscalYearForm({
           </option>
         ))}
       </NativeSelect>
-      <Button type="submit" size="sm" variant="outline" disabled={isPending}>
-        {isPending ? "Starting…" : "Start"}
+      <Button type="submit" size="sm" variant="outline" loading={isPending}>
+        Start
       </Button>
       <span className="text-xs text-muted-foreground">
         Copies FY {copyFrom}&apos;s settings and slabs — then edit what that year&apos;s budget
         changed.
       </span>
-      {state.error && (
-        <p role="alert" className="w-full text-sm text-destructive">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="w-full" />
     </form>
   );
 }

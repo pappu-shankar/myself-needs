@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { FormPage } from "@/components/patterns/page-templates";
 import { CagrCalculator } from "./cagr-calculator";
 
 export const metadata: Metadata = {
@@ -12,22 +12,16 @@ export const metadata: Metadata = {
 export default async function CagrCalculatorPage() {
   await requireUser();
   return (
-    <>
-      <PageHeader
-        title="CAGR Calculator"
-        description="Compound annual growth rate between a start and end value."
-        actions={
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/finance/calculators" />}
-          >
-            Back to Calculators
-          </Button>
-        }
-      />
-
+    <FormPage
+      title="CAGR Calculator"
+      description="Compound annual growth rate between a start and end value."
+      actions={
+        <Link href="/finance/calculators" className={buttonVariants({ variant: "outline" })}>
+          Back to Calculators
+        </Link>
+      }
+    >
       <CagrCalculator />
-    </>
+    </FormPage>
   );
 }

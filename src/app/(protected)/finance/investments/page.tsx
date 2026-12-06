@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getHoldingsWithValue, getPortfolioXirrByCurrency } from "@/modules/finance";
-import { formatMoney } from "@/lib/format";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatMoney, formatPercent } from "@/lib/format";
+import { StatTile } from "@/components/ui/stat-tile";
 import { NavCard } from "@/components/ui/nav-card";
+import { DashboardPage } from "@/components/patterns/page-templates";
 
 export const metadata: Metadata = {
   title: "Investments — Personal Life OS",
 };
-
-function formatPercent(rate: number | null) {
-  return rate === null ? "—" : `${(rate * 100).toFixed(1)}%`;
-}
 
 export default async function InvestmentsPage() {
   await requireUser();
@@ -33,76 +29,59 @@ export default async function InvestmentsPage() {
   const unvalued = holdings.filter((h) => h.missing !== null).length;
   const maturedUnpaid = holdings.filter((h) => h.maturedOn !== null).length;
 
+  const valueHints = [
+    unvalued > 0 &&
+      `${unvalued} holding${unvalued === 1 ? "" : "s"} not valued yet (missing units or price) — not included.`,
+    maturedUnpaid > 0 &&
+      `${maturedUnpaid} matured deposit${maturedUnpaid === 1 ? "" : "s"} awaiting a payout entry.`,
+  ].filter(Boolean);
+
   return (
-    <>
-      <PageHeader
-        title="Investments"
-        description="Holdings, cash flows, valuations, and government scheme templates."
-      />
-
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total current value
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {totals.length === 0 ? (
-              <p className="text-2xl font-semibold tabular-nums">—</p>
-            ) : (
-              totals.map(({ currency, minor }) => (
-                <p key={currency} className="text-2xl font-semibold tabular-nums">
-                  {formatMoney({ minor, currency })}
-                </p>
+    <DashboardPage
+      title="Investments"
+      description="Holdings, cash flows, valuations, and government scheme templates."
+      stats={
+        <>
+          <StatTile
+            label="Total current value"
+            value={
+              totals.length === 0
+                ? "—"
+                : totals.map(({ currency, minor }) => (
+                    <span key={currency} className="block">
+                      {formatMoney({ minor, currency })}
+                    </span>
+                  ))
+            }
+            hint={
+              valueHints.length > 0 &&
+              valueHints.map((hint) => (
+                <span key={String(hint)} className="block">
+                  {hint}
+                </span>
               ))
-            )}
-            {unvalued > 0 && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {unvalued} holding{unvalued === 1 ? "" : "s"} not valued yet (missing units or
-                price) — not included.
-              </p>
-            )}
-            {maturedUnpaid > 0 && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {maturedUnpaid} matured deposit{maturedUnpaid === 1 ? "" : "s"} awaiting a payout
-                entry.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Portfolio XIRR
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {xirrByCurrency.length === 0 ? (
-              <p className="text-2xl font-semibold tabular-nums">—</p>
-            ) : (
-              xirrByCurrency.map(([currency, xirr]) => (
-                <p key={currency} className="text-2xl font-semibold tabular-nums">
-                  {formatPercent(xirr)}
-                  {xirrByCurrency.length > 1 && (
-                    <span className="ml-1 text-xs text-muted-foreground">{currency}</span>
-                  )}
-                </p>
-              ))
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">Holdings</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">{holdings.length}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex flex-col gap-3">
+            }
+          />
+          <StatTile
+            label="Portfolio XIRR"
+            value={
+              xirrByCurrency.length === 0
+                ? "—"
+                : xirrByCurrency.map(([currency, xirr]) => (
+                    <span key={currency} className="block">
+                      {formatPercent(xirr, 1)}
+                      {xirrByCurrency.length > 1 && (
+                        <span className="ml-1 text-xs text-muted-foreground">{currency}</span>
+                      )}
+                    </span>
+                  ))
+            }
+          />
+          <StatTile label="Holdings" value={holdings.length} />
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3 lg:col-span-2">
         <NavCard
           href="/finance/investments/holdings"
           title="Holdings"
@@ -114,6 +93,6 @@ export default async function InvestmentsPage() {
           description="Government scheme reference rates and lock-in periods."
         />
       </div>
-    </>
+    </DashboardPage>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
 import { NavCard } from "@/components/ui/nav-card";
 
 export const metadata: Metadata = {
@@ -17,12 +17,10 @@ export const metadata: Metadata = {
 export default async function CalculatorsPage() {
   await requireUser();
   return (
-    <>
-      <PageHeader
-        title="Calculators"
-        description="Sandbox math — nothing here reads or writes your real data."
-      />
-
+    <ListPage
+      title="Calculators"
+      description="Sandbox math — nothing here reads or writes your real data."
+    >
       <div className="flex flex-col gap-2">
         <NavCard
           href="/finance/calculators/sip"
@@ -60,6 +58,6 @@ export default async function CalculatorsPage() {
           description="Equated monthly installment on a loan."
         />
       </div>
-    </>
+    </ListPage>
   );
 }

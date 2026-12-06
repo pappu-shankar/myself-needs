@@ -1,18 +1,7 @@
 "use server";
 
-import { z } from "zod";
 import { defineAction, defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
-import {
-  zCheckbox,
-  zId,
-  zIsoDate,
-  zOptionalText,
-  zPercent,
-  zPositiveAmount,
-  zPositiveNumber,
-  zText,
-} from "@/lib/validation";
 import type { CashFlowInputFromUser } from "../../service/domain/investments";
 import {
   correctCashFlow,
@@ -24,13 +13,23 @@ import {
   refreshMutualFundNav,
   voidCashFlow,
 } from "../../service/domain/investments";
-import { INVESTMENT_TYPES, CASH_FLOW_TYPES, ACCRUAL_TYPES } from "../../types";
+import { ACCRUAL_TYPES, type CASH_FLOW_TYPES } from "../../types";
 import { toMinor } from "@/lib/format";
 import { toPriceScaled, toRateBps, toUnitsScaled } from "../../service/utility/units";
 import { getHoldingCurrency } from "../../service/domain/investments";
-import { CURRENCIES } from "../../db/schema/currency";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 import { importBrokerHoldings } from "../../service/domain/broker-holdings-import";
+import {
+  addValuationSchema,
+  cashFlowSchema,
+  correctCashFlowSchema,
+  deleteHoldingSchema,
+  editHoldingSchema,
+  holdingSchema,
+  importBrokerHoldingsSchema,
+  refreshNavSchema,
+  voidCashFlowSchema,
+} from "../../validation/investments";
 
 export type AddHoldingState = ActionState;
 export type EditHoldingState = ActionState;
@@ -40,36 +39,6 @@ export type AddValuationState = ActionState;
 export type VoidCashFlowState = ActionState;
 export type CorrectCashFlowState = ActionState;
 export type RefreshNavState = ActionState;
-
-const holdingFields = z.object({
-  type: z.enum(INVESTMENT_TYPES, { error: "Pick a holding type" }),
-  name: zText("Name"),
-  accountId: zId.optional(),
-  interestRate: zPercent.optional(),
-  maturityDate: zIsoDate.optional(),
-  schemeTemplateId: zId.optional(),
-  isin: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/, "Enter a valid 12-character ISIN, e.g. INE154A01025")
-    .optional(),
-  externalCode: z
-    .string()
-    .trim()
-    .regex(/^\d{1,10}$/, "AMFI scheme codes are numbers, e.g. 119551")
-    .optional(),
-  notes: zOptionalText(),
-  currency: z.enum(CURRENCIES).optional(),
-  is80cEligible: zCheckbox,
-  linkedGoalId: zId.optional(),
-});
-
-const requireRate = (h: { type: (typeof INVESTMENT_TYPES)[number]; interestRate?: number }) =>
-  !ACCRUAL_TYPES.has(h.type) || h.interestRate !== undefined;
-const requireRateIssue = { message: "Enter the interest rate", path: ["interestRate"] };
-
-const holdingSchema = holdingFields.refine(requireRate, requireRateIssue);
 
 /**
  * Units are no longer set on the holding itself: they come from the units on
@@ -106,7 +75,7 @@ export const addHoldingAction = defineFormAction(
 );
 
 export const editHoldingAction = defineFormAction(
-  holdingFields.extend({ id: zId }).refine(requireRate, requireRateIssue),
+  editHoldingSchema,
   (input) => {
     const isAccrual = ACCRUAL_TYPES.has(input.type);
     editHolding(input.id, {
@@ -126,20 +95,12 @@ export const editHoldingAction = defineFormAction(
 );
 
 export const deleteHoldingAction = defineFormAction(
-  z.object({ id: zId }),
+  deleteHoldingSchema,
   (input) => {
     deleteHoldingById(input.id);
   },
   { name: "finance:delete-holding" },
 );
-
-const cashFlowFields = {
-  holdingId: zId,
-  date: zIsoDate,
-  amount: zPositiveAmount,
-  flowType: z.enum(CASH_FLOW_TYPES, { error: "Pick a flow type" }),
-  units: zPositiveNumber.optional(),
-};
 
 /**
  * Form values to the service's user-level input. The holding's own currency
@@ -165,7 +126,7 @@ function toCashFlowInput(input: {
 
 /** Amount and units are entered as positive numbers; the service derives signs from the flow type. */
 export const addCashFlowAction = defineFormAction(
-  z.object(cashFlowFields),
+  cashFlowSchema,
   (input) => {
     recordCashFlow(toCashFlowInput(input));
   },
@@ -178,7 +139,7 @@ export const addCashFlowAction = defineFormAction(
  * series that nobody can account for later.
  */
 export const voidCashFlowAction = defineFormAction(
-  z.object({ id: zId, reason: zText("A reason") }),
+  voidCashFlowSchema,
   (input) => {
     voidCashFlow(input.id, input.reason);
   },
@@ -192,7 +153,7 @@ export const voidCashFlowAction = defineFormAction(
  * all still apply.
  */
 export const correctCashFlowAction = defineFormAction(
-  z.object({ ...cashFlowFields, id: zId, reason: zText("A reason") }),
+  correctCashFlowSchema,
   (input) => {
     correctCashFlow(input.id, toCashFlowInput(input), input.reason);
   },
@@ -200,11 +161,7 @@ export const correctCashFlowAction = defineFormAction(
 );
 
 export const addValuationAction = defineFormAction(
-  z.object({
-    holdingId: zId,
-    date: zIsoDate,
-    pricePerUnit: zPositiveNumber,
-  }),
+  addValuationSchema,
   (input) => {
     // Prices scale by PRICE_SCALE, independently of the currency's exponent —
     // a NAV is quoted to four decimals in a 2-decimal currency.
@@ -223,7 +180,7 @@ export const addValuationAction = defineFormAction(
 );
 
 export const refreshNavAction = defineFormAction(
-  z.object({ holdingId: zId }),
+  refreshNavSchema,
   async ({ holdingId }) => {
     await refreshMutualFundNav(holdingId);
   },
@@ -231,23 +188,7 @@ export const refreshNavAction = defineFormAction(
 );
 
 export const importBrokerHoldingsAction = defineAction(
-  z.object({
-    accountId: zId,
-    fileName: z.string().trim().min(1).max(500),
-    holdings: z
-      .array(
-        z.object({
-          isin: z.string().regex(/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/),
-          name: z.string().trim().min(1).max(500),
-          units: z.number().finite().positive().max(1_000_000_000),
-          price: z.number().finite().positive().max(1_000_000_000).nullable(),
-          date: zIsoDate,
-          reportedValue: z.number().finite().nonnegative().max(1_000_000_000_000).nullable(),
-        }),
-      )
-      .min(1)
-      .max(2_000),
-  }),
+  importBrokerHoldingsSchema,
   (input) => importBrokerHoldings(input),
   { name: "finance:import-broker-holdings" },
 );

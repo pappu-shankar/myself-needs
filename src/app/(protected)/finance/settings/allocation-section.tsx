@@ -8,7 +8,6 @@ import {
   type SetDateOfBirthState,
 } from "@/modules/finance/actions/config/allocation";
 import type { getAllocationReport, getFinanceSettings } from "@/modules/finance";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -19,7 +18,10 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { formatPercent } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { MoneyFigure } from "../_components/money";
 
 type TargetRow = ReturnType<typeof getAllocationReport>["rows"][number];
@@ -58,11 +60,7 @@ function DateOfBirthForm({ settings }: { settings: Settings }) {
           {isPending ? "Saving…" : "Save"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="w-full" />
     </form>
   );
 }
@@ -73,13 +71,19 @@ function TargetRowForm({ row }: { row: TargetRow }) {
   const [state, formAction, isPending] = useActionState(setAllocationTargetAction, targetInitial);
   const isOver = row.variance !== null && row.variance > 0.5;
   const isUnder = row.variance !== null && row.variance < -0.5;
+  const current =
+    row.currentPercentage === null ? "—" : formatPercent(row.currentPercentage / 100, 1);
 
   return (
     <TableRow>
-      <TableCell>{CLASS_LABELS[row.assetClass]}</TableCell>
-      <TableCell className="text-right tabular-nums">
-        {row.currentPercentage === null ? "—" : `${row.currentPercentage.toFixed(1)}%`}
+      <TableCell>
+        {CLASS_LABELS[row.assetClass]}
+        {/* On a phone the current share folds under the name. */}
+        <span className="block text-xs text-muted-foreground tabular-nums md:hidden">
+          Current {current}
+        </span>
       </TableCell>
+      <TableCell className="hidden text-right tabular-nums md:table-cell">{current}</TableCell>
       <TableCell>
         <form action={formAction} className="flex items-center justify-end gap-2">
           <input type="hidden" name="assetClass" value={row.assetClass} />
@@ -97,16 +101,14 @@ function TargetRowForm({ row }: { row: TargetRow }) {
             {isPending ? "…" : "Save"}
           </Button>
         </form>
-        {state.error && (
-          <p role="alert" className="mt-1 text-right text-xs text-destructive">
-            {state.error}
-          </p>
-        )}
+        <FormNotice error={state.error} className="mt-1" />
       </TableCell>
       <TableCell
-        className={`text-right tabular-nums ${isOver || isUnder ? "text-destructive" : ""}`}
+        className={cn("text-right tabular-nums", (isOver || isUnder) && "text-destructive")}
       >
-        {row.variance === null ? "—" : `${row.variance > 0 ? "+" : ""}${row.variance.toFixed(1)}%`}
+        {row.variance === null
+          ? "—"
+          : `${row.variance > 0 ? "+" : ""}${formatPercent(row.variance / 100, 1)}`}
         {!row.isCustom && <span className="ml-1 text-xs text-muted-foreground">(suggested)</span>}
       </TableCell>
     </TableRow>
@@ -115,42 +117,36 @@ function TargetRowForm({ row }: { row: TargetRow }) {
 
 export function AllocationSection({ report, settings }: { report: Report; settings: Settings }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base font-medium">Target allocation</CardTitle>
-        <p className="mt-1 text-sm text-muted-foreground">
-          A formula-driven starting point, not financial advice — edit any target to make it yours.
+    <div className="flex flex-col gap-6">
+      <p className="text-sm text-muted-foreground">
+        A formula-driven starting point, not financial advice — edit any target to make it yours.
+      </p>
+      <DateOfBirthForm settings={settings} />
+      {!report.netWorth.complete ? (
+        <p role="status" className="text-sm text-destructive">
+          Current split is not shown: net worth is missing a currency conversion rate, so the
+          percentages would be wrong. Net worth so far: <MoneyFigure aggregate={report.netWorth} />.
         </p>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6">
-        <DateOfBirthForm settings={settings} />
-        {!report.netWorth.complete ? (
-          <p role="status" className="text-sm text-destructive">
-            Current split is not shown: net worth is missing a currency conversion rate, so the
-            percentages would be wrong. Net worth so far:{" "}
-            <MoneyFigure aggregate={report.netWorth} />.
-          </p>
-        ) : report.netWorth.baseMinor <= 0 ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            Current split is not shown while net worth is zero or negative.
-          </p>
-        ) : null}
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Asset class</TableHead>
-              <TableHead className="text-right">Current</TableHead>
-              <TableHead className="text-right">Target</TableHead>
-              <TableHead className="text-right">Variance</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {report.rows.map((row) => (
-              <TargetRowForm key={row.assetClass} row={row} />
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+      ) : report.netWorth.baseMinor <= 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Current split is not shown while net worth is zero or negative.
+        </p>
+      ) : null}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Asset class</TableHead>
+            <TableHead className="hidden text-right md:table-cell">Current</TableHead>
+            <TableHead className="text-right">Target</TableHead>
+            <TableHead className="text-right">Variance</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {report.rows.map((row) => (
+            <TargetRowForm key={row.assetClass} row={row} />
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
