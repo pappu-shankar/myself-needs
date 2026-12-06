@@ -138,6 +138,7 @@ export {
   type FlowSide,
 } from "./service/domain/cash-flow";
 export { getFinanceOverview } from "./service/domain/overview";
+export { getTimelineItems } from "./service/domain/timeline";
 export { getHoldingHistories } from "./service/domain/ledger";
 export { sharePercent, savingsRateOf, attributionHeadline } from "./service/utility/overview";
 export { getCurrentAllocation, getAllocationReport } from "./service/domain/allocation";

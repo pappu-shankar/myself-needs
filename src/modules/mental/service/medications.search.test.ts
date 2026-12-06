@@ -39,11 +39,11 @@ describe("searchMental", () => {
     expect(searchMental("   ")).toEqual([]);
   });
 
-  it("caps results at 5", () => {
-    for (let i = 0; i < 7; i++) {
+  it("caps results at 8", () => {
+    for (let i = 0; i < 10; i++) {
       createMedication({ name: `Medication ${i}`, startDate: "2026-01-01" });
     }
 
-    expect(searchMental("medication")).toHaveLength(5);
+    expect(searchMental("medication")).toHaveLength(8);
   });
 });

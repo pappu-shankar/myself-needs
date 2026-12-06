@@ -1,5 +1,6 @@
 import {
   LayoutDashboard,
+  CalendarDays,
   Wallet,
   HeartPulse,
   Brain,
@@ -22,6 +23,7 @@ import type { SpaceModule } from "@/modules/core/auth/spaces-store";
  */
 export const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays },
   {
     href: "/finance",
     label: "Finance",

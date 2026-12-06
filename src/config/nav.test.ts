@@ -29,6 +29,7 @@ describe("visibleNavItems", () => {
   it("hides modules a space hasn't enabled, keeping Dashboard and Settings", () => {
     expect(visibleNavItems(["finance", "house"]).map((i) => i.href)).toEqual([
       "/dashboard",
+      "/calendar",
       "/finance",
       "/house",
       "/settings",
@@ -53,6 +54,8 @@ describe("mobileTabItems", () => {
       "/health",
       "/plans",
     ]);
+    // Calendar lives under More on phones, never in the tab priority.
+    expect(mobileTabItems(null).map((i) => i.href)).not.toContain("/calendar");
     expect(mobileTabItems(["house"]).map((i) => i.href)).toEqual(["/dashboard", "/house"]);
   });
 });
@@ -61,6 +64,7 @@ describe("navDestinations", () => {
   it("lists child pages under their section and drops disabled modules", () => {
     expect(navDestinations(["health"]).map((d) => d.label)).toEqual([
       "Dashboard",
+      "Calendar",
       "Health",
       "Health › Gym",
       "Settings",
