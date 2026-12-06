@@ -69,6 +69,6 @@ Persistent sidebar/topbar nav across the 4 modules + dashboard. Every module pag
 
 ## Notices and instant updates
 
-- `useNotify()` (`components/shell/notices.tsx`) shows a short message at the bottom of the screen: errors are announced at once, "Undo" stays nine seconds. There are no other toasts.
+- `useNotify()` (`components/shell/notices.tsx`) shows a short message (under the top bar on a phone, bottom right from tablet up): errors are announced at once, "Undo" stays nine seconds. There are no other toasts.
 - `useOptimisticAction()` (`src/lib/use-optimistic-action.ts`) updates the screen immediately, calls the server action, and on a refusal puts the old value back and shows the reason. For one-tap changes only.
 - Search group headings live in `src/lib/search-labels.ts`.

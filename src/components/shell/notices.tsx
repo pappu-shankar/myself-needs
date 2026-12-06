@@ -45,7 +45,9 @@ export function NoticesProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         data-slot="notices"
-        className="pointer-events-none fixed right-4 bottom-[calc(var(--tab-bar)+1rem)] left-[calc(var(--nav-width)+1rem)] z-toast flex flex-col items-start gap-2"
+        // Top of the screen on a phone, just under its top bar, so a message never covers the
+        // buttons at the bottom of a page or the tab bar; bottom-right from tablet up.
+        className="pointer-events-none fixed inset-x-4 top-[calc(env(safe-area-inset-top)+4.25rem)] z-toast flex flex-col items-start gap-2 md:inset-x-auto md:top-auto md:right-4 md:bottom-4 md:left-[calc(var(--nav-width)+1rem)]"
       >
         {notices.map((notice) => (
           <NoticeCard key={notice.id} notice={notice} onDismiss={() => dismiss(notice.id)} />
