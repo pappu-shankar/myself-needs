@@ -6,6 +6,7 @@ import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { STAIR_RAILING_SIDES, type StairRailingSide } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import type { FloorFormValues } from "./floor-form";
@@ -54,10 +55,10 @@ export function StairForm({
   useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="projectId" value={projectId} />
-      <FormField label="Name" htmlFor="stairName" className="sm:col-span-3">
+      <FormField label="Name" htmlFor="stairName" className="sm:col-span-2">
         <Input
           type="text"
           name="name"
@@ -172,7 +173,7 @@ export function StairForm({
           className="tabular-nums"
         />
       </FormField>
-      <FormField label="Notes" htmlFor="stairNotes" hint="Optional" className="sm:col-span-3">
+      <FormField label="Notes" htmlFor="stairNotes" hint="Optional" className="sm:col-span-2">
         <Input
           type="text"
           name="notes"
@@ -185,11 +186,7 @@ export function StairForm({
           {isPending ? "Saving…" : stair ? "Save changes" : "Add stair"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
     </form>
   );
 }

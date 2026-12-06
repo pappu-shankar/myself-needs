@@ -8,6 +8,7 @@ import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { ROOF_TYPES, type RoofType } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -88,11 +89,7 @@ export function ProjectForm({
           {isPending ? "Saving…" : project ? "Save changes" : "Add project"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-2">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
     </form>
   );
 }

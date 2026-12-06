@@ -6,6 +6,7 @@ import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { FIXTURE_CATEGORIES, type FixtureCategory } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -48,7 +49,7 @@ export function FixtureForm({
   useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="floorId" value={floorId} />
       <FormField label="Name" htmlFor="fixtureName">
@@ -89,7 +90,7 @@ export function FixtureForm({
         />
       </FormField>
       <div />
-      <FormField label="Notes" htmlFor="fixtureNotes" hint="Optional" className="sm:col-span-3">
+      <FormField label="Notes" htmlFor="fixtureNotes" hint="Optional" className="sm:col-span-2">
         <Input
           type="text"
           name="notes"
@@ -102,11 +103,7 @@ export function FixtureForm({
           {isPending ? "Saving…" : fixture ? "Save changes" : "Add fixture"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
     </form>
   );
 }
