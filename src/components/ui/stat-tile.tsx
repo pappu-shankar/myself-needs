@@ -14,9 +14,14 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs", className)}>
+    <div
+      className={cn(
+        "flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4 shadow-xs",
+        className,
+      )}
+    >
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="text-2xl font-semibold [overflow-wrap:anywhere] tabular-nums">{value}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );

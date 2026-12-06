@@ -11,6 +11,8 @@ interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel?: string;
+  /** Wording for the safe choice, e.g. "Keep it" when the action discards something. */
+  cancelLabel?: string;
   variant?: "destructive" | "default";
   onConfirm: () => void | Promise<void>;
 }
@@ -21,6 +23,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   variant = "destructive",
   onConfirm,
 }: ConfirmDialogProps) {
@@ -70,7 +73,7 @@ export function ConfirmDialog({
               onClick={() => handleOpenChange(false)}
               disabled={isPending}
             >
-              Cancel
+              {cancelLabel}
             </Button>
             <Button variant={variant} onClick={handleConfirm} loading={isPending}>
               {confirmLabel}

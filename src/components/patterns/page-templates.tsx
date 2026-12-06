@@ -33,7 +33,7 @@ export function DetailPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader {...header} />
-      <div className={cn("grid items-start gap-6", aside && "lg:grid-cols-3")}>
+      <div className={cn("grid grid-cols-1 items-start gap-6", aside && "lg:grid-cols-3")}>
         <div className={cn("flex min-w-0 flex-col gap-6", aside && "lg:col-span-2")}>
           {children}
         </div>
@@ -66,7 +66,7 @@ export function DashboardPage({
     <div className="flex flex-col gap-6">
       <PageHeader {...header} />
       {stats && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{stats}</div>}
-      <div className="grid items-start gap-6 lg:grid-cols-2">{children}</div>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">{children}</div>
     </div>
   );
 }

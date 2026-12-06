@@ -67,24 +67,6 @@ export async function createTransaction(
   await waitForSuccess(page);
 }
 
-export async function createInvestment(
-  page: Page,
-  opts: { name: string; type: string; platform?: string; units?: number; buyPrice?: number },
-) {
-  await page.goto("/finance/investments");
-  await page.getByRole("button", { name: /add investment|add holding/i }).click();
-  await page.getByLabel(/name/i).first().fill(opts.name);
-  await page.getByLabel(/type/i).first().selectOption({ label: opts.type });
-  if (opts.platform) await page.getByLabel(/platform/i).fill(opts.platform);
-  await fillIf(page, /units|quantity/i, opts.units);
-  await fillIf(page, /buy price|price/i, opts.buyPrice);
-  await page
-    .getByRole("button", { name: /save|add|create/i })
-    .last()
-    .click();
-  await waitForSuccess(page);
-}
-
 export async function createBudget(
   page: Page,
   opts: { category: string; amount: number; period?: string },
