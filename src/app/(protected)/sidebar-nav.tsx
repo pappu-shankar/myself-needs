@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ellipsis, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Ellipsis, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
 import { cn } from "@/lib/utils";
 import { activeNavHref, adminNavItem, mobileTabItems, visibleNavItems } from "@/config/nav";
@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { LinkPending } from "@/components/shell/link-pending";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { SearchPalette } from "./search-palette";
+import { useQuickCapture } from "./quick-capture/quick-capture-provider";
 import { AccountMenu, AlertsBell } from "./sidebar-account-menu";
 import type { AvatarUser } from "./sidebar-avatar";
 import { SpaceSwitcher, type SwitcherSpace } from "./sidebar-space-switcher";
@@ -29,6 +30,8 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
   const pathname = usePathname();
   const activeHref = activeNavHref(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Null for a viewer, or a space with none of the modules it captures into.
+  const quickCapture = useQuickCapture();
   const items = visibleNavItems(enabledModules);
   const tabs = mobileTabItems(enabledModules);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -68,6 +71,17 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-sidebar-border bg-sidebar p-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-sidebar-foreground md:hidden">
         <SpaceSwitcher spaces={spaces} compact />
         <div className="flex shrink-0 items-center gap-0.5">
+          {quickCapture && (
+            <button
+              type="button"
+              onClick={() => quickCapture.open()}
+              aria-label="Quick add"
+              aria-haspopup="dialog"
+              className="flex size-11 items-center justify-center rounded-md text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -102,24 +116,38 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
         <div className="mb-3">
           <SpaceSwitcher spaces={spaces} compact={rail} />
         </div>
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          className={cn(
-            "mb-4 flex items-center justify-between gap-2.5 rounded-md border px-2.5 py-2 text-sm text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60",
-            rail ? "justify-center" : "md:max-lg:justify-center",
-          )}
-        >
-          <span className="flex items-center gap-2.5">
-            <Search className="size-4" aria-hidden="true" />
-            <span className={labelClass}>Search</span>
-          </span>
-          <kbd
-            className={cn("text-xs text-muted-foreground", rail ? "hidden" : "md:max-lg:hidden")}
+        <div className={cn("mb-4 flex gap-1", rail ? "flex-col" : "md:max-lg:flex-col")}>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className={cn(
+              "flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-md border px-2.5 py-2 text-sm text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60",
+              rail ? "justify-center" : "md:max-lg:justify-center",
+            )}
           >
-            ⌘K
-          </kbd>
-        </button>
+            <span className="flex items-center gap-2.5">
+              <Search className="size-4" aria-hidden="true" />
+              <span className={labelClass}>Search</span>
+            </span>
+            <kbd
+              className={cn("text-xs text-muted-foreground", rail ? "hidden" : "md:max-lg:hidden")}
+            >
+              ⌘K
+            </kbd>
+          </button>
+          {quickCapture && (
+            <button
+              type="button"
+              onClick={() => quickCapture.open()}
+              aria-label="Quick add"
+              aria-haspopup="dialog"
+              title="Quick add"
+              className="flex shrink-0 items-center justify-center rounded-md border px-2.5 py-2 text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
         {/* Only the links scroll, so search above and the account below stay put. */}
         <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {items.map((item) => {

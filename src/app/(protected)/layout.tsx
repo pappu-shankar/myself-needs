@@ -5,6 +5,7 @@ import { SidebarNav } from "./sidebar-nav";
 import { Breadcrumbs } from "./breadcrumbs";
 import { RouteFocus } from "@/components/shell/route-focus";
 import { NoticesProvider } from "@/components/shell/notices";
+import { QuickCaptureProvider } from "./quick-capture/quick-capture-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -19,46 +20,52 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   return (
     <NoticesProvider>
-      <div className="flex min-h-svh flex-col md:flex-row">
-        <a
-          href="#main"
-          className="sr-only z-toast rounded-md bg-background px-3 py-2 text-sm font-medium shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
-        >
-          Skip to content
-        </a>
-        <RouteFocus />
-        <SidebarNav
-          user={{
-            id: profile.id,
-            username: profile.username,
-            displayName: profile.displayName,
-            color: profile.color,
-            hasAvatar: profile.hasAvatar,
-            avatarVersion: profile.avatarVersion,
-          }}
-          isAdmin={profile.role === "admin"}
-          spaces={spaces.map((s) => ({
-            id: s.id,
-            name: s.name,
-            role: s.role,
-            modules: s.modules,
-            active: s.active,
-          }))}
-          enabledModules={activeSpace ? activeSpace.modules : null}
-          alertCount={alertCount}
-        />
-        <main
-          id="main"
-          tabIndex={-1}
-          // The bottom padding clears the phone tab bar and its safe area.
-          className="min-w-0 flex-1 overflow-x-auto p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] outline-none md:p-6 lg:p-8"
-        >
-          <div className="mx-auto w-full max-w-page">
-            <Breadcrumbs />
-            {children}
-          </div>
-        </main>
-      </div>
+      <QuickCaptureProvider
+        // A space's viewers can read but not write, so they get no quick add.
+        canWrite={scope.spaceRole !== "viewer"}
+        enabledModules={activeSpace ? activeSpace.modules : null}
+      >
+        <div className="flex min-h-svh flex-col md:flex-row">
+          <a
+            href="#main"
+            className="sr-only z-toast rounded-md bg-background px-3 py-2 text-sm font-medium shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          >
+            Skip to content
+          </a>
+          <RouteFocus />
+          <SidebarNav
+            user={{
+              id: profile.id,
+              username: profile.username,
+              displayName: profile.displayName,
+              color: profile.color,
+              hasAvatar: profile.hasAvatar,
+              avatarVersion: profile.avatarVersion,
+            }}
+            isAdmin={profile.role === "admin"}
+            spaces={spaces.map((s) => ({
+              id: s.id,
+              name: s.name,
+              role: s.role,
+              modules: s.modules,
+              active: s.active,
+            }))}
+            enabledModules={activeSpace ? activeSpace.modules : null}
+            alertCount={alertCount}
+          />
+          <main
+            id="main"
+            tabIndex={-1}
+            // The bottom padding clears the phone tab bar and its safe area.
+            className="min-w-0 flex-1 overflow-x-auto p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] outline-none md:p-6 lg:p-8"
+          >
+            <div className="mx-auto w-full max-w-page">
+              <Breadcrumbs />
+              {children}
+            </div>
+          </main>
+        </div>
+      </QuickCaptureProvider>
     </NoticesProvider>
   );
 }

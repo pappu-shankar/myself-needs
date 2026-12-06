@@ -7,6 +7,8 @@ import type { SearchResult } from "@/types/search";
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
 import { navDestinations } from "@/config/nav";
 import { SEARCH_TYPE_LABELS } from "@/lib/search-labels";
+import { useQuickCapture } from "./quick-capture/quick-capture-provider";
+import type { QuickTab } from "./quick-capture/types";
 import {
   Autocomplete,
   AutocompleteBackdrop,
@@ -39,6 +41,14 @@ function groupResults(results: SearchResult[]): SearchGroup[] {
   }));
 }
 
+/** Commands that open the quick-add panel on a tab, in the order they are offered. */
+const QUICK_COMMANDS: { tab: QuickTab; label: string }[] = [
+  { tab: "expense", label: "Add expense" },
+  { tab: "metric", label: "Log weight" },
+  { tab: "checkin", label: "Check in" },
+  { tab: "goal", label: "Update goal" },
+];
+
 export function SearchPalette({
   open,
   onOpenChange,
@@ -49,6 +59,7 @@ export function SearchPalette({
   enabledModules?: readonly SpaceModule[] | null;
 }) {
   const router = useRouter();
+  const quickCapture = useQuickCapture();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
 
@@ -70,11 +81,37 @@ export function SearchPalette({
         label: destination.label,
         href: destination.href,
       }));
+    const commands = (quickCapture?.tabs ?? []).length
+      ? QUICK_COMMANDS.filter(
+          (command) =>
+            quickCapture!.tabs.includes(command.tab) &&
+            command.label.toLowerCase().includes(needle),
+        ).map((command) => ({
+          id: command.tab,
+          type: "quick",
+          label: command.label,
+          // Not a route: the tab to open.
+          href: command.tab,
+        }))
+      : [];
     return [
+      ...(commands.length > 0
+        ? [{ label: "Quick add", items: commands as unknown as SearchResult[] }]
+        : []),
       ...(pages.length > 0 ? [{ label: "Go to", items: pages as unknown as SearchResult[] }] : []),
       ...groupResults(results),
     ];
-  }, [query, results, enabledModules]);
+  }, [query, results, enabledModules, quickCapture]);
+
+  function run(item: SearchResult) {
+    if (item.type === "quick" && quickCapture) {
+      onOpenChange(false);
+      // After the palette has let go of focus, so the panel's own focus wins.
+      setTimeout(() => quickCapture.open(item.href as QuickTab), 0);
+      return;
+    }
+    goTo(item.href);
+  }
 
   function goTo(href: string) {
     onOpenChange(false);
@@ -115,7 +152,7 @@ export function SearchPalette({
                     <AutocompleteItem
                       key={`${item.type}-${item.id}`}
                       value={item}
-                      onClick={() => goTo(item.href)}
+                      onClick={() => run(item)}
                     >
                       <span className="font-medium">{item.label}</span>
                       {item.subtitle && (
