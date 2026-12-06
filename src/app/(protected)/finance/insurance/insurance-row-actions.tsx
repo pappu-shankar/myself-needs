@@ -43,7 +43,6 @@ export function InsuranceActions({
       archiveAction={archiveInsurancePolicyAction}
       unarchiveAction={unarchiveInsurancePolicyAction}
       deleteAction={deleteInsurancePolicyAction}
-      archiveHint={`Archive "${label}"? It will be hidden from listings but premium history stays intact.`}
     />
   );
 }

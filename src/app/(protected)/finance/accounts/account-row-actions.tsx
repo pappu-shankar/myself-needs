@@ -36,7 +36,6 @@ export function AccountActions({
       archiveAction={archiveAccountAction}
       unarchiveAction={unarchiveAccountAction}
       deleteAction={deleteAccountAction}
-      archiveHint={`Archive "${account.name}"? It will be hidden from pickers but its balance stays in your net worth.`}
     />
   );
 }

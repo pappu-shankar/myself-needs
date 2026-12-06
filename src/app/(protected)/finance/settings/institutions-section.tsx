@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useActionState } from "react";
 import {
   addInstitutionAction,
   editInstitutionAction,
@@ -9,20 +8,11 @@ import {
 } from "@/modules/finance/actions/domain/institutions";
 import type { ActionState } from "@/modules/core/action/types";
 import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
-import { runRecordAction } from "@/components/patterns/record-actions";
+import { RecordActions } from "@/components/patterns/record-actions";
 import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -86,45 +76,14 @@ function InstitutionForm({
 }
 
 function InstitutionRowActions({ institution }: { institution: InstitutionRow }) {
-  const [editOpen, setEditOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
-          <MoreHorizontalIcon />
-          <span className="sr-only">Actions for {institution.name}</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setEditOpen(true)}>
-            <PencilIcon /> Edit
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={() => setConfirmDelete(true)}>
-            <Trash2Icon /> Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent size="md">
-          <DialogHeader>
-            <DialogTitle>Edit institution</DialogTitle>
-          </DialogHeader>
-          <InstitutionForm institution={institution} onSuccess={() => setEditOpen(false)} />
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title="Delete institution"
-        description={`Permanently delete "${institution.name}"? Accounts and holdings linked to it will need to be reassigned.`}
-        confirmLabel="Delete"
-        onConfirm={() => runRecordAction(deleteInstitutionAction, institution.id)}
-      />
-    </>
+    <RecordActions
+      id={institution.id}
+      name={institution.name}
+      noun="institution"
+      editForm={(close) => <InstitutionForm institution={institution} onSuccess={close} />}
+      deleteAction={deleteInstitutionAction}
+    />
   );
 }
 

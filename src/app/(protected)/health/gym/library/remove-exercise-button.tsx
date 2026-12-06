@@ -7,6 +7,7 @@ import {
   removeCustomExerciseAction,
   restoreCustomExerciseAction,
 } from "@/modules/health/actions/gym/exercises";
+import { useNotify } from "@/components/shell/notices";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,6 +33,7 @@ export function RemoveExerciseButton({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const notify = useNotify();
 
   if (archived) {
     return (
@@ -93,7 +95,23 @@ export function RemoveExerciseButton({
                   return;
                 }
                 setOpen(false);
-                if (result.data?.outcome === "deleted") router.push("/health/gym/library");
+                if (result.data?.outcome === "deleted") {
+                  router.push("/health/gym/library");
+                } else {
+                  // Archived, not deleted, so it can be taken back.
+                  notify({
+                    message: `Archived ${name}`,
+                    undo: async () => {
+                      const restored = await restoreCustomExerciseAction({ id });
+                      if (!restored.ok) {
+                        notify({
+                          message: `Couldn't undo: ${restored.error ?? "something went wrong."}`,
+                          tone: "error",
+                        });
+                      }
+                    },
+                  });
+                }
               })
             }
           >
