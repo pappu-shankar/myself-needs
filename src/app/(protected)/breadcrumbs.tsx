@@ -95,6 +95,16 @@ function labelFor(segment: string, parent: string | undefined, inFinance: boolea
   );
 }
 
+/** Path segments that group pages but are not a page themselves; the crumb opens the group's home instead of a 404. */
+export const GROUP_HOMES: Record<string, string> = {
+  "/finance/wealth": "/finance/investments",
+  "/fashion/photo-editor": "/fashion",
+};
+
+function crumbHref(path: string): string {
+  return GROUP_HOMES[path] ?? path;
+}
+
 /** Derives the trail from the URL itself rather than per-page props, so every route under `(protected)` gets one automatically — see the shared layout. */
 export function Breadcrumbs() {
   const pathname = usePathname();
@@ -105,7 +115,7 @@ export function Breadcrumbs() {
   const inFinance = segments[0] === "finance";
   const crumbs = segments.map((segment, i) => ({
     label: labelFor(segment, segments[i - 1], inFinance),
-    href: "/" + segments.slice(0, i + 1).join("/"),
+    href: crumbHref("/" + segments.slice(0, i + 1).join("/")),
   }));
 
   return (
