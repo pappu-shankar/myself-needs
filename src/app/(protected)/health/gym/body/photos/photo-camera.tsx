@@ -1,25 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import {
-  Camera,
-  CameraOff,
-  Check,
-  LoaderCircle,
-  Lock,
-  SwitchCamera,
-  Timer,
-  TriangleAlert,
-  VideoOff,
-  X,
-} from "lucide-react";
+import { Camera, Check, LoaderCircle, SwitchCamera, Timer, X } from "lucide-react";
 import type { Pose } from "@/modules/health/client/pose/geometry";
-import { readOverlayColors, type OverlayColors } from "@/modules/health/client/pose/overlay";
+import { readOverlayColors } from "@/modules/health/client/pose/overlay";
 import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  OUTLINE_BONES,
   SELF_TIMER_SECONDS,
   announcedCountdown,
   checkPhotoPose,
@@ -28,6 +16,20 @@ import {
   type LandmarkTuple,
   type PoseCheck,
 } from "./photo-helpers";
+import { PHOTO_CAMERA_ERRORS } from "./photo-camera-errors";
+import {
+  cameraErrorStatus,
+  cueTextFor,
+  drawSkeleton,
+  endSession,
+  readSupport,
+  serverSupport,
+  subscribeNothing,
+  type Facing,
+  type LandmarkerModule,
+  type Session,
+  type Status,
+} from "./photo-camera-session";
 import { PhotoError, drawDownscaled, encodeCanvas, type CapturedPhoto } from "./photo-image";
 
 /**
@@ -36,132 +38,6 @@ import { PhotoError, drawDownscaled, encodeCanvas, type CapturedPhoto } from "./
  * with cues, a faint outline of the last photo of this pose to line up
  * against, and a 10-second self-timer. Everything runs on this device.
  */
-
-type LandmarkerModule = typeof import("@/modules/health/client/pose/landmarker");
-type Facing = "user" | "environment";
-
-type Status =
-  | "starting-camera"
-  | "loading-model"
-  | "running"
-  | "no-model"
-  | "capturing"
-  | "denied"
-  | "no-camera"
-  | "busy"
-  | "insecure"
-  | "camera-error";
-
-type Support = "unknown" | "ok" | "insecure" | "no-camera";
-
-function readSupport(): Support {
-  if (window.isSecureContext === false) return "insecure";
-  if (!navigator.mediaDevices?.getUserMedia) return "no-camera";
-  return "ok";
-}
-const serverSupport = (): Support => "unknown";
-const subscribeNothing = () => () => {};
-
-function cameraErrorStatus(error: unknown): Status {
-  const name = error && typeof error === "object" && "name" in error ? String(error.name) : "";
-  if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError")
-    return "denied";
-  if (
-    name === "NotFoundError" ||
-    name === "DevicesNotFoundError" ||
-    name === "OverconstrainedError"
-  )
-    return "no-camera";
-  if (name === "NotReadableError" || name === "TrackStartError") return "busy";
-  return "camera-error";
-}
-
-const ERRORS: Partial<Record<Status, { title: string; description: string; icon: typeof Camera }>> =
-  {
-    denied: {
-      title: "Camera permission denied",
-      description:
-        "Allow camera access for this site (the camera icon in the address bar), then try again — or upload a photo instead.",
-      icon: CameraOff,
-    },
-    "no-camera": {
-      title: "No camera found",
-      description: "This browser can't see a camera. Upload a photo from your gallery instead.",
-      icon: VideoOff,
-    },
-    busy: {
-      title: "Camera is in use",
-      description: "Another app or tab is using the camera. Close it and try again.",
-      icon: CameraOff,
-    },
-    insecure: {
-      title: "Camera needs a secure connection",
-      description:
-        "Browsers only allow the camera on https:// or localhost. Open the app at http://127.0.0.1, or upload a photo instead.",
-      icon: Lock,
-    },
-    "camera-error": {
-      title: "Couldn't start the camera",
-      description: "Something went wrong opening the camera. Try again.",
-      icon: TriangleAlert,
-    },
-  };
-
-interface Session {
-  token: number;
-  stream: MediaStream | null;
-  frame: number | null;
-  mod: LandmarkerModule | null;
-  colors: OverlayColors | null;
-  lastPose: Pose | null;
-  lastCueKey: string;
-  timer: number | null;
-}
-
-function endSession(session: Session, video: HTMLVideoElement | null): void {
-  session.token++;
-  if (session.frame !== null) cancelAnimationFrame(session.frame);
-  session.frame = null;
-  if (session.timer !== null) window.clearInterval(session.timer);
-  session.timer = null;
-  session.stream?.getTracks().forEach((track) => track.stop());
-  session.stream = null;
-  session.lastPose = null;
-  if (video) {
-    video.pause();
-    video.srcObject = null;
-  }
-}
-
-function drawSkeleton(
-  ctx: CanvasRenderingContext2D,
-  pose: Pose,
-  color: string,
-  lineWidth: number,
-  dash: number[],
-): void {
-  const { width, height } = ctx.canvas;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = lineWidth;
-  ctx.lineCap = "round";
-  ctx.setLineDash(dash);
-  ctx.beginPath();
-  for (const [a, b] of OUTLINE_BONES) {
-    const p = pose[a];
-    const q = pose[b];
-    if ((p.visibility ?? 1) < 0.3 || (q.visibility ?? 1) < 0.3) continue;
-    ctx.moveTo(p.x * width, p.y * height);
-    ctx.lineTo(q.x * width, q.y * height);
-  }
-  ctx.stroke();
-  const head = pose[0];
-  if ((head.visibility ?? 1) >= 0.3) {
-    ctx.beginPath();
-    ctx.arc(head.x * width, head.y * height, Math.max(width, height) * 0.03, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-}
 
 export interface PhotoCameraProps {
   pose: PhotoPose;
@@ -381,18 +257,12 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
   }
 
   const shown: Status = support === "insecure" || support === "no-camera" ? support : status;
-  const error = ERRORS[shown];
+  const error = PHOTO_CAMERA_ERRORS[shown];
   const live = shown === "running" || shown === "no-model";
   const mirrored = facing === "user";
   const timing = countdown !== null;
 
-  let cueText = "";
-  if (shown === "starting-camera") cueText = "Waiting for the camera — allow access if asked.";
-  else if (shown === "loading-model") cueText = "Loading the pose guide…";
-  else if (shown === "no-model")
-    cueText = "Pose guide unavailable (model files missing) — you can still take the photo.";
-  else if (shown === "capturing") cueText = "Taking photo…";
-  else if (check) cueText = check.ready ? "Looking good — hold still." : check.cues[0];
+  const cueText = cueTextFor(shown, check);
 
   return (
     <div className="flex flex-col gap-4">
@@ -423,7 +293,7 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
 
       <div
         className={cn("relative mx-auto overflow-hidden rounded-lg bg-muted", error && "hidden")}
-        style={{ aspectRatio: aspect, width: `min(100%, calc(70vh * ${aspect}))` }}
+        style={{ aspectRatio: aspect, width: `min(100%, calc(70dvh * ${aspect}))` }}
       >
         <video
           ref={videoRef}

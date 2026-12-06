@@ -211,7 +211,6 @@ export function HistoryEntries({ entries, effortScale, weightUnit }: HistoryEntr
         title={`Remove ${removing ? capitalize(removing.exercise.name) : "exercise"}?`}
         description="It and its sets are deleted from this workout, and its records and stats update."
         confirmLabel="Remove"
-        pendingLabel="Removing…"
         onConfirm={async () => {
           if (!removing) return null;
           const result = await sets.removeEntry(removing.id);

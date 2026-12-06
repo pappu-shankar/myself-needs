@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import {
   CartesianGrid,
   Line,
@@ -11,9 +11,12 @@ import {
   YAxis,
 } from "recharts";
 import { Button } from "@/components/ui/button";
+import { SaveBar } from "@/components/patterns/save-bar";
+import { useActionSuccess } from "@/lib/use-action-success";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartCard } from "@/components/ui/chart-card";
 import { FormField } from "@/components/ui/form-field";
+import { GainLoss } from "@/components/ui/gain-loss";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -35,7 +38,7 @@ import {
   type MeasurementSite,
 } from "@/modules/health/contracts";
 import { AXIS_LINE, AXIS_TICK, PointTooltip, shortDate, yAxisLabel } from "../stats/chart-style";
-import { formatChange, measurementRows, type SeriesPoint } from "./body-helpers";
+import { formatChange, formatMagnitude, measurementRows, type SeriesPoint } from "./body-helpers";
 import { NativeSelect } from "@/components/ui/native-select";
 
 interface MeasurementsSectionProps {
@@ -47,8 +50,19 @@ const initialState: AddMeasurementsState = {};
 
 function EntryForm({ today }: { today: string }) {
   const [state, formAction, pending] = useActionState(addMeasurementsAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [dirty, setDirty] = useState(false);
+  useActionSuccess(state, () => {
+    formRef.current?.reset();
+    setDirty(false);
+  });
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form
+      ref={formRef}
+      action={formAction}
+      onChange={() => setDirty(true)}
+      className="flex flex-col gap-4"
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField label="Date" htmlFor="measureDate">
           <Input type="date" name="date" required defaultValue={today} max={today} />
@@ -79,21 +93,25 @@ function EntryForm({ today }: { today: string }) {
           ))}
         </div>
       </fieldset>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save measurements"}
-        </Button>
-        {state.error && (
-          <p role="alert" className="text-sm text-destructive">
-            {state.error}
-          </p>
-        )}
-        {state.ok && !pending && (
-          <p role="status" className="text-sm text-muted-foreground">
-            Saved.
-          </p>
-        )}
-      </div>
+      {state.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {state.error}
+        </p>
+      )}
+      {state.ok && !pending && !dirty && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Saved.
+        </p>
+      )}
+      <SaveBar
+        dirty={dirty}
+        pending={pending}
+        onDiscard={() => {
+          formRef.current?.reset();
+          setDirty(false);
+        }}
+        saveLabel="Save measurements"
+      />
     </form>
   );
 }
@@ -144,20 +162,34 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
                   <TableHead>Site</TableHead>
                   <TableHead className="text-right">Latest</TableHead>
                   <TableHead className="text-right">Change</TableHead>
-                  <TableHead className="text-right">Date</TableHead>
+                  <TableHead className="hidden text-right md:table-cell">Date</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
                   <TableRow key={row.site}>
-                    <TableCell>{row.label}</TableCell>
+                    <TableCell>
+                      {row.label}
+                      <span className="block text-xs text-muted-foreground tabular-nums md:hidden">
+                        {row.latest.date}
+                      </span>
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {row.latest.value} {row.unit}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatChange(row.change)}
+                      {row.change === null || row.change === 0 ? (
+                        formatChange(row.change)
+                      ) : (
+                        // Neutral colour: a longer tape is not good or bad by itself.
+                        <GainLoss value={row.change} className="text-foreground">
+                          {formatMagnitude(row.change)}
+                        </GainLoss>
+                      )}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{row.latest.date}</TableCell>
+                    <TableCell className="hidden text-right tabular-nums md:table-cell">
+                      {row.latest.date}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

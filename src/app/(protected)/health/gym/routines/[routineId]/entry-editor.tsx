@@ -21,6 +21,8 @@ import { fromDisplayWeight, toDisplayWeight } from "@/modules/health/contracts";
 import type { WeightUnit } from "@/modules/health/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/checkbox";
+import { SaveBar } from "@/components/patterns/save-bar";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -127,6 +129,7 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
   const [policy, setPolicy] = useState<ProgressionPolicy | "inherit">(
     entry.progressionPolicy ?? "inherit",
   );
+  const [dirty, setDirty] = useState(false);
   useActionSuccess(state, onDone);
 
   const allowed = POLICIES_FOR_MODE[mode];
@@ -141,7 +144,11 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
   const id = entry.id;
 
   return (
-    <form action={formAction} className="mt-3 grid gap-4 border-t border-border pt-3">
+    <form
+      action={formAction}
+      onChange={() => setDirty(true)}
+      className="mt-3 grid gap-4 border-t border-border pt-3"
+    >
       <input type="hidden" name="id" value={id} />
       <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-4">
         <FormField label="Logged as" htmlFor={`entry-${id}-mode`} className="col-span-2">
@@ -227,20 +234,13 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
         />
       </div>
 
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="perSide" defaultChecked={entry.perSide} className="size-4" />
-          Per side
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="isBodyweight"
-            defaultChecked={entry.isBodyweight}
-            className="size-4"
-          />
-          Bodyweight exercise
-        </label>
+      <div className="flex flex-wrap gap-x-6">
+        <Choice name="perSide" defaultChecked={entry.perSide} label="Per side" />
+        <Choice
+          name="isBodyweight"
+          defaultChecked={entry.isBodyweight}
+          label="Bodyweight exercise"
+        />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
@@ -310,19 +310,20 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
         </FormField>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" variant="default" size="sm" disabled={pending}>
-          {pending ? "Saving…" : "Save exercise"}
-        </Button>
-        <Button variant="outline" type="button" size="sm" onClick={onDone}>
-          Cancel
-        </Button>
-        {state.error && (
-          <span role="alert" className="text-sm text-destructive">
-            {state.error}
-          </span>
-        )}
-      </div>
+      {dirty ? (
+        <SaveBar dirty pending={pending} onDiscard={onDone} saveLabel="Save exercise" />
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" type="button" onClick={onDone}>
+            Cancel
+          </Button>
+        </div>
+      )}
+      {state.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }

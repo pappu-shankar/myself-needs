@@ -5,15 +5,7 @@ import { Trash2 } from "lucide-react";
 import type { ActionState } from "@/modules/core/action/types";
 import { deleteProgramAction } from "@/modules/health/actions/gym/programs";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { useRunAction } from "../routines/use-run-action";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface ConfirmDeleteButtonProps {
   /** Accessible name of the trigger, e.g. "Delete Summer block". */
@@ -33,7 +25,6 @@ export function ConfirmDeleteButton({
   text,
 }: ConfirmDeleteButtonProps) {
   const [open, setOpen] = useState(false);
-  const { pending, error, run } = useRunAction();
 
   return (
     <>
@@ -46,31 +37,18 @@ export function ConfirmDeleteButton({
         <Trash2 aria-hidden="true" />
         {text}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={pending}
-              onClick={() => run(onConfirm, () => setOpen(false))}
-            >
-              {pending ? "Deleting…" : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        description={description}
+        confirmLabel="Delete"
+        onConfirm={async () => {
+          const result = await onConfirm();
+          if (!result.ok)
+            throw new Error(result.error ?? "Something went wrong. Please try again.");
+        }}
+      />
     </>
   );
 }

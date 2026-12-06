@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { applyTemplateAction } from "@/modules/health/actions/gym/routines";
 import { WEEKDAY_LABELS } from "@/modules/health/contracts";
 import type { TemplateSummary } from "@/modules/health";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
 import { useRunAction } from "./use-run-action";
 
@@ -20,7 +21,6 @@ function dayNames(weekdays: readonly number[]): string {
 
 function TemplateCard({ template }: { template: TemplateSummary }) {
   const router = useRouter();
-  const checkboxId = useId();
   const [assignWeek, setAssignWeek] = useState(false);
   const [added, setAdded] = useState<number | null>(null);
   const { pending, error, run } = useRunAction();
@@ -41,18 +41,11 @@ function TemplateCard({ template }: { template: TemplateSummary }) {
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex items-center gap-2">
-          <input
-            id={checkboxId}
-            type="checkbox"
-            checked={assignWeek}
-            onChange={(e) => setAssignWeek(e.target.checked)}
-            className="size-4"
-          />
-          <label htmlFor={checkboxId} className="text-sm">
-            Also set my weekly plan
-          </label>
-        </div>
+        <Choice
+          checked={assignWeek}
+          onChange={(e) => setAssignWeek(e.target.checked)}
+          label="Also set my weekly plan"
+        />
         <Button
           variant="default"
           size="sm"

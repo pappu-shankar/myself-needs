@@ -9,8 +9,8 @@ import {
 } from "@/modules/health";
 import { addDays, todayIso } from "@/lib/dates";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { formatPlanDate } from "./plan-format";
 import { RevertButton, WeekCalendar } from "./week-calendar";
 import { WeekdayPlanForm } from "./weekday-plan-form";
@@ -29,19 +29,17 @@ export default async function GymPlanPage() {
   const overrides = listScheduleOverrides(today, addDays(today, 60));
 
   return (
-    <>
-      <PageHeader
-        title="Weekly plan"
-        description="Which routine you train on each weekday, plus one-off changes for particular dates."
-      />
-
+    <DetailPage
+      title="Weekly plan"
+      description="Which routine you train on each weekday, plus one-off changes for particular dates."
+    >
       <div className="flex flex-col gap-8">
         <section aria-labelledby="repeat-heading">
           <h2 id="repeat-heading" className="mb-3 text-lg font-medium">
             Every week
           </h2>
           {routines.length === 0 ? (
-            <EmptyState
+            <NoRecords
               title="Create a routine first"
               description="The plan picks from your routines."
               action={
@@ -107,6 +105,6 @@ export default async function GymPlanPage() {
           )}
         </section>
       </div>
-    </>
+    </DetailPage>
   );
 }

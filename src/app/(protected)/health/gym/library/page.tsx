@@ -5,12 +5,13 @@ import { requireUser } from "@/modules/core/session/guard";
 import { listBodyParts, listEquipmentOptions, listExercises } from "@/modules/health";
 import { primaryMuscleOf } from "@/modules/health/contracts";
 import { MUSCLES, MUSCLE_LABELS } from "@/modules/health/contracts";
+import { Choice } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
+import { NoRecords } from "@/components/patterns/list-empty";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
 import { ExerciseFormDialog } from "./exercise-form-dialog";
 import { FavoriteButton } from "./favorite-button";
 import {
@@ -65,19 +66,17 @@ export default async function ExerciseLibraryPage({
   );
 
   return (
-    <div>
-      <PageHeader
-        title="Exercise library"
-        description="Search the built-in exercises, or add your own."
-        actions={<ExerciseFormDialog equipmentOptions={allEquipment.map((o) => o.equipment)} />}
-      />
-
+    <ListPage
+      title="Exercise library"
+      description="Search the built-in exercises, or add your own."
+      actions={<ExerciseFormDialog equipmentOptions={allEquipment.map((o) => o.equipment)} />}
+    >
       <form
         method="get"
         action="/health/gym/library"
         role="search"
         aria-label="Filter exercises"
-        className="mb-6 grid gap-4"
+        className="grid gap-4"
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <FormField label="Search" htmlFor="lib-q" className="sm:col-span-2 lg:col-span-1">
@@ -125,38 +124,21 @@ export default async function ExerciseLibraryPage({
             </NativeSelect>
           </FormField>
         </div>
-        <fieldset className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <fieldset className="flex flex-wrap gap-x-6 gap-y-0 text-sm">
           <legend className="sr-only">Show only</legend>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              name="favorites"
-              value="1"
-              defaultChecked={filters.favorites}
-              className="size-4"
-            />
-            Favorites only
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              name="owned"
-              value="1"
-              defaultChecked={filters.owned}
-              className="size-4"
-            />
-            Equipment I own
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              name="archived"
-              value="1"
-              defaultChecked={filters.archived}
-              className="size-4"
-            />
-            Show archived custom exercises
-          </label>
+          <Choice
+            name="favorites"
+            value="1"
+            defaultChecked={filters.favorites}
+            label="Favorites only"
+          />
+          <Choice name="owned" value="1" defaultChecked={filters.owned} label="Equipment I own" />
+          <Choice
+            name="archived"
+            value="1"
+            defaultChecked={filters.archived}
+            label="Show archived custom exercises"
+          />
         </fieldset>
         <div className="flex gap-2">
           <Button variant="outline" type="submit">
@@ -171,13 +153,13 @@ export default async function ExerciseLibraryPage({
         </div>
       </form>
 
-      <p role="status" className="mb-3 text-sm text-muted-foreground tabular-nums">
+      <p role="status" className="text-sm text-muted-foreground tabular-nums">
         {total} {total === 1 ? "exercise" : "exercises"}
         {filtered ? " match" : ""}
       </p>
 
       {rows.length === 0 ? (
-        <EmptyState
+        <NoRecords
           title="No exercises found"
           description="Try fewer filters or a different search, or add your own exercise."
         />
@@ -217,7 +199,7 @@ export default async function ExerciseLibraryPage({
         </ul>
       )}
 
-      <div className="mt-4">
+      <div>
         <Pager
           label="Exercise pages"
           from={from}
@@ -231,6 +213,6 @@ export default async function ExerciseLibraryPage({
           nextHref={filters.page < pages ? libraryHref(filters, { page: filters.page + 1 }) : null}
         />
       </div>
-    </div>
+    </ListPage>
   );
 }

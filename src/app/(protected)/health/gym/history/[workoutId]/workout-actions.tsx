@@ -79,7 +79,6 @@ export function WorkoutActions({ workout }: WorkoutActionsProps) {
         title="Delete this workout?"
         description="It and every set in it are removed from your history, records and stats. This can't be undone."
         confirmLabel="Delete workout"
-        pendingLabel="Deleting…"
         onConfirm={remove}
       />
     </div>

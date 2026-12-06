@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, History, Play } from "lucide-react";
 import { requireUser } from "@/modules/core/session/guard";
 import { getActiveWorkout, getGymSettings, listWorkouts } from "@/modules/health";
-import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState } from "@/components/ui/empty-state";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { WorkoutList } from "./workout-list";
@@ -33,23 +33,21 @@ export default async function WorkoutHistoryPage({
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const active = getActiveWorkout();
   const { weightUnit } = getGymSettings();
-  const linkButton = cn(buttonVariants({ variant: "outline" }), "h-10 px-3");
+  const linkButton = cn(buttonVariants({ variant: "outline" }), "h-11 px-3 md:h-10");
 
   return (
-    <>
-      <PageHeader
-        title="History"
-        description={
-          total > 0
-            ? `${total} finished ${total === 1 ? "workout" : "workouts"}. Open one to see its records or fix a set.`
-            : "Every finished workout lands here."
-        }
-      />
-
+    <ListPage
+      title="History"
+      description={
+        total > 0
+          ? `${total} finished ${total === 1 ? "workout" : "workouts"}. Open one to see its records or fix a set.`
+          : "Every finished workout lands here."
+      }
+    >
       {active && (
         <Link
           href="/health/gym/workout"
-          className="mb-4 flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium hover:bg-primary/15"
+          className="flex min-h-11 items-center gap-2 rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium hover:bg-primary/15"
         >
           <Play className="size-4" aria-hidden="true" />
           {active.name} is in progress — resume it
@@ -57,7 +55,7 @@ export default async function WorkoutHistoryPage({
       )}
 
       {total === 0 ? (
-        <EmptyState
+        <NoRecords
           icon={History}
           title="No workouts yet"
           description="Finish a workout and it shows up here with its records and muscles worked."
@@ -71,7 +69,7 @@ export default async function WorkoutHistoryPage({
           }
         />
       ) : rows.length === 0 ? (
-        <EmptyState
+        <NoRecords
           title={`There's no page ${page}`}
           description={`History has ${pages} ${pages === 1 ? "page" : "pages"}.`}
           action={
@@ -111,6 +109,6 @@ export default async function WorkoutHistoryPage({
           )}
         </>
       )}
-    </>
+    </ListPage>
   );
 }

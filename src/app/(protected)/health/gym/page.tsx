@@ -4,7 +4,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { todayIso, parseIsoDate } from "@/lib/dates";
 import { getGymOverview } from "@/modules/health";
 import { formatWeight } from "@/modules/health/contracts";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -37,19 +37,17 @@ export default async function GymHubPage() {
   const { planned, preview, active } = overview;
 
   return (
-    <>
-      <PageHeader
-        title="Gym"
-        description="Plan, log and understand your training."
-        actions={
-          <Link href="/health/gym/workout" className={buttonVariants({ variant: "default" })}>
-            {active ? "Resume workout" : "Start workout"}
-          </Link>
-        }
-      />
-
+    <DetailPage
+      title="Gym"
+      description="Plan, log and understand your training."
+      actions={
+        <Link href="/health/gym/workout" className={buttonVariants({ variant: "default" })}>
+          {active ? "Resume workout" : "Start workout"}
+        </Link>
+      }
+    >
       {!overview.hasRoutines && !active && (
-        <Card className="mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base font-medium">Get started</CardTitle>
           </CardHeader>
@@ -77,7 +75,7 @@ export default async function GymHubPage() {
         </Card>
       )}
 
-      <div className="mb-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-base font-medium">Today</CardTitle>
@@ -144,7 +142,7 @@ export default async function GymHubPage() {
         </div>
       </div>
 
-      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle className="text-base font-medium">This week</CardTitle>
@@ -264,6 +262,6 @@ export default async function GymHubPage() {
           </CardContent>
         </Card>
       </div>
-    </>
+    </DetailPage>
   );
 }

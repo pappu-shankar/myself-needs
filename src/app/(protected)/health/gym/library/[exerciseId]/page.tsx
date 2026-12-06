@@ -13,9 +13,10 @@ import { formatWeight } from "@/modules/health/contracts";
 import { primaryMuscleOf } from "@/modules/health/contracts";
 import { MUSCLE_LABELS, EXERCISE_MODE_LABELS, type Muscle } from "@/modules/health/contracts";
 import type { MuscleLevel } from "@/modules/health/contracts";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { NoRecords } from "@/components/patterns/list-empty";
 import { BodyMap } from "../../_components/body-map";
 import { E1rmChart } from "../e1rm-chart";
 import { ExerciseFormDialog } from "../exercise-form-dialog";
@@ -94,64 +95,61 @@ export default async function ExerciseDetailPage({
   const equipmentOptions = exercise.isCustom ? listEquipmentOptions().map((o) => o.equipment) : [];
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <Link
-          href="/health/gym/library"
-          className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          Exercise library
-        </Link>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight">{capitalize(exercise.name)}</h1>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <Badge variant="secondary">{capitalize(exercise.bodyPart)}</Badge>
-              <Badge variant="secondary">{capitalize(exercise.equipment)}</Badge>
-              <Badge variant="secondary">
-                {primary ? MUSCLE_LABELS[primary] : capitalize(exercise.target)}
-              </Badge>
-              <Badge variant="outline">Logged as {EXERCISE_MODE_LABELS[mode].toLowerCase()}</Badge>
-              {exercise.isCustom && <Badge variant="outline">Custom</Badge>}
-              {exercise.isBodyweight && <Badge variant="outline">Bodyweight</Badge>}
-              {exercise.isUnilateral && <Badge variant="outline">One side at a time</Badge>}
-              {exercise.archivedAt && <Badge variant="destructive">Archived</Badge>}
-            </div>
-          </div>
-          <FavoriteButton
+    <DetailPage
+      title={capitalize(exercise.name)}
+      actions={
+        <FavoriteButton
+          id={exercise.id}
+          name={exercise.name}
+          favorite={exercise.isFavorite}
+          size="icon"
+        />
+      }
+    >
+      <Link
+        href="/health/gym/library"
+        className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground md:min-h-0"
+      >
+        <ChevronLeft className="size-4" aria-hidden="true" />
+        Exercise library
+      </Link>
+      <div className="flex flex-wrap gap-1.5">
+        <Badge variant="secondary">{capitalize(exercise.bodyPart)}</Badge>
+        <Badge variant="secondary">{capitalize(exercise.equipment)}</Badge>
+        <Badge variant="secondary">
+          {primary ? MUSCLE_LABELS[primary] : capitalize(exercise.target)}
+        </Badge>
+        <Badge variant="outline">Logged as {EXERCISE_MODE_LABELS[mode].toLowerCase()}</Badge>
+        {exercise.isCustom && <Badge variant="outline">Custom</Badge>}
+        {exercise.isBodyweight && <Badge variant="outline">Bodyweight</Badge>}
+        {exercise.isUnilateral && <Badge variant="outline">One side at a time</Badge>}
+        {exercise.archivedAt && <Badge variant="destructive">Archived</Badge>}
+      </div>
+      {exercise.isCustom && (
+        <div className="flex flex-wrap gap-2">
+          <ExerciseFormDialog
+            equipmentOptions={equipmentOptions}
+            exercise={{
+              id: exercise.id,
+              name: exercise.name,
+              bodyPart: exercise.bodyPart,
+              equipment: exercise.equipment,
+              target: exercise.target,
+              secondaryMuscles: exercise.secondaryMuscles,
+              defaultMode: exercise.defaultMode,
+              isBodyweight: exercise.isBodyweight,
+              isUnilateral: exercise.isUnilateral,
+              instructions: exercise.instructions,
+              notes: exercise.notes,
+            }}
+          />
+          <RemoveExerciseButton
             id={exercise.id}
-            name={exercise.name}
-            favorite={exercise.isFavorite}
-            size="icon"
+            name={capitalize(exercise.name)}
+            archived={Boolean(exercise.archivedAt)}
           />
         </div>
-        {exercise.isCustom && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <ExerciseFormDialog
-              equipmentOptions={equipmentOptions}
-              exercise={{
-                id: exercise.id,
-                name: exercise.name,
-                bodyPart: exercise.bodyPart,
-                equipment: exercise.equipment,
-                target: exercise.target,
-                secondaryMuscles: exercise.secondaryMuscles,
-                defaultMode: exercise.defaultMode,
-                isBodyweight: exercise.isBodyweight,
-                isUnilateral: exercise.isUnilateral,
-                instructions: exercise.instructions,
-                notes: exercise.notes,
-              }}
-            />
-            <RemoveExerciseButton
-              id={exercise.id}
-              name={capitalize(exercise.name)}
-              archived={Boolean(exercise.archivedAt)}
-            />
-          </div>
-        )}
-      </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <BodyMap
@@ -199,7 +197,7 @@ export default async function ExerciseDetailPage({
         {records.length > 0 ? (
           <RecordsCards records={records} weightUnit={settings.weightUnit} />
         ) : (
-          <EmptyState
+          <NoRecords
             className="py-10"
             title="No records yet"
             description="Finish a workout with this exercise and your bests show up here."
@@ -286,13 +284,13 @@ export default async function ExerciseDetailPage({
             />
           </>
         ) : (
-          <EmptyState
+          <NoRecords
             className="py-10"
             title="Not logged yet"
             description="Sessions that include this exercise will be listed here."
           />
         )}
       </section>
-    </div>
+    </DetailPage>
   );
 }

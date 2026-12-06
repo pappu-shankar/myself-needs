@@ -34,7 +34,7 @@ export function UnitSwitch({ unit }: { unit: WeightUnit }) {
               })
             }
             className={cn(
-              "rounded-md px-4 py-1.5 text-sm",
+              "min-h-11 rounded-md px-4 py-1.5 text-sm md:min-h-0",
               unit === option ? "bg-primary text-primary-foreground" : "hover:bg-muted",
             )}
           >

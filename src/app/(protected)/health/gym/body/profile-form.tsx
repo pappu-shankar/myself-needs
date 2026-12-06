@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { SaveBar } from "@/components/patterns/save-bar";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { patchGymSettingsAction } from "@/modules/health/actions/gym/settings";
 import { toDisplayWeight } from "@/modules/health/contracts";
@@ -28,6 +28,11 @@ function parseOptional(value: FormDataEntryValue | null): number | null | undefi
 export function ProfileForm({ sex, heightCm, goalWeightKg, weightUnit }: ProfileFormProps) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const [discards, setDiscards] = useState(0);
+  const [dirtyKey, setDirtyKey] = useState<string | null>(null);
+  const formKey = `${sex ?? ""}|${heightCm ?? ""}|${goalWeightKg ?? ""}|${weightUnit}|${discards}`;
+  const dirty = dirtyKey === formKey;
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,9 +62,10 @@ export function ProfileForm({ sex, heightCm, goalWeightKg, weightUnit }: Profile
     <form
       // Remount the uncontrolled inputs when the saved values change (after a save
       // revalidates the page), instead of changing their defaultValue in place.
-      key={`${sex ?? ""}|${heightCm ?? ""}|${goalWeightKg ?? ""}|${weightUnit}`}
+      key={formKey}
+      onChange={() => setDirtyKey(formKey)}
       onSubmit={onSubmit}
-      className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4"
+      className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3"
     >
       <FormField
         label="Sex"
@@ -104,23 +110,24 @@ export function ProfileForm({ sex, heightCm, goalWeightKg, weightUnit }: Profile
           className="tabular-nums"
         />
       </FormField>
-      <FormFieldAction label="Save profile">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save profile"}
-        </Button>
-      </FormFieldAction>
       {message && (
         <p
           role={message.ok ? "status" : "alert"}
           className={
             message.ok
-              ? "text-sm text-muted-foreground sm:col-span-4"
-              : "text-sm text-destructive sm:col-span-4"
+              ? "text-sm text-muted-foreground sm:col-span-3"
+              : "text-sm text-destructive sm:col-span-3"
           }
         >
           {message.text}
         </p>
       )}
+      <SaveBar
+        dirty={dirty}
+        pending={pending}
+        onDiscard={() => setDiscards((n) => n + 1)}
+        saveLabel="Save profile"
+      />
     </form>
   );
 }

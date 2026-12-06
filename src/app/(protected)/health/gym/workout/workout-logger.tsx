@@ -2,30 +2,24 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Dumbbell, Ellipsis, Link2, Plus, Trash2 } from "lucide-react";
+import { Dumbbell, Link2, Plus } from "lucide-react";
 import type { GymSettings, WorkoutDetail, WorkoutDetailEntry, WorkoutSet } from "@/modules/health";
-import type { ExerciseSession, PersonalRecord, SetRecord } from "@/modules/health/contracts";
-import { newRecords } from "@/modules/health/contracts";
-import { formatDuration } from "@/modules/health/contracts";
+import type { ExerciseSession } from "@/modules/health/contracts";
 import { addWorkoutEntryAction, discardWorkoutAction } from "@/modules/health/actions/gym/workouts";
 import { addWarmupSetsAction } from "@/modules/health/actions/gym/session";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ExercisePicker } from "../_components/exercise-picker";
 import type { RepCounterResult } from "../_components/camera/rep-counter-panel";
-import { capitalize, elapsedSec, guessMovement, setLabels } from "./_lib/format";
+import { capitalize, guessMovement } from "./_lib/format";
+import { cameraPlan } from "./_lib/camera-plan";
+import { liveRecords } from "./_lib/live-records";
 import { restSecondsFor, shouldRestAfter, supersetBlocks } from "./_lib/rest";
 import { useWorkoutSets, type CompleteExtras, type SetValues } from "./_hooks/use-workout-sets";
 import { useWakeLock } from "./_hooks/use-wake-lock";
-import { useNow } from "./_hooks/clock";
 import { beginRest, getRest, setRest } from "./_hooks/rest-timer-store";
 import { primeAlerts } from "./_hooks/alerts";
+import { LoggerHeader } from "./_components/logger-header";
 import { EntryCard } from "./_components/entry-card";
 import { RestBar } from "./_components/rest-bar";
 import { FinishDialog } from "./_components/finish-dialog";
@@ -38,29 +32,6 @@ interface WorkoutLoggerProps {
   /** Per exercise id: condensed past sessions (oldest first). */
   histories: Record<number, ExerciseSession[]>;
   settings: GymSettings;
-}
-
-function toRecord(set: WorkoutSet): SetRecord {
-  return {
-    kind: set.kind,
-    weightKg: set.weightKg,
-    reps: set.reps,
-    durationSec: set.durationSec,
-    distanceKm: set.distanceKm,
-    rir: set.rir,
-    rpe: set.rpe,
-    completed: set.completed,
-  };
-}
-
-function Elapsed({ startedAt }: { startedAt: string }) {
-  const now = useNow();
-  return (
-    <span>
-      <span className="sr-only">Elapsed </span>
-      {now === 0 ? "–:––" : formatDuration(elapsedSec(startedAt, now))}
-    </span>
-  );
 }
 
 /**
@@ -89,32 +60,7 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
   const done = work.filter((s) => s.completed).length;
   const cameraEntry = entries.find((e) => e.id === cameraEntryId) ?? null;
 
-  /** Live PRs per exercise: today's sets (all entries of it) against everything before. */
-  const recordsByExercise = new Map<number, PersonalRecord[]>();
-  for (const entry of entries) {
-    if (recordsByExercise.has(entry.exerciseId)) continue;
-    const history = histories[entry.exerciseId] ?? [];
-    if (history.length === 0) {
-      recordsByExercise.set(entry.exerciseId, []);
-      continue;
-    }
-    const same = entries.filter((e) => e.exerciseId === entry.exerciseId);
-    const session: ExerciseSession = {
-      workoutId: workout.id,
-      date: workout.date,
-      target: entry.target,
-      sets: same.flatMap((e) => e.sets.map(toRecord)),
-    };
-    recordsByExercise.set(
-      entry.exerciseId,
-      newRecords(entry.exerciseId, history, session, {
-        formula: settings.e1rmFormula,
-        mode: entry.mode,
-        isBodyweight: entry.isBodyweight,
-        weightUnit: settings.weightUnit,
-      }),
-    );
-  }
+  const recordsByExercise = liveRecords(entries, histories, workout, settings);
 
   /** Ticking a set: start the rest (unless mid-superset), then save optimistically. */
   function completeSet(
@@ -204,15 +150,7 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
   }
 
   const blocks = supersetBlocks(entries);
-  const cameraNext = cameraEntry?.sets.findIndex((s) => !s.completed) ?? -1;
-  const cameraSetName =
-    cameraEntry && cameraNext >= 0
-      ? setLabels(cameraEntry.sets)[cameraNext].name.toLowerCase()
-      : "an extra set";
-  const cameraTarget =
-    cameraEntry && cameraNext >= 0
-      ? (cameraEntry.sets[cameraNext].reps ?? cameraEntry.target?.reps ?? undefined)
-      : (cameraEntry?.target?.reps ?? undefined);
+  const { setName: cameraSetName, targetReps: cameraTarget } = cameraPlan(cameraEntry);
 
   function card(entry: WorkoutDetailEntry) {
     const index = entries.indexOf(entry);
@@ -243,50 +181,15 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
 
   return (
     <>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{workout.name}</h1>
-          <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground tabular-nums">
-            <Elapsed startedAt={workout.startedAt} />
-            <span aria-hidden="true">·</span>
-            <span>
-              {done} / {work.length} sets
-            </span>
-            {sets.pending && <span>· Saving…</span>}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            type="button"
-            variant="default"
-            className="h-10 px-4"
-            onClick={() => setFinishOpen(true)}
-          >
-            Finish
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-10"
-                  aria-label="Workout options"
-                />
-              }
-            >
-              <Ellipsis aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem variant="destructive" onClick={() => setDiscardOpen(true)}>
-                <Trash2 aria-hidden="true" />
-                Discard workout
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
+      <LoggerHeader
+        name={workout.name}
+        startedAt={workout.startedAt}
+        done={done}
+        total={work.length}
+        saving={sets.pending}
+        onFinish={() => setFinishOpen(true)}
+        onDiscard={() => setDiscardOpen(true)}
+      />
 
       <div className="flex flex-col gap-4">
         {entries.length === 0 && (
@@ -365,7 +268,6 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
         title="Discard this workout?"
         description="Every set logged in this session is deleted. This can't be undone."
         confirmLabel="Discard workout"
-        pendingLabel="Discarding…"
         cancelLabel="Keep it"
         onConfirm={discard}
       />
@@ -375,7 +277,6 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
         title={`Remove ${removing ? capitalize(removing.exercise.name) : "exercise"}?`}
         description="Its logged sets are deleted from this workout."
         confirmLabel="Remove"
-        pendingLabel="Removing…"
         onConfirm={() => (removing ? removeEntry(removing) : Promise.resolve(null))}
       />
       {plateWeight !== null && (

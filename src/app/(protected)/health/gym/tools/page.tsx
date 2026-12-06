@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getGymSettings } from "@/modules/health";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OneRmCalculator } from "./one-rm-calculator";
 import { PlateCalculator } from "./plate-calculator";
@@ -33,11 +33,10 @@ export default async function GymToolsPage() {
   const stepKg = loadStepKg(settings.platesKg, unit);
 
   return (
-    <>
-      <PageHeader
-        title="Tools"
-        description="Calculators that run in your browser. Nothing here is saved."
-      />
+    <DetailPage
+      title="Tools"
+      description="Calculators that run in your browser. Nothing here is saved."
+    >
       <div className="grid gap-6">
         <Tool title="Plate calculator">
           <PlateCalculator
@@ -67,6 +66,6 @@ export default async function GymToolsPage() {
           <UnitConverter />
         </Tool>
       </div>
-    </>
+    </DetailPage>
   );
 }

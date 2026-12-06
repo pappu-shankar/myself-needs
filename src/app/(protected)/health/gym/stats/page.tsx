@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/modules/core/session/guard";
 import { getGymSettings, getGymStats, STATS_RANGES } from "@/modules/health";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toDisplayWeight } from "@/modules/health/contracts";
 import { cn } from "@/lib/utils";
@@ -36,11 +36,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mb-8">
+    <section>
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      {description && <p className="mt-1 mb-4 text-sm text-muted-foreground">{description}</p>}
-      {!description && <div className="mb-4" />}
-      {children}
+      {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
@@ -105,20 +104,18 @@ export default async function GymStatsPage({
   const zone = load.zone ? ZONE_INFO[load.zone] : null;
 
   return (
-    <>
-      <PageHeader
-        title="Stats"
-        description="What your training adds up to — all derived from your logged sets."
-      />
-
-      <nav aria-label="Time range" className="-mt-2 mb-6 flex flex-wrap gap-2">
+    <DetailPage
+      title="Stats"
+      description="What your training adds up to — all derived from your logged sets."
+    >
+      <nav aria-label="Time range" className="flex flex-wrap gap-2">
         {STATS_RANGES.map((r) => (
           <Link
             key={r}
             href={`/health/gym/stats?range=${r}`}
             aria-current={r === range ? "page" : undefined}
             className={cn(
-              "rounded-full border px-3 py-1 text-sm",
+              "inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm md:min-h-0",
               r === range
                 ? "border-primary bg-primary text-primary-foreground"
                 : "text-foreground hover:bg-muted",
@@ -310,6 +307,6 @@ export default async function GymStatsPage({
         </Card>
         <LoadCharts series={load.series} />
       </Section>
-    </>
+    </DetailPage>
   );
 }

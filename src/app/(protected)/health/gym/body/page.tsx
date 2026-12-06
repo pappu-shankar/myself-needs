@@ -3,7 +3,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { todayIso } from "@/lib/dates";
 import { getBodyOverview } from "@/modules/health";
 import { NavCard } from "@/components/ui/nav-card";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CompositionCards } from "./composition-cards";
 import { MeasurementsSection } from "./measurements-section";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-8">
+    <section>
       <h2 className="mb-4 text-lg font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
@@ -31,19 +31,15 @@ export default async function GymBodyPage() {
   const { settings, weight } = body;
 
   return (
-    <>
-      <PageHeader
-        title="Body"
-        description="Weight, measurements, body composition and strength relative to your size."
+    <DetailPage
+      title="Body"
+      description="Weight, measurements, body composition and strength relative to your size."
+    >
+      <NavCard
+        href="/health/gym/body/photos"
+        title="Progress photos"
+        description="Guided front/side/back photos, compared over time"
       />
-
-      <div className="mb-8">
-        <NavCard
-          href="/health/gym/body/photos"
-          title="Progress photos"
-          description="Guided front/side/back photos, compared over time"
-        />
-      </div>
 
       <Section title="Weight">
         <WeightSection weight={weight} today={today} unit={settings.weightUnit} />
@@ -85,6 +81,6 @@ export default async function GymBodyPage() {
           unit={settings.weightUnit}
         />
       </Section>
-    </>
+    </DetailPage>
   );
 }

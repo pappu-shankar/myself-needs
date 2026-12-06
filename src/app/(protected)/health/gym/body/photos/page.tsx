@@ -6,7 +6,7 @@ import { todayIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { listProgressPhotos } from "@/modules/health";
 import { PHOTO_POSES, PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { PhotosView } from "./photos-view";
 
 export const metadata: Metadata = {
@@ -40,24 +40,23 @@ export default async function ProgressPhotosPage({
   }));
 
   return (
-    <>
+    <DetailPage
+      title="Progress photos"
+      description="Front, side and back photos taken the same way each time, lined up so you can see the change."
+    >
       <Link
         href="/health/gym/body"
-        className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground md:min-h-0"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         Body
       </Link>
-      <PageHeader
-        title="Progress photos"
-        description="Front, side and back photos taken the same way each time, lined up so you can see the change."
-      />
-      <p className="mb-6 flex items-start gap-2 text-sm text-muted-foreground">
+      <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         Photos are stored inside your encrypted vault and never leave this device.
       </p>
 
-      <nav aria-label="Photo pose" className="mb-6">
+      <nav aria-label="Photo pose">
         <ul className="inline-flex gap-1 rounded-lg bg-muted p-1">
           {PHOTO_POSES.map((p) => (
             <li key={p}>
@@ -65,7 +64,7 @@ export default async function ProgressPhotosPage({
                 href={`/health/gym/body/photos?pose=${p}`}
                 aria-current={p === pose ? "page" : undefined}
                 className={cn(
-                  "block rounded-md px-4 py-1.5 text-sm transition-colors",
+                  "block rounded-md px-4 py-2.5 text-sm transition-colors",
                   p === pose
                     ? "bg-background font-medium text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
@@ -80,6 +79,6 @@ export default async function ProgressPhotosPage({
 
       {/* Keyed by pose so camera, review and compare state reset on a tab switch. */}
       <PhotosView key={pose} pose={pose} photos={photos} total={total} today={todayIso()} />
-    </>
+    </DetailPage>
   );
 }

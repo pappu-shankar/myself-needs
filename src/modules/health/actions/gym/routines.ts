@@ -1,10 +1,7 @@
 "use server";
 
-import { z } from "zod";
 import { defineAction, defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
-import { zCheckbox, zId, zNumber, zOptionalText, zText } from "@/lib/validation";
-import { EXERCISE_MODES, LOADING_SCHEMES, PROGRESSION_POLICIES } from "../../gym-types";
 import {
   addRoutineEntry,
   archiveRoutine,
@@ -20,6 +17,22 @@ import {
   updateRoutineEntry,
 } from "../../service/gym/routines";
 import { applyTemplate } from "../../service/gym/templates";
+import {
+  createRoutineSchema,
+  updateRoutineSchema,
+  duplicateRoutineSchema,
+  archiveRoutineSchema,
+  restoreRoutineSchema,
+  deleteRoutineSchema,
+  addRoutineEntrySchema,
+  updateRoutineEntrySchema,
+  patchRoutineEntrySchema,
+  removeRoutineEntrySchema,
+  reorderRoutineEntriesSchema,
+  linkSupersetSchema,
+  unlinkSupersetSchema,
+  applyTemplateSchema,
+} from "../../validation/gym/routines";
 
 export type CreateRoutineState = ActionState<{ id: number }>;
 export type UpdateRoutineState = ActionState;
@@ -28,20 +41,14 @@ export type AddRoutineEntryState = ActionState<{ id: number }>;
 export type UpdateRoutineEntryState = ActionState;
 export type ApplyTemplateState = ActionState<{ routineIds: number[] }>;
 
-const routineFields = {
-  name: zText("Name", 100),
-  notes: zOptionalText(1000),
-  progressionPolicy: z.enum(PROGRESSION_POLICIES, { error: "Pick a progression rule" }).optional(),
-};
-
 export const createRoutineAction = defineFormAction(
-  z.object(routineFields),
+  createRoutineSchema,
   (input) => ({ id: createRoutine({ ...input, notes: input.notes ?? null }).id }),
   { name: "health:gym-create-routine" },
 );
 
 export const updateRoutineAction = defineFormAction(
-  z.object({ id: zId, ...routineFields }),
+  updateRoutineSchema,
   ({ id, ...input }) => {
     updateRoutine(id, { ...input, notes: input.notes ?? null });
   },
@@ -49,13 +56,13 @@ export const updateRoutineAction = defineFormAction(
 );
 
 export const duplicateRoutineAction = defineAction(
-  z.object({ id: zId }),
+  duplicateRoutineSchema,
   ({ id }) => ({ id: duplicateRoutine(id).id }),
   { name: "health:gym-duplicate-routine" },
 );
 
 export const archiveRoutineAction = defineAction(
-  z.object({ id: zId }),
+  archiveRoutineSchema,
   ({ id }) => {
     archiveRoutine(id);
   },
@@ -63,7 +70,7 @@ export const archiveRoutineAction = defineAction(
 );
 
 export const restoreRoutineAction = defineAction(
-  z.object({ id: zId }),
+  restoreRoutineSchema,
   ({ id }) => {
     restoreRoutine(id);
   },
@@ -72,7 +79,7 @@ export const restoreRoutineAction = defineAction(
 
 /** Hard delete; logged workouts keep their own copy of the name. */
 export const deleteRoutineAction = defineAction(
-  z.object({ id: zId }),
+  deleteRoutineSchema,
   ({ id }) => {
     deleteRoutine(id);
   },
@@ -81,7 +88,7 @@ export const deleteRoutineAction = defineAction(
 
 /** Appends an exercise with its default prescription (form with hidden ids, or FormData from a picker). */
 export const addRoutineEntryAction = defineFormAction(
-  z.object({ routineId: zId, exerciseId: zId }),
+  addRoutineEntrySchema,
   ({ routineId, exerciseId }) => ({ id: addRoutineEntry(routineId, exerciseId).id }),
   { name: "health:gym-add-routine-entry" },
 );
@@ -91,24 +98,7 @@ export const addRoutineEntryAction = defineFormAction(
  * unchecked boxes are false, progression "inherit" (or blank) follows the routine.
  */
 export const updateRoutineEntryAction = defineFormAction(
-  z.object({
-    id: zId,
-    mode: z.enum(EXERCISE_MODES, { error: "Pick how it's logged" }),
-    sets: zNumber,
-    reps: zNumber.optional(),
-    repsMin: zNumber.optional(),
-    weightKg: zNumber.optional(),
-    durationSec: zNumber.optional(),
-    distanceKm: zNumber.optional(),
-    restSec: zNumber.optional(),
-    perSide: zCheckbox,
-    isBodyweight: zCheckbox,
-    progressionPolicy: z.union([z.enum(PROGRESSION_POLICIES), z.literal("inherit")]).optional(),
-    incrementKg: zNumber.optional(),
-    targetRpe: zNumber.optional(),
-    scheme: z.enum(LOADING_SCHEMES).optional(),
-    notes: zOptionalText(500),
-  }),
+  updateRoutineEntrySchema,
   ({ id, progressionPolicy, scheme, ...fields }) => {
     updateRoutineEntry(id, {
       mode: fields.mode,
@@ -134,30 +124,9 @@ export const updateRoutineEntryAction = defineFormAction(
   { name: "health:gym-update-routine-entry" },
 );
 
-const nullableNumber = z.number().nullable().optional();
-
 /** Inline edits (a sets stepper, a mode toggle): only the fields given change; null clears. */
 export const patchRoutineEntryAction = defineAction(
-  z.object({
-    id: zId,
-    patch: z.object({
-      mode: z.enum(EXERCISE_MODES).optional(),
-      sets: z.number().optional(),
-      reps: nullableNumber,
-      repsMin: nullableNumber,
-      weightKg: nullableNumber,
-      durationSec: nullableNumber,
-      distanceKm: nullableNumber,
-      restSec: nullableNumber,
-      perSide: z.boolean().optional(),
-      isBodyweight: z.boolean().optional(),
-      progressionPolicy: z.enum(PROGRESSION_POLICIES).nullable().optional(),
-      incrementKg: nullableNumber,
-      targetRpe: nullableNumber,
-      scheme: z.enum(LOADING_SCHEMES).optional(),
-      notes: z.string().max(500).nullable().optional(),
-    }),
-  }),
+  patchRoutineEntrySchema,
   ({ id, patch }) => {
     updateRoutineEntry(id, patch);
   },
@@ -165,7 +134,7 @@ export const patchRoutineEntryAction = defineAction(
 );
 
 export const removeRoutineEntryAction = defineAction(
-  z.object({ id: zId }),
+  removeRoutineEntrySchema,
   ({ id }) => {
     removeRoutineEntry(id);
   },
@@ -174,7 +143,7 @@ export const removeRoutineEntryAction = defineAction(
 
 /** `entryIds` must be exactly the routine's entries in their new order. */
 export const reorderRoutineEntriesAction = defineAction(
-  z.object({ routineId: zId, entryIds: z.array(zId).max(500) }),
+  reorderRoutineEntriesSchema,
   ({ routineId, entryIds }) => {
     reorderRoutineEntries(routineId, entryIds);
   },
@@ -183,7 +152,7 @@ export const reorderRoutineEntriesAction = defineAction(
 
 /** Pairs the entry with the one after it. */
 export const linkSupersetAction = defineAction(
-  z.object({ entryId: zId }),
+  linkSupersetSchema,
   ({ entryId }) => {
     linkSuperset(entryId);
   },
@@ -191,7 +160,7 @@ export const linkSupersetAction = defineAction(
 );
 
 export const unlinkSupersetAction = defineAction(
-  z.object({ entryId: zId }),
+  unlinkSupersetSchema,
   ({ entryId }) => {
     unlinkSuperset(entryId);
   },
@@ -200,7 +169,7 @@ export const unlinkSupersetAction = defineAction(
 
 /** Creates a starter program's routines; `assignWeek` also replaces the weekly plan. */
 export const applyTemplateAction = defineAction(
-  z.object({ key: z.string().min(1).max(40), assignWeek: z.boolean() }),
+  applyTemplateSchema,
   ({ key, assignWeek }) => applyTemplate(key, { assignWeek }),
   { name: "health:gym-apply-template" },
 );

@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { updateGymSettingsAction } from "@/modules/health/actions/gym/settings";
 import type { GymSettings } from "@/modules/health";
 import type { ActionState } from "@/modules/core/action/types";
 import { E1RM_FORMULAS, EFFORT_SCALES, SEXES } from "@/modules/health/contracts";
 import { toDisplayWeight } from "@/modules/health/contracts";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/checkbox";
+import { SaveBar } from "@/components/patterns/save-bar";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -32,15 +33,7 @@ function Toggle({
   hint: string;
   defaultChecked: boolean;
 }) {
-  return (
-    <label className="flex items-start gap-3 text-sm">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1" />
-      <span>
-        <span className="font-medium">{label}</span>
-        <span className="block text-muted-foreground">{hint}</span>
-      </span>
-    </label>
-  );
+  return <Choice name={name} defaultChecked={defaultChecked} label={label} description={hint} />;
 }
 
 export function GymSettingsForm({
@@ -55,10 +48,19 @@ export function GymSettingsForm({
   const unit = settings.weightUnit;
   const shown = (kg: number) => toDisplayWeight(kg, unit);
   // Remount the uncontrolled inputs whenever the saved values change.
-  const formKey = `${settings.updatedAt ?? ""}:${state.error ? JSON.stringify(state.values) : ""}`;
+  const [discards, setDiscards] = useState(0);
+  const [dirtyKey, setDirtyKey] = useState<string | null>(null);
+  const formKey = `${settings.updatedAt ?? ""}:${state.error ? JSON.stringify(state.values) : ""}:${discards}`;
+  // A save that failed keeps its values on screen, so the bar stays up to retry.
+  const dirty = dirtyKey === formKey || Boolean(state.error);
 
   return (
-    <form key={formKey} action={formAction} className="flex flex-col gap-6">
+    <form
+      key={formKey}
+      action={formAction}
+      onChange={() => setDirtyKey(formKey)}
+      className="flex flex-col gap-6"
+    >
       {/* Weight fields are typed in the display unit; the action converts to kg. */}
       <input type="hidden" name="inputUnit" value={unit} />
       <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -181,20 +183,19 @@ export function GymSettingsForm({
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {equipment.map((name) => (
-            <label key={name} className="flex items-center gap-2 text-sm capitalize">
-              <input
-                type="checkbox"
-                name="ownedEquipment"
-                value={name}
-                defaultChecked={owned.has(name)}
-              />
-              {name}
-            </label>
+            <Choice
+              key={name}
+              name="ownedEquipment"
+              value={name}
+              defaultChecked={owned.has(name)}
+              label={name}
+              className="capitalize"
+            />
           ))}
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="flex flex-col">
         <legend className="mb-2 text-sm font-medium">During a workout</legend>
         <Toggle
           name="askBodyweightOnStart"
@@ -222,7 +223,7 @@ export function GymSettingsForm({
         />
       </fieldset>
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="flex flex-col">
         <legend className="mb-2 text-sm font-medium">Camera rep counter</legend>
         <Toggle
           name="voiceCoach"
@@ -238,21 +239,22 @@ export function GymSettingsForm({
         />
       </fieldset>
 
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : "Save settings"}
-        </Button>
-        {state.ok && (
-          <p className="text-sm text-muted-foreground" role="status">
-            Saved.
-          </p>
-        )}
-        {state.error && (
-          <p className="text-sm text-destructive" role="alert">
-            {state.error}
-          </p>
-        )}
-      </div>
+      {state.ok && !dirty && (
+        <p className="text-sm text-muted-foreground" role="status">
+          Saved.
+        </p>
+      )}
+      {state.error && (
+        <p className="text-sm text-destructive" role="alert">
+          {state.error}
+        </p>
+      )}
+      <SaveBar
+        dirty={dirty}
+        pending={isPending}
+        onDiscard={() => setDiscards((n) => n + 1)}
+        saveLabel="Save settings"
+      />
     </form>
   );
 }

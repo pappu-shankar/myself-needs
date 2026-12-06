@@ -31,7 +31,7 @@ function activeHref(pathname: string): string | undefined {
 export function GymNav() {
   const active = activeHref(usePathname());
   return (
-    <nav aria-label="Gym sections" className="-mx-1 mb-6 overflow-x-auto pb-1">
+    <nav aria-label="Gym sections" className="relative -mx-1 mb-6 overflow-x-auto pb-1">
       <ul className="flex w-max gap-1 px-1">
         {GYM_SECTIONS.map(({ href, label }) => {
           const current = href === active;
