@@ -6,6 +6,7 @@ import { searchAction } from "./search-action";
 import type { SearchResult } from "@/types/search";
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
 import { navDestinations } from "@/config/nav";
+import { SEARCH_TYPE_LABELS } from "@/lib/search-labels";
 import {
   Autocomplete,
   AutocompleteBackdrop,
@@ -20,23 +21,6 @@ import {
   AutocompletePortal,
 } from "@/components/ui/autocomplete";
 
-const TYPE_LABEL: Record<string, string> = {
-  account: "Accounts",
-  category: "Categories",
-  transaction: "Transactions",
-  recurring_rule: "Recurring rules",
-  insurance: "Insurance",
-  holding: "Investments",
-  scheme_template: "Scheme templates",
-  metric: "Health metrics",
-  medication: "Medications",
-  routine: "Gym routines",
-  exercise: "Exercises",
-  goal: "Goals",
-  house_project: "House projects",
-  room: "Rooms",
-};
-
 interface SearchGroup {
   label: string;
   items: SearchResult[];
@@ -50,7 +34,7 @@ function groupResults(results: SearchResult[]): SearchGroup[] {
     else byType.set(result.type, [result]);
   }
   return Array.from(byType.entries()).map(([type, items]) => ({
-    label: TYPE_LABEL[type] ?? type,
+    label: SEARCH_TYPE_LABELS[type] ?? type,
     items,
   }));
 }

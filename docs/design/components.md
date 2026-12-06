@@ -66,3 +66,9 @@ Persistent sidebar/topbar nav across the 4 modules + dashboard. Every module pag
 7. **Controls.** `NativeSelect`, `Textarea`, `Checkbox`, `Radio`, `Choice`; never the raw element.
 8. **Size.** A file over 400 lines becomes a server page, small client islands and pure functions.
 9. **Percent and money.** `formatPercent` and `formatMoney` from `src/lib/format.ts`; never a local formatter.
+
+## Notices and instant updates
+
+- `useNotify()` (`components/shell/notices.tsx`) shows a short message at the bottom of the screen: errors are announced at once, "Undo" stays nine seconds. There are no other toasts.
+- `useOptimisticAction()` (`src/lib/use-optimistic-action.ts`) updates the screen immediately, calls the server action, and on a refusal puts the old value back and shows the reason. For one-tap changes only.
+- Search group headings live in `src/lib/search-labels.ts`.
