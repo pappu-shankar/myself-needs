@@ -3,6 +3,7 @@ import { Alert } from "./alert";
 import { Button } from "./button";
 import { Choice, ChoiceGroup } from "./checkbox";
 import { FormField } from "./form-field";
+import { GainLoss } from "./gain-loss";
 import { NativeSelect } from "./native-select";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { SegmentedControl } from "./segmented-control";
@@ -47,6 +48,11 @@ export const Feedback: Story = {
       <Button loading>Saving</Button>
       <Spinner label="Loading" />
       <StatTile label="Net worth" value="₹12,40,000" hint="As of today" />
+      <p className="flex gap-4">
+        <GainLoss value={1200}>₹1,200</GainLoss>
+        <GainLoss value={-800}>₹800</GainLoss>
+        <GainLoss value={0}>₹0</GainLoss>
+      </p>
     </div>
   ),
 };
