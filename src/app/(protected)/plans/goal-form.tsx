@@ -10,9 +10,11 @@ import {
   type GoalType,
   type GoalPriority,
 } from "@/modules/plans/contracts";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: AddGoalState = {};
@@ -28,19 +30,19 @@ const PRIORITY_LABELS: Record<GoalPriority, string> = {
   aspirational: "Aspirational",
 };
 
-export function GoalForm() {
+export function GoalForm({ onSuccess }: { onSuccess?: () => void }) {
   const [state, formAction, isPending] = useActionState(addGoalAction, initialState);
   const [type, setType] = useState<GoalType>("other");
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-5">
-      <FormField label="Name" htmlFor="name" className="sm:col-span-2">
-        <Input type="text" name="name" id="name" required />
+    <form action={formAction} className="flex flex-col gap-4">
+      <FormField label="Name" htmlFor="goalName" required error={state.fieldErrors?.name?.[0]}>
+        <Input type="text" name="name" required defaultValue={state.values?.name} />
       </FormField>
 
       <FormField label="Type" htmlFor="goalType">
         <NativeSelect
-          id="goalType"
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as GoalType)}
@@ -54,7 +56,7 @@ export function GoalForm() {
       </FormField>
 
       <FormField label="Priority" htmlFor="goalPriority">
-        <NativeSelect id="goalPriority" name="priority" defaultValue="important">
+        <NativeSelect name="priority" defaultValue={state.values?.priority ?? "important"}>
           {GOAL_PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {PRIORITY_LABELS[p]}
@@ -64,7 +66,7 @@ export function GoalForm() {
       </FormField>
 
       <FormField label="Target date" htmlFor="targetDate" hint="Optional">
-        <Input type="date" name="targetDate" id="targetDate" />
+        <Input type="date" name="targetDate" defaultValue={state.values?.targetDate} />
       </FormField>
 
       {/* Entered in rupees, the major unit — the action converts it to the
@@ -78,27 +80,20 @@ export function GoalForm() {
             step="0.01"
             min="0"
             name="targetAmount"
-            id="targetAmount"
             className="tabular-nums"
+            defaultValue={state.values?.targetAmount}
           />
         </FormField>
       )}
 
-      <FormField label="Note" htmlFor="note" hint="Optional" className="sm:col-span-2">
-        <Input type="text" name="note" id="note" />
+      <FormField label="Note" htmlFor="goalNote" hint="Optional">
+        <Input type="text" name="note" defaultValue={state.values?.note} />
       </FormField>
 
-      <FormFieldAction label="Add goal">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Adding…" : "Add goal"}
-        </Button>
-      </FormFieldAction>
-
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-5">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} />
+      <Button type="submit" loading={isPending} className="self-end">
+        Add goal
+      </Button>
     </form>
   );
 }

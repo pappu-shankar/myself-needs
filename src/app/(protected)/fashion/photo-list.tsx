@@ -6,7 +6,7 @@ type Photo = ReturnType<typeof getPhotos>[number];
 /** Links each photo into its live-recolor editor. See docs/prd/fashion.md. */
 export function PhotoList({ photos }: { photos: Photo[] }) {
   return (
-    <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
       {photos.map((photo) => (
         <Link
           key={photo.id}

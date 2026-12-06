@@ -7,8 +7,8 @@ import { getActiveGoalsCount } from "@/modules/plans";
 import Link from "next/link";
 import { MoneyFigure } from "../finance/_components/money";
 import { todayIso } from "@/lib/dates";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatTile } from "@/components/ui/stat-tile";
+import { DashboardPage as DashboardLayout } from "@/components/patterns/page-templates";
 
 export const metadata: Metadata = {
   title: "Dashboard — Personal Life OS",
@@ -24,59 +24,40 @@ export default async function DashboardPage() {
   const gym = getGymDashboardSummary(today);
 
   return (
-    <>
-      <PageHeader
-        title="Dashboard"
-        description="A cross-module overview — finance, health, training, mental, and plans."
-      />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total balance
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">
-              <MoneyFigure aggregate={totalBalance} />
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Latest health metric
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {latestMetric ? (
-              <p className="tabular-nums">
-                {latestMetric.label}: {latestMetric.value ?? "—"}{" "}
-                <span className="text-sm text-muted-foreground">({latestMetric.date})</span>
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">No entries yet</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Training this week
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">
-              {gym.sessionsThisWeek}
-              <span className="text-base font-normal text-muted-foreground">
-                {" "}
-                / {gym.weeklyGoal}
-              </span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {gym.activeWorkoutName ? (
+    <DashboardLayout
+      title="Dashboard"
+      description="A cross-module overview — finance, health, training, mental, and plans."
+      stats={
+        // One column on a phone, two on a tablet, three to five on a desktop;
+        // the template's own two-column stats grid spans only its own width.
+        <div className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <StatTile label="Total balance" value={<MoneyFigure aggregate={totalBalance} />} />
+          <StatTile
+            label="Latest health metric"
+            value={
+              latestMetric ? (
+                <span className="text-base font-normal">
+                  {latestMetric.label}: {latestMetric.value ?? "—"}
+                </span>
+              ) : (
+                <span className="text-sm font-normal text-muted-foreground">No entries yet</span>
+              )
+            }
+            hint={latestMetric?.date}
+          />
+          <StatTile
+            label="Training this week"
+            value={
+              <>
+                {gym.sessionsThisWeek}
+                <span className="text-base font-normal text-muted-foreground">
+                  {" "}
+                  / {gym.weeklyGoal}
+                </span>
+              </>
+            }
+            hint={
+              gym.activeWorkoutName ? (
                 <Link href="/health/gym/workout" className="text-primary hover:underline">
                   {gym.activeWorkoutName} in progress
                 </Link>
@@ -88,33 +69,15 @@ export default async function DashboardPage() {
                 </Link>
               ) : (
                 "Nothing planned today"
-              )}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Mental health medications
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">{activeMedicationsCount}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Active goals
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold tabular-nums">{activeGoalsCount}</p>
-          </CardContent>
-        </Card>
-      </div>
-    </>
+              )
+            }
+          />
+          <StatTile label="Mental health medications" value={activeMedicationsCount} />
+          <StatTile label="Active goals" value={activeGoalsCount} />
+        </div>
+      }
+    >
+      {null}
+    </DashboardLayout>
   );
 }

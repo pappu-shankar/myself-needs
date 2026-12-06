@@ -12,8 +12,8 @@ function MedicationRow({ medication, today }: { medication: TodaysMedication; to
   const [state, formAction, isPending] = useActionState(logDoseAction, initialState);
 
   return (
-    <li className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
-      <div>
+    <li className="flex flex-col gap-3 border-b border-border py-3 last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="min-w-0">
         <p className="font-medium">{medication.name}</p>
         <p className="text-sm text-muted-foreground">
           {[medication.dosage, medication.frequency].filter(Boolean).join(" · ") || "—"}
@@ -25,11 +25,11 @@ function MedicationRow({ medication, today }: { medication: TodaysMedication; to
           )}
         </p>
       </div>
-      <form action={formAction}>
+      <form action={formAction} className="[&>button]:w-full sm:[&>button]:w-auto">
         <input type="hidden" name="medicationId" value={medication.id} />
         <input type="hidden" name="date" value={today} />
-        <Button type="submit" variant="outline" size="sm" disabled={isPending}>
-          {isPending ? "…" : "Log dose"}
+        <Button type="submit" variant="outline" loading={isPending}>
+          Log dose
         </Button>
       </form>
       {state.error && (
@@ -52,7 +52,7 @@ export function TodaysMedications({
     return (
       <EmptyState
         title="No active medications"
-        description="Add one below to start tracking doses."
+        description="Every medication has ended or not started yet. Add one to start tracking doses."
       />
     );
   }

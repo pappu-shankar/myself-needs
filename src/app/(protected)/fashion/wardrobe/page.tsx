@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getGarments } from "@/modules/fashion";
-import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState } from "@/components/ui/empty-state";
-import { GarmentUploadForm } from "./garment-upload-form";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { AddGarment } from "./garment-upload-form";
 import { GarmentGrid } from "./garment-grid";
 
 export const metadata: Metadata = {
@@ -15,24 +15,20 @@ export default async function WardrobePage() {
   const garments = getGarments();
 
   return (
-    <>
-      <PageHeader
-        title="Wardrobe"
-        description="Upload photos of shirts and pants you own — pick from these when dressing your character."
-      />
-
+    <ListPage
+      title="Wardrobe"
+      description="Upload photos of shirts and pants you own — pick from these when dressing your character."
+      actions={<AddGarment />}
+    >
       {garments.length === 0 ? (
-        <EmptyState
+        <NoRecords
           title="No garments yet"
           description="Upload a shirt or pants photo to get started."
-          action={<GarmentUploadForm />}
+          action={<AddGarment />}
         />
       ) : (
-        <>
-          <GarmentUploadForm />
-          <GarmentGrid garments={garments} />
-        </>
+        <GarmentGrid garments={garments} />
       )}
-    </>
+    </ListPage>
   );
 }

@@ -51,7 +51,7 @@ function ProgressForm({ goal }: { goal: Goal }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <ProgressBar percent={percent} />
         <form action={formAction} className="flex items-center gap-1">
           <input type="hidden" name="id" value={goal.id} />
@@ -66,8 +66,8 @@ function ProgressForm({ goal }: { goal: Goal }) {
             aria-label={`Progress percent for ${goal.name}`}
             className="w-16 text-right tabular-nums"
           />
-          <Button type="submit" variant="ghost" size="sm" disabled={isPending}>
-            {isPending ? "…" : "Save"}
+          <Button type="submit" variant="ghost" loading={isPending}>
+            Save
           </Button>
         </form>
       </div>
@@ -97,13 +97,25 @@ export function GoalRow({ goal, linkedHoldings }: { goal: Goal; linkedHoldings: 
 
   return (
     <TableRow>
-      <TableCell>{goal.name}</TableCell>
-      <TableCell className="text-muted-foreground">{PRIORITY_LABELS[goal.priority]}</TableCell>
-      <TableCell className="tabular-nums">{goal.targetDate ?? "—"}</TableCell>
+      <TableCell>
+        <span className="font-medium">{goal.name}</span>
+        {/* On a phone priority, target date and note fold under the name. */}
+        <span className="block text-xs text-muted-foreground md:hidden">
+          {PRIORITY_LABELS[goal.priority]}
+          {goal.targetDate ? ` · by ${goal.targetDate}` : ""}
+        </span>
+        {goal.note && (
+          <span className="block text-xs text-muted-foreground md:hidden">{goal.note}</span>
+        )}
+      </TableCell>
+      <TableCell className="hidden text-muted-foreground md:table-cell">
+        {PRIORITY_LABELS[goal.priority]}
+      </TableCell>
+      <TableCell className="hidden tabular-nums md:table-cell">{goal.targetDate ?? "—"}</TableCell>
       <TableCell>
         {goal.type === "financial" ? (
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {financialPercent !== null && <ProgressBar percent={financialPercent} />}
               <span className="text-sm tabular-nums">
                 {linkedHoldings.length === 0
@@ -133,7 +145,9 @@ export function GoalRow({ goal, linkedHoldings }: { goal: Goal; linkedHoldings: 
           <ProgressForm goal={goal} />
         )}
       </TableCell>
-      <TableCell className="text-muted-foreground">{goal.note ?? ""}</TableCell>
+      <TableCell className="hidden text-muted-foreground md:table-cell">
+        {goal.note ?? ""}
+      </TableCell>
     </TableRow>
   );
 }

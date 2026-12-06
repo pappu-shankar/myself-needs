@@ -4,11 +4,11 @@ import { getGoals } from "@/modules/plans";
 // Cross-module composition at the app layer, not a plans→finance import —
 // see docs/prd/finance/goal-linked-investments.md.
 import { getHoldingsByGoalId } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { EmptyState } from "@/components/ui/empty-state";
-import { GoalForm } from "./goal-form";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { AddGoal } from "./add-goal";
 import { GoalRow } from "./goal-row";
 
 export const metadata: Metadata = {
@@ -20,35 +20,27 @@ export default async function PlansPage() {
   const goals = getGoals();
 
   return (
-    <>
-      <PageHeader
-        title="Plans"
-        description="Financial and non-financial goals, sorted by priority."
-      />
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="text-base font-medium">Add goal</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <GoalForm />
-        </CardContent>
-      </Card>
-
+    <ListPage
+      title="Plans"
+      description="Financial and non-financial goals, sorted by priority."
+      actions={<AddGoal />}
+    >
       {goals.length === 0 ? (
-        <EmptyState
+        <NoRecords
           title="No goals yet"
-          description="Add your first goal above to start tracking."
+          description="Add your first goal to start tracking."
+          action={<AddGoal />}
         />
       ) : (
-        <Card>
+        <Card className="py-0">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Priority</TableHead>
-                <TableHead>Target date</TableHead>
+                <TableHead className="hidden md:table-cell">Priority</TableHead>
+                <TableHead className="hidden md:table-cell">Target date</TableHead>
                 <TableHead>Progress</TableHead>
-                <TableHead>Note</TableHead>
+                <TableHead className="hidden md:table-cell">Note</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -63,6 +55,6 @@ export default async function PlansPage() {
           </Table>
         </Card>
       )}
-    </>
+    </ListPage>
   );
 }

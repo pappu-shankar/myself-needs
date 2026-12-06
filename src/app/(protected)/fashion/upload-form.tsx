@@ -1,17 +1,22 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useActionSuccess } from "@/lib/use-action-success";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
 import { uploadPhotoAction, type UploadPhotoState } from "@/modules/fashion/actions/photos";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 
 const initialState: UploadPhotoState = {};
 
-export function UploadForm() {
+function UploadForm({ onSuccess }: { onSuccess?: () => void }) {
   const [state, formAction, isPending] = useActionState(uploadPhotoAction, initialState);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  useActionSuccess(state, () => onSuccess?.());
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -25,29 +30,39 @@ export function UploadForm() {
   }
 
   return (
-    <form action={formAction} className="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
-      <FormField label="Photo" htmlFor="photo" hint="A full-body, front-facing photo works best">
-        <input
+    <form action={formAction} className="flex flex-col gap-4">
+      <FormField
+        label="Photo"
+        htmlFor="photo"
+        required
+        hint="A full-body, front-facing photo works best"
+      >
+        <Input
           type="file"
           name="photo"
           accept="image/jpeg,image/png,image/webp"
           onChange={handleFileChange}
           required
-          className="block w-full rounded-md border border-input bg-background text-sm file:mr-3 file:rounded-sm file:border file:border-input file:bg-secondary file:px-2 file:py-1"
         />
       </FormField>
       <input type="hidden" name="widthPx" value={dimensions?.width ?? ""} />
       <input type="hidden" name="heightPx" value={dimensions?.height ?? ""} />
-
-      <Button type="submit" disabled={isPending || !dimensions}>
-        {isPending ? "Uploading…" : "Upload photo"}
+      <FormNotice error={state.error} />
+      <Button type="submit" loading={isPending} disabled={!dimensions} className="self-end">
+        Upload photo
       </Button>
-
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {state.error}
-        </p>
-      )}
     </form>
+  );
+}
+
+export function UploadPhoto() {
+  return (
+    <AddRecordDialog
+      label="Upload photo"
+      title="Upload photo"
+      description="A full-body, front-facing photo works best."
+    >
+      {(close) => <UploadForm onSuccess={close} />}
+    </AddRecordDialog>
   );
 }

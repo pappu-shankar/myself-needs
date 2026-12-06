@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { todayIso } from "@/lib/dates";
 import { getMedications, getTodaysMedications } from "@/modules/mental";
-import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { MedicationForm } from "./medication-form";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { AddMedication } from "./add-medication";
 import { TodaysMedications } from "./todays-medications";
 
 export const metadata: Metadata = {
@@ -18,34 +19,30 @@ export default async function MentalPage() {
   const todaysMedications = getTodaysMedications(today);
 
   return (
-    <>
-      <PageHeader
-        title="Mental"
-        description="Mental-health medications — a starting skeleton, deepened later."
-      />
-
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="text-base font-medium">Today&apos;s medications</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <TodaysMedications medications={todaysMedications} today={today} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base font-medium">Add medication</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <MedicationForm />
-          {medications.length > 0 && (
-            <p className="mt-4 text-sm text-muted-foreground">
+    <ListPage
+      title="Mental"
+      description="Mental-health medications — a starting skeleton, deepened later."
+      actions={<AddMedication />}
+    >
+      {medications.length === 0 ? (
+        <NoRecords
+          title="No medications yet"
+          description="Add a medication to start tracking doses."
+          action={<AddMedication />}
+        />
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-medium">Today&apos;s medications</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <TodaysMedications medications={todaysMedications} today={today} />
+            <p className="text-sm text-muted-foreground">
               {medications.map((m) => m.name).join(", ")}
             </p>
-          )}
-        </CardContent>
-      </Card>
-    </>
+          </CardContent>
+        </Card>
+      )}
+    </ListPage>
   );
 }

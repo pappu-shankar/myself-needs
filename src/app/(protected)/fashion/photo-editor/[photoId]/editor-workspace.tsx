@@ -8,7 +8,7 @@ import { updateSkinToneAction } from "@/modules/fashion/actions/photos";
 import type { getPhoto } from "@/modules/fashion";
 // lab-color.ts is pure math, safe to import directly in client code — see
 // the note in recolor-canvas.ts.
-import { scoreContrast, type LabColor } from "@/modules/fashion/contracts";
+import { scoreContrast, type ContrastVerdict, type LabColor } from "@/modules/fashion/contracts";
 import {
   analyzePhoto,
   type PoseSegmentationResult,
@@ -20,7 +20,8 @@ import {
 import { recolorCanvas } from "@/modules/fashion/client/recolor-canvas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormNotice } from "@/components/ui/alert";
+import { FormField } from "@/components/ui/form-field";
 import { ContrastBadge } from "./contrast-badge";
 
 type Photo = NonNullable<ReturnType<typeof getPhoto>>;
@@ -128,8 +129,8 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
   const pantsContrast = skinTone ? scoreContrast(pantsHex, skinTone) : null;
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row">
-      <div>
+    <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-2 lg:col-span-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- source for
             in-browser MediaPipe analysis + canvas draw, not a displayed asset */}
         <img
@@ -139,78 +140,85 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
           onLoad={handleImageLoad}
           className="hidden"
         />
-        <canvas ref={canvasRef} className="max-w-full rounded-lg border border-border" />
-        {status === "loading" && (
-          <p className="mt-2 text-sm text-muted-foreground">Analyzing photo…</p>
-        )}
-        {errorMessage && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {errorMessage}
-          </p>
-        )}
+        <canvas ref={canvasRef} className="h-auto max-w-full rounded-lg border border-border" />
+        {status === "loading" && <p className="text-sm text-muted-foreground">Analyzing photo…</p>}
+        <FormNotice error={errorMessage} />
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="shirtColor" className="text-sm font-medium">
-              Shirt color
-            </label>
-            <div className="mt-1 flex items-center gap-3">
-              <input
-                type="color"
-                id="shirtColor"
-                value={shirtHex}
-                onChange={(e) => setShirtHex(e.target.value)}
-                disabled={status !== "ready"}
-                className="h-9 w-14 rounded border border-input"
-              />
-              {shirtContrast && <ContrastBadge verdict={shirtContrast} />}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="pantsColor" className="text-sm font-medium">
-              Pants color
-            </label>
-            <div className="mt-1 flex items-center gap-3">
-              <input
-                type="color"
-                id="pantsColor"
-                value={pantsHex}
-                onChange={(e) => setPantsHex(e.target.value)}
-                disabled={status !== "ready"}
-                className="h-9 w-14 rounded border border-input"
-              />
-              {pantsContrast && <ContrastBadge verdict={pantsContrast} />}
-            </div>
-          </div>
+          <ColorControl
+            id="shirtColor"
+            label="Shirt color"
+            value={shirtHex}
+            onChange={setShirtHex}
+            disabled={status !== "ready"}
+            verdict={shirtContrast}
+          />
+          <ColorControl
+            id="pantsColor"
+            label="Pants color"
+            value={pantsHex}
+            onChange={setPantsHex}
+            disabled={status !== "ready"}
+            verdict={pantsContrast}
+          />
         </div>
 
-        <form
-          action={saveFormAction}
-          className="flex flex-col items-start gap-3 sm:flex-row sm:items-end"
-        >
+        <form action={saveFormAction} className="flex flex-col gap-4">
           <input type="hidden" name="photoId" value={photo.id} />
           <input type="hidden" name="shirtColorHex" value={shirtHex} />
           <input type="hidden" name="pantsColorHex" value={pantsHex} />
 
-          <FormField label="Outfit name" htmlFor="name">
-            <Input type="text" name="name" id="name" required />
+          <FormField label="Outfit name" htmlFor="outfitName" required>
+            <Input type="text" name="name" required />
           </FormField>
 
-          <FormFieldAction label="Save outfit">
-            <Button type="submit" disabled={isSaving || status !== "ready"}>
-              {isSaving ? "Saving…" : "Save outfit"}
-            </Button>
-          </FormFieldAction>
-
-          {saveState.error && (
-            <p role="alert" className="text-sm text-destructive">
-              {saveState.error}
-            </p>
-          )}
+          <FormNotice error={saveState.error} />
+          <Button
+            type="submit"
+            loading={isSaving}
+            disabled={status !== "ready"}
+            className="w-full sm:w-auto sm:self-end"
+          >
+            Save outfit
+          </Button>
         </form>
+      </div>
+    </div>
+  );
+}
+
+function ColorControl({
+  id,
+  label,
+  value,
+  onChange,
+  disabled,
+  verdict,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (hex: string) => void;
+  disabled: boolean;
+  verdict: ContrastVerdict | null;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <div className="mt-1 flex items-center gap-3">
+        <input
+          type="color"
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled}
+          className="h-9 w-14 rounded border border-input pointer-coarse:h-11 pointer-coarse:w-16"
+        />
+        {verdict && <ContrastBadge verdict={verdict} />}
       </div>
     </div>
   );
