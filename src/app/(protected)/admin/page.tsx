@@ -9,7 +9,8 @@ import {
 } from "@/modules/core/auth/queries";
 import { getAppVersionLabel } from "@/modules/core/env/app-version";
 import { Badge } from "@/components/ui/badge";
-import { PageHeader } from "@/components/ui/page-header";
+import { StatTile } from "@/components/ui/stat-tile";
+import { DashboardPage } from "@/components/patterns/page-templates";
 import {
   Table,
   TableBody,
@@ -18,11 +19,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { StatTile } from "./stat-tile";
 import { formatAge, formatBytes, formatDuration, formatMegabytes, formatWhen } from "./format";
 
 export const metadata: Metadata = { title: "Admin — Personal Life OS" };
 export const dynamic = "force-dynamic";
+
+/** A figure that needs attention when it is above zero. */
+function warnIfPositive(n: number) {
+  return n > 0 ? <span className="text-destructive">{n}</span> : n;
+}
 
 export default async function AdminOverviewPage() {
   await requireAdmin();
@@ -37,16 +42,11 @@ export default async function AdminOverviewPage() {
   const totalBytes = vaults.reduce((sum, v) => sum + v.sizeBytes, 0);
 
   return (
-    <>
-      <PageHeader
-        title="Admin overview"
-        description="Account and server health. Admins manage accounts only — never anyone's data."
-      />
-      <section aria-labelledby="accounts-h" className="flex flex-col gap-3">
-        <h2 id="accounts-h" className="text-lg font-semibold">
-          Accounts
-        </h2>
-        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+    <DashboardPage
+      title="Admin overview"
+      description="Account and server health. Admins manage accounts only — never anyone's data."
+      stats={
+        <>
           <StatTile
             label="Accounts"
             value={stats.accounts}
@@ -54,14 +54,15 @@ export default async function AdminOverviewPage() {
           />
           <StatTile label="Admins" value={admins} hint={`${stats.accounts - admins} members`} />
           <StatTile label="Disabled" value={disabled} />
-          <StatTile label="Locked out" value={locked} tone={locked > 0 ? "warning" : "default"} />
-        </div>
-      </section>
-      <section aria-labelledby="live-h" className="mt-6 flex flex-col gap-3">
+          <StatTile label="Locked out" value={warnIfPositive(locked)} />
+        </>
+      }
+    >
+      <section aria-labelledby="live-h" className="flex flex-col gap-3">
         <h2 id="live-h" className="text-lg font-semibold">
           Live activity
         </h2>
-        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3">
           <StatTile label="Online now" value={stats.onlineUsers} />
           <StatTile label="Live sessions" value={stats.liveSessions} />
           <StatTile label="Open vaults" value={stats.openVaults} />
@@ -71,18 +72,14 @@ export default async function AdminOverviewPage() {
             hint="Running / queued key derivations"
           />
           <StatTile label="Failed logins (24h)" value={stats.failedLogins24h} />
-          <StatTile
-            label="Throttles (24h)"
-            value={stats.throttled24h}
-            tone={stats.throttled24h > 0 ? "warning" : "default"}
-          />
+          <StatTile label="Throttles (24h)" value={warnIfPositive(stats.throttled24h)} />
         </div>
       </section>
-      <section aria-labelledby="server-h" className="mt-6 flex flex-col gap-3">
+      <section aria-labelledby="server-h" className="flex flex-col gap-3">
         <h2 id="server-h" className="text-lg font-semibold">
           Server
         </h2>
-        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3">
           <StatTile label="Memory (RSS)" value={formatMegabytes(stats.memoryRssBytes)} />
           <StatTile label="Uptime" value={formatDuration(stats.uptimeSeconds)} />
           <StatTile label="App version" value={version} />
@@ -100,7 +97,7 @@ export default async function AdminOverviewPage() {
           . It is public and returns only <code>ok</code> and the version.
         </p>
       </section>
-      <section aria-labelledby="security-h" className="mt-6 flex flex-col gap-3">
+      <section aria-labelledby="security-h" className="flex flex-col gap-3 lg:col-span-2">
         <h2 id="security-h" className="text-lg font-semibold">
           Recent security events
         </h2>
@@ -116,9 +113,9 @@ export default async function AdminOverviewPage() {
               <TableRow>
                 <TableHead>When</TableHead>
                 <TableHead>Event</TableHead>
-                <TableHead>Account</TableHead>
-                <TableHead>Network</TableHead>
-                <TableHead>Device</TableHead>
+                <TableHead className="hidden md:table-cell">Account</TableHead>
+                <TableHead className="hidden md:table-cell">Network</TableHead>
+                <TableHead className="hidden md:table-cell">Device</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -130,19 +127,24 @@ export default async function AdminOverviewPage() {
                     {e.reason === "unknown-user" && (
                       <span className="text-muted-foreground"> (unknown username)</span>
                     )}
+                    <div className="mt-1 text-xs text-muted-foreground md:hidden">
+                      {[e.username, e.network, e.device].filter(Boolean).join(" · ") || "—"}
+                    </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     {e.username ?? <span className="text-muted-foreground">—</span>}
                   </TableCell>
-                  <TableCell className="tabular-nums">{e.network ?? "—"}</TableCell>
-                  <TableCell>{e.device ?? "—"}</TableCell>
+                  <TableCell className="hidden tabular-nums md:table-cell">
+                    {e.network ?? "—"}
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">{e.device ?? "—"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
       </section>
-      <section aria-labelledby="storage-h" className="mt-6 flex flex-col gap-3">
+      <section aria-labelledby="storage-h" className="flex flex-col gap-3 lg:col-span-2">
         <h2 id="storage-h" className="text-lg font-semibold">
           Storage &amp; migrations
         </h2>
@@ -159,8 +161,8 @@ export default async function AdminOverviewPage() {
               <TableRow>
                 <TableHead>Vault</TableHead>
                 <TableHead>Size</TableHead>
-                <TableHead>Migrations</TableHead>
-                <TableHead>Newest backup</TableHead>
+                <TableHead className="hidden md:table-cell">Migrations</TableHead>
+                <TableHead className="hidden md:table-cell">Newest backup</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -170,9 +172,16 @@ export default async function AdminOverviewPage() {
                     {v.kind === "user"
                       ? (v.owner ?? `Unknown user ${v.id.slice(0, 8)}`)
                       : `Space ${v.id.slice(0, 8)}`}
+                    <div className="mt-1 text-xs text-muted-foreground md:hidden">
+                      Migrations{" "}
+                      {v.migrationsApplied === null
+                        ? "closed"
+                        : `${v.migrationsApplied} / ${v.migrationsLatest}`}{" "}
+                      · Backup {formatAge(v.newestBackupAt)}
+                    </div>
                   </TableCell>
                   <TableCell className="tabular-nums">{formatBytes(v.sizeBytes)}</TableCell>
-                  <TableCell className="tabular-nums">
+                  <TableCell className="hidden tabular-nums md:table-cell">
                     {v.migrationsApplied === null ? (
                       <Badge variant="outline">closed</Badge>
                     ) : (
@@ -185,13 +194,15 @@ export default async function AdminOverviewPage() {
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="tabular-nums">{formatAge(v.newestBackupAt)}</TableCell>
+                  <TableCell className="hidden tabular-nums md:table-cell">
+                    {formatAge(v.newestBackupAt)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
       </section>
-    </>
+    </DashboardPage>
   );
 }

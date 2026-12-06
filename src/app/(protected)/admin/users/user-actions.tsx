@@ -1,6 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  MoreHorizontalIcon,
+  ShieldIcon,
+  ShieldOffIcon,
+  Trash2Icon,
+  UserCheckIcon,
+  UserXIcon,
+} from "lucide-react";
 import {
   deleteUserAction,
   setUserRoleAction,
@@ -18,8 +27,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const initial: ActionState = {};
 
@@ -31,55 +46,71 @@ interface Props {
   isSelf: boolean;
 }
 
-/** Inline error under the row buttons. */
-function ErrorLine({ state }: { state: { error?: string } }) {
-  if (!state.error) return null;
-  return (
-    <p role="alert" className="text-xs text-destructive">
-      {state.error}
-    </p>
-  );
-}
-
+/** Enable/disable, promote/demote and delete for one account, in one menu. */
 export function UserActions({ userId, username, role, status, isSelf }: Props) {
-  const [statusState, statusAction, statusPending] = useActionState(setUserStatusAction, initial);
-  const [roleState, roleAction, rolePending] = useActionState(setUserRoleAction, initial);
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const nextStatus = status === "active" ? "disabled" : "active";
   const nextRole = role === "admin" ? "member" : "admin";
 
+  function run(action: typeof setUserStatusAction, field: string, value: string) {
+    setError(null);
+    startTransition(async () => {
+      const formData = new FormData();
+      formData.set("userId", userId);
+      formData.set(field, value);
+      const result = await action({}, formData);
+      if (result.error) setError(result.error);
+      else router.refresh();
+    });
+  }
+
   return (
     <div className="flex flex-col items-start gap-1">
-      <div className="flex flex-wrap gap-1.5">
-        <form action={statusAction}>
-          <input type="hidden" name="userId" value={userId} />
-          <input type="hidden" name="status" value={nextStatus} />
-          <Button
-            type="submit"
-            size="sm"
-            variant="outline"
-            disabled={statusPending || (isSelf && status === "active")}
-            aria-label={`${status === "active" ? "Disable" : "Enable"} ${username}`}
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" disabled={pending} />}>
+          <MoreHorizontalIcon />
+          <span className="sr-only">Actions for {username}</span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            disabled={isSelf && status === "active"}
+            onClick={() => run(setUserStatusAction, "status", nextStatus)}
           >
+            {status === "active" ? <UserXIcon /> : <UserCheckIcon />}
             {status === "active" ? "Disable" : "Enable"}
-          </Button>
-        </form>
-        <form action={roleAction}>
-          <input type="hidden" name="userId" value={userId} />
-          <input type="hidden" name="role" value={nextRole} />
-          <Button
-            type="submit"
-            size="sm"
-            variant="outline"
-            disabled={rolePending || (isSelf && role === "admin")}
-            aria-label={`${role === "admin" ? "Demote" : "Promote"} ${username}`}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={isSelf && role === "admin"}
+            onClick={() => run(setUserRoleAction, "role", nextRole)}
           >
+            {role === "admin" ? <ShieldOffIcon /> : <ShieldIcon />}
             {role === "admin" ? "Demote" : "Promote"}
-          </Button>
-        </form>
-        <DeleteUserDialog userId={userId} username={username} disabled={isSelf} />
-      </div>
-      <ErrorLine state={statusState} />
-      <ErrorLine state={roleState} />
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={isSelf}
+            onClick={() => setDeleting(true)}
+          >
+            <Trash2Icon />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+      <DeleteUserDialog
+        userId={userId}
+        username={username}
+        open={deleting}
+        onOpenChange={setDeleting}
+      />
     </div>
   );
 }
@@ -87,37 +118,26 @@ export function UserActions({ userId, username, role, status, isSelf }: Props) {
 function DeleteUserDialog({
   userId,
   username,
-  disabled,
+  open,
+  onOpenChange,
 }: {
   userId: string;
   username: string;
-  disabled: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(deleteUserAction, initial);
   const [typed, setTyped] = useState("");
-  useActionSuccess(state, () => setOpen(false));
+  useActionSuccess(state, () => onOpenChange(false));
 
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        setOpen(next);
+        onOpenChange(next);
         if (!next) setTyped("");
       }}
     >
-      <DialogTrigger
-        render={
-          <Button
-            size="sm"
-            variant="destructive"
-            disabled={disabled}
-            aria-label={`Delete ${username}`}
-          />
-        }
-      >
-        Delete
-      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete {username}?</DialogTitle>

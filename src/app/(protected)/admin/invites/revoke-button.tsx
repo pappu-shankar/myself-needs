@@ -1,31 +1,39 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { revokeInviteAction } from "@/modules/core/auth/admin-actions";
-import type { ActionState } from "@/modules/core/action/types";
 import { Button } from "@/components/ui/button";
-
-const initial: ActionState = {};
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function RevokeButton({ inviteId, label }: { inviteId: string; label: string }) {
-  const [state, formAction, pending] = useActionState(revokeInviteAction, initial);
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
   return (
-    <form action={formAction} className="flex flex-col items-start gap-1">
-      <input type="hidden" name="inviteId" value={inviteId} />
+    <>
       <Button
-        type="submit"
+        type="button"
         size="sm"
         variant="outline"
-        disabled={pending}
         aria-label={`Revoke invite ${label}`}
+        onClick={() => setOpen(true)}
       >
         Revoke
       </Button>
-      {state.error && (
-        <p role="alert" className="text-xs text-destructive">
-          {state.error}
-        </p>
-      )}
-    </form>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Revoke invite"
+        description={`The invite link "${label}" will stop working straight away.`}
+        confirmLabel="Revoke"
+        onConfirm={async () => {
+          const formData = new FormData();
+          formData.set("inviteId", inviteId);
+          const result = await revokeInviteAction({}, formData);
+          if (result.error) throw new Error(result.error);
+          router.refresh();
+        }}
+      />
+    </>
   );
 }

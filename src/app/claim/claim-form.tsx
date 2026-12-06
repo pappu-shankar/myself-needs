@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { claimAction } from "@/modules/core/auth/actions";
 import type { AuthFormState } from "@/modules/core/auth/types";
+import { Choice } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -55,21 +56,19 @@ export function ClaimForm() {
         />
       </FormField>
 
-      <div className="flex items-start gap-2">
-        <input
-          type="checkbox"
-          id="changePassword"
-          className="mt-0.5 size-4 shrink-0"
-          checked={changePassword}
-          onChange={(e) => setChangePassword(e.target.checked)}
-        />
-        <label htmlFor="changePassword" className="text-sm font-medium">
-          Also choose a new password{" "}
-          <span className="font-normal text-muted-foreground">
-            (otherwise your passphrase stays your password)
+      <Choice
+        id="changePassword"
+        checked={changePassword}
+        onChange={(e) => setChangePassword(e.target.checked)}
+        label={
+          <span className="font-medium">
+            Also choose a new password{" "}
+            <span className="font-normal text-muted-foreground">
+              (otherwise your passphrase stays your password)
+            </span>
           </span>
-        </label>
-      </div>
+        }
+      />
       {changePassword && <NewPasswordFields name="newPassword" label="New password" />}
 
       <Button type="submit" variant="default" disabled={pending}>

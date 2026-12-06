@@ -13,16 +13,7 @@ import type { SpaceModule, SpaceRole } from "@/modules/core/auth/spaces-store";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ModuleCheckboxes } from "../module-checkboxes";
@@ -135,35 +126,27 @@ export function RenameSpaceForm({ spaceId, name }: { spaceId: string; name: stri
 export function LeaveSpaceButton({ spaceId, name }: { spaceId: string; name: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [state, formAction, isPending] = useActionState(leaveSpaceAction, initialState);
-  useActionSuccess(state, () => {
-    setOpen(false);
-    router.push("/spaces");
-  });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="destructive" />}>Leave space</DialogTrigger>
-      <DialogContent>
-        <form action={formAction} className="grid gap-4">
-          <input type="hidden" name="spaceId" value={spaceId} />
-          <DialogHeader>
-            <DialogTitle>Leave {name}?</DialogTitle>
-            <DialogDescription>
-              You lose access straight away, and the space is re-keyed for the people still in it.
-              An owner would have to add you again.
-            </DialogDescription>
-          </DialogHeader>
-          <FormMessages state={state} />
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit" variant="destructive" disabled={isPending}>
-              {isPending ? "Leaving…" : "Leave"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Button variant="destructive" onClick={() => setOpen(true)}>
+        Leave space
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Leave ${name}?`}
+        description="You lose access straight away, and the space is re-keyed for the people still in it. An owner would have to add you again."
+        confirmLabel="Leave"
+        onConfirm={async () => {
+          const formData = new FormData();
+          formData.set("spaceId", spaceId);
+          const result = await leaveSpaceAction({}, formData);
+          if (result.error) throw new Error(result.error);
+          router.push("/spaces");
+        }}
+      />
+    </>
   );
 }
 

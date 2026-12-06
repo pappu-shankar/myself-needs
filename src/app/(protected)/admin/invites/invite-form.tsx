@@ -54,7 +54,11 @@ export function InviteForm() {
             {state.error}
           </p>
         )}
-        <Button type="submit" disabled={pending} className="self-start sm:col-span-2">
+        <Button
+          type="submit"
+          disabled={pending}
+          className="w-full sm:col-span-2 sm:w-auto sm:self-start"
+        >
           {pending ? "Creating…" : "Create invite link"}
         </Button>
       </form>
