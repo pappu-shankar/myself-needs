@@ -91,8 +91,15 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
           currency={wizard.selectedAccount?.currency ?? "INR"}
           busy={busy}
           progress={wizard.progress}
+          accounts={accounts}
+          accountId={accountId}
+          usingSavedMapping={wizard.usingSavedMapping}
+          onChangeMapping={wizard.changeMapping}
           onToggle={wizard.toggleCandidate}
           onToggleAll={wizard.toggleAll}
+          onTransferTo={wizard.setTransferTo}
+          onTransferAmount={wizard.setTransferAmount}
+          onTransferAnswer={wizard.answerTransferSuggestion}
           onCommit={wizard.commit}
         />
       )}

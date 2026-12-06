@@ -9,6 +9,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 const FIELDS = [
   ["Date column", "date"],
   ["Description / Narration", "description"],
+  ["Amount (one signed column)", "amount"],
   ["Debit / Withdrawal", "debit"],
   ["Credit / Deposit", "credit"],
   ["Balance (optional)", "balance"],
@@ -32,8 +33,8 @@ export function ColumnMappingCard({
       <CardHeader>
         <CardTitle>Map columns</CardTitle>
         <CardDescription>
-          The file format was not recognised. Please map the columns below. This mapping will be
-          remembered for future imports.
+          Choose which column holds what. Use either one amount column or separate debit and credit
+          columns. Your choice is remembered for files with the same columns.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -73,6 +74,7 @@ function MappingSelect({
   return (
     <FormField label={label} htmlFor={`mapping-${field}`}>
       <NativeSelect
+        id={`mapping-${field}`}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         className="w-full"

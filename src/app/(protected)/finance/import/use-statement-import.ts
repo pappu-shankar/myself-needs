@@ -10,6 +10,7 @@ import {
   saveColumnMappingAction,
   findDuplicateRowsAction,
 } from "@/modules/finance/actions/domain/import";
+import { loadSavedMapping, loadTransferSuggestions } from "./statement-lookups";
 import {
   CHUNK,
   nf,
@@ -20,7 +21,16 @@ import {
   type CategorySuggestion,
   type CommitTotals,
   type Step,
+  headerSignature,
+  parseTransferAmount,
+  transferProblem,
 } from "./statement-types";
+
+/** The other side's amount, only when the two accounts are in different currencies. */
+function transferCounterpartAmount(row: CandidateRow, accounts: AccountOption[], currency: string) {
+  const other = accounts.find((a) => a.id === row.transferToAccountId);
+  return other && other.currency !== currency ? parseTransferAmount(row.transferAmount) : null;
+}
 
 /** The wizard's state and steps: pick a file, map columns if needed, review, commit in chunks. */
 export function useStatementImport(accounts: AccountOption[]) {
@@ -38,6 +48,8 @@ export function useStatementImport(accounts: AccountOption[]) {
   const [headers, setHeaders] = React.useState<string[]>([]);
   const [userMapping, setUserMapping] = React.useState<Partial<ColumnMapping>>({});
   const [rawText, setRawText] = React.useState<string | null>(null);
+  const [fileName, setFileName] = React.useState("");
+  const [usingSavedMapping, setUsingSavedMapping] = React.useState(false);
 
   const selectedAccount = accounts.find((a) => a.id === accountId);
 
@@ -50,27 +62,44 @@ export function useStatementImport(accounts: AccountOption[]) {
     setCandidates([]);
     setTotals(null);
     setStep("upload");
+    setUsingSavedMapping(false);
+    setUserMapping({});
+    setFileName(file.name);
 
     try {
       const text = await file.text();
       setRawText(text);
+      const saved = await loadSavedMapping(text, selectedAccount.currency);
+      if (saved) {
+        setUserMapping(saved);
+        if (tryParse(text, selectedAccount.currency, saved, true)) return;
+      }
       tryParse(text, selectedAccount.currency);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to read file.");
     }
   }
 
-  function tryParse(text: string, currency: string, mapping?: ColumnMapping) {
+  /** Returns whether rows were found, so a stale saved mapping can fall back to detection. */
+  function tryParse(
+    text: string,
+    currency: string,
+    mapping?: ColumnMapping,
+    fromSaved = false,
+  ): boolean {
     try {
       const result = parseStatement(text, currency, mapping);
+      if (fromSaved && result.candidates.length === 0) return false;
+      setUsingSavedMapping(fromSaved);
       setParseResult(result);
 
       if (result.candidates.length === 0 && !mapping) {
         setHeaders(result.headers);
         setNeedsMapping(true);
         setStep("mapping");
-        return;
+        return true;
       }
+      setHeaders(result.headers);
 
       const rows: CandidateRow[] = result.candidates.map((c) => ({
         ...c,
@@ -79,15 +108,33 @@ export function useStatementImport(accounts: AccountOption[]) {
         categoryId: null,
         categorySuggestion: null,
         isDuplicate: false,
+        transferToAccountId: null,
+        transferAmount: "",
+        transferSuggestion: null,
       }));
 
       setCandidates(rows);
       setStep("review");
       fetchCategorySuggestions(rows);
-      if (accountId) markDuplicates(accountId, rows);
+      if (accountId) {
+        markDuplicates(accountId, rows);
+        fetchTransferSuggestions(accountId, rows);
+      }
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to parse file.");
+      return true;
     }
+  }
+
+  /** Asks which rows look like transfers. Nothing is selected for the user. */
+  async function fetchTransferSuggestions(forAccountId: number, rows: CandidateRow[]) {
+    const byIndex = await loadTransferSuggestions(forAccountId, rows);
+    setCandidates((prev) =>
+      prev.map((c, i) =>
+        byIndex.has(i) ? { ...c, transferSuggestion: { accountId: byIndex.get(i) ?? null } } : c,
+      ),
+    );
   }
 
   async function fetchCategorySuggestions(rows: CandidateRow[]) {
@@ -154,9 +201,8 @@ export function useStatementImport(accounts: AccountOption[]) {
     setError(null);
     tryParse(rawText, selectedAccount.currency, mapping);
 
-    const headerSig = [...headers].sort().join("|").toLowerCase();
     saveColumnMappingAction({
-      headerSignature: headerSig,
+      headerSignature: headerSignature(headers),
       mapping: JSON.stringify(mapping),
       dateFormat: null,
       institutionId: selectedAccount.institutionId,
@@ -168,6 +214,46 @@ export function useStatementImport(accounts: AccountOption[]) {
     setCandidates((prev) =>
       prev.map((c, i) => (i === index ? { ...c, accepted: !c.accepted } : c)),
     );
+  }
+
+  /** Marks a row as a transfer with another of the user's accounts, or clears it. */
+  function setTransferTo(index: number, otherAccountId: number | null) {
+    setCandidates((prev) =>
+      prev.map((c, i) =>
+        i === index
+          ? {
+              ...c,
+              transferToAccountId: otherAccountId,
+              transferAmount: "",
+              transferSuggestion: null,
+            }
+          : c,
+      ),
+    );
+  }
+
+  function setTransferAmount(index: number, text: string) {
+    setCandidates((prev) => prev.map((c, i) => (i === index ? { ...c, transferAmount: text } : c)));
+  }
+
+  /** The user's answer to "Looks like a transfer?". Yes selects the guessed account, if any. */
+  function answerTransferSuggestion(index: number, yes: boolean) {
+    setCandidates((prev) =>
+      prev.map((c, i) => {
+        if (i !== index) return c;
+        const guess = yes ? (c.transferSuggestion?.accountId ?? null) : null;
+        return { ...c, transferSuggestion: null, transferToAccountId: guess };
+      }),
+    );
+  }
+
+  /** Back to the column picker, starting from the layout in use. */
+  function changeMapping() {
+    if (!parseResult) return;
+    setUserMapping(parseResult.columnMapping);
+    setHeaders(parseResult.headers);
+    setError(null);
+    setStep("mapping");
   }
 
   function toggleAll(accepted: boolean) {
@@ -184,13 +270,22 @@ export function useStatementImport(accounts: AccountOption[]) {
     setProgress(0);
 
     const accepted = candidates.filter((c) => c.accepted && !c.isDuplicate);
+    const problem = accepted.find((c) => transferProblem(c, selectedAccount.currency, accounts));
+    if (problem) {
+      setError(
+        `Row ${candidates.indexOf(problem) + 1}: ${transferProblem(problem, selectedAccount.currency, accounts)}`,
+      );
+      setBusy(false);
+      setStep("review");
+      return;
+    }
     const acc: CommitTotals = { committed: 0, skipped: 0, errors: [] };
     setTotals(acc);
 
     try {
       const batchRes = await createImportBatchAction({
         accountId: selectedAccount.id,
-        fileName: parseResult.parserUsed ?? "statement.csv",
+        fileName: fileName || "statement.csv",
         fileType: "csv",
         institutionId: selectedAccount.institutionId ?? undefined,
         periodStart: parseResult.periodStart ?? undefined,
@@ -221,8 +316,14 @@ export function useStatementImport(accounts: AccountOption[]) {
           candidates: chunk.map((c, offset) => ({
             ...toStatementRow(c),
             occurrenceIndex: copies[i + offset],
-            type: c.type,
-            categoryId: c.categoryId,
+            ...(c.transferToAccountId == null
+              ? { type: c.type, categoryId: c.categoryId, toAccountId: null, toAmountMinor: null }
+              : {
+                  type: "transfer" as const,
+                  categoryId: null,
+                  toAccountId: c.transferToAccountId,
+                  toAmountMinor: transferCounterpartAmount(c, accounts, selectedAccount.currency),
+                }),
           })),
         });
 
@@ -274,6 +375,11 @@ export function useStatementImport(accounts: AccountOption[]) {
     applyMapping,
     toggleCandidate,
     toggleAll,
+    setTransferTo,
+    setTransferAmount,
+    answerTransferSuggestion,
+    changeMapping,
+    usingSavedMapping,
     commit,
   };
 }
