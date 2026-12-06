@@ -1,17 +1,23 @@
 "use client";
 
-import { useActionState } from "react";
-import { logDoseAction, type LogDoseState } from "@/modules/health/actions/medications";
+import { logDoseInstantAction } from "@/modules/health/actions/medications";
+import { useOptimisticAction } from "@/lib/use-optimistic-action";
 import type { getTodaysMedications } from "@/modules/health";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 
 type TodaysMedication = ReturnType<typeof getTodaysMedications>[number];
 
-const initialState: LogDoseState = {};
-
 function MedicationRow({ medication, today }: { medication: TodaysMedication; today: string }) {
-  const [state, formAction, isPending] = useActionState(logDoseAction, initialState);
+  const {
+    state: dosesLogged,
+    pending,
+    perform,
+  } = useOptimisticAction(
+    medication.dosesLoggedToday,
+    (count, _input: null) => count + 1,
+    () => logDoseInstantAction({ medicationId: medication.id, date: today }),
+  );
 
   return (
     <li className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
@@ -19,26 +25,14 @@ function MedicationRow({ medication, today }: { medication: TodaysMedication; to
         <p className="font-medium">{medication.name}</p>
         <p className="text-sm text-muted-foreground">
           {[medication.dosage, medication.frequency].filter(Boolean).join(" · ") || "—"}
-          {medication.dosesLoggedToday > 0 && (
-            <span className="ml-2">
-              · {medication.dosesLoggedToday} dose{medication.dosesLoggedToday === 1 ? "" : "s"}{" "}
-              logged today
-            </span>
-          )}
+          <span role="status" className="ml-2">
+            {dosesLogged > 0 && `· ${dosesLogged} dose${dosesLogged === 1 ? "" : "s"} logged today`}
+          </span>
         </p>
       </div>
-      <form action={formAction}>
-        <input type="hidden" name="medicationId" value={medication.id} />
-        <input type="hidden" name="date" value={today} />
-        <Button type="submit" variant="outline" size="sm" disabled={isPending}>
-          {isPending ? "…" : "Log dose"}
-        </Button>
-      </form>
-      {state.error && (
-        <p role="alert" className="text-xs text-destructive">
-          {state.error}
-        </p>
-      )}
+      <Button type="button" variant="outline" disabled={pending} onClick={() => perform(null)}>
+        Log dose
+      </Button>
     </li>
   );
 }

@@ -22,7 +22,7 @@ import {
 } from "@/modules/core/spaces/actions";
 import { getMedications, getRecentLogsForMedication } from "../service/medications";
 import { getMetrics } from "../service/metrics";
-import { addMedicationAction, logDoseAction } from "./medications";
+import { addMedicationAction, logDoseAction, logDoseInstantAction } from "./medications";
 import { addMetricAction } from "./metrics";
 
 beforeEach(async () => {
@@ -73,6 +73,19 @@ describe("health form actions", () => {
     expect(await asUser("alice", () => getRecentLogsForMedication(id))).toHaveLength(1);
     const bad = await logDoseAction({}, form({ medicationId: "", date: "2026-02-01" }));
     expect(bad.error).toBe("Invalid dose log");
+  });
+
+  it("logs a dose from a plain object and refuses bad input", async () => {
+    await setupAdmin("alice");
+    await addMedicationAction({}, form({ name: "Aspirin", startDate: "2026-01-01" }));
+    const [{ id }] = await medications();
+    expect(await logDoseInstantAction({ medicationId: id, date: "2026-02-01" })).toEqual({
+      ok: true,
+    });
+    expect(await asUser("alice", () => getRecentLogsForMedication(id))).toHaveLength(1);
+    expect((await logDoseInstantAction({ medicationId: 999, date: "2026-02-01" })).error).toBe(
+      "The medication no longer exists.",
+    );
   });
 
   it("labels metrics by type and treats a blank value as none", async () => {

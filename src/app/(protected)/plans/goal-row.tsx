@@ -1,12 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useOptimisticAction } from "@/lib/use-optimistic-action";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import {
-  updateGoalProgressAction,
-  type UpdateGoalProgressState,
-} from "@/modules/plans/actions/goals";
+import { setGoalProgressInstantAction } from "@/modules/plans/actions/goals";
 import type { Goal, GoalPriority } from "@/modules/plans/contracts";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
@@ -43,20 +40,38 @@ function ProgressBar({ percent }: { percent: number }) {
   );
 }
 
-const progressInitial: UpdateGoalProgressState = {};
-
 function ProgressForm({ goal }: { goal: Goal }) {
-  const [state, formAction, isPending] = useActionState(updateGoalProgressAction, progressInitial);
-  const percent = goal.progressPercent ?? 0;
+  const committed = goal.progressPercent ?? 0;
+  const {
+    state: percent,
+    pending,
+    perform,
+  } = useOptimisticAction(
+    committed,
+    (_current, next: number) => next,
+    (next) => setGoalProgressInstantAction({ id: goal.id, progressPercent: next }),
+  );
+
+  function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const raw = new FormData(event.currentTarget).get("progressPercent");
+    // A blank box means 0, as on the server.
+    const next = raw === null || raw === "" ? 0 : Number(raw);
+    if (!Number.isFinite(next)) return;
+    perform(next);
+  }
 
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
         <ProgressBar percent={percent} />
-        <form action={formAction} className="flex items-center gap-1">
-          <input type="hidden" name="id" value={goal.id} />
+        <span role="status" className="sr-only">
+          {goal.name} progress {percent} percent
+        </span>
+        <form onSubmit={save} className="flex items-center gap-1">
           <Input
-            key={goal.progressPercent}
+            key={committed}
             type="number"
             step="any"
             min="0"
@@ -66,16 +81,11 @@ function ProgressForm({ goal }: { goal: Goal }) {
             aria-label={`Progress percent for ${goal.name}`}
             className="w-16 text-right tabular-nums"
           />
-          <Button type="submit" variant="ghost" loading={isPending}>
+          <Button type="submit" variant="ghost" disabled={pending}>
             Save
           </Button>
         </form>
       </div>
-      {state.error && (
-        <p role="alert" className="text-xs text-destructive">
-          {state.error}
-        </p>
-      )}
     </div>
   );
 }
