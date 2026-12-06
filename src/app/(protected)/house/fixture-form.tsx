@@ -8,6 +8,7 @@ import { FIXTURE_CATEGORIES, type FixtureCategory } from "@/modules/house/contra
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState = {};
 
@@ -54,18 +55,17 @@ export function FixtureForm({
         <Input type="text" name="name" id="fixtureName" defaultValue={initial?.name} required />
       </FormField>
       <FormField label="Category" htmlFor="fixtureCategory">
-        <select
+        <NativeSelect
           name="category"
           id="fixtureCategory"
           defaultValue={initial?.category ?? "water_inlet"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {FIXTURE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <div />
       <FormField label="Position X (m)" htmlFor="fixtureX" hint="From the floor's origin corner">

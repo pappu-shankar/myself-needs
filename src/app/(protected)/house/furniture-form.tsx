@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState<{ id: number }> = {};
 
@@ -74,18 +75,17 @@ export function FurnitureForm({
         <Input type="text" name="name" id="furnitureName" defaultValue={initial?.name} required />
       </FormField>
       <FormField label="Category" htmlFor="furnitureCategory">
-        <select
+        <NativeSelect
           name="category"
           id="furnitureCategory"
           defaultValue={initial?.category ?? "bed"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {FURNITURE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Rotation (degrees)" htmlFor="furnitureRotation" hint="0 = width along +x">
         <Input
@@ -159,19 +159,14 @@ export function FurnitureForm({
         />
       </FormField>
       <FormField label="Material" htmlFor="furnitureMaterial" hint="Optional">
-        <select
-          name="material"
-          id="furnitureMaterial"
-          defaultValue={initial?.material ?? ""}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="material" id="furnitureMaterial" defaultValue={initial?.material ?? ""}>
           <option value="">Default</option>
           {MATERIAL_FINISHES.map((m) => (
             <option key={m} value={m}>
               {MATERIAL_LABELS[m]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Notes" htmlFor="furnitureNotes" hint="Optional" className="sm:col-span-2">
         <Input

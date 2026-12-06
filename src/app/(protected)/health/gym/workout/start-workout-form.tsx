@@ -13,6 +13,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Card, CardContent } from "@/components/ui/card";
 import { setRest } from "./_hooks/rest-timer-store";
 import { parseWeight } from "./_lib/set-input";
+import { NativeSelect } from "@/components/ui/native-select";
 
 interface StartWorkoutFormProps {
   routines: Array<{ id: number; name: string }>;
@@ -92,11 +93,11 @@ export function StartWorkoutForm({
         <CardContent>
           <form onSubmit={submit} className="flex flex-col gap-4">
             <FormField label="Routine" htmlFor={routineId}>
-              <select
+              <NativeSelect
                 name="routineId"
                 value={selected}
                 onChange={(e) => setSelected(e.target.value)}
-                className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="w-full"
               >
                 {routines.map((routine) => (
                   <option key={routine.id} value={routine.id}>
@@ -105,7 +106,7 @@ export function StartWorkoutForm({
                   </option>
                 ))}
                 <option value="">Empty workout</option>
-              </select>
+              </NativeSelect>
             </FormField>
             {askBodyweight && (
               <FormField

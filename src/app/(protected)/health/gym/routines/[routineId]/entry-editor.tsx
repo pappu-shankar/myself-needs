@@ -23,9 +23,9 @@ import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: UpdateRoutineEntryState = {};
-const selectClass = "border-input bg-background h-8 rounded-md border px-3 text-sm";
 
 function numberValue(value: number | null): string {
   return value === null ? "" : String(value);
@@ -145,18 +145,17 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
       <input type="hidden" name="id" value={id} />
       <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-4">
         <FormField label="Logged as" htmlFor={`entry-${id}-mode`} className="col-span-2">
-          <select
+          <NativeSelect
             name="mode"
             value={mode}
             onChange={(e) => setMode(e.target.value as ExerciseMode)}
-            className={selectClass}
           >
             {EXERCISE_MODES.map((m) => (
               <option key={m} value={m}>
                 {EXERCISE_MODE_LABELS[m]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <NumberField
           label="Sets"
@@ -251,11 +250,10 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
             htmlFor={`entry-${id}-progressionPolicy`}
             hint={POLICY_DESCRIPTIONS[resolved]}
           >
-            <select
+            <NativeSelect
               name="progressionPolicy"
               value={chosenPolicy}
               onChange={(e) => setPolicy(e.target.value as ProgressionPolicy | "inherit")}
-              className={selectClass}
             >
               <option value="inherit">Inherit from routine ({POLICY_LABELS[routinePolicy]})</option>
               {allowed.map((p) => (
@@ -263,7 +261,7 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
                   {POLICY_LABELS[p]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
         )}
         {mode === "reps" && (
@@ -293,13 +291,13 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
             htmlFor={`entry-${id}-scheme`}
             hint="5/3/1 schemes need an active 5/3/1 program and a training max for this lift; otherwise the standard rules apply."
           >
-            <select name="scheme" defaultValue={entry.scheme} className={selectClass}>
+            <NativeSelect name="scheme" defaultValue={entry.scheme}>
               {LOADING_SCHEMES.map((s) => (
                 <option key={s} value={s}>
                   {LOADING_SCHEME_LABELS[s]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
         )}
         <FormField

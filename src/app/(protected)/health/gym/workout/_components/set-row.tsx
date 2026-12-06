@@ -39,6 +39,7 @@ import {
 import { formatSetBrief, previousSetFor } from "../_lib/history";
 import { setLabels, speedAndPace } from "../_lib/format";
 import type { ActionResult, CompleteExtras, SetValues } from "../_hooks/use-workout-sets";
+import { NativeSelect } from "@/components/ui/native-select";
 
 /**
  * Editable set rows, shared by the live logger and history editing. Typing
@@ -314,11 +315,11 @@ function SetRow({
           />
         ))}
         {effortScale !== "none" && (
-          <select
+          <NativeSelect
             aria-label={`${name} ${effortScale === "rir" ? "reps in reserve" : "RPE"}`}
             value={effort === null ? "" : String(effort)}
             onChange={(e) => saveEffort(e.target.value)}
-            className="h-10 w-full min-w-0 rounded-lg border border-input bg-background px-0.5 text-center text-base tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            className="w-full min-w-0"
           >
             <option value="">–</option>
             {effortOptions(effortScale, effort).map((option) => (
@@ -326,7 +327,7 @@ function SetRow({
                 {option}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         )}
         <Button
           type="button"

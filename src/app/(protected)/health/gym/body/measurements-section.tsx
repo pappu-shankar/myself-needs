@@ -36,6 +36,7 @@ import {
 } from "@/modules/health/contracts";
 import { AXIS_LINE, AXIS_TICK, PointTooltip, shortDate, yAxisLabel } from "../stats/chart-style";
 import { formatChange, measurementRows, type SeriesPoint } from "./body-helpers";
+import { NativeSelect } from "@/components/ui/native-select";
 
 interface MeasurementsSectionProps {
   series: Array<{ site: MeasurementSite; points: SeriesPoint[] }>;
@@ -181,17 +182,16 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
         emptyDescription="Add measurements above to see a trend."
       >
         <FormField label="Site" htmlFor="measureTrendSite" className="mb-4 sm:w-56">
-          <select
+          <NativeSelect
             value={site ?? ""}
             onChange={(e) => setChosen(e.target.value as MeasurementSite)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {rows.map((r) => (
               <option key={r.site} value={r.site}>
                 {r.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">

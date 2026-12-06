@@ -14,6 +14,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 
 const initialState: UpdateRoutineState = {};
 
@@ -40,18 +42,17 @@ export function RoutineHeaderForm({ id, name, notes, progressionPolicy }: Routin
         htmlFor="routine-policy"
         hint="Exercises follow this unless they set their own rule."
       >
-        <select
+        <NativeSelect
           name="progressionPolicy"
           value={policy}
           onChange={(e) => setPolicy(e.target.value as ProgressionPolicy)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {PROGRESSION_POLICIES.filter((p) => p !== "time").map((p) => (
             <option key={p} value={p}>
               {POLICY_LABELS[p]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <p className="text-sm text-muted-foreground sm:col-span-2" aria-live="polite">
         {POLICY_DESCRIPTIONS[policy]}
@@ -62,12 +63,11 @@ export function RoutineHeaderForm({ id, name, notes, progressionPolicy }: Routin
         className="sm:col-span-2"
         error={state.fieldErrors?.notes?.[0]}
       >
-        <textarea
+        <Textarea
           name="notes"
           rows={2}
           maxLength={1000}
           defaultValue={state.values?.notes ?? notes ?? ""}
-          className="min-h-16 rounded-md border border-input bg-background px-3 py-2 text-sm"
         />
       </FormField>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">

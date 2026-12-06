@@ -27,9 +27,9 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ModuleCheckboxes } from "../module-checkboxes";
 import { ROLE_DESCRIPTIONS } from "../space-labels";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState = {};
-const selectClass = "border-input bg-background h-8 rounded-md border px-2 text-sm";
 
 function FormMessages({ state, success }: { state: ActionState<unknown>; success?: string }) {
   return (
@@ -73,13 +73,13 @@ export function InviteMemberForm({ spaceId }: { spaceId: string }) {
         />
       </FormField>
       <FormField label="Role" htmlFor="inviteRole" error={state.fieldErrors?.role?.[0]}>
-        <select name="role" defaultValue="editor" className={selectClass}>
+        <NativeSelect name="role" defaultValue="editor">
           {roles.map((role) => (
             <option key={role} value={role}>
               {ROLE_DESCRIPTIONS[role]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormMessages state={state} success="Added to the space." />
       <Button type="submit" disabled={isPending} className="self-start">

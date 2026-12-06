@@ -15,6 +15,7 @@ import { estimate1rm, REP_CAP, repMaxTable } from "@/modules/health/contracts";
 import { formatWeight } from "@/modules/health/contracts";
 import { E1RM_FORMULAS, type E1rmFormula, type WeightUnit } from "@/modules/health/contracts";
 import { parsePositive, typedToKg } from "./tool-utils";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const FORMULA_LABELS: Record<E1rmFormula, string> = {
   epley: "Epley",
@@ -86,17 +87,16 @@ export function OneRmCalculator({
             ))}
           </dl>
           <FormField label="Rep-max table from" htmlFor="ormFormula" className="sm:w-48">
-            <select
+            <NativeSelect
               value={formula}
               onChange={(e) => setFormula(e.target.value as E1rmFormula)}
-              className="h-8 rounded-md border border-input bg-background px-3 text-sm"
             >
               {E1RM_FORMULAS.map((f) => (
                 <option key={f} value={f}>
                   {FORMULA_LABELS[f]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
           {table.length > 0 && (
             <Table>

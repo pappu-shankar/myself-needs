@@ -12,6 +12,7 @@ import { INSURANCE_TYPES, RECURRING_FREQUENCIES } from "@/modules/finance/contra
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export interface InsurancePolicyFormData {
   id: number;
@@ -54,18 +55,13 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
       {isEdit && <input type="hidden" name="id" value={policy.id} />}
 
       <FormField label="Type" htmlFor="insuranceType">
-        <select
-          id="insuranceType"
-          name="type"
-          defaultValue={policy?.type ?? "life"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect id="insuranceType" name="type" defaultValue={policy?.type ?? "life"}>
           {INSURANCE_TYPES.map((t) => (
             <option key={t} value={t}>
               {t[0].toUpperCase() + t.slice(1)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Provider" htmlFor="provider" required>
         <Input type="text" name="provider" id="provider" required defaultValue={policy?.provider} />
@@ -104,18 +100,17 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
         />
       </FormField>
       <FormField label="Premium frequency" htmlFor="premiumFrequency">
-        <select
+        <NativeSelect
           id="premiumFrequency"
           name="premiumFrequency"
           defaultValue={policy?.premiumFrequency ?? "monthly"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {RECURRING_FREQUENCIES.map((f) => (
             <option key={f} value={f}>
               {f[0].toUpperCase() + f.slice(1).replace("_", "-")}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Start date" htmlFor="insuranceStartDate" required>
         <Input
@@ -136,11 +131,10 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
         />
       </FormField>
       <FormField label="Track premium via" htmlFor="recurringRuleId">
-        <select
+        <NativeSelect
           id="recurringRuleId"
           name="recurringRuleId"
           defaultValue={policy?.recurringRuleId ?? ""}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">Not tracked</option>
           {recurringRules.map((r) => (
@@ -148,7 +142,7 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
               {r.note ?? `Rule #${r.id}`}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Notes" htmlFor="insuranceNotes" hint="Optional">
         <Input

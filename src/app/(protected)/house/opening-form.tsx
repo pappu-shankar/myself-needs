@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState = {};
 
@@ -86,36 +87,30 @@ export function OpeningForm({
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="roomId" value={roomId} />
       <FormField label="Wall" htmlFor="openingWall">
-        <select
-          name="wall"
-          id="openingWall"
-          defaultValue={initial?.wall ?? "north"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="wall" id="openingWall" defaultValue={initial?.wall ?? "north"}>
           {WALL_SIDES.map((w) => (
             <option key={w} value={w}>
               {WALL_LABELS[w]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Type" htmlFor="openingType">
-        <select
+        <NativeSelect
           name="type"
           id="openingType"
           value={type}
           onChange={(e) => setType(e.target.value as OpeningType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {OPENING_TYPES.map((t) => (
             <option key={t} value={t}>
               {TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Style" htmlFor="openingStyle" hint="Optional">
-        <select
+        <NativeSelect
           name="style"
           id="openingStyle"
           defaultValue={
@@ -123,7 +118,6 @@ export function OpeningForm({
               ? initial.style
               : ""
           }
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">—</option>
           {styleOptions.map((s) => (
@@ -131,7 +125,7 @@ export function OpeningForm({
               {styleLabels[s]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Offset (m)" htmlFor="openingOffset" hint="From the wall's start corner">
         <Input

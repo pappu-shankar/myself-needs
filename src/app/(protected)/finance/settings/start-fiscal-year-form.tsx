@@ -6,6 +6,7 @@ import { startFiscalYearAction } from "@/modules/finance/actions/config/tax";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState<{ fiscalYear: string }> = {};
 
@@ -32,18 +33,13 @@ export function StartFiscalYearForm({
       <label htmlFor="start-fiscal-year" className="text-sm">
         Start FY
       </label>
-      <select
-        id="start-fiscal-year"
-        name="fiscalYear"
-        defaultValue={defaultValue}
-        className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
-      >
+      <NativeSelect id="start-fiscal-year" name="fiscalYear" defaultValue={defaultValue}>
         {candidates.map((fy) => (
           <option key={fy} value={fy}>
             {fy}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       <Button type="submit" size="sm" variant="outline" disabled={isPending}>
         {isPending ? "Starting…" : "Start"}
       </Button>

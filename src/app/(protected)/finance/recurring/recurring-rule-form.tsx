@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export interface RecurringRuleFormData {
   id: number;
@@ -64,19 +65,18 @@ export function RecurringRuleForm({
       {isEdit && <input type="hidden" name="id" value={rule.id} />}
 
       <FormField label="Type" htmlFor="recurringType">
-        <select
+        <NativeSelect
           id="recurringType"
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as TransactionType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {TRANSACTION_TYPES.map((t) => (
             <option key={t} value={t}>
               {t[0].toUpperCase() + t.slice(1)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField
@@ -84,45 +84,42 @@ export function RecurringRuleForm({
         htmlFor="recurringAccountId"
         required
       >
-        <select
+        <NativeSelect
           id="recurringAccountId"
           name="accountId"
           required
           defaultValue={rule?.accountId}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       {type === "transfer" ? (
         <FormField label="To account" htmlFor="recurringToAccountId" required>
-          <select
+          <NativeSelect
             id="recurringToAccountId"
             name="toAccountId"
             required
             defaultValue={rule?.toAccountId ?? undefined}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       ) : (
         <FormField label="Category" htmlFor="recurringCategoryId" required>
-          <select
+          <NativeSelect
             id="recurringCategoryId"
             name="categoryId"
             required
             defaultValue={rule?.categoryId ?? undefined}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {categories
               .filter((c) => c.type === type)
@@ -131,7 +128,7 @@ export function RecurringRuleForm({
                   {c.name}
                 </option>
               ))}
-          </select>
+          </NativeSelect>
         </FormField>
       )}
 
@@ -148,18 +145,13 @@ export function RecurringRuleForm({
       </FormField>
 
       <FormField label="Frequency" htmlFor="frequency">
-        <select
-          id="frequency"
-          name="frequency"
-          defaultValue={rule?.frequency}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect id="frequency" name="frequency" defaultValue={rule?.frequency}>
           {RECURRING_FREQUENCIES.map((f) => (
             <option key={f} value={f}>
               {f[0].toUpperCase() + f.slice(1).replace("_", "-")}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField label="Start date" htmlFor="startDate" required>
@@ -180,11 +172,10 @@ export function RecurringRuleForm({
 
       {goals.length > 0 && (
         <FormField label="Linked goal" htmlFor="recurringLinkedGoalId">
-          <select
+          <NativeSelect
             id="recurringLinkedGoalId"
             name="linkedGoalId"
             defaultValue={rule?.linkedGoalId ?? undefined}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="">Not linked</option>
             {goals.map((g) => (
@@ -192,7 +183,7 @@ export function RecurringRuleForm({
                 {g.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       )}
 

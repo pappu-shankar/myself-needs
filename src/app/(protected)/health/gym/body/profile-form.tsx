@@ -8,6 +8,7 @@ import { patchGymSettingsAction } from "@/modules/health/actions/gym/settings";
 import { toDisplayWeight } from "@/modules/health/contracts";
 import { SEXES, type Sex, type WeightUnit } from "@/modules/health/contracts";
 import { toStorageKg } from "./body-helpers";
+import { NativeSelect } from "@/components/ui/native-select";
 
 interface ProfileFormProps {
   sex: Sex | null;
@@ -65,15 +66,11 @@ export function ProfileForm({ sex, heightCm, goalWeightKg, weightUnit }: Profile
         htmlFor="profileSex"
         hint="Picks the DOTS and strength tables, the body-fat formula and the body-map figure."
       >
-        <select
-          name="sex"
-          defaultValue={sex ?? ""}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="sex" defaultValue={sex ?? ""}>
           <option value="">Not set</option>
           <option value="male">Male</option>
           <option value="female">Female</option>
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField
         label="Height (cm)"

@@ -11,6 +11,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { DataTable, type DataTableColumnDef } from "@/components/ui/data-table";
 import { formatMoney, formatMoneyAmount, toMinor } from "@/lib/format";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export interface LoanForAmortization {
   id: number;
@@ -111,18 +112,17 @@ export function LoanAmortization({ loans }: { loans: LoanForAmortization[] }) {
       <CardContent className="flex flex-col gap-4">
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
           <FormField label="Loan" htmlFor="loanId">
-            <select
+            <NativeSelect
               id="loanId"
               value={selectedId}
               onChange={(e) => setSelectedId(Number(e.target.value))}
-              className="h-8 rounded-md border border-input bg-background px-3 text-sm"
             >
               {loans.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
           <FormField
             label="Hypothetical extra payment / month"

@@ -10,6 +10,7 @@ import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: CreateProgramState = {};
 
@@ -34,18 +35,17 @@ export function ProgramForm({ today, hasActive }: { today: string; hasActive: bo
           <Input name="name" required maxLength={100} placeholder="Autumn strength block" />
         </FormField>
         <FormField label="Type" htmlFor="program-kind">
-          <select
+          <NativeSelect
             name="kind"
             value={kind}
             onChange={(e) => setKind(e.target.value as ProgramKind)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {PROGRAM_KINDS.map((k) => (
               <option key={k} value={k}>
                 {PROGRAM_KIND_LABELS[k]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Start date" htmlFor="program-start" error={err("startDate")}>
           <Input type="date" name="startDate" required defaultValue={today} />

@@ -11,6 +11,7 @@ import { ACCOUNT_TYPES, type AccountType } from "@/modules/finance/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const LABELS: Record<AccountType, string> = {
   checking: "Checking",
@@ -62,19 +63,18 @@ export function AccountForm({ onSuccess, account }: AccountFormProps) {
       </FormField>
 
       <FormField label="Type" htmlFor="accountType">
-        <select
+        <NativeSelect
           id="accountType"
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as AccountType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {ACCOUNT_TYPES.map((t) => (
             <option key={t} value={t}>
               {LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField

@@ -12,6 +12,7 @@ import type { ParseResult } from "@/modules/health/contracts";
 import { IMPORT_SOURCE_LABELS } from "@/modules/health/contracts";
 import { dateRange, errorMessage, nf } from "./download";
 import { Collapsible, ErrorLine, ProgressStatus, Stats, SummaryBox } from "./shared";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const CHUNK = 200;
 
@@ -142,15 +143,10 @@ export function WorkoutImport() {
             htmlFor="workout-csv-unit"
             hint="Only matters for Strong, whose Weight column has no unit."
           >
-            <select
-              value={unit}
-              onChange={onUnit}
-              disabled={busy}
-              className="h-8 rounded-lg border border-input bg-background px-2 text-sm"
-            >
+            <NativeSelect value={unit} onChange={onUnit} disabled={busy}>
               <option value="kg">kg</option>
               <option value="lb">lb</option>
-            </select>
+            </NativeSelect>
           </FormField>
         </div>
         <ErrorLine message={error} />

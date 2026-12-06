@@ -16,6 +16,7 @@ import { loadForRpe, percentOf1rm, RPE_STEPS, RTS_PERCENT_CHART } from "@/module
 import { formatWeight } from "@/modules/health/contracts";
 import type { WeightUnit } from "@/modules/health/contracts";
 import { parsePositive, typedToKg } from "./tool-utils";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export function RpeTool({ stepKg, unit }: { stepKg: number; unit: WeightUnit }) {
   const [e1rm, setE1rm] = useState(unit === "lb" ? "265" : "120");
@@ -58,17 +59,13 @@ export function RpeTool({ stepKg, unit }: { stepKg: number; unit: WeightUnit }) 
           />
         </FormField>
         <FormField label="Target RPE" htmlFor="rpeRpe">
-          <select
-            value={rpe}
-            onChange={(e) => setRpe(e.target.value)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm tabular-nums"
-          >
+          <NativeSelect value={rpe} onChange={(e) => setRpe(e.target.value)}>
             {RPE_STEPS.map((r) => (
               <option key={r} value={r}>
                 {r}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       </div>
       <p aria-live="polite" className="text-sm tabular-nums">

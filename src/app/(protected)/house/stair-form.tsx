@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import type { FloorFormValues } from "./floor-form";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState = {};
 
@@ -67,32 +68,30 @@ export function StairForm({
         />
       </FormField>
       <FormField label="From floor" htmlFor="stairFromFloor">
-        <select
+        <NativeSelect
           name="fromFloorId"
           id="stairFromFloor"
           defaultValue={initial?.fromFloorId ?? floors[0]?.id}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {floors.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="To floor" htmlFor="stairToFloor">
-        <select
+        <NativeSelect
           name="toFloorId"
           id="stairToFloor"
           defaultValue={initial?.toFloorId ?? floors[1]?.id ?? floors[0]?.id}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {floors.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Rotation (degrees)" htmlFor="stairRotation" hint="0 = runs along +x">
         <Input
@@ -147,18 +146,17 @@ export function StairForm({
         />
       </FormField>
       <FormField label="Railing" htmlFor="stairRailingSide">
-        <select
+        <NativeSelect
           name="railingSide"
           id="stairRailingSide"
           defaultValue={initial?.railingSide ?? "both"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {STAIR_RAILING_SIDES.map((s) => (
             <option key={s} value={s}>
               {RAILING_SIDE_LABELS[s]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField
         label="Railing height (m)"

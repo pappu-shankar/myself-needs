@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState = {};
 
@@ -61,37 +62,31 @@ export function WallStyleForm({
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="roomId" value={roomId} />
       <FormField label="Wall" htmlFor="wallStyleWall">
-        <select
-          name="wall"
-          id="wallStyleWall"
-          defaultValue={initial?.wall ?? "north"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="wall" id="wallStyleWall" defaultValue={initial?.wall ?? "north"}>
           {WALL_SIDES.map((w) => (
             <option key={w} value={w}>
               {WALL_LABELS[w]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField
         label="Style"
         htmlFor="wallStyleStyle"
         hint="The default (no override) is a solid wall"
       >
-        <select
+        <NativeSelect
           name="style"
           id="wallStyleStyle"
           value={style}
           onChange={(e) => setStyle(e.target.value as WallStyleValue)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {WALL_STYLES.map((s) => (
             <option key={s} value={s}>
               {STYLE_LABELS[s]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       {style === "railing" && (
         <FormField

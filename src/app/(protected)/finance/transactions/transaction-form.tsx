@@ -10,6 +10,7 @@ import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/contr
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: AddTransactionState = {};
 
@@ -32,59 +33,43 @@ export function TransactionForm({ accounts, categories, onSuccess }: Transaction
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
       <FormField label="Type" htmlFor="transactionType">
-        <select
+        <NativeSelect
           id="transactionType"
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as TransactionType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {TRANSACTION_TYPES.map((t) => (
             <option key={t} value={t}>
               {t[0].toUpperCase() + t.slice(1)}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField label={type === "transfer" ? "From account" : "Account"} htmlFor="accountId">
-        <select
-          id="accountId"
-          name="accountId"
-          required
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect id="accountId" name="accountId" required>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       {type === "transfer" ? (
         <FormField label="To account" htmlFor="toAccountId">
-          <select
-            id="toAccountId"
-            name="toAccountId"
-            required
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-          >
+          <NativeSelect id="toAccountId" name="toAccountId" required>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       ) : (
         <FormField label="Category" htmlFor="categoryId">
-          <select
-            id="categoryId"
-            name="categoryId"
-            required
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-          >
+          <NativeSelect id="categoryId" name="categoryId" required>
             {categories
               .filter((c) => c.type === type)
               .map((c) => (
@@ -92,7 +77,7 @@ export function TransactionForm({ accounts, categories, onSuccess }: Transaction
                   {c.name}
                 </option>
               ))}
-          </select>
+          </NativeSelect>
         </FormField>
       )}
 

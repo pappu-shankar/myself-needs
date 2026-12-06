@@ -69,11 +69,6 @@
       "count": 2
     }
   },
-  "src/app/(protected)/fashion/wardrobe/garment-upload-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/finance/_components/money.tsx": {
     "better-tailwindcss/no-restricted-classes": {
       "count": 1
@@ -84,22 +79,7 @@
   },
   "src/app/(protected)/finance/accounts/account-form.tsx": {
     "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/finance/budgets/budget-form.tsx": {
-    "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "src/app/(protected)/finance/debts/loan-amortization.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/finance/goals/goal-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/app/(protected)/finance/import/statement-import.tsx": {
@@ -107,32 +87,17 @@
       "count": 3
     },
     "no-restricted-syntax": {
-      "count": 3
+      "count": 1
     }
   },
   "src/app/(protected)/finance/insurance/insurance-form.tsx": {
     "no-restricted-syntax": {
-      "count": 5
-    }
-  },
-  "src/app/(protected)/finance/investments/holdings/broker-holdings-import.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/finance/investments/holdings/holding-detail.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
+      "count": 2
     }
   },
   "src/app/(protected)/finance/investments/holdings/holding-form.tsx": {
     "no-restricted-syntax": {
-      "count": 5
-    }
-  },
-  "src/app/(protected)/finance/investments/holdings/holdings-table.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
+      "count": 1
     }
   },
   "src/app/(protected)/finance/page.tsx": {
@@ -140,32 +105,9 @@
       "count": 4
     }
   },
-  "src/app/(protected)/finance/recurring/recurring-rule-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
-  "src/app/(protected)/finance/settings/institutions-section.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/finance/settings/start-fiscal-year-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/finance/transactions/transaction-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "src/app/(protected)/finance/transactions/transaction-row-actions.tsx": {
     "jsx-a11y/no-autofocus": {
       "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 4
     }
   },
   "src/app/(protected)/health/gym/_components/activity-heatmap.tsx": {
@@ -186,7 +128,7 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 3
+      "count": 2
     }
   },
   "src/app/(protected)/health/gym/_components/camera/set-replay.tsx": {
@@ -199,7 +141,7 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 2
+      "count": 1
     }
   },
   "src/app/(protected)/health/gym/_components/readiness-card.tsx": {
@@ -208,11 +150,6 @@
     }
   },
   "src/app/(protected)/health/gym/_components/readiness-checkin.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/body/measurements-section.tsx": {
     "no-restricted-syntax": {
       "count": 1
     }
@@ -228,9 +165,6 @@
     },
     "jsx-a11y/aria-role": {
       "count": 2
-    },
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/app/(protected)/health/gym/body/photos/photo-review.tsx": {
@@ -238,29 +172,9 @@
       "count": 1
     }
   },
-  "src/app/(protected)/health/gym/body/profile-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/body/weight-section.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/history/[workoutId]/workout-actions.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/health/gym/import/workout-import.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/health/gym/library/exercise-form-dialog.tsx": {
     "no-restricted-syntax": {
-      "count": 7
+      "count": 2
     }
   },
   "src/app/(protected)/health/gym/library/favorite-button.tsx": {
@@ -268,49 +182,19 @@
       "count": 1
     }
   },
-  "src/app/(protected)/health/gym/library/notes-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/health/gym/library/page.tsx": {
     "no-restricted-syntax": {
-      "count": 6
-    }
-  },
-  "src/app/(protected)/health/gym/plan/week-calendar.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/plan/weekday-plan-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
+      "count": 3
     }
   },
   "src/app/(protected)/health/gym/programs/program-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/health/gym/programs/training-max-section.tsx": {
     "no-restricted-syntax": {
       "count": 1
     }
   },
   "src/app/(protected)/health/gym/routines/[routineId]/entry-editor.tsx": {
     "no-restricted-syntax": {
-      "count": 5
-    }
-  },
-  "src/app/(protected)/health/gym/routines/[routineId]/routine-header-form.tsx": {
-    "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/app/(protected)/health/gym/routines/create-routine-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/app/(protected)/health/gym/routines/templates-section.tsx": {
@@ -323,7 +207,7 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 5
+      "count": 2
     }
   },
   "src/app/(protected)/health/gym/stats/muscle-map-card.tsx": {
@@ -331,97 +215,7 @@
       "count": 1
     }
   },
-  "src/app/(protected)/health/gym/tools/one-rm-calculator.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/tools/rpe-tool.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/health/gym/workout/_components/finish-dialog.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/health/gym/workout/_components/set-row.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/workout/start-workout-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/metric-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/metric-trend-chart.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/house/fixture-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/house/furniture-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/house/house-workspace.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "src/app/(protected)/house/light-fixture-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/house/opening-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "src/app/(protected)/house/project-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/house/room-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/house/stair-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "src/app/(protected)/house/wall-style-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/plans/goal-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/spaces/[spaceId]/member-list.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/spaces/[spaceId]/space-forms.tsx": {
     "no-restricted-syntax": {
       "count": 1
     }

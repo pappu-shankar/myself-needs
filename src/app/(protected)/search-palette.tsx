@@ -107,7 +107,13 @@ export function SearchPalette({
     >
       <AutocompletePortal>
         <AutocompleteBackdrop />
-        <AutocompletePositioner className="fixed top-[15%] left-1/2 -translate-x-1/2">
+        {/* The positioner writes inline left/top for an anchor; this palette is centred
+            on the screen instead, so ours must win. */}
+        <AutocompletePositioner
+          // Without an anchor Base UI never positions the panel and leaves it invisible.
+          anchor={() => document.body}
+          className="fixed! top-[max(1rem,10%)]! left-1/2! w-[calc(100vw-1rem)] max-w-lg -translate-x-1/2 transform-none!"
+        >
           <AutocompletePopup>
             <div className="border-b p-2">
               <AutocompleteInput placeholder="Search accounts, holdings, goals, exercises…" />

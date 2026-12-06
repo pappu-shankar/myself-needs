@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: AddGoalState = {};
 
@@ -38,34 +39,28 @@ export function GoalForm() {
       </FormField>
 
       <FormField label="Type" htmlFor="goalType">
-        <select
+        <NativeSelect
           id="goalType"
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as GoalType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {GOAL_TYPES.map((t) => (
             <option key={t} value={t}>
               {TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField label="Priority" htmlFor="goalPriority">
-        <select
-          id="goalPriority"
-          name="priority"
-          defaultValue="important"
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect id="goalPriority" name="priority" defaultValue="important">
           {GOAL_PRIORITIES.map((p) => (
             <option key={p} value={p}>
               {PRIORITY_LABELS[p]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField label="Target date" htmlFor="targetDate" hint="Optional">

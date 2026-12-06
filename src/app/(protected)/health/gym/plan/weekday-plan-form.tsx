@@ -10,6 +10,7 @@ import type { WeekScheduleDay } from "@/modules/health";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { MONDAY_FIRST } from "./plan-format";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: SetWeekdayRoutineState = {};
 
@@ -35,10 +36,10 @@ function WeekdayRow({ day, routines }: { day: WeekScheduleDay; routines: Routine
             : undefined
         }
       >
-        <select
+        <NativeSelect
           name="routineId"
           defaultValue={day.routineId === null ? "rest" : String(day.routineId)}
-          className="h-8 min-w-0 rounded-md border border-input bg-background px-3 text-sm"
+          className="min-w-0"
         >
           <option value="rest">Rest</option>
           {day.routineId !== null && !hasCurrent && (
@@ -51,7 +52,7 @@ function WeekdayRow({ day, routines }: { day: WeekScheduleDay; routines: Routine
               {r.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <div className="flex items-center gap-2">
         <Button

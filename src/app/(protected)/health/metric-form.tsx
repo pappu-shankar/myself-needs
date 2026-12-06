@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: AddMetricState = {};
 
@@ -28,18 +29,17 @@ export function MetricForm() {
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-5">
       <FormField label="Type" htmlFor="metricType">
-        <select
+        <NativeSelect
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as HealthMetricType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {HEALTH_METRIC_TYPES.map((t) => (
             <option key={t} value={t}>
               {TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       {type === "custom" && (

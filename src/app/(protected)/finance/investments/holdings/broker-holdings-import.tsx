@@ -7,6 +7,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import type { BrokerHoldingCandidate } from "@/modules/finance/client/broker-workbook";
 import { importBrokerHoldingsAction } from "@/modules/finance/actions/domain/investments";
+import { NativeSelect } from "@/components/ui/native-select";
 
 interface InvestmentAccountOption {
   id: number;
@@ -120,7 +121,7 @@ export function BrokerHoldingsImport({
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Investment account" htmlFor="broker-holdings-account" required>
-              <select
+              <NativeSelect
                 id="broker-holdings-account"
                 value={accountId ?? ""}
                 onChange={(event) =>
@@ -128,7 +129,7 @@ export function BrokerHoldingsImport({
                     event.currentTarget.value ? Number(event.currentTarget.value) : undefined,
                   )
                 }
-                className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full"
                 required
               >
                 <option value="">Choose account</option>
@@ -137,7 +138,7 @@ export function BrokerHoldingsImport({
                     {account.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField
               label="Snapshot date"

@@ -26,14 +26,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NativeSelect } from "@/components/ui/native-select";
 
 interface TransactionRowActionsProps {
   transaction: TransactionRow;
   accounts: { id: number; name: string }[];
   categories: { id: number; name: string; type: string }[];
 }
-
-const selectClass = "border-input bg-background h-8 rounded-md border px-3 text-sm";
 
 /** Calls `onDone` once when a pending submit finishes without an error. */
 function useOnSuccess(isPending: boolean, error: string | undefined, onDone: () => void) {
@@ -142,19 +141,18 @@ function CorrectForm({
 
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
         <FormField label="Type" htmlFor={`${id}-type`}>
-          <select
+          <NativeSelect
             id={`${id}-type`}
             name="type"
             value={type}
             onChange={(e) => setType(e.target.value as TransactionType)}
-            className={selectClass}
           >
             {TRANSACTION_TYPES.map((v) => (
               <option key={v} value={v}>
                 {v[0].toUpperCase() + v.slice(1)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
 
         <FormField
@@ -162,45 +160,37 @@ function CorrectForm({
           htmlFor={`${id}-acc`}
           required
         >
-          <select
-            id={`${id}-acc`}
-            name="accountId"
-            required
-            defaultValue={t.accountId}
-            className={selectClass}
-          >
+          <NativeSelect id={`${id}-acc`} name="accountId" required defaultValue={t.accountId}>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
 
         {type === "transfer" ? (
           <FormField label="To account" htmlFor={`${id}-to`} required>
-            <select
+            <NativeSelect
               id={`${id}-to`}
               name="toAccountId"
               required
               defaultValue={t.toAccountId ?? undefined}
-              className={selectClass}
             >
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
         ) : (
           <FormField label="Category" htmlFor={`${id}-cat`} required>
-            <select
+            <NativeSelect
               id={`${id}-cat`}
               name="categoryId"
               required
               defaultValue={t.categoryId ?? undefined}
-              className={selectClass}
             >
               {categories
                 .filter((c) => c.type === type)
@@ -209,7 +199,7 @@ function CorrectForm({
                     {c.name}
                   </option>
                 ))}
-            </select>
+            </NativeSelect>
           </FormField>
         )}
 

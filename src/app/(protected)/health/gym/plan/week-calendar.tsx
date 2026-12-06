@@ -15,6 +15,7 @@ import { FormField } from "@/components/ui/form-field";
 import { useRunAction } from "../routines/use-run-action";
 import { dayKind, formatPlanDate, sourceLabel } from "./plan-format";
 import type { RoutineOption } from "./weekday-plan-form";
+import { NativeSelect } from "@/components/ui/native-select";
 
 function overrideForm(date: string, routineId: string, note?: string): FormData {
   const formData = new FormData();
@@ -130,18 +131,14 @@ function DayCard({
             }}
           >
             <FormField label="Routine for this day" htmlFor={`override-${day.date}-routine`}>
-              <select
-                value={choice}
-                onChange={(e) => setChoice(e.target.value)}
-                className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-              >
+              <NativeSelect value={choice} onChange={(e) => setChoice(e.target.value)}>
                 <option value="rest">Rest</option>
                 {routines.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField label="Note (optional)" htmlFor={`override-${day.date}-note`}>
               <input

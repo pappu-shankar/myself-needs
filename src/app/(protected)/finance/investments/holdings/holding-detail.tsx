@@ -53,6 +53,7 @@ import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { formatMoney, toMajor } from "@/lib/format";
 import { ProvenanceBadge } from "../../_components/money";
 import { fromUnitsScaled, PRICE_SCALE } from "@/modules/finance/contracts";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type Holding = ReturnType<typeof getHoldingsWithValue>[number];
 type CashFlow = ReturnType<typeof getCashFlowsForHolding>[number];
@@ -196,19 +197,18 @@ function CashFlowRowActions({
               />
             </FormField>
             <FormField label="Flow type" htmlFor={`${idPrefix}-type`}>
-              <select
+              <NativeSelect
                 id={`${idPrefix}-type`}
                 name="flowType"
                 value={flowType}
                 onChange={(e) => setFlowType(e.target.value as CashFlowType)}
-                className="h-8 rounded-md border border-input bg-background px-3 text-sm"
               >
                 {CASH_FLOW_TYPES.map((t) => (
                   <option key={t} value={t}>
                     {flowTypeLabel(holdingType, t)}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField
               label="Amount"
@@ -374,19 +374,18 @@ function CashFlowSection({
           />
         </FormField>
         <FormField label="Flow type" htmlFor={`cf-type-${holdingId}`}>
-          <select
+          <NativeSelect
             id={`cf-type-${holdingId}`}
             name="flowType"
             value={flowType}
             onChange={(e) => setFlowType(e.target.value as CashFlowType)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {CASH_FLOW_TYPES.map((t) => (
               <option key={t} value={t}>
                 {flowTypeLabel(holdingType, t)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField
           label="Amount (₹)"
@@ -627,10 +626,10 @@ export function HoldingDetail({
       </CardHeader>
       <CardContent>
         <FormField label="Holding" htmlFor="holdingPicker" className="mb-4">
-          <select
+          <NativeSelect
             value={selectedId}
             onChange={(e) => setSelectedId(Number(e.target.value))}
-            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto"
+            className="w-full sm:w-auto"
           >
             {groupedByAccount.map(([accountName, group]) => (
               <optgroup key={accountName} label={accountName}>
@@ -641,7 +640,7 @@ export function HoldingDetail({
                 ))}
               </optgroup>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
 
         {holding && (

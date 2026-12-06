@@ -55,7 +55,7 @@ export function CategoryForm({
   );
 }
 
-/** FormField hands `id` and the aria wiring to its child, which must reach the `<select>`. */
+/** FormField hands `id` and the aria wiring to its child, which must reach the `<NativeSelect>`. */
 function NativeSelectField(props: React.ComponentProps<"select">) {
   return (
     <NativeSelect name="type" {...props}>

@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const PAGE_SIZE = 30;
 
@@ -109,11 +110,10 @@ export function ExercisePicker({
           <label htmlFor={bodyPartId} className="sr-only">
             Body part
           </label>
-          <select
+          <NativeSelect
             id={bodyPartId}
             value={bodyPart}
             onChange={(e) => setBodyPart(e.target.value)}
-            className="h-8 rounded-md border border-input bg-background px-2 text-sm capitalize"
           >
             <option value="">All body parts</option>
             {BODY_PARTS.map((part) => (
@@ -121,7 +121,7 @@ export function ExercisePicker({
                 {part}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <label className="flex items-center gap-2">
             <input
               type="checkbox"

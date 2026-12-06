@@ -11,6 +11,7 @@ import { LIGHT_FIXTURE_TYPES, type LightFixtureType } from "@/modules/house/cont
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState = {};
 
@@ -63,18 +64,13 @@ export function LightFixtureForm({
         />
       </FormField>
       <FormField label="Type" htmlFor="lightFixtureType">
-        <select
-          name="type"
-          id="lightFixtureType"
-          defaultValue={initial?.type ?? "ceiling"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="type" id="lightFixtureType" defaultValue={initial?.type ?? "ceiling"}>
           {LIGHT_FIXTURE_TYPES.map((t) => (
             <option key={t} value={t}>
               {TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField
         label="Height (m)"

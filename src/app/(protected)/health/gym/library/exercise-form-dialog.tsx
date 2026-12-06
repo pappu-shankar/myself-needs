@@ -27,6 +27,8 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { capitalize } from "./library-params";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 
 /** Primary-muscle choices, in the exercise dataset's vocabulary. */
 const TARGET_OPTIONS: Array<[value: string, label: string]> = [
@@ -63,10 +65,6 @@ export interface ExerciseFormValues {
   instructions: string[];
   notes: string | null;
 }
-
-const selectClass = "border-input bg-background h-8 w-full rounded-md border px-3 text-sm";
-const textareaClass =
-  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-lg border px-2.5 py-1.5 text-base outline-none focus-visible:ring-3 md:text-sm";
 
 function ExerciseForm({
   exercise,
@@ -106,10 +104,9 @@ function ExerciseForm({
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Body part" htmlFor="ex-bodyPart" error={fe("bodyPart")}>
-          <select
+          <NativeSelect
             name="bodyPart"
             required
-            className={selectClass}
             defaultValue={text("bodyPart", exercise?.bodyPart ?? "")}
           >
             <option value="" disabled>
@@ -120,7 +117,7 @@ function ExerciseForm({
                 {capitalize(part)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Equipment" htmlFor="ex-equipment" hint="Blank = body weight or other">
           <Input
@@ -136,7 +133,7 @@ function ExerciseForm({
           ))}
         </datalist>
         <FormField label="Primary muscle" htmlFor="ex-target">
-          <select name="target" className={selectClass} defaultValue={target}>
+          <NativeSelect name="target" defaultValue={target}>
             <option value="">Default for body part</option>
             {!targetKnown && <option value={target}>{capitalize(target)}</option>}
             {TARGET_OPTIONS.map(([value, label]) => (
@@ -144,12 +141,11 @@ function ExerciseForm({
                 {label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="How it's logged" htmlFor="ex-defaultMode" error={fe("defaultMode")}>
-          <select
+          <NativeSelect
             name="defaultMode"
-            className={selectClass}
             defaultValue={text("defaultMode", exercise?.defaultMode ?? "reps")}
           >
             {EXERCISE_MODES.map((mode) => (
@@ -157,7 +153,7 @@ function ExerciseForm({
                 {EXERCISE_MODE_LABELS[mode]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       </div>
       <FormField
@@ -197,19 +193,17 @@ function ExerciseForm({
         hint="One step per line"
         error={fe("instructions")}
       >
-        <textarea
+        <Textarea
           name="instructions"
           rows={4}
-          className={textareaClass}
           defaultValue={text("instructions", exercise?.instructions.join("\n") ?? "")}
         />
       </FormField>
       <FormField label="Notes" htmlFor="ex-notes" error={fe("notes")}>
-        <textarea
+        <Textarea
           name="notes"
           rows={2}
           maxLength={2000}
-          className={textareaClass}
           defaultValue={text("notes", exercise?.notes ?? "")}
         />
       </FormField>

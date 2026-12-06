@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { ExercisePicker } from "../_components/exercise-picker";
 import { suggestTrainingMaxAction } from "@/modules/health/actions/gym/exercise-search";
 import { ConfirmDeleteButton } from "./confirm-delete-button";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export interface LiftOption {
   id: number;
@@ -74,12 +75,11 @@ function TrainingMaxForm({
           hint="Lifts used by 5/3/1 exercises in your routines."
           error={err("exerciseId")}
         >
-          <select
+          <NativeSelect
             name="exerciseId"
             required
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {options.length === 0 && <option value="">Pick an exercise…</option>}
             {options.map((o) => (
@@ -87,7 +87,7 @@ function TrainingMaxForm({
                 {o.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField
           label={`Training max (${weightUnit})`}
