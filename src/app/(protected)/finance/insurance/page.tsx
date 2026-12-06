@@ -44,7 +44,8 @@ export default async function InsurancePage({
     <ListPage
       title="Insurance"
       description="Life, health, term, and vehicle insurance policies."
-      actions={<AddInsurance recurringRules={recurringRules} />}
+      // The empty state offers the same button, so show it once.
+      actions={all.length > 0 ? <AddInsurance recurringRules={recurringRules} /> : undefined}
     >
       {all.length === 0 ? (
         <NoRecords

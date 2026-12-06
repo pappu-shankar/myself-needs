@@ -42,7 +42,8 @@ export default async function AccountsPage({
     <ListPage
       title="Accounts"
       description="Bank accounts, cards, loans, and other balances."
-      actions={<AddAccount />}
+      // The empty state offers the same button, so show it once.
+      actions={all.length > 0 ? <AddAccount /> : undefined}
     >
       {all.length === 0 ? (
         <NoRecords

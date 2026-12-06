@@ -18,7 +18,8 @@ export default async function WardrobePage() {
     <ListPage
       title="Wardrobe"
       description="Upload photos of shirts and pants you own — pick from these when dressing your character."
-      actions={<AddGarment />}
+      // The empty state offers the same button, so show it once.
+      actions={garments.length > 0 ? <AddGarment /> : undefined}
     >
       {garments.length === 0 ? (
         <NoRecords

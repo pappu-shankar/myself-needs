@@ -39,7 +39,8 @@ export default async function CategoriesPage({
     <ListPage
       title="Categories"
       description="Income and expense categories used to classify transactions."
-      actions={<AddCategory />}
+      // The empty state offers the same button, so show it once.
+      actions={all.length > 0 ? <AddCategory /> : undefined}
     >
       {all.length === 0 ? (
         <NoRecords

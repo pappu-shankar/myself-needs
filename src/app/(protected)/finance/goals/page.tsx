@@ -41,7 +41,8 @@ export default async function GoalsPage() {
     <ListPage
       title="Goals"
       description="Financial goals, funding, and progress."
-      actions={<AddGoal />}
+      // The empty state offers the same button, so show it once.
+      actions={goals.length > 0 ? <AddGoal /> : undefined}
     >
       {goals.length === 0 ? (
         <NoRecords
