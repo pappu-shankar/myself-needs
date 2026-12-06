@@ -1,8 +1,8 @@
-# Phase 4 — Finance Statement Import
+# Phase 11 — Finance Statement Import
 
 **Related:** [../../ROADMAP.md](../../ROADMAP.md) · [phase-9-finance-remodel.md](./phase-9-finance-remodel.md) · [../prd/finance/ingestion.md](../prd/finance/ingestion.md)
 
-**Status:** In progress — steps 1–4 building in parallel.
+**Status:** Done. Duplicate detection was rewritten in the re-design (Phase 0), and transfers between your own accounts and saved column mappings were added in re-design Phase 6.
 
 ## What this phase is
 

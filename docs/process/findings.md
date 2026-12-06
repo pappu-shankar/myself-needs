@@ -23,3 +23,4 @@ security, P1 wrong behaviour, P2 quality.
 | F-16 | P2 | open | Dragging furniture from the catalog into the 2D plan uses native drag, which does not work on touch screens, and the resize handle is small on a phone. On phones add furniture from the room table. |
 | F-17 | P2 | open | The amortization schedule (`debts/loan-amortization.tsx`) cannot fold on a phone and scrolls sideways inside its own table. |
 | F-18 | P2 | open | Fixed-width e2e tests used "network idle", which became slow once rows became prefetched links; the accounts test now waits for the heading. 27 other tests still use it (lint-suppressed). |
+| F-19 | P2 | open | The step tables in `docs/roadmap/phase-8-multi-user.md` and `phase-9-finance-remodel.md` still show steps as "Not started" or "Not run" that the code has since delivered. They need reconciling against the code. |
