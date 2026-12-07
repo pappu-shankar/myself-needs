@@ -50,14 +50,16 @@ export function latestRateDate(base: Currency, quote: Currency): string | null {
  */
 export function upsertFxRates(entries: NewFxRate[]) {
   if (entries.length === 0) return;
-  for (const entry of entries) {
-    getDb()
-      .insert(fxRates)
-      .values(entry)
-      .onConflictDoUpdate({
-        target: [fxRates.base, fxRates.quote, fxRates.date],
-        set: { rateScaled: entry.rateScaled, source: entry.source },
-      })
-      .run();
-  }
+  getDb().transaction(() => {
+    for (const entry of entries) {
+      getDb()
+        .insert(fxRates)
+        .values(entry)
+        .onConflictDoUpdate({
+          target: [fxRates.base, fxRates.quote, fxRates.date],
+          set: { rateScaled: entry.rateScaled, source: entry.source },
+        })
+        .run();
+    }
+  });
 }

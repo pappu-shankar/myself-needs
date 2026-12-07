@@ -7,7 +7,7 @@ import {
   deleteProgressPhotoAction,
   updateProgressPhotoNoteAction,
 } from "@/modules/health/actions/gym/progress-photos";
-import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/types";
+import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

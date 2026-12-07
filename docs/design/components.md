@@ -2,19 +2,42 @@
 
 **Related:** [tokens.md](./tokens.md) · [accessibility.md](./accessibility.md) · [../architecture/performance.md](../architecture/performance.md)
 
-## Shared components (`components/ui`, built on shadcn/ui + Radix primitives)
+## Shared components (`components/ui`, shadcn style on Base UI)
 
-| Component | Notes |
+| Need | Use |
 |---|---|
-| `PageHeader` | Consistent title/subtitle/actions across every module page |
-| `Card` | Soft elevation, the base container everywhere |
-| `StatTile` | Dashboard/report numbers, (planned; not built yet) |
-| `DataTable` | TanStack Table + Virtual; right-aligned numeric columns; muted secondary metadata (date/category) on its own line, not crowding the primary value |
-| `FormField` | Label + error + hint, consistent across every form in every module |
-| `EmptyState` | A real designed state with an icon and a clear next action — never bare "no data" text |
-| `ChartCard` | Wraps a Recharts chart with consistent title/legend/empty-state handling |
+| Button | `Button` (solid by default; `outline` for secondary; `loading`) |
+| Text, select, long text | `Input`, `NativeSelect`, `Textarea`, inside `FormField` |
+| Yes/no, one of few | `Checkbox`, `Radio`, `Choice`, `ChoiceGroup`; `Switch` only for instant settings |
+| Views held in the URL | `SegmentedControl` |
+| Overlays | `Dialog` (bottom sheet on phones), `ConfirmDialog`, `Sheet`, `Popover`, `DropdownMenu`, `Tooltip` |
+| Feedback | `Alert`, `FormNotice`, `Spinner`, `Badge`, `EmptyState`, `Skeleton` |
+| Data | `Card`, `StatTile`, `Table`, `DataTable`, `ChartCard`, `CursorPagination` |
 
-One consistent icon set throughout (Lucide, shadcn/ui's default) — never mixed with another icon style.
+## Page patterns (`components/patterns`)
+
+| Need | Use |
+|---|---|
+| Page shape | `ListPage`, `DetailPage`, `FormPage`, `SettingsPage`, `DashboardPage` |
+| List search, status and sort | `ListToolbar` with `src/lib/list-params.ts` |
+| Empty list | `NoRecords` (nothing yet) or `NoMatches` (filtered out) |
+| Add, edit, archive, delete | `AddRecordDialog`, `RecordActions` |
+| Loading | `ListSkeleton`, `DetailSkeleton`, `FormSkeleton`, `DashboardSkeleton` |
+| Long forms | `SaveBar`, `useFormDraft` (memory only: never put vault data in browser storage) |
+
+`app/(protected)/finance/categories/` is the reference list page.
+
+## Screens
+
+| Width | Navigation |
+|---|---|
+| under 768px | top bar, four bottom tabs and "More" |
+| 768–1023px | icon rail |
+| 1024px and up | full sidebar, collapsible |
+
+Navigation comes from `src/config/nav.ts` and `finance-nav.ts`. Touch targets are 44px, inputs use 16px text on phones, and nothing depends on hover.
+
+One consistent icon set throughout (Lucide) — never mixed with another icon style.
 
 ## Motion as polish, not decoration
 
@@ -30,7 +53,3 @@ Use the `dataviz` skill when building any chart — palette and accessibility gu
 ## Layout
 
 Persistent sidebar/topbar nav across the 4 modules + dashboard. Every module page follows `PageHeader` + content-area structure.
-
-## Build order note
-
-Before building the finance pages, use the `design` skill to mock up the dashboard and one finance list/table page as a visual reference for "premium" — cheaper to iterate on look-and-feel there than in code.

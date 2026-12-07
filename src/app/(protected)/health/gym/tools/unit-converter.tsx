@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { kgToLb, lbToKg, roundTo } from "@/modules/health/engine/units";
+import { kgToLb, lbToKg, roundTo } from "@/modules/health/contracts";
 
 function show(n: number): string {
   return String(roundTo(n, 2));

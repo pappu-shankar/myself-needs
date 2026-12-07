@@ -14,6 +14,8 @@ export default defineConfig({
   // Every spec writes to the same vault.
   workers: 1,
   forbidOnly: !!process.env.CI,
+  // The committed screenshots were taken on macOS; fonts render differently elsewhere.
+  ignoreSnapshots: process.platform !== "darwin",
   retries: process.env.CI ? 2 : 0,
   reporter: "html",
   use: { baseURL: "http://127.0.0.1:3055", trace: "retain-on-failure" },

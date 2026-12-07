@@ -6,7 +6,7 @@
  * `muscle` is set for our 18 trainable muscles, null for inert silhouette
  * parts. MuscleMap's sub-group overlay shapes are dropped.
  */
-import type { Muscle } from "@/modules/health/types";
+import type { Muscle } from "@/modules/health/contracts";
 
 export interface BodyMapPart {
   slug: string;

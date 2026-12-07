@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { toMinor } from "@/lib/format";
 import { addYears, todayIso } from "@/lib/dates";
-import { computeXirr } from "@/modules/finance/service/utility/returns";
+import { computeXirr } from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

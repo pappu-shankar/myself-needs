@@ -202,11 +202,12 @@ describe("Import boundaries", () => {
     for (const { file, text } of sourceFiles.filter(({ text }) =>
       startsWithDirective(text, "use client"),
     )) {
-      for (const spec of importsOf(text)) {
-        const isTypeOnly = new RegExp(
-          `import\\s+type\\s[^;]*?from\\s+["']${spec.replace(/[/.]/g, "\\$&")}["']`,
-        ).test(text);
-        if (isTypeOnly) continue;
+      // Judged per statement: one `import type` must not excuse a value import
+      // from the same path elsewhere in the file.
+      const valueSpecs = [
+        ...text.matchAll(/^(?:import|export)\s+(?!type\s)[^;]*?from\s+["']([^"']+)["']/gm),
+      ].map((match) => match[1]);
+      for (const spec of valueSpecs) {
         const barrel = MODULES.some(
           (m) => spec === `@/modules/${m}` || spec === `@/modules/${m}/index`,
         );

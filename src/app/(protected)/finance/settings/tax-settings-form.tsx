@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { toMajor } from "@/lib/format";
-import { fromRateBps } from "@/modules/finance/service/utility/units";
-import { STATUTORY_TAX_CURRENCY as STATUTORY_CURRENCY } from "@/modules/finance/types";
+import { fromRateBps } from "@/modules/finance/contracts";
+import { STATUTORY_TAX_CURRENCY as STATUTORY_CURRENCY } from "@/modules/finance/contracts";
 
 type TaxSettings = ReturnType<typeof getTaxPolicyView>["settings"];
 

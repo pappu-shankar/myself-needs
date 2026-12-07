@@ -10,7 +10,7 @@ describe("gym settings", () => {
     expect(getGymSettings()).toEqual(DEFAULT_GYM_SETTINGS);
     const saved = updateGymSettings({});
     const { updatedAt, ...rest } = saved;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     const { updatedAt: _default, ...defaults } = DEFAULT_GYM_SETTINGS;
     expect(rest).toEqual(defaults);
     expect(updatedAt).toEqual(expect.any(String));

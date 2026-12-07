@@ -3,15 +3,15 @@
 import { useState } from "react";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { formatWeight } from "@/modules/health/engine/units";
+import { formatWeight } from "@/modules/health/contracts";
 import {
   suggestTrainingMax,
   TM_FACTOR,
   WENDLER_WEEKS,
   wendlerSets,
   type WendlerWeek,
-} from "@/modules/health/engine/wendler";
-import type { WeightUnit } from "@/modules/health/types";
+} from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { parsePositive, typedToKg } from "./tool-utils";
 
 const WEEKS: WendlerWeek[] = [1, 2, 3, 4];

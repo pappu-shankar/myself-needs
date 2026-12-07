@@ -22,6 +22,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "../../workout/_components/confirm-dialog";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 
 interface WorkoutActionsProps {
   workout: {
@@ -134,10 +136,10 @@ function MetaForm({
           hint="How hard the whole session felt, 1–10."
           error={error("sessionRpe")}
         >
-          <select
+          <NativeSelect
             name="sessionRpe"
             defaultValue={values.sessionRpe ?? (workout.sessionRpe ?? "").toString()}
-            className="h-10 w-full rounded-lg border border-input bg-background px-3 text-base tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="w-full"
           >
             <option value="">Not rated</option>
             {EFFORT_LEVELS.map((level) => (
@@ -145,17 +147,17 @@ function MetaForm({
                 {level}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={notesId}>Notes</Label>
-          <textarea
+          <Textarea
             id={notesId}
             name="notes"
             rows={3}
             maxLength={2000}
             defaultValue={values.notes ?? workout.notes ?? ""}
-            className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
+            className="w-full"
           />
         </div>
         {state.error && !error("name") && !error("date") && !error("sessionRpe") && (

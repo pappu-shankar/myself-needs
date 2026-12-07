@@ -1,10 +1,10 @@
-import type { ExerciseMode, WeightUnit } from "@/modules/health/types";
+import type { ExerciseMode, WeightUnit } from "@/modules/health/contracts";
 import {
   formatDuration,
   fromDisplayWeight,
   roundTo,
   toDisplayWeight,
-} from "@/modules/health/engine/units";
+} from "@/modules/health/contracts";
 
 /**
  * Text ↔ number for the set inputs. Inputs are plain text (`inputMode`

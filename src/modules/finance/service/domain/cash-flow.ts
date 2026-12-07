@@ -1,8 +1,9 @@
-import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
-import { getDb } from "@/modules/core/db/client";
-import { transactions } from "../../db/schema/domain/transactions";
-import { investmentCashFlows } from "../../db/schema/domain/investment-cash-flows";
-import { live } from "../../db/queries/lifecycle";
+import {
+  sumIncomeExpenseByCurrency,
+  sumIncomeOn,
+  sumInvestmentFlowsByType,
+  sumTransfersInto,
+} from "../../db/queries/domain/cash-flow";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 import { getAccountsTotalByCurrency, listAccounts } from "../../db/queries/domain/accounts";
@@ -90,25 +91,7 @@ function add(side: Map<Currency, number>, currency: Currency, minor: number) {
  */
 function operatingTotals(startDate: string, endDate: string): SideTotals {
   const totals = emptySide();
-  const rows = getDb()
-    .select({
-      type: transactions.type,
-      currency: transactions.currency,
-      totalMinor: sql<number>`SUM(${transactions.amountMinor})`.mapWith(Number),
-    })
-    .from(transactions)
-    .where(
-      and(
-        ne(transactions.type, "transfer"),
-        gte(transactions.date, startDate),
-        lt(transactions.date, endDate),
-        live(transactions.voidedAt),
-      ),
-    )
-    .groupBy(transactions.type, transactions.currency)
-    .all();
-
-  for (const row of rows) {
+  for (const row of sumIncomeExpenseByCurrency(startDate, endDate)) {
     add(row.type === "income" ? totals.inflow : totals.outflow, row.currency, row.totalMinor);
   }
   return totals;
@@ -127,25 +110,7 @@ const INVESTING_FLOW_TYPES = ["contribution", "redemption", "maturity"] as const
 
 function investingTotals(startDate: string, endDate: string): SideTotals {
   const totals = emptySide();
-  const rows = getDb()
-    .select({
-      flowType: investmentCashFlows.flowType,
-      currency: investmentCashFlows.currency,
-      totalMinor: sql<number>`SUM(${investmentCashFlows.amountMinor})`.mapWith(Number),
-    })
-    .from(investmentCashFlows)
-    .where(
-      and(
-        inArray(investmentCashFlows.flowType, [...INVESTING_FLOW_TYPES]),
-        gte(investmentCashFlows.date, startDate),
-        lt(investmentCashFlows.date, endDate),
-        live(investmentCashFlows.voidedAt),
-      ),
-    )
-    .groupBy(investmentCashFlows.flowType, investmentCashFlows.currency)
-    .all();
-
-  for (const row of rows) {
+  for (const row of sumInvestmentFlowsByType(INVESTING_FLOW_TYPES, startDate, endDate)) {
     // The ledger's convention: negative is money in (contributed), positive is
     // money out (received). So a contribution is an investing *outflow*.
     if (row.totalMinor < 0) add(totals.outflow, row.currency, -row.totalMinor);
@@ -179,49 +144,15 @@ function financingTotals(startDate: string, endDate: string): SideTotals {
   // Money moved *into* a liability account: a repayment. Uses the destination
   // leg's own amount, so a cross-currency repayment is counted in the currency
   // of the debt it settled.
-  const repayments = getDb()
-    .select({
-      currency: sql<Currency>`COALESCE(${transactions.toCurrency}, ${transactions.currency})`,
-      totalMinor:
-        sql<number>`SUM(COALESCE(${transactions.toAmountMinor}, ${transactions.amountMinor}))`.mapWith(
-          Number,
-        ),
-    })
-    .from(transactions)
-    .where(
-      and(
-        eq(transactions.type, "transfer"),
-        inArray(transactions.toAccountId, liabilityIds),
-        gte(transactions.date, startDate),
-        lt(transactions.date, endDate),
-        live(transactions.voidedAt),
-      ),
-    )
-    .groupBy(sql`COALESCE(${transactions.toCurrency}, ${transactions.currency})`)
-    .all();
-  for (const row of repayments) add(totals.outflow, row.currency, row.totalMinor);
+  for (const row of sumTransfersInto(liabilityIds, startDate, endDate)) {
+    add(totals.outflow, row.currency, row.totalMinor);
+  }
 
   // An expense or income recorded directly against a liability account: a card
   // charge, a fee, a drawdown.
-  const direct = getDb()
-    .select({
-      type: transactions.type,
-      currency: transactions.currency,
-      totalMinor: sql<number>`SUM(${transactions.amountMinor})`.mapWith(Number),
-    })
-    .from(transactions)
-    .where(
-      and(
-        eq(transactions.type, "income"),
-        inArray(transactions.accountId, liabilityIds),
-        gte(transactions.date, startDate),
-        lt(transactions.date, endDate),
-        live(transactions.voidedAt),
-      ),
-    )
-    .groupBy(transactions.type, transactions.currency)
-    .all();
-  for (const row of direct) add(totals.inflow, row.currency, row.totalMinor);
+  for (const row of sumIncomeOn(liabilityIds, startDate, endDate)) {
+    add(totals.inflow, row.currency, row.totalMinor);
+  }
 
   return totals;
 }

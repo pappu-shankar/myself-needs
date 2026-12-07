@@ -3,6 +3,8 @@ import { getDb } from "@/modules/core/db/client";
 import { dismissedInsights } from "../../schema/domain/insights";
 import { transactions } from "../../schema/domain/transactions";
 import { accounts } from "../../schema/domain/accounts";
+import { loanTerms } from "../../schema/domain/loan-terms";
+import { creditTerms } from "../../schema/domain/credit-terms";
 import { live } from "../lifecycle";
 import type { Currency } from "../../schema/currency";
 
@@ -58,4 +60,24 @@ export function countUncategorizedTransactions(): number {
       )
       .get()?.value ?? 0
   );
+}
+
+export function listLoanRates() {
+  return getDb()
+    .select({ accountId: loanTerms.accountId, rateBps: loanTerms.rateBps })
+    .from(loanTerms)
+    .all();
+}
+
+export function listCreditRatesAndLimits() {
+  return getDb()
+    .select({
+      accountId: creditTerms.accountId,
+      aprBps: creditTerms.aprBps,
+      creditLimitMinor: creditTerms.creditLimitMinor,
+      currency: creditTerms.currency,
+    })
+    .from(creditTerms)
+    .innerJoin(accounts, eq(creditTerms.accountId, accounts.id))
+    .all();
 }

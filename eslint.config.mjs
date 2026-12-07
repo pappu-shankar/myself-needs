@@ -4,6 +4,11 @@ import storybook from "eslint-plugin-storybook";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import betterTailwindcss from "eslint-plugin-better-tailwindcss";
+import vitest from "@vitest/eslint-plugin";
+import playwright from "eslint-plugin-playwright";
+import { designSystemRestrictions, rawControlRestrictions } from "./eslint.design-system.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -22,8 +27,53 @@ const eslintConfig = defineConfig([
     // module (scripts/fetch-fashion-models.sh) — generated third-party
     // binaries/bundles, not source we own or want linted.
     "public/models/**",
+    "coverage/**",
+    "playwright-report/**",
+    "storybook-static/**",
   ]),
   ...storybook.configs["flat/recommended"],
+
+  // eslint-config-next already registers the plugin, so only its rules are added.
+  { files: ["**/*.{ts,tsx}"], rules: jsxA11y.flatConfigs.recommended.rules },
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
+      ],
+      "no-console": ["error", { allow: ["warn", "error"] }],
+    },
+  },
+  { files: ["scripts/**", "e2e/**"], rules: { "no-console": "off" } },
+
+  // The design system: docs/design/.
+  {
+    files: ["src/**/*.tsx", "src/**/*.ts"],
+    plugins: { "better-tailwindcss": betterTailwindcss },
+    settings: { "better-tailwindcss": { entryPoint: "src/app/globals.css" } },
+    rules: {
+      "better-tailwindcss/no-restricted-classes": ["error", { restrict: designSystemRestrictions }],
+    },
+  },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/**", "src/**/*.test.tsx", "src/**/*.stories.tsx"],
+    rules: { "no-restricted-syntax": ["error", ...rawControlRestrictions] },
+  },
+
+  {
+    files: ["src/**/*.test.{ts,tsx}"],
+    plugins: { vitest },
+    rules: {
+      ...vitest.configs.recommended.rules,
+      // Shared assertion helpers.
+      "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*", "assert*"] }],
+    },
+  },
+  { ...playwright.configs["flat/recommended"], files: ["e2e/**/*.ts"] },
 ]);
 
 export default eslintConfig;

@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Public surface — the only thing other modules/app routes may import from
  * `finance`. NOTE: client components must import Server Actions from
@@ -136,6 +137,9 @@ export {
   type CashFlowStatement,
   type FlowSide,
 } from "./service/domain/cash-flow";
+export { getFinanceOverview } from "./service/domain/overview";
+export { getHoldingHistories } from "./service/domain/ledger";
+export { sharePercent, savingsRateOf, attributionHeadline } from "./service/utility/overview";
 export { getCurrentAllocation, getAllocationReport } from "./service/domain/allocation";
 export {
   /** Allocation along every axis, over the same components as net worth, so
@@ -256,3 +260,6 @@ export type { ConfidenceLevel, ProvenanceSource, ProvenanceMethod } from "./db/s
 export type { Currency } from "./db/schema/currency";
 
 export { listPossibleImportDuplicates } from "./service/domain/import";
+
+export { STATUTORY_CURRENCY } from "./service/config/tax";
+export { PRICE_SCALE, fromRateBps, fromUnitsScaled, toRateBps } from "./service/utility/units";

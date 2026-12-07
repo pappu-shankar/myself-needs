@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { REP_CAP, estimate1rm, repMaxTable } from "@/modules/health/engine/e1rm";
-import { formatWeight, fromDisplayWeight } from "@/modules/health/engine/units";
-import type { E1rmFormula } from "@/modules/health/types";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import { REP_CAP, estimate1rm, repMaxTable } from "@/modules/health/contracts";
+import { formatWeight, fromDisplayWeight } from "@/modules/health/contracts";
+import type { E1rmFormula } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { RepMaxTable } from "./rep-max-table";

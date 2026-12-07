@@ -1,8 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { lightFixtures } from "../schema/light-fixtures";
-import { rooms } from "../schema/rooms";
-import { floors } from "../schema/floors";
 
 export type NewLightFixture = typeof lightFixtures.$inferInsert;
 
@@ -10,25 +8,13 @@ export function listLightFixturesForRoom(roomId: number) {
   return getDb().select().from(lightFixtures).where(eq(lightFixtures.roomId, roomId)).all();
 }
 
-/** Every light fixture across every room of a project — joined through `rooms`/`floors` since light fixtures have no direct `project_id`. Used to assemble the full 3D model. */
-export function listLightFixturesForProject(projectId: number) {
+/** Batched by room, for assembling whole projects. */
+export function listLightFixturesForRooms(roomIds: number[]) {
   return getDb()
-    .select({
-      id: lightFixtures.id,
-      roomId: lightFixtures.roomId,
-      name: lightFixtures.name,
-      type: lightFixtures.type,
-      x: lightFixtures.x,
-      z: lightFixtures.z,
-      height: lightFixtures.height,
-      color: lightFixtures.color,
-      intensity: lightFixtures.intensity,
-      notes: lightFixtures.notes,
-    })
+    .select()
     .from(lightFixtures)
-    .innerJoin(rooms, eq(lightFixtures.roomId, rooms.id))
-    .innerJoin(floors, eq(rooms.floorId, floors.id))
-    .where(eq(floors.projectId, projectId))
+    .where(inArray(lightFixtures.roomId, roomIds))
+    .orderBy(lightFixtures.id)
     .all();
 }
 

@@ -2,7 +2,7 @@
 
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
-import type { CameraMovement } from "@/modules/health/types";
+import type { CameraMovement } from "@/modules/health/contracts";
 import {
   Dialog,
   DialogContent,

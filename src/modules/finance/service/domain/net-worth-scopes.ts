@@ -2,10 +2,10 @@ import { listAccountsWithBalances } from "../../db/queries/domain/accounts";
 import { listHoldings } from "../../db/queries/domain/investments";
 import { listEntities, listEntityStakes, getSelfEntity } from "../../db/queries/domain/entities";
 import { listAllInstitutions } from "../../db/queries/domain/institutions";
-import { allCashFlowsByHolding, allValuationsByHolding } from "../../db/queries/domain/net-worth";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
 import { getBaseCurrency } from "../../db/queries/config/settings";
-import { getHoldingValue, type HoldingLedgerSource } from "./investments";
+import { getHoldingValue } from "./investments";
+import { loadHoldingLedger, type HoldingLedger } from "./ledger";
 import { homeCategoryOf, type HomeCategory } from "./home-categories";
 import { aggregateToBase, weakestConfidence, type MoneyAggregate } from "../utility/aggregate";
 import { stakeBpsAt, prorate, BPS_FULL } from "../utility/ownership";
@@ -148,12 +148,12 @@ function resolvePlatform(
  * Collect every account and holding once, with its entity, liquidity, kind and
  * the stake in force — the single pass every scope then filters.
  */
-export function collectComponents(asOf: string, selfEntityId: number): NetWorthComponent[] {
+export function collectComponents(
+  asOf: string,
+  selfEntityId: number,
+  preloaded: HoldingLedger = loadHoldingLedger(),
+): NetWorthComponent[] {
   const stakes = listEntityStakes();
-  const preloaded: HoldingLedgerSource = {
-    flowsByHolding: allCashFlowsByHolding(),
-    valuationsByHolding: allValuationsByHolding(),
-  };
 
   const accountRows = listAccountsWithBalances(asOf, { includeArchived: true });
   const holdingRows = listHoldings({ includeArchived: true });
@@ -297,7 +297,7 @@ export function includedIn(
  * One pass over the ledger, then each scope is a filter over the same
  * components — which is what makes the definitions reconcile.
  */
-export function getNetWorthByScope(asOfDate?: string): NetWorthView {
+export function getNetWorthByScope(asOfDate?: string, ledger?: HoldingLedger): NetWorthView {
   const asOf = asOfDate ?? todayIso();
   const self = getSelfEntity();
   if (!self) {
@@ -308,7 +308,7 @@ export function getNetWorthByScope(asOfDate?: string): NetWorthView {
   const entityKindById = new Map(
     listEntities({ includeArchived: true }).map((e) => [e.id, e.kind]),
   );
-  const components = collectComponents(asOf, self.id);
+  const components = collectComponents(asOf, self.id, ledger);
 
   const scopes = {} as Record<NetWorthScope, NetWorthByScope>;
   for (const scope of NET_WORTH_SCOPES) {

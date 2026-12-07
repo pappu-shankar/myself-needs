@@ -1,28 +1,16 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
+import type { ActionState } from "@/modules/core/action/types";
 import { dismissInsightById } from "../../service/domain/insights/engine";
 
-const dismissSchema = z.object({
-  id: z.string().min(1),
-});
-
-export interface DismissInsightState {
-  error?: string;
-}
+export type DismissInsightState = ActionState;
 
 export const dismissInsightAction = defineFormAction(
-  async (_prevState: DismissInsightState, formData: FormData): Promise<DismissInsightState> => {
-    const parsed = dismissSchema.safeParse({ id: formData.get("id") });
-    if (!parsed.success) {
-      return { error: "Invalid insight" };
-    }
-
-    dismissInsightById(parsed.data.id);
-    revalidatePath("/finance/insights");
-    revalidatePath("/finance");
-    return {};
+  z.object({ id: z.string({ error: "Invalid insight" }).min(1, "Invalid insight") }),
+  ({ id }) => {
+    dismissInsightById(id);
   },
+  { name: "finance:dismiss-insight" },
 );

@@ -1,4 +1,4 @@
-import { getFinanceSnapshot } from "./snapshot";
+import { getFinanceSnapshot, type SnapshotInputs } from "./snapshot";
 import { AUDITOR_RULES } from "./auditor";
 import { ADVOCATE_RULES } from "./advocate";
 import { COMPLIANCE_RULES } from "./compliance";
@@ -21,8 +21,8 @@ const SEVERITY_ORDER: Record<Insight["severity"], number> = {
 };
 
 /** Runs every registered rule against one snapshot, drops dismissed instances, sorts most-severe first. */
-export function getInsights(): Insight[] {
-  const snapshot = getFinanceSnapshot();
+export function getInsights(inputs?: SnapshotInputs): Insight[] {
+  const snapshot = getFinanceSnapshot(inputs);
   const dismissed = listDismissedInsightIds();
 
   return RULES.flatMap((rule) => rule(snapshot))

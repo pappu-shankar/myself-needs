@@ -3,14 +3,15 @@
 import { useRef, useState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import { uploadGarmentAction } from "@/modules/fashion/actions";
+import { uploadGarmentAction } from "@/modules/fashion/actions/garments";
 import { removeSolidBackground } from "@/modules/fashion/client/background-removal";
 import { extractGarmentColor } from "@/modules/fashion/client/garment-color";
 // lab-color.ts is pure math, safe to import directly in client code — see
 // the note in recolor-canvas.ts.
-import { labToHex } from "@/modules/fashion/service/lab-color";
-import { GARMENT_CATEGORIES, type GarmentCategory } from "@/modules/fashion/types";
+import { labToHex } from "@/modules/fashion/contracts";
+import { GARMENT_CATEGORIES, type GarmentCategory } from "@/modules/fashion/contracts";
 import { FormField } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const CATEGORY_LABELS: Record<GarmentCategory, string> = { shirt: "Shirt", pants: "Pants" };
 
@@ -70,19 +71,18 @@ export function GarmentUploadForm() {
   return (
     <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
       <FormField label="Category" htmlFor="garmentCategory">
-        <select
+        <NativeSelect
           id="garmentCategory"
           value={category}
           onChange={(e) => setCategory(e.target.value as GarmentCategory)}
           disabled={isUploading}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {GARMENT_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       <FormField

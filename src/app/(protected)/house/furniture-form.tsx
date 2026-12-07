@@ -1,23 +1,22 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import {
-  addFurnitureAction,
-  updateFurnitureAction,
-  type AddFurnitureState,
-} from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addFurnitureAction, updateFurnitureAction } from "@/modules/house/actions/furniture";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import {
   FURNITURE_CATEGORIES,
   MATERIAL_FINISHES,
   type FurnitureCategory,
   type MaterialFinish,
-} from "@/modules/house/types";
+} from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
+import { NativeSelect } from "@/components/ui/native-select";
 
-const initialState: AddFurnitureState = {};
+const initialState: ActionState<{ id: number }> = {};
 
 const CATEGORY_LABELS: Record<FurnitureCategory, string> = {
   bed: "Bed",
@@ -66,11 +65,7 @@ export function FurnitureForm({
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(furniture);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
@@ -80,18 +75,17 @@ export function FurnitureForm({
         <Input type="text" name="name" id="furnitureName" defaultValue={initial?.name} required />
       </FormField>
       <FormField label="Category" htmlFor="furnitureCategory">
-        <select
+        <NativeSelect
           name="category"
           id="furnitureCategory"
           defaultValue={initial?.category ?? "bed"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {FURNITURE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Rotation (degrees)" htmlFor="furnitureRotation" hint="0 = width along +x">
         <Input
@@ -165,19 +159,14 @@ export function FurnitureForm({
         />
       </FormField>
       <FormField label="Material" htmlFor="furnitureMaterial" hint="Optional">
-        <select
-          name="material"
-          id="furnitureMaterial"
-          defaultValue={initial?.material ?? ""}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="material" id="furnitureMaterial" defaultValue={initial?.material ?? ""}>
           <option value="">Default</option>
           {MATERIAL_FINISHES.map((m) => (
             <option key={m} value={m}>
               {MATERIAL_LABELS[m]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Notes" htmlFor="furnitureNotes" hint="Optional" className="sm:col-span-2">
         <Input

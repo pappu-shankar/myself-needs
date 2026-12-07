@@ -13,7 +13,7 @@ import {
 } from "../../../engine/volume";
 import { weightTrend } from "../../../engine/body-composition";
 import { getGymSettings } from "../settings";
-import { listRoutines, getRoutine, type RoutineEntry } from "../routines";
+import { listRoutineDetails, type RoutineEntry } from "../routines";
 import { getPlannedRoutineForDate } from "../schedule";
 import { getActiveWorkout, listWorkoutDates } from "../workouts";
 import { getRecentSessionsByExercise, getWorkoutRecords } from "../history";
@@ -64,8 +64,8 @@ function plansByExercise(
   weightUnit: WeightUnit,
 ): Map<number, { plan: ExercisePlan; name: string }> {
   const plans = new Map<number, { plan: ExercisePlan; name: string }>();
-  for (const summary of listRoutines()) {
-    for (const entry of getRoutine(summary.id).entries) {
+  for (const routine of listRoutineDetails()) {
+    for (const entry of routine.entries) {
       if (entry.scheme !== "standard" || plans.has(entry.exerciseId)) continue;
       plans.set(entry.exerciseId, {
         plan: toPlan(entry, weightUnit),

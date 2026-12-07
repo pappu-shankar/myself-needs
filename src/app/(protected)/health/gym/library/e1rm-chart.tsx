@@ -10,9 +10,9 @@ import {
   YAxis,
 } from "recharts";
 import { ChartCard } from "@/components/ui/chart-card";
-import { formatWeight, toDisplayWeight } from "@/modules/health/engine/units";
+import { formatWeight, toDisplayWeight } from "@/modules/health/contracts";
 import type { ExerciseOverview } from "@/modules/health";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 type Point = ExerciseOverview["e1rmSeries"][number];
 

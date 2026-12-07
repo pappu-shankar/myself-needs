@@ -1,0 +1,16 @@
+[
+  "src/app/(protected)/health/gym/_components/body-map-paths.ts",
+  "src/app/(protected)/health/gym/_components/camera/rep-counter-panel.tsx",
+  "src/app/(protected)/health/gym/body/photos/photo-camera.tsx",
+  "src/app/(protected)/health/gym/workout/_components/set-row.tsx",
+  "src/app/(protected)/health/gym/workout/workout-logger.tsx",
+  "src/modules/health/client/pose/movements.ts",
+  "src/modules/health/client/pose/rep-counter.ts",
+  "src/modules/health/engine/progression.ts",
+  "src/modules/health/importers/shared.ts",
+  "src/modules/health/service/gym/analytics.ts",
+  "src/modules/health/service/gym/import.ts",
+  "src/modules/health/service/gym/routines.ts",
+  "src/modules/health/service/gym/templates.ts",
+  "src/modules/health/service/gym/workouts.ts"
+]

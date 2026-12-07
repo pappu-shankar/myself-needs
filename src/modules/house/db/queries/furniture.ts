@@ -1,8 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { furniture } from "../schema/furniture";
-import { rooms } from "../schema/rooms";
-import { floors } from "../schema/floors";
 
 export type NewFurniture = typeof furniture.$inferInsert;
 
@@ -10,28 +8,13 @@ export function listFurnitureForRoom(roomId: number) {
   return getDb().select().from(furniture).where(eq(furniture.roomId, roomId)).all();
 }
 
-/** Every furniture item across every room of a project — joined through `rooms`/`floors` since furniture has no direct `project_id`. Used to assemble the full 3D model. */
-export function listFurnitureForProject(projectId: number) {
+/** Batched by room, for assembling whole projects. */
+export function listFurnitureForRooms(roomIds: number[]) {
   return getDb()
-    .select({
-      id: furniture.id,
-      roomId: furniture.roomId,
-      name: furniture.name,
-      category: furniture.category,
-      x: furniture.x,
-      z: furniture.z,
-      width: furniture.width,
-      depth: furniture.depth,
-      height: furniture.height,
-      rotationDegrees: furniture.rotationDegrees,
-      color: furniture.color,
-      material: furniture.material,
-      notes: furniture.notes,
-    })
+    .select()
     .from(furniture)
-    .innerJoin(rooms, eq(furniture.roomId, rooms.id))
-    .innerJoin(floors, eq(rooms.floorId, floors.id))
-    .where(eq(floors.projectId, projectId))
+    .where(inArray(furniture.roomId, roomIds))
+    .orderBy(furniture.id)
     .all();
 }
 

@@ -3,6 +3,7 @@ import { getMyProfile, listMyAlerts, listMySpaces } from "@/modules/core/auth/qu
 import { requireUser } from "@/modules/core/session/guard";
 import { SidebarNav } from "./sidebar-nav";
 import { Breadcrumbs } from "./breadcrumbs";
+import { RouteFocus } from "@/components/shell/route-focus";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,14 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   const alertCount = listMyAlerts(scope.userId).length;
 
   return (
-    <div className="flex min-h-svh flex-col sm:flex-row">
+    <div className="flex min-h-svh flex-col md:flex-row">
+      <a
+        href="#main"
+        className="sr-only z-toast rounded-md bg-background px-3 py-2 text-sm font-medium shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+      <RouteFocus />
       <SidebarNav
         user={{
           id: profile.id,
@@ -37,9 +45,16 @@ export default async function ProtectedLayout({ children }: { children: React.Re
         enabledModules={activeSpace ? activeSpace.modules : null}
         alertCount={alertCount}
       />
-      <main className="min-w-0 flex-1 overflow-x-auto p-4 pb-20 sm:p-8">
-        <Breadcrumbs />
-        {children}
+      <main
+        id="main"
+        tabIndex={-1}
+        // The bottom padding clears the phone tab bar and its safe area.
+        className="min-w-0 flex-1 overflow-x-auto p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] outline-none md:p-6 lg:p-8"
+      >
+        <div className="mx-auto w-full max-w-page">
+          <Breadcrumbs />
+          {children}
+        </div>
       </main>
     </div>
   );

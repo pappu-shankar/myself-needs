@@ -1,6 +1,6 @@
 import type { SessionPlan } from "@/modules/health";
-import { formatDuration, formatWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/types";
+import { formatDuration, formatWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 /** "3 × 5 @ 62.5 kg", "3 × 0:45", "20:00 · 3 km" — one planned entry at a glance. */
 export function plannedSummary(

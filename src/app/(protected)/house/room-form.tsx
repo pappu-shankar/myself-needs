@@ -1,19 +1,22 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { addRoomAction, updateRoomAction, type AddRoomState } from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addRoomAction, updateRoomAction } from "@/modules/house/actions/rooms";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import {
   ROOM_TYPES,
   MATERIAL_FINISHES,
   type RoomType,
   type MaterialFinish,
-} from "@/modules/house/types";
+} from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
+import { NativeSelect } from "@/components/ui/native-select";
 
-const initialState: AddRoomState = {};
+const initialState: ActionState<{ id: number }> = {};
 
 const TYPE_LABELS: Record<RoomType, string> = {
   bedroom: "Bedroom",
@@ -64,11 +67,7 @@ export function RoomForm({
   // into these already-initialized uncontrolled inputs' `defaultValue`.
   const [initial] = useState(room);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
@@ -78,18 +77,13 @@ export function RoomForm({
         <Input type="text" name="name" id="roomName" defaultValue={initial?.name} required />
       </FormField>
       <FormField label="Type" htmlFor="roomType">
-        <select
-          name="type"
-          id="roomType"
-          defaultValue={initial?.type ?? "bedroom"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="type" id="roomType" defaultValue={initial?.type ?? "bedroom"}>
           {ROOM_TYPES.map((t) => (
             <option key={t} value={t}>
               {TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Width (m)" htmlFor="roomWidth">
         <Input
@@ -155,19 +149,14 @@ export function RoomForm({
         htmlFor="roomMaterial"
         hint="Optional — how the walls read under light"
       >
-        <select
-          name="material"
-          id="roomMaterial"
-          defaultValue={initial?.material ?? ""}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="material" id="roomMaterial" defaultValue={initial?.material ?? ""}>
           <option value="">Default</option>
           {MATERIAL_FINISHES.map((m) => (
             <option key={m} value={m}>
               {MATERIAL_LABELS[m]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Notes" htmlFor="roomNotes" hint="Optional" className="sm:col-span-4">
         <Input type="text" name="notes" id="roomNotes" defaultValue={initial?.notes ?? undefined} />

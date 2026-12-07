@@ -8,7 +8,7 @@ import {
   upsertReadinessCheckinAction,
   type UpsertReadinessCheckinState,
 } from "@/modules/health/actions/gym/readiness";
-import type { ReadinessField } from "@/modules/health/types";
+import type { ReadinessField } from "@/modules/health/contracts";
 import type { ReadinessCheckin } from "@/modules/health";
 
 const SCALES: Array<{ field: ReadinessField; label: string; low: string; high: string }> = [

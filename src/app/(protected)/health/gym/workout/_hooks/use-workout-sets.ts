@@ -1,6 +1,6 @@
 import { useOptimistic, useState, useTransition } from "react";
 import type { WorkoutDetailEntry } from "@/modules/health";
-import type { SetKind, TrackedBy } from "@/modules/health/types";
+import type { SetKind, TrackedBy } from "@/modules/health/contracts";
 import {
   addSetAction,
   completeSetAction,

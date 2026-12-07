@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { WorkoutListRow } from "@/modules/health";
-import type { WeightUnit } from "@/modules/health/types";
-import { formatWeight } from "@/modules/health/engine/units";
+import type { WeightUnit } from "@/modules/health/contracts";
+import { formatWeight } from "@/modules/health/contracts";
 import { formatLongDate, formatMinutes } from "../workout/_lib/format";
 
 type Row = Pick<

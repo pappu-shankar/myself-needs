@@ -10,7 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { FINANCE_SEGMENT_LABELS } from "./finance/ia-config";
+import { FINANCE_SEGMENT_LABELS } from "@/config/finance-nav";
 
 /** One entry per route segment across the whole app — not every segment maps 1:1 to a page.tsx (e.g. "finance" is both a segment and a page), but every segment used as a URL path piece needs a label here. Falls back to a title-cased version of the raw segment for anything missed. */
 /**

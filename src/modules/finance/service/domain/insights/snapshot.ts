@@ -1,7 +1,6 @@
-import { eq } from "drizzle-orm";
-import { getDb } from "@/modules/core/db/client";
 import { getAccounts } from "../accounts";
-import { getGoals, getGoalProgress } from "../goals";
+import { getGoals, getGoalProgressList, type GoalProgress } from "../goals";
+import { loadHoldingLedger, type HoldingLedger } from "../ledger";
 import { getHoldingsWithValue } from "../investments";
 import { getBudgetsForMonth } from "../budgets";
 import { getEmergencyFundMonths } from "../reports";
@@ -18,13 +17,12 @@ import { currentFiscalYear } from "../../utility/fiscal-year";
 import {
   findDuplicateTransactionGroups,
   countUncategorizedTransactions,
+  listCreditRatesAndLimits,
+  listLoanRates,
 } from "../../../db/queries/domain/insights";
 import { getInsightsSettings } from "../../../db/queries/config/insights-settings";
 import { listFxRatesAsOf } from "../../../db/queries/config/fx-rates";
 import { getBaseCurrency } from "../../../db/queries/config/settings";
-import { loanTerms } from "../../../db/schema/domain/loan-terms";
-import { creditTerms } from "../../../db/schema/domain/credit-terms";
-import { accounts } from "../../../db/schema/domain/accounts";
 import type { Currency } from "../../../db/schema/currency";
 import { todayIso } from "@/lib/dates";
 
@@ -48,41 +46,17 @@ export interface DebtTerms {
 }
 
 /**
- * Rate and limit per debt account, keyed by account id.
- *
- * Migration 0028 moved `interest_rate` and `credit_limit` off
- * `finance_accounts` into `finance_loan_terms` / `finance_credit_terms`, so the
- * debt rules can no longer read them from the account row. Read here rather
- * than through `db/queries/` only because no query helper for the two terms
- * tables exists yet — see the note in the phase-9 report; this collapses to one
- * `listDebtTerms()` call once it does.
+ * Rate and limit per debt account, keyed by account id. A loan's rate wins over
+ * a credit APR left on the same account by a type change.
  */
 function getDebtTerms(): Map<number, DebtTerms> {
-  const db = getDb();
   const terms = new Map<number, DebtTerms>();
 
-  const loans = db
-    .select({
-      accountId: loanTerms.accountId,
-      rateBps: loanTerms.rateBps,
-    })
-    .from(loanTerms)
-    .all();
-  for (const row of loans) {
+  for (const row of listLoanRates()) {
     terms.set(row.accountId, { rateBps: row.rateBps, creditLimitMinor: null, limitCurrency: null });
   }
 
-  const credit = db
-    .select({
-      accountId: creditTerms.accountId,
-      aprBps: creditTerms.aprBps,
-      creditLimitMinor: creditTerms.creditLimitMinor,
-      currency: creditTerms.currency,
-    })
-    .from(creditTerms)
-    .innerJoin(accounts, eq(creditTerms.accountId, accounts.id))
-    .all();
-  for (const row of credit) {
+  for (const row of listCreditRatesAndLimits()) {
     const existing = terms.get(row.accountId);
     terms.set(row.accountId, {
       rateBps: existing?.rateBps ?? row.aprBps,
@@ -94,28 +68,43 @@ function getDebtTerms(): Map<number, DebtTerms> {
   return terms;
 }
 
+/** Inputs a page has already loaded, passed in so they are not read twice. */
+export interface SnapshotInputs {
+  ledger?: HoldingLedger;
+  accounts?: ReturnType<typeof getAccounts>;
+  budgets?: ReturnType<typeof getBudgetsForMonth>;
+  goals?: { goal: ReturnType<typeof getGoals>[number]; progress: GoalProgress }[];
+}
+
+function goalsWithProgress(ledger: HoldingLedger) {
+  const goals = getGoals();
+  const progress = getGoalProgressList(goals, ledger);
+  return goals.map((goal, i) => ({ goal, progress: progress[i] }));
+}
+
 /**
  * Everything every rule function needs, gathered once per engine run —
  * intra-module composition (all these live inside `finance`), not a
  * cross-module import. See docs/prd/finance/insights.md.
  */
-export function getFinanceSnapshot() {
+export function getFinanceSnapshot(inputs: SnapshotInputs = {}) {
+  const ledger = inputs.ledger ?? loadHoldingLedger();
   // Every tax figure below is for the same FY, with that FY's settings.
   const fy = currentFiscalYear();
   const today = todayIso();
   return {
     today,
-    accounts: getAccounts(),
+    accounts: inputs.accounts ?? getAccounts(),
     debtTerms: getDebtTerms(),
-    holdings: getHoldingsWithValue(),
-    budgets: getBudgetsForMonth(),
+    holdings: getHoldingsWithValue(ledger),
+    budgets: inputs.budgets ?? getBudgetsForMonth(),
     emergencyFundMonths: getEmergencyFundMonths(),
     insurancePolicies: getInsurancePolicies(),
     dueWorklist: getDueWorklist(),
     eightyC: get80cUtilization(fy),
     eightyD: get80dUtilization(fy),
     regime: getRegimeComparison(fy),
-    capitalGains: getCapitalGainsEstimate(fy),
+    capitalGains: getCapitalGainsEstimate(fy, undefined, ledger),
     taxSettings: getTaxSettingsForYear(fy.label),
     taxCurrency: STATUTORY_TAX_CURRENCY,
     baseCurrency: getBaseCurrency(),
@@ -124,7 +113,7 @@ export function getFinanceSnapshot() {
      * rate is unknown. Never a fallback rate — see service/utility/fx.ts. */
     fxRates: listFxRatesAsOf(today),
     fy,
-    goals: getGoals().map((g) => ({ goal: g, progress: getGoalProgress(g.id) })),
+    goals: inputs.goals ?? goalsWithProgress(ledger),
     duplicateGroups: findDuplicateTransactionGroups(),
     uncategorizedCount: countUncategorizedTransactions(),
     settings: getInsightsSettings(),

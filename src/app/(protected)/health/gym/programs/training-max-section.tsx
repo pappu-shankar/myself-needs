@@ -6,8 +6,8 @@ import {
   setTrainingMaxAction,
   type SetTrainingMaxState,
 } from "@/modules/health/actions/gym/programs";
-import { formatWeight, fromDisplayWeight, toDisplayWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import { formatWeight, fromDisplayWeight, toDisplayWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import type { TrainingMax } from "@/modules/health";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { ExercisePicker } from "../_components/exercise-picker";
 import { suggestTrainingMaxAction } from "@/modules/health/actions/gym/exercise-search";
 import { ConfirmDeleteButton } from "./confirm-delete-button";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export interface LiftOption {
   id: number;
@@ -74,12 +75,11 @@ function TrainingMaxForm({
           hint="Lifts used by 5/3/1 exercises in your routines."
           error={err("exerciseId")}
         >
-          <select
+          <NativeSelect
             name="exerciseId"
             required
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {options.length === 0 && <option value="">Pick an exercise…</option>}
             {options.map((o) => (
@@ -87,7 +87,7 @@ function TrainingMaxForm({
                 {o.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField
           label={`Training max (${weightUnit})`}
@@ -124,6 +124,7 @@ function TrainingMaxForm({
           <strong className="tabular-nums">{formatWeight(suggestion.tmKg, weightUnit)}</strong> — 90
           % of your best recent e1RM ({formatWeight(suggestion.e1rmKg, weightUnit)}).{" "}
           <Button
+            variant="outline"
             type="button"
             size="xs"
             onClick={() => setWeightText(String(toDisplayWeight(suggestion.tmKg, weightUnit)))}
@@ -142,7 +143,7 @@ function TrainingMaxForm({
         <Button type="submit" variant="default" disabled={pending || !selected}>
           {pending ? "Saving…" : "Set training max"}
         </Button>
-        <Button type="button" onClick={() => setPickerOpen(true)}>
+        <Button variant="outline" type="button" onClick={() => setPickerOpen(true)}>
           Pick another exercise
         </Button>
         {state.ok && (

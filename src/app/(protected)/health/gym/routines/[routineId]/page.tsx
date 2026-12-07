@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/modules/core/session/guard";
 import { buildSessionPlan, getGymSettings, getRoutine, type RoutineDetail } from "@/modules/health";
 import { DomainError } from "@/modules/core/errors";
-import { muscleLevels, muscleLoad, musclesOf } from "@/modules/health/engine/muscles";
+import { muscleLevels, muscleLoad, musclesOf } from "@/modules/health/contracts";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

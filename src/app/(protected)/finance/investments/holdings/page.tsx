@@ -5,8 +5,7 @@ import {
   getAccounts,
   getSchemeTemplates,
   getHoldingsWithValue,
-  getCashFlowsForHolding,
-  getValuationsForHolding,
+  getHoldingHistories,
 } from "@/modules/finance";
 import { getGoals } from "@/modules/plans";
 import { PageHeader } from "@/components/ui/page-header";
@@ -31,11 +30,8 @@ export default async function HoldingsPage() {
   const goals = getGoals();
   const goalNameById = new Map(goals.map((g) => [g.id, g.name]));
 
-  const cashFlowsByHolding = Object.fromEntries(
-    holdings.map((h) => [h.id, getCashFlowsForHolding(h.id, { includeVoided: true })]),
-  );
-  const valuationsByHolding = Object.fromEntries(
-    holdings.map((h) => [h.id, getValuationsForHolding(h.id)]),
+  const { cashFlowsByHolding, valuationsByHolding } = getHoldingHistories(
+    holdings.map((h) => h.id),
   );
 
   return (

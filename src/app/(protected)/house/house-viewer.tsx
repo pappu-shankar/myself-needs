@@ -20,7 +20,7 @@ import type {
   FurnitureModel,
   LightFixtureModel,
 } from "@/modules/house";
-import { WALL_SIDES } from "@/modules/house/types";
+import { WALL_SIDES } from "@/modules/house/contracts";
 import type {
   RoomType,
   FixtureCategory,
@@ -28,7 +28,7 @@ import type {
   FurnitureCategory,
   LightFixtureType,
   MaterialFinish,
-} from "@/modules/house/types";
+} from "@/modules/house/contracts";
 import { computeOpeningCutout } from "./wall-cutout";
 import { downloadDataUrl } from "./download-file";
 

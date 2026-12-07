@@ -1,11 +1,10 @@
 import { createTransaction } from "./transactions";
 import {
   archiveRecurringRule,
-  countLegacyLoggedForRule,
   deleteRecurringRule,
   getRecurringRuleById,
   insertRecurringRule,
-  listLoggedPeriodStartsForRule,
+  listRecurringConfirmations,
   listRecurringRules,
   pauseRecurringRule,
   recurringRuleHasConfirmations,
@@ -156,6 +155,13 @@ export interface DueRecurringItem {
 export function getDueWorklist(today = todayIso()): DueRecurringItem[] {
   const rules = listRecurringRules();
   const items: DueRecurringItem[] = [];
+  const confirmed = new Map<number, { legacyCount: number; periods: Set<string> }>();
+  for (const { ruleId, periodStart } of listRecurringConfirmations()) {
+    const entry = confirmed.get(ruleId!) ?? { legacyCount: 0, periods: new Set<string>() };
+    if (periodStart === null) entry.legacyCount += 1;
+    else entry.periods.add(periodStart);
+    confirmed.set(ruleId!, entry);
+  }
 
   for (const rule of rules) {
     // A paused rule produces nothing. Archived rules never reach here — the
@@ -163,20 +169,13 @@ export function getDueWorklist(today = todayIso()): DueRecurringItem[] {
     // has to be honoured separately, or pausing would do nothing at all.
     if (rule.pausedAt) continue;
     const periods = generatePeriodStarts(rule, today);
-    const legacyCount = countLegacyLoggedForRule(rule.id);
-    const loggedPeriods = new Set(listLoggedPeriodStartsForRule(rule.id));
+    const logged = confirmed.get(rule.id);
     const due = periods.filter((periodStart, index) => {
-      if (index < legacyCount) return false;
-      return !loggedPeriods.has(periodStart);
+      if (index < (logged?.legacyCount ?? 0)) return false;
+      return !logged?.periods.has(periodStart);
     });
 
     if (due.length === 0) continue;
-
-    // `listRecurringRules` joins the display names but not the currency
-    // columns, so the stored row is re-read once per rule that actually has
-    // something due — money without its currency cannot be formatted at all.
-    const row = getRecurringRuleById(rule.id);
-    if (!row) continue;
 
     const subject =
       rule.note ||
@@ -193,9 +192,9 @@ export function getDueWorklist(today = todayIso()): DueRecurringItem[] {
         toAccountName: rule.toAccountName,
         categoryName: rule.categoryName,
         suggestedAmountMinor: rule.amountMinor,
-        currency: row.currency,
-        suggestedToAmountMinor: row.toAmountMinor,
-        toCurrency: row.toCurrency as Currency | null,
+        currency: rule.currency,
+        suggestedToAmountMinor: rule.toAmountMinor,
+        toCurrency: rule.toCurrency as Currency | null,
         suggestedNote: rule.note,
       });
     }

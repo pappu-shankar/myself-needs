@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getGymSettings } from "@/modules/health";
-import { CAMERA_MOVEMENTS, CAMERA_MOVEMENT_LABELS } from "@/modules/health/types";
+import { CAMERA_MOVEMENTS, CAMERA_MOVEMENT_LABELS } from "@/modules/health/contracts";
 // Pure config data (no browser APIs), shared with the panel so the placement
 // guidance here can't drift from what the counter actually measures.
 import { MOVEMENT_CONFIGS } from "@/modules/health/client/pose/movements";

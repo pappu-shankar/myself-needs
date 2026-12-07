@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { moduleOfPath } from "./nav-config";
+import { moduleOfPath } from "@/config/nav";
 import { ROLE_LABELS } from "./spaces/space-labels";
 
 export interface SwitcherSpace {

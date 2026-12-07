@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchAction } from "./search-action";
 import type { SearchResult } from "@/types/search";
+import type { SpaceModule } from "@/modules/core/auth/spaces-store";
+import { navDestinations } from "@/config/nav";
 import {
   Autocomplete,
   AutocompleteBackdrop,
@@ -56,9 +58,11 @@ function groupResults(results: SearchResult[]): SearchGroup[] {
 export function SearchPalette({
   open,
   onOpenChange,
+  enabledModules = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  enabledModules?: readonly SpaceModule[] | null;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -71,7 +75,22 @@ export function SearchPalette({
     return () => clearTimeout(timeout);
   }, [query]);
 
-  const groups = useMemo(() => groupResults(results), [results]);
+  // Pages come first, straight from the nav tree; records follow from the server.
+  const groups = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const pages = navDestinations(enabledModules)
+      .filter((destination) => destination.label.toLowerCase().includes(needle))
+      .map((destination) => ({
+        id: destination.href,
+        type: "page",
+        label: destination.label,
+        href: destination.href,
+      }));
+    return [
+      ...(pages.length > 0 ? [{ label: "Go to", items: pages as unknown as SearchResult[] }] : []),
+      ...groupResults(results),
+    ];
+  }, [query, results, enabledModules]);
 
   function goTo(href: string) {
     onOpenChange(false);
@@ -88,7 +107,13 @@ export function SearchPalette({
     >
       <AutocompletePortal>
         <AutocompleteBackdrop />
-        <AutocompletePositioner className="fixed top-[15%] left-1/2 -translate-x-1/2">
+        {/* The positioner writes inline left/top for an anchor; this palette is centred
+            on the screen instead, so ours must win. */}
+        <AutocompletePositioner
+          // Without an anchor Base UI never positions the panel and leaves it invisible.
+          anchor={() => document.body}
+          className="fixed! top-[max(1rem,10%)]! left-1/2! w-[calc(100vw-1rem)] max-w-lg -translate-x-1/2 transform-none!"
+        >
           <AutocompletePopup>
             <div className="border-b p-2">
               <AutocompleteInput placeholder="Search accounts, holdings, goals, exercises…" />

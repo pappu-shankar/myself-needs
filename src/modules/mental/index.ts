@@ -1,3 +1,4 @@
+import "server-only";
 /** Public surface — the only thing other modules/app routes may import from `mental`. */
 export {
   getMedications,
@@ -7,10 +8,11 @@ export {
   createMedication,
   logMedicationDose,
   searchMental,
-} from "./service";
+} from "./service/medications";
 export {
   addMedicationAction,
   type AddMedicationState,
   logDoseAction,
   type LogDoseState,
-} from "./actions";
+} from "./actions/medications";
+export type { TodaysMedication } from "./contracts";

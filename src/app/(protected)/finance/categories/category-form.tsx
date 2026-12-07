@@ -1,16 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import {
-  addCategoryAction,
-  editCategoryAction,
-  type AddCategoryState,
-} from "@/modules/finance/actions/domain/categories";
+import { useActionState } from "react";
+import { addCategoryAction, editCategoryAction } from "@/modules/finance/actions/domain/categories";
 import type { ActionState } from "@/modules/core/action/types";
-import type { CategoryType } from "@/modules/finance/types";
+import type { CategoryType } from "@/modules/finance/contracts";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export interface CategoryFormData {
   id: number;
@@ -18,51 +17,50 @@ export interface CategoryFormData {
   type: CategoryType;
 }
 
-interface CategoryFormProps {
+export function CategoryForm({
+  onSuccess,
+  category,
+}: {
   onSuccess?: () => void;
   category?: CategoryFormData;
-}
-
-export function CategoryForm({ onSuccess, category }: CategoryFormProps) {
+}) {
   const isEdit = !!category;
-  const action = isEdit ? editCategoryAction : addCategoryAction;
-  const initialState: ActionState | AddCategoryState = {};
-  const [state, formAction, isPending] = useActionState(action, initialState);
-
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  const initialState: ActionState = {};
+  const [state, formAction, isPending] = useActionState(
+    isEdit ? editCategoryAction : addCategoryAction,
+    initialState,
+  );
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+    <form action={formAction} className="flex flex-col gap-4">
       {isEdit && <input type="hidden" name="id" value={category.id} />}
 
-      <FormField label="Name" htmlFor="categoryName" required>
-        <Input type="text" name="name" id="categoryName" required defaultValue={category?.name} />
+      <FormField label="Name" htmlFor="categoryName" required error={state.fieldErrors?.name?.[0]}>
+        <Input
+          type="text"
+          name="name"
+          required
+          defaultValue={state.values?.name ?? category?.name}
+        />
       </FormField>
       <FormField label="Type" htmlFor="categoryType">
-        <select
-          id="categoryType"
-          name="type"
-          defaultValue={category?.type ?? "expense"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
-          <option value="expense">Expense</option>
-          <option value="income">Income</option>
-        </select>
+        <NativeSelectField defaultValue={state.values?.type ?? category?.type ?? "expense"} />
       </FormField>
-      <FormFieldAction label={isEdit ? "Save" : "Add category"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : isEdit ? "Save" : "Add category"}
-        </Button>
-      </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} />
+      <Button type="submit" loading={isPending} className="self-end">
+        {isEdit ? "Save" : "Add category"}
+      </Button>
     </form>
+  );
+}
+
+/** FormField hands `id` and the aria wiring to its child, which must reach the `<NativeSelect>`. */
+function NativeSelectField(props: React.ComponentProps<"select">) {
+  return (
+    <NativeSelect name="type" {...props}>
+      <option value="expense">Expense</option>
+      <option value="income">Income</option>
+    </NativeSelect>
   );
 }

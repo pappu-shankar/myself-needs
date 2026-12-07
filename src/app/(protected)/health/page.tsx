@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { todayIso } from "@/lib/dates";
 import { getMetrics, getMetricTrend, getMedications, getTodaysMedications } from "@/modules/health";
-import { HEALTH_METRIC_TYPES, type HealthMetricType } from "@/modules/health/types";
+import { HEALTH_METRIC_TYPES, type HealthMetricType } from "@/modules/health/contracts";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {

@@ -1,14 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { addStairAction, updateStairAction, type AddStairState } from "@/modules/house/actions";
-import { STAIR_RAILING_SIDES, type StairRailingSide } from "@/modules/house/types";
+import { useActionState, useState } from "react";
+import { addStairAction, updateStairAction } from "@/modules/house/actions/stairs";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { STAIR_RAILING_SIDES, type StairRailingSide } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import type { FloorFormValues } from "./floor-form";
+import { NativeSelect } from "@/components/ui/native-select";
 
-const initialState: AddStairState = {};
+const initialState: ActionState = {};
 
 const RAILING_SIDE_LABELS: Record<StairRailingSide, string> = {
   none: "None",
@@ -48,11 +51,7 @@ export function StairForm({
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(stair);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
@@ -69,32 +68,30 @@ export function StairForm({
         />
       </FormField>
       <FormField label="From floor" htmlFor="stairFromFloor">
-        <select
+        <NativeSelect
           name="fromFloorId"
           id="stairFromFloor"
           defaultValue={initial?.fromFloorId ?? floors[0]?.id}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {floors.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="To floor" htmlFor="stairToFloor">
-        <select
+        <NativeSelect
           name="toFloorId"
           id="stairToFloor"
           defaultValue={initial?.toFloorId ?? floors[1]?.id ?? floors[0]?.id}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {floors.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Rotation (degrees)" htmlFor="stairRotation" hint="0 = runs along +x">
         <Input
@@ -149,18 +146,17 @@ export function StairForm({
         />
       </FormField>
       <FormField label="Railing" htmlFor="stairRailingSide">
-        <select
+        <NativeSelect
           name="railingSide"
           id="stairRailingSide"
           defaultValue={initial?.railingSide ?? "both"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {STAIR_RAILING_SIDES.map((s) => (
             <option key={s} value={s}>
               {RAILING_SIDE_LABELS[s]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField
         label="Railing height (m)"

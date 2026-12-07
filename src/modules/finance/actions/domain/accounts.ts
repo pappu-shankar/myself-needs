@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
+import type { ActionState } from "@/modules/core/action/types";
 import { toMinor } from "@/lib/format";
 import { zCheckbox, zId } from "@/lib/validation";
 import { DomainError } from "@/modules/core/errors";
@@ -27,7 +27,7 @@ import { getBaseCurrency } from "../../db/queries/config/settings";
  * 2-decimal.
  */
 const accountSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string({ error: "Name is required" }).min(1, "Name is required"),
   type: z.enum(ACCOUNT_TYPES),
   currency: z.enum(CURRENCIES).optional(),
   openingBalance: z.coerce.number().default(0),
@@ -37,33 +37,14 @@ const accountSchema = z.object({
   emiAmount: z.coerce.number().optional(),
   tenureMonths: z.coerce.number().int().optional(),
   /** Only meaningful for `receivable` — see account-form.tsx. */
-  includeInNetWorth: z.coerce.boolean(),
+  includeInNetWorth: zCheckbox,
 });
 
-export interface AddAccountState {
-  error?: string;
-}
+export type AddAccountState = ActionState;
 
 export const addAccountAction = defineFormAction(
-  async (_prevState: AddAccountState, formData: FormData): Promise<AddAccountState> => {
-    const parsed = accountSchema.safeParse({
-      name: formData.get("name"),
-      type: formData.get("type"),
-      currency: formData.get("currency") || undefined,
-      openingBalance: formData.get("openingBalance") || 0,
-      creditLimit: formData.get("creditLimit") || undefined,
-      interestRate: formData.get("interestRate") || undefined,
-      originalAmount: formData.get("originalAmount") || undefined,
-      emiAmount: formData.get("emiAmount") || undefined,
-      tenureMonths: formData.get("tenureMonths") || undefined,
-      includeInNetWorth: formData.get("includeInNetWorth") === "on",
-    });
-
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid account" };
-    }
-
-    const input = parsed.data;
+  accountSchema,
+  (input) => {
     // No currency on the form yet: a new account defaults to what the vault
     // reports in, which is the only choice that cannot surprise anyone.
     const currency = input.currency ?? getBaseCurrency();
@@ -98,12 +79,8 @@ export const addAccountAction = defineFormAction(
       loanTerms,
       creditTerms,
     });
-
-    revalidatePath("/finance");
-    revalidatePath("/finance/accounts");
-    revalidatePath("/dashboard");
-    return {};
   },
+  { name: "finance:add-account" },
 );
 
 /**

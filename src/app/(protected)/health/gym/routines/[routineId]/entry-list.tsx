@@ -9,7 +9,7 @@ import {
   reorderRoutineEntriesAction,
   unlinkSupersetAction,
 } from "@/modules/health/actions/gym/routines";
-import type { ProgressionPolicy } from "@/modules/health/types";
+import type { ProgressionPolicy } from "@/modules/health/contracts";
 import type { RoutineEntry } from "@/modules/health";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { groupSupersets, movedOrder, summarizeEntry } from "../entry-summary";
 import { useRunAction } from "../use-run-action";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { EntryEditor } from "./entry-editor";
 
 interface EntryRowProps {
@@ -70,6 +70,7 @@ function EntryRow({
         </div>
         <div className="flex flex-wrap gap-1.5">
           <Button
+            variant="outline"
             size="icon-sm"
             disabled={pending || !up}
             aria-label={`Move ${name} up`}
@@ -80,6 +81,7 @@ function EntryRow({
             <ArrowUp aria-hidden="true" />
           </Button>
           <Button
+            variant="outline"
             size="icon-sm"
             disabled={pending || !down}
             aria-label={`Move ${name} down`}
@@ -93,6 +95,7 @@ function EntryRow({
       </div>
       <div className="flex flex-wrap gap-2">
         <Button
+          variant="outline"
           size="sm"
           aria-expanded={editing}
           aria-label={`Edit ${name}`}
@@ -102,6 +105,7 @@ function EntryRow({
         </Button>
         {entry.supersetGroup !== null && (
           <Button
+            variant="outline"
             size="sm"
             disabled={pending}
             aria-label={`Remove ${name} from superset`}
@@ -112,6 +116,7 @@ function EntryRow({
         )}
         {canLinkNext && (
           <Button
+            variant="outline"
             size="sm"
             disabled={pending}
             aria-label={`Superset ${name} with next exercise`}

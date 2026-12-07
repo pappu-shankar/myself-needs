@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { updateGymSettingsAction } from "@/modules/health/actions/gym/settings";
 import type { GymSettings } from "@/modules/health";
 import type { ActionState } from "@/modules/core/action/types";
-import { E1RM_FORMULAS, EFFORT_SCALES, SEXES } from "@/modules/health/types";
-import { toDisplayWeight } from "@/modules/health/engine/units";
+import { E1RM_FORMULAS, EFFORT_SCALES, SEXES } from "@/modules/health/contracts";
+import { toDisplayWeight } from "@/modules/health/contracts";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: ActionState = {};
 
@@ -19,8 +20,6 @@ const EFFORT_LABELS = {
 } as const;
 
 const FORMULA_LABELS = { epley: "Epley", brzycki: "Brzycki", lombardi: "Lombardi" } as const;
-
-const selectClass = "border-input bg-background h-8 w-full rounded-md border px-2 text-sm";
 
 function Toggle({
   name,
@@ -65,14 +64,14 @@ export function GymSettingsForm({
       <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <legend className="mb-2 text-sm font-medium">You</legend>
         <FormField label="Sex" htmlFor="sex" hint="For DOTS, body-fat estimates and the body map.">
-          <select name="sex" defaultValue={settings.sex ?? ""} className={selectClass}>
+          <NativeSelect name="sex" defaultValue={settings.sex ?? ""}>
             <option value="">Not set</option>
             {SEXES.map((s) => (
               <option key={s} value={s}>
                 {s === "male" ? "Male" : "Female"}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Height (cm)" htmlFor="heightCm">
           <Input
@@ -97,13 +96,13 @@ export function GymSettingsForm({
       <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <legend className="mb-2 text-sm font-medium">Logging</legend>
         <FormField label="Effort per set" htmlFor="effortScale">
-          <select name="effortScale" defaultValue={settings.effortScale} className={selectClass}>
+          <NativeSelect name="effortScale" defaultValue={settings.effortScale}>
             {EFFORT_SCALES.map((s) => (
               <option key={s} value={s}>
                 {EFFORT_LABELS[s]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Default rest (seconds)" htmlFor="defaultRestSec">
           <Input
@@ -118,13 +117,13 @@ export function GymSettingsForm({
           htmlFor="e1rmFormula"
           hint="Used for estimated 1RM, PRs and autoregulation."
         >
-          <select name="e1rmFormula" defaultValue={settings.e1rmFormula} className={selectClass}>
+          <NativeSelect name="e1rmFormula" defaultValue={settings.e1rmFormula}>
             {E1RM_FORMULAS.map((f) => (
               <option key={f} value={f}>
                 {FORMULA_LABELS[f]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Weekly session goal" htmlFor="weeklySessionGoal">
           <Input

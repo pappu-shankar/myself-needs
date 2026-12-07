@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { formatDuration, formatWeight, roundTo } from "@/modules/health/engine/units";
+import { formatDuration, formatWeight, roundTo } from "@/modules/health/contracts";
 import type { ExerciseOverview } from "@/modules/health";
-import type { WeightUnit } from "@/modules/health/gym-types";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { Card, CardContent } from "@/components/ui/card";
 
 type PersonalRecord = ExerciseOverview["records"][number];

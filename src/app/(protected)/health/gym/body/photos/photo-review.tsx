@@ -3,7 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { Check, Info, RotateCcw, X } from "lucide-react";
 import { addProgressPhotoAction } from "@/modules/health/actions/gym/progress-photos";
-import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/types";
+import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";

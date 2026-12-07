@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/types";
+import { PHOTO_POSE_LABELS, type PhotoPose } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,6 +13,7 @@ import {
   type AlignTransform,
 } from "./photo-helpers";
 import { photoSrc, type GalleryPhoto } from "./photo-gallery";
+import { NativeSelect } from "@/components/ui/native-select";
 
 /**
  * Two photos of one pose, side by side or as a wipe overlay. When both have
@@ -22,8 +23,6 @@ import { photoSrc, type GalleryPhoto } from "./photo-gallery";
  */
 
 type View = "side" | "overlay";
-
-const selectClass = "border-input bg-background h-8 w-full rounded-md border px-2 text-sm";
 
 /** The "after" photo laid over a box with the "before" photo's aspect ratio. */
 function AlignedAfter({ photo, transform }: { photo: GalleryPhoto; transform: AlignTransform }) {
@@ -79,25 +78,23 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={beforeId}>Before</Label>
-          <select
+          <NativeSelect
             id={beforeId}
-            className={selectClass}
             value={before.id}
             onChange={(e) => setChosen((c) => ({ ...c, before: Number(e.target.value) }))}
           >
             {options}
-          </select>
+          </NativeSelect>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={afterId}>After</Label>
-          <select
+          <NativeSelect
             id={afterId}
-            className={selectClass}
             value={after.id}
             onChange={(e) => setChosen((c) => ({ ...c, after: Number(e.target.value) }))}
           >
             {options}
-          </select>
+          </NativeSelect>
         </div>
       </div>
 

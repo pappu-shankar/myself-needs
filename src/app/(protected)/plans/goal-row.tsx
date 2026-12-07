@@ -3,8 +3,11 @@
 import { useActionState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import { updateGoalProgressAction, type UpdateGoalProgressState } from "@/modules/plans/actions";
-import type { Goal, GoalPriority } from "@/modules/plans/types";
+import {
+  updateGoalProgressAction,
+  type UpdateGoalProgressState,
+} from "@/modules/plans/actions/goals";
+import type { Goal, GoalPriority } from "@/modules/plans/contracts";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

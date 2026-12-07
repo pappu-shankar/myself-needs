@@ -18,7 +18,7 @@ import {
   CAMERA_MOVEMENTS,
   CAMERA_MOVEMENT_LABELS,
   type CameraMovement,
-} from "@/modules/health/types";
+} from "@/modules/health/contracts";
 import type { Pose } from "@/modules/health/client/pose/geometry";
 import { getMovementConfig, type MovementConfig } from "@/modules/health/client/pose/movements";
 import { RepCounter, type RepCounterSnapshot } from "@/modules/health/client/pose/rep-counter";
@@ -40,6 +40,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { SetReplay, type SetRecording } from "./set-replay";
+import { NativeSelect } from "@/components/ui/native-select";
 
 /**
  * Live camera rep counter: webcam → MediaPipe pose (in-browser WASM, model
@@ -769,19 +770,18 @@ export function RepCounterPanel({
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-48 flex-1 flex-col gap-1.5">
           <Label htmlFor={selectId}>Movement</Label>
-          <select
+          <NativeSelect
             id={selectId}
             value={movement}
             aria-describedby={hintId}
             onChange={(e) => changeMovement(e.target.value as CameraMovement)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {CAMERA_MOVEMENTS.map((m) => (
               <option key={m} value={m}>
                 {CAMERA_MOVEMENT_LABELS[m]}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="flex flex-wrap gap-2">
           {running ? (

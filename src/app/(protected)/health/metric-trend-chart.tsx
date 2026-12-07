@@ -12,8 +12,13 @@ import {
 } from "recharts";
 import { ChartCard } from "@/components/ui/chart-card";
 import { FormField } from "@/components/ui/form-field";
-import { HEALTH_METRIC_TYPES, DEFAULT_UNITS, type HealthMetricType } from "@/modules/health/types";
+import {
+  HEALTH_METRIC_TYPES,
+  DEFAULT_UNITS,
+  type HealthMetricType,
+} from "@/modules/health/contracts";
 import type { getMetricTrend } from "@/modules/health";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type MetricPoint = ReturnType<typeof getMetricTrend>[number];
 
@@ -70,17 +75,13 @@ export function MetricTrendChart({
       emptyDescription="Add entries above to see a trend."
     >
       <FormField label="Metric" htmlFor="metricTrendType" className="mb-4 sm:w-48">
-        <select
-          value={type}
-          onChange={(e) => setType(e.target.value as HealthMetricType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect value={type} onChange={(e) => setType(e.target.value as HealthMetricType)}>
           {TRACKABLE_TYPES.map((t) => (
             <option key={t} value={t}>
               {TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">

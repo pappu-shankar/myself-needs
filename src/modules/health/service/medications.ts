@@ -1,5 +1,5 @@
 import {
-  countLogsForMedicationOnDate,
+  countLogsByMedicationOnDate,
   getMedicationByIdRow,
   insertMedication,
   insertMedicationLog,
@@ -57,11 +57,16 @@ export interface TodaysMedication {
 
 /** Every medication active today, with how many doses have already been logged today — the adherence checklist. */
 export function getTodaysMedications(today: string): TodaysMedication[] {
-  return listActiveMedications(today).map((m) => ({
+  const active = listActiveMedications(today);
+  const doses = countLogsByMedicationOnDate(
+    active.map((m) => m.id),
+    today,
+  );
+  return active.map((m) => ({
     id: m.id,
     name: m.name,
     dosage: m.dosage,
     frequency: m.frequency,
-    dosesLoggedToday: countLogsForMedicationOnDate(m.id, today),
+    dosesLoggedToday: doses.get(m.id) ?? 0,
   }));
 }

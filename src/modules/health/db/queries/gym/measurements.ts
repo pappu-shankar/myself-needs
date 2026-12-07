@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { gymBodyMeasurements } from "../../schema/gym/body-measurements";
 import type { MeasurementSite } from "../../../gym-types";
@@ -48,6 +48,17 @@ export function listMeasurementSeries(site: MeasurementSite) {
     .select({ id: m.id, date: m.date, value: m.value })
     .from(m)
     .where(eq(m.site, site))
+    .orderBy(asc(m.date), asc(m.id))
+    .all();
+}
+
+/** `listMeasurementSeries` for several sites at once. */
+export function listMeasurementSeriesRows(sites: readonly MeasurementSite[]) {
+  if (sites.length === 0) return [];
+  return getDb()
+    .select({ id: m.id, site: m.site, date: m.date, value: m.value })
+    .from(m)
+    .where(inArray(m.site, [...sites]))
     .orderBy(asc(m.date), asc(m.id))
     .all();
 }

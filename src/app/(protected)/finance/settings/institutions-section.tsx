@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useActionSuccess } from "@/lib/use-action-success";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const KINDS = [
   { value: "bank", label: "Bank" },
@@ -65,18 +66,13 @@ function InstitutionForm({
         <Input id="instName" name="name" required defaultValue={institution?.name} />
       </FormField>
       <FormField label="Type" htmlFor="instKind">
-        <select
-          id="instKind"
-          name="kind"
-          defaultValue={institution?.kind ?? "bank"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect id="instKind" name="kind" defaultValue={institution?.kind ?? "bank"}>
           {KINDS.map((k) => (
             <option key={k.value} value={k.value}>
               {k.label}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Country" htmlFor="instCountry">
         <Input id="instCountry" name="country" defaultValue={institution?.country ?? ""} />

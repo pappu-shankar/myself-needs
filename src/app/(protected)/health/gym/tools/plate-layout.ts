@@ -1,5 +1,5 @@
-import { nearestLoadable } from "@/modules/health/engine/plates";
-import type { WeightUnit } from "@/modules/health/types";
+import { nearestLoadable } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 export interface PlateShape {
   /** Plate size in the display unit. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatDuration } from "@/modules/health/engine/units";
+import { formatDuration } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { adjustRest, remainingSec, restProgress } from "../_lib/rest";
 import { useNow } from "../_hooks/clock";
@@ -62,7 +62,7 @@ export function RestBar({ workoutId, sound, notifications }: RestBarProps) {
         {showOver ? "Rest over" : ""}
       </p>
       {(rest || showOver) && (
-        <div className="fixed inset-x-0 bottom-[calc(3.375rem+env(safe-area-inset-bottom))] z-30 sm:bottom-0 sm:left-56 sm:pb-[env(safe-area-inset-bottom)]">
+        <div className="fixed right-0 bottom-(--tab-bar) left-(--nav-width) z-sticky md:pb-safe">
           <div className="border-t border-border bg-card/95 shadow-lg supports-backdrop-filter:backdrop-blur">
             {rest && (
               <div className="h-1 bg-muted" aria-hidden="true">

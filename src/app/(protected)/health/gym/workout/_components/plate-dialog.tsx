@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { WeightUnit } from "@/modules/health/types";
-import { platesPerSide } from "@/modules/health/engine/plates";
-import { formatWeight, fromDisplayWeight, toDisplayWeight } from "@/modules/health/engine/units";
+import type { WeightUnit } from "@/modules/health/contracts";
+import { platesPerSide } from "@/modules/health/contracts";
+import { formatWeight, fromDisplayWeight, toDisplayWeight } from "@/modules/health/contracts";
 import {
   Dialog,
   DialogContent,

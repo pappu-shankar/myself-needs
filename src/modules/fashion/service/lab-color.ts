@@ -1,4 +1,4 @@
-import type { ContrastVerdict } from "../types";
+import type { ContrastVerdict } from "../contracts";
 
 /**
  * Pure LAB color-space math — no fs/DB imports, safe to import from

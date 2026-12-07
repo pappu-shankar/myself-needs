@@ -13,7 +13,7 @@ function AutocompleteInput({ className, ...props }: AutocompletePrimitive.Input.
     <AutocompletePrimitive.Input
       data-slot="autocomplete-input"
       className={cn(
-        "flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex h-11 w-full rounded-lg border border-input bg-background px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:h-10 md:text-sm",
         className,
       )}
       {...props}
@@ -30,7 +30,7 @@ function AutocompleteBackdrop({ className, ...props }: AutocompletePrimitive.Bac
     <AutocompletePrimitive.Backdrop
       data-slot="autocomplete-backdrop"
       className={cn(
-        "fixed inset-0 z-50 bg-black/20 duration-100 data-open:animate-in data-open:fade-in-0",
+        "fixed inset-0 z-modal bg-scrim duration-100 data-open:animate-in data-open:fade-in-0",
         className,
       )}
       {...props}
@@ -42,7 +42,7 @@ function AutocompletePositioner({ className, ...props }: AutocompletePrimitive.P
   return (
     <AutocompletePrimitive.Positioner
       data-slot="autocomplete-positioner"
-      className={cn("z-50", className)}
+      className={cn("z-modal", className)}
       sideOffset={8}
       {...props}
     />
@@ -54,7 +54,7 @@ function AutocompletePopup({ className, ...props }: AutocompletePrimitive.Popup.
     <AutocompletePrimitive.Popup
       data-slot="autocomplete-popup"
       className={cn(
-        "w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0",
+        "w-full overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -66,7 +66,7 @@ function AutocompleteList({ className, ...props }: AutocompletePrimitive.List.Pr
   return (
     <AutocompletePrimitive.List
       data-slot="autocomplete-list"
-      className={cn("flex max-h-96 flex-col gap-1 overflow-y-auto p-2", className)}
+      className={cn("flex max-h-[min(24rem,60dvh)] flex-col gap-1 overflow-y-auto p-2", className)}
       {...props}
     />
   );
@@ -115,7 +115,10 @@ function AutocompleteEmpty({ className, ...props }: AutocompletePrimitive.Empty.
   return (
     <AutocompletePrimitive.Empty
       data-slot="autocomplete-empty"
-      className={cn("px-2.5 py-6 text-center text-sm text-muted-foreground", className)}
+      className={cn(
+        "px-2.5 py-6 text-center text-sm text-muted-foreground empty:hidden",
+        className,
+      )}
       {...props}
     />
   );

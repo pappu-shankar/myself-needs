@@ -1,6 +1,6 @@
-import type { ExerciseMode, WeightUnit } from "@/modules/health/types";
-import type { PlannedSet } from "@/modules/health/engine/types";
-import { formatDuration } from "@/modules/health/engine/units";
+import type { ExerciseMode, WeightUnit } from "@/modules/health/contracts";
+import type { PlannedSet } from "@/modules/health/contracts";
+import { formatDuration } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { capitalize, describePlannedSets } from "./_lib/format";

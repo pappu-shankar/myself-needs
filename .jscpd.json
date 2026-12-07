@@ -1,0 +1,7 @@
+{
+  "path": ["src"],
+  "minTokens": 70,
+  "threshold": 1.35,
+  "reporters": ["console"],
+  "ignore": ["**/*.test.*", "**/*.stories.*", "**/body-map-paths.ts"]
+}

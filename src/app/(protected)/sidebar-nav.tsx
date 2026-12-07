@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { Ellipsis, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
 import { cn } from "@/lib/utils";
-import { activeNavHref, adminNavItem, visibleNavItems } from "./nav-config";
+import { activeNavHref, adminNavItem, mobileTabItems, visibleNavItems } from "@/config/nav";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { ThemeToggle } from "@/components/shell/theme-toggle";
+import { LinkPending } from "@/components/shell/link-pending";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { SearchPalette } from "./search-palette";
 import { AccountMenu, AlertsBell } from "./sidebar-account-menu";
 import type { AvatarUser } from "./sidebar-avatar";
@@ -26,6 +30,17 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
   const activeHref = activeNavHref(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const items = visibleNavItems(enabledModules);
+  const tabs = mobileTabItems(enabledModules);
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Between phone and desktop widths the sidebar is an icon rail; on desktop the
+  // user can choose the rail too.
+  const narrow = useMediaQuery("(min-width: 48rem) and (max-width: 63.999rem)");
+  const [collapsed, setCollapsed] = useCollapsed();
+  const rail = narrow || collapsed;
+  const labelClass = rail ? "sr-only" : "md:max-lg:sr-only";
+  const moreActive = !tabs.some(
+    (tab) => activeHref === tab.href || activeHref?.startsWith(`${tab.href}/`),
+  );
 
   useEffect(() => {
     function handleKeydown(e: KeyboardEvent) {
@@ -40,7 +55,8 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
 
   const linkClass = (active: boolean) =>
     cn(
-      "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+      "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm focus-ring transition-colors pointer-coarse:py-3",
+      rail ? "justify-center" : "md:max-lg:justify-center",
       active
         ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
         : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
@@ -49,14 +65,14 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
   return (
     <>
       {/* Mobile top bar: space switcher + search + alerts + account. Full sidebar below is desktop-only. */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-sidebar-border bg-sidebar p-2 text-sidebar-foreground sm:hidden">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-sidebar-border bg-sidebar p-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-sidebar-foreground md:hidden">
         <SpaceSwitcher spaces={spaces} compact />
         <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search"
-            className="flex size-9 items-center justify-center rounded-md text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60"
+            className="flex size-11 items-center justify-center rounded-md text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60"
           >
             <Search className="size-4" aria-hidden="true" />
           </button>
@@ -65,29 +81,47 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
         </div>
       </header>
 
-      <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      <SearchPalette
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        enabledModules={enabledModules}
+      />
 
-      {/* Desktop sidebar */}
+      {/* Sidebar: icon rail from 768px, full from 1024px unless collapsed. */}
       <nav
         aria-label="Main"
-        className="hidden h-full w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-4 text-sidebar-foreground sm:flex"
+        data-collapsed={collapsed}
+        className={cn(
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-2 text-sidebar-foreground md:flex",
+          rail ? "w-16" : "w-16 lg:w-60 lg:p-4",
+        )}
       >
-        <span className="px-2 pb-4 text-sm font-semibold tracking-tight">Personal Life OS</span>
+        <span className={cn("px-2 pb-4 text-sm font-semibold tracking-tight", labelClass)}>
+          Personal Life OS
+        </span>
         <div className="mb-3">
-          <SpaceSwitcher spaces={spaces} />
+          <SpaceSwitcher spaces={spaces} compact={rail} />
         </div>
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="mb-4 flex items-center justify-between gap-2.5 rounded-md border px-2.5 py-2 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60"
+          className={cn(
+            "mb-4 flex items-center justify-between gap-2.5 rounded-md border px-2.5 py-2 text-sm text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60",
+            rail ? "justify-center" : "md:max-lg:justify-center",
+          )}
         >
           <span className="flex items-center gap-2.5">
             <Search className="size-4" aria-hidden="true" />
-            Search
+            <span className={labelClass}>Search</span>
           </span>
-          <kbd className="text-xs text-sidebar-foreground/50">⌘K</kbd>
+          <kbd
+            className={cn("text-xs text-muted-foreground", rail ? "hidden" : "md:max-lg:hidden")}
+          >
+            ⌘K
+          </kbd>
         </button>
-        <ul className="flex flex-1 flex-col gap-1">
+        {/* Only the links scroll, so search above and the account below stay put. */}
+        <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {items.map((item) => {
             const { href, label, icon: Icon } = item;
             const active = activeHref === href;
@@ -96,22 +130,31 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
               <li key={href}>
                 <Link
                   href={href}
+                  title={rail ? label : undefined}
                   className={linkClass(active)}
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon className="size-4" aria-hidden="true" />
-                  {label}
+                  <span className={labelClass}>{label}</span>
+                  <LinkPending />
                 </Link>
                 {children.length > 0 && (
-                  <ul className="mt-1 flex flex-col gap-1">
+                  <ul
+                    // The rail has no room for sub-pages; each section's own nav lists them.
+                    className={cn("mt-1 flex flex-col gap-1", rail ? "hidden" : "md:max-lg:hidden")}
+                  >
                     {children.map(({ href: childHref, label: childLabel, icon: ChildIcon }) => {
                       const childActive = activeHref === childHref;
                       return (
                         <li key={childHref}>
                           <Link
                             href={childHref}
+                            title={rail ? childLabel : undefined}
                             className={cn(
-                              "flex items-center gap-2.5 rounded-md py-1.5 pr-2.5 pl-8 text-sm transition-colors",
+                              "flex items-center gap-2.5 rounded-md py-1.5 pr-2.5 pl-8 text-sm focus-ring transition-colors pointer-coarse:py-3",
+                              rail
+                                ? "justify-center pl-2.5"
+                                : "md:max-lg:justify-center md:max-lg:pl-2.5",
                               childActive
                                 ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
                                 : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60",
@@ -119,7 +162,8 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
                             aria-current={childActive ? "page" : undefined}
                           >
                             <ChildIcon className="size-3.5" aria-hidden="true" />
-                            {childLabel}
+                            <span className={labelClass}>{childLabel}</span>
+                            <LinkPending />
                           </Link>
                         </li>
                       );
@@ -137,26 +181,44 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
                 aria-current={activeHref === adminNavItem.href ? "page" : undefined}
               >
                 <adminNavItem.icon className="size-4" aria-hidden="true" />
-                {adminNavItem.label}
+                <span className={labelClass}>{adminNavItem.label}</span>
               </Link>
             </li>
           )}
         </ul>
-        <div className="flex items-center gap-1 border-t border-sidebar-border pt-3">
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-pressed={collapsed}
+          className="mb-2 hidden items-center justify-center rounded-md p-2 text-sidebar-foreground/60 focus-ring hover:bg-sidebar-accent/60 lg:flex"
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="size-4" aria-hidden="true" />
+          ) : (
+            <PanelLeftClose className="size-4" aria-hidden="true" />
+          )}
+          <span className="sr-only">Collapse sidebar</span>
+        </button>
+        <div
+          className={cn(
+            "flex items-center gap-1 border-t border-sidebar-border pt-3",
+            rail ? "flex-col" : "md:max-lg:flex-col",
+          )}
+        >
           <div className="min-w-0 flex-1">
-            <AccountMenu user={user} isAdmin={isAdmin} />
+            <AccountMenu user={user} isAdmin={isAdmin} compact={rail} />
           </div>
           <AlertsBell count={alertCount} />
         </div>
       </nav>
 
-      {/* Mobile bottom tab bar */}
+      {/* Phone bottom tabs: four sections and "More" for the rest. */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-header flex border-t border-sidebar-border bg-sidebar pb-safe md:hidden"
       >
-        {items.map(({ href, label, icon: Icon }) => {
-          // A child route (e.g. Gym) keeps its parent tab active on mobile.
+        {tabs.map(({ href, label, icon: Icon }) => {
+          // A child route (e.g. Gym) keeps its parent tab active.
           const active =
             activeHref !== undefined && (activeHref === href || activeHref.startsWith(`${href}/`));
           return (
@@ -165,7 +227,7 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-xs transition-colors",
+                "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-ring transition-colors",
                 active
                   ? "font-medium text-sidebar-accent-foreground"
                   : "text-sidebar-foreground/70",
@@ -176,7 +238,80 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-haspopup="dialog"
+          className={cn(
+            "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-ring",
+            moreActive
+              ? "font-medium text-sidebar-accent-foreground"
+              : "text-sidebar-foreground/70",
+          )}
+        >
+          <Ellipsis className="size-5" aria-hidden="true" />
+          More
+        </button>
       </nav>
+
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetContent side="bottom" title="All sections">
+          <ul className="flex flex-col gap-1">
+            {[...items, ...(isAdmin ? [adminNavItem] : [])].map((item) => {
+              const children = "children" in item ? item.children : [];
+              return [item, ...children].map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    onClick={() => setMoreOpen(false)}
+                    aria-current={activeHref === href ? "page" : undefined}
+                    className={cn(
+                      "flex items-center gap-3 rounded-md py-3 pr-3 text-sm focus-ring aria-current:bg-accent aria-current:font-medium",
+                      href === item.href ? "pl-3" : "pl-10",
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                    {label}
+                  </Link>
+                </li>
+              ));
+            })}
+          </ul>
+          <ThemeToggle />
+        </SheetContent>
+      </Sheet>
     </>
   );
+}
+
+const COLLAPSED_KEY = "sidebar-collapsed";
+const collapsedListeners = new Set<() => void>();
+
+/** A per-browser preference; storage may be unavailable, which means expanded. */
+function useCollapsed(): [boolean, (next: boolean) => void] {
+  const collapsed = useSyncExternalStore(
+    (onChange) => {
+      collapsedListeners.add(onChange);
+      return () => collapsedListeners.delete(onChange);
+    },
+    () => {
+      try {
+        return localStorage.getItem(COLLAPSED_KEY) === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
+  return [
+    collapsed,
+    (next) => {
+      try {
+        localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0");
+      } catch {
+        return;
+      }
+      collapsedListeners.forEach((listener) => listener());
+    },
+  ];
 }

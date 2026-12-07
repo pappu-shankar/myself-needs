@@ -9,8 +9,8 @@ import type {
   ImportCandidate,
   StatementParseResult,
   ColumnMapping,
-} from "@/modules/finance/importers/types";
-import { parseStatement } from "@/modules/finance/importers/parse-csv";
+} from "@/modules/finance/contracts";
+import { parseStatement } from "@/modules/finance/contracts";
 import {
   createImportBatchAction,
   commitImportChunkAction,
@@ -18,7 +18,8 @@ import {
   saveColumnMappingAction,
   findDuplicateRowsAction,
 } from "@/modules/finance/actions/domain/import";
-import { numberCopies } from "@/modules/finance/importers/identity";
+import { numberCopies } from "@/modules/finance/contracts";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const CHUNK = 200;
 const PREVIEW_CHUNK = 500;
@@ -320,7 +321,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
         <CardContent className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Account" htmlFor="import-account">
-              <select
+              <NativeSelect
                 id="import-account"
                 value={accountId ?? ""}
                 onChange={(e) => {
@@ -330,7 +331,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
                   setParseResult(null);
                 }}
                 disabled={busy}
-                className="h-8 w-full rounded-lg border border-input bg-background px-2 text-sm"
+                className="w-full"
               >
                 <option value="">Select an account…</option>
                 {accounts.map((a) => (
@@ -338,7 +339,7 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
                     {a.name} ({a.currency})
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             <FormField label="Statement CSV" htmlFor="import-csv-file">
               <Input
@@ -611,11 +612,11 @@ function MappingSelect({
 }) {
   return (
     <FormField label={label} htmlFor={`mapping-${field}`}>
-      <select
+      <NativeSelect
         id={`mapping-${field}`}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        className="h-8 w-full rounded-lg border border-input bg-background px-2 text-sm"
+        className="w-full"
       >
         <option value="">— skip —</option>
         {headers.map((h) => (
@@ -623,7 +624,7 @@ function MappingSelect({
             {h}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </FormField>
   );
 }

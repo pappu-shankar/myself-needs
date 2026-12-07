@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { toMinor, formatMoney } from "@/lib/format";
-import { toRateBps } from "@/modules/finance/service/utility/units";
+import { toRateBps } from "@/modules/finance/contracts";
 import {
   computeAmortizationSchedule,
   computeEmiAmount,
   computePrepaymentImpact,
   type AmortizationRow,
-} from "@/modules/finance/service/utility/loans";
+} from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";

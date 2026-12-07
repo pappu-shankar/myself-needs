@@ -54,12 +54,14 @@ export function getBudgetsForMonth(
   const monthEnd = new Date(Date.UTC(year, monthNum, 1)).toISOString().slice(0, 10);
 
   const spendByCategory = spendByCategoryAndCurrency(monthStart, monthEnd);
+  // Resolved once for every budget, not once per budget.
+  const basis = resolveConversionBasis(options);
 
   return listBudgetsForMonth(monthStart).map((budget) => {
     const spend = getBudgetSpend(
       spendByCategory.get(budget.categoryId) ?? new Map(),
       budget.currency,
-      options,
+      basis,
     );
     return {
       ...budget,

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import { uploadPhotoAction, type UploadPhotoState } from "@/modules/fashion/actions";
+import { uploadPhotoAction, type UploadPhotoState } from "@/modules/fashion/actions/photos";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 

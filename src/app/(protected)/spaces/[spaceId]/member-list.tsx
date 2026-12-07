@@ -18,6 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ROLE_LABELS } from "../space-labels";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export interface MemberRow {
   userId: string;
@@ -31,8 +32,6 @@ export interface MemberRow {
 const ROLES: SpaceRole[] = ["owner", "editor", "viewer"];
 const initialState: ActionState = {};
 
-const selectClass = "border-input bg-background h-8 rounded-md border px-2 text-sm";
-
 function RoleForm({ spaceId, member }: { spaceId: string; member: MemberRow }) {
   const [state, formAction, isPending] = useActionState(setMemberRoleAction, initialState);
   const selectId = `role-${member.userId}`;
@@ -44,13 +43,13 @@ function RoleForm({ spaceId, member }: { spaceId: string; member: MemberRow }) {
         <label htmlFor={selectId} className="sr-only">
           Role for {member.displayName ?? member.username}
         </label>
-        <select id={selectId} name="role" defaultValue={member.role} className={selectClass}>
+        <NativeSelect id={selectId} name="role" defaultValue={member.role}>
           {ROLES.map((role) => (
             <option key={role} value={role}>
               {ROLE_LABELS[role]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <Button type="submit" size="sm" variant="outline" disabled={isPending}>
           {isPending ? "Saving…" : "Change role"}
         </Button>

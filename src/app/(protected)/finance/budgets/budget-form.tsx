@@ -6,6 +6,7 @@ import { addBudgetAction, type AddBudgetState } from "@/modules/finance/actions/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: AddBudgetState = {};
 
@@ -26,18 +27,13 @@ export function BudgetForm({ categories, onSuccess }: BudgetFormProps) {
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
       <FormField label="Category" htmlFor="budgetCategoryId">
-        <select
-          id="budgetCategoryId"
-          name="categoryId"
-          required
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect id="budgetCategoryId" name="categoryId" required>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Monthly limit" htmlFor="monthlyLimit">
         <Input

@@ -1,18 +1,22 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
+import { addWallStyleAction, updateWallStyleAction } from "@/modules/house/actions/wall-styles";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import {
-  addWallStyleAction,
-  updateWallStyleAction,
-  type AddWallStyleState,
-} from "@/modules/house/actions";
-import { WALL_SIDES, WALL_STYLES, type WallSide, type WallStyleValue } from "@/modules/house/types";
+  WALL_SIDES,
+  WALL_STYLES,
+  type WallSide,
+  type WallStyleValue,
+} from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
+import { NativeSelect } from "@/components/ui/native-select";
 
-const initialState: AddWallStyleState = {};
+const initialState: ActionState = {};
 
 const WALL_LABELS: Record<WallSide, string> = {
   north: "North",
@@ -51,48 +55,38 @@ export function WallStyleForm({
   const [initial] = useState(wallStyle);
   const [style, setStyle] = useState<WallStyleValue>(initial?.style ?? "railing");
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="roomId" value={roomId} />
       <FormField label="Wall" htmlFor="wallStyleWall">
-        <select
-          name="wall"
-          id="wallStyleWall"
-          defaultValue={initial?.wall ?? "north"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="wall" id="wallStyleWall" defaultValue={initial?.wall ?? "north"}>
           {WALL_SIDES.map((w) => (
             <option key={w} value={w}>
               {WALL_LABELS[w]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField
         label="Style"
         htmlFor="wallStyleStyle"
         hint="The default (no override) is a solid wall"
       >
-        <select
+        <NativeSelect
           name="style"
           id="wallStyleStyle"
           value={style}
           onChange={(e) => setStyle(e.target.value as WallStyleValue)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {WALL_STYLES.map((s) => (
             <option key={s} value={s}>
               {STYLE_LABELS[s]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       {style === "railing" && (
         <FormField

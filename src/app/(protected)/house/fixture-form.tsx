@@ -1,17 +1,16 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import {
-  addFixtureAction,
-  updateFixtureAction,
-  type AddFixtureState,
-} from "@/modules/house/actions";
-import { FIXTURE_CATEGORIES, type FixtureCategory } from "@/modules/house/types";
+import { useActionState, useState } from "react";
+import { addFixtureAction, updateFixtureAction } from "@/modules/house/actions/fixtures";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FIXTURE_CATEGORIES, type FixtureCategory } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
-const initialState: AddFixtureState = {};
+const initialState: ActionState = {};
 
 const CATEGORY_LABELS: Record<FixtureCategory, string> = {
   water_inlet: "Water inlet",
@@ -46,11 +45,7 @@ export function FixtureForm({
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(fixture);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
@@ -60,18 +55,17 @@ export function FixtureForm({
         <Input type="text" name="name" id="fixtureName" defaultValue={initial?.name} required />
       </FormField>
       <FormField label="Category" htmlFor="fixtureCategory">
-        <select
+        <NativeSelect
           name="category"
           id="fixtureCategory"
           defaultValue={initial?.category ?? "water_inlet"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {FIXTURE_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <div />
       <FormField label="Position X (m)" htmlFor="fixtureX" hint="From the floor's origin corner">

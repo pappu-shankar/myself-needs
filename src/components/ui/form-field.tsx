@@ -31,17 +31,23 @@ export function FormField({
     <div className={cn("flex flex-col gap-1.5", className)} {...props}>
       <Label htmlFor={htmlFor}>
         {label}
-        {required && <span className="ml-0.5 text-destructive">*</span>}
+        {required && (
+          <span aria-hidden="true" className="ml-0.5 text-destructive">
+            *
+          </span>
+        )}
       </Label>
       {React.isValidElement(children)
         ? React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
             id: htmlFor,
             "aria-describedby": [hintId, errorId].filter(Boolean).join(" ") || undefined,
             "aria-invalid": Boolean(error) || undefined,
+            // Announced as required; the asterisk alone says nothing aloud.
+            "aria-required": required || undefined,
           })
         : children}
       {hint && !error && (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="text-xs text-muted-foreground">
           {hint}
         </p>
       )}

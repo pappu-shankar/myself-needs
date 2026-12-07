@@ -34,6 +34,7 @@ import type { FixtureFormValues } from "./fixture-form";
 import type { WallStyleFormValues } from "./wall-style-form";
 import type { FurnitureFormValues } from "./furniture-form";
 import type { LightFixtureFormValues } from "./light-fixture-form";
+import { NativeSelect } from "@/components/ui/native-select";
 
 /** First map entry whose list contains a row with this `id` — used to resolve a 3D-view click (an entity id) back to both its row and its parent key (a floor/room id), since the click only reports the id. */
 function findInMap<T extends { id: number }>(
@@ -137,18 +138,18 @@ export function HouseWorkspace({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <FormField label="Project" htmlFor="projectPicker" className="min-w-48">
-          <select
+          <NativeSelect
             id="projectPicker"
             value={project.id}
             onChange={(e) => handleProjectChange(Number(e.target.value))}
-            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="w-full"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <div className="flex gap-2">
           <ProjectDialog project={project} triggerLabel="Edit project" />
@@ -246,18 +247,18 @@ export function HouseWorkspace({
         <div>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-4">
             <FormField label="Floor" htmlFor="floorPicker" className="min-w-48">
-              <select
+              <NativeSelect
                 id="floorPicker"
                 value={floor?.id}
                 onChange={(e) => handleFloorChange(Number(e.target.value))}
-                className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full"
               >
                 {floors.map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             {floor && <RoomDialog floorId={floor.id} triggerLabel="Add room" />}
           </div>
@@ -349,18 +350,18 @@ export function HouseWorkspace({
         <div>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-4">
             <FormField label="Room" htmlFor="roomPicker" className="min-w-48">
-              <select
+              <NativeSelect
                 id="roomPicker"
                 value={room?.id}
                 onChange={(e) => setSelectedRoomId(Number(e.target.value))}
-                className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="w-full"
               >
                 {rooms.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </FormField>
             {room && <OpeningDialog roomId={room.id} triggerLabel="Add opening" />}
           </div>

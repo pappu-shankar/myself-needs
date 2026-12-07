@@ -1,4 +1,4 @@
-import { WENDLER_WEEKS, type WendlerWeek } from "@/modules/health/engine/wendler";
+import { WENDLER_WEEKS, type WendlerWeek } from "@/modules/health/contracts";
 
 /** Week progress for a progress bar: `current` is clamped to 1..total. */
 export function weekProgress(

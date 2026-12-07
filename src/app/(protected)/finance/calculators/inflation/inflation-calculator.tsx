@@ -4,7 +4,7 @@ import { useState } from "react";
 import {
   computeInflationAdjustedValue,
   computeRealRateOfReturn,
-} from "@/modules/finance/service/utility/returns";
+} from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";

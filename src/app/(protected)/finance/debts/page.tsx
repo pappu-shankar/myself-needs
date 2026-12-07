@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
 import { getAccounts, getDebtTermsByAccount } from "@/modules/finance";
-import { getCreditUtilization } from "@/modules/finance/service/utility/loans";
+import { getCreditUtilization } from "@/modules/finance/contracts";
 import { Money } from "../_components/money";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

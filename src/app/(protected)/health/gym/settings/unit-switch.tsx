@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { patchGymSettingsAction } from "@/modules/health/actions/gym/settings";
-import { WEIGHT_UNITS, type WeightUnit } from "@/modules/health/types";
+import { WEIGHT_UNITS, type WeightUnit } from "@/modules/health/contracts";
 import { cn } from "@/lib/utils";
 
 /**

@@ -6,11 +6,12 @@ import {
   createRoutineAction,
   type CreateRoutineState,
 } from "@/modules/health/actions/gym/routines";
-import { PROGRESSION_POLICIES, POLICY_LABELS } from "@/modules/health/types";
+import { PROGRESSION_POLICIES, POLICY_LABELS } from "@/modules/health/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: CreateRoutineState = {};
 
@@ -45,17 +46,16 @@ export function CreateRoutineForm() {
         />
       </FormField>
       <FormField label="Default progression rule" htmlFor="new-routine-policy">
-        <select
+        <NativeSelect
           name="progressionPolicy"
           defaultValue={state.values?.progressionPolicy ?? "double"}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {PROGRESSION_POLICIES.filter((p) => p !== "time").map((p) => (
             <option key={p} value={p}>
               {POLICY_LABELS[p]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormFieldAction label="Create routine">
         <Button type="submit" disabled={pending}>

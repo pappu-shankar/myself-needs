@@ -6,6 +6,7 @@ import { DataTable, type DataTableColumnDef } from "@/components/ui/data-table";
 import { FormField } from "@/components/ui/form-field";
 import { HoldingRowActions } from "./holding-row-actions";
 import { formatMoney, formatMoneyAmount } from "@/lib/format";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type Holding = ReturnType<typeof getHoldingsWithValue>[number];
 
@@ -165,11 +166,11 @@ export function HoldingsTable({
     <div>
       <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <FormField label="Account" htmlFor="holdingsAccountFilter">
-          <select
+          <NativeSelect
             id="holdingsAccountFilter"
             value={accountFilter}
             onChange={(e) => setAccountFilter(e.target.value)}
-            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="w-full"
           >
             <option value={ALL}>All accounts</option>
             {hasStandalone && <option value={STANDALONE}>Standalone</option>}
@@ -178,14 +179,14 @@ export function HoldingsTable({
                 {name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <FormField label="Type" htmlFor="holdingsTypeFilter">
-          <select
+          <NativeSelect
             id="holdingsTypeFilter"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-8 w-full rounded-md border border-input bg-background px-3 text-sm capitalize"
+            className="w-full"
           >
             <option value={ALL}>All types</option>
             {typeOptions.map((type) => (
@@ -193,7 +194,7 @@ export function HoldingsTable({
                 {typeLabel(type)}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <div className="flex items-end pb-1.5 text-sm">
           <span className="text-muted-foreground">

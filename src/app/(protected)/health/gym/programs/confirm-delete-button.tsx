@@ -58,7 +58,9 @@ export function ConfirmDeleteButton({
             </p>
           )}
           <DialogFooter>
-            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
             <Button
               variant="destructive"
               disabled={pending}

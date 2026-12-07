@@ -1,19 +1,18 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-// Import directly from actions.ts, not the module's index.ts barrel — see
+import { useActionState, useState } from "react";
+// Import directly from actions/, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
-import {
-  addProjectAction,
-  updateProjectAction,
-  type AddProjectState,
-} from "@/modules/house/actions";
-import { ROOF_TYPES, type RoofType } from "@/modules/house/types";
+import { addProjectAction, updateProjectAction } from "@/modules/house/actions/projects";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { ROOF_TYPES, type RoofType } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
-const initialState: AddProjectState = {};
+const initialState: ActionState = {};
 
 const ROOF_LABELS: Record<RoofType, string> = {
   flat: "Flat",
@@ -42,11 +41,7 @@ export function ProjectForm({
   const [initial] = useState(project);
   const [roofType, setRoofType] = useState<RoofType>(initial?.roofType ?? "gabled");
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
@@ -55,19 +50,18 @@ export function ProjectForm({
         <Input type="text" name="name" id="projectName" defaultValue={initial?.name} required />
       </FormField>
       <FormField label="Roof type" htmlFor="roofType">
-        <select
+        <NativeSelect
           name="roofType"
           id="roofType"
           value={roofType}
           onChange={(e) => setRoofType(e.target.value as RoofType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {ROOF_TYPES.map((t) => (
             <option key={t} value={t}>
               {ROOF_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       {roofType !== "flat" && (
         <FormField label="Roof pitch (degrees)" htmlFor="roofPitchDegrees" hint="Optional">

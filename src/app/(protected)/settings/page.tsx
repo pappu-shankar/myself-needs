@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getMyProfile } from "@/modules/core/auth/queries";
 import { requireUser } from "@/modules/core/session/guard";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AvatarUploader } from "./avatar-uploader";
 import { formatWhen } from "./format-when";
@@ -19,6 +20,15 @@ export default async function ProfileSettingsPage() {
 
   return (
     <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Appearance</CardTitle>
+          <CardDescription>Light, dark, or the same as this device.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ThemeToggle />
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle>Account</CardTitle>

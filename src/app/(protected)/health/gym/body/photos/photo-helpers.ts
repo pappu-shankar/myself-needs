@@ -10,7 +10,7 @@ import {
   type PoseLandmark,
 } from "@/modules/health/client/pose/geometry";
 import { daysBetween, parseIsoDate } from "@/lib/dates";
-import type { PhotoPose } from "@/modules/health/types";
+import type { PhotoPose } from "@/modules/health/contracts";
 
 /**
  * Pure helpers for progress photos: downscale size math, landmark

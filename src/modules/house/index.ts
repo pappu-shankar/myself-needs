@@ -1,3 +1,4 @@
+import "server-only";
 /** Public surface — the only thing other modules/app routes may import from `house`. */
 export { getProjects, getProject, createProject, updateProject } from "./service/projects";
 export { getFloorsForProject, getFloor, createFloor, updateFloor } from "./service/floors";
@@ -24,7 +25,6 @@ export {
   updateLightFixture,
 } from "./service/light-fixtures";
 export {
-  getHouseModel,
   type HouseModel,
   type FloorModel,
   type RoomModel,
@@ -36,34 +36,15 @@ export {
   type LightFixtureModel,
   type Footprint,
 } from "./service/model";
+export { getHouseModel, getHouseWorkspace, type HouseWorkspaceData } from "./service/workspace";
 export { searchHouse } from "./service/search";
-export {
-  addProjectAction,
-  type AddProjectState,
-  updateProjectAction,
-  addFloorAction,
-  type AddFloorState,
-  updateFloorAction,
-  addRoomAction,
-  type AddRoomState,
-  updateRoomAction,
-  addOpeningAction,
-  type AddOpeningState,
-  updateOpeningAction,
-  addStairAction,
-  type AddStairState,
-  updateStairAction,
-  addFixtureAction,
-  type AddFixtureState,
-  updateFixtureAction,
-  addWallStyleAction,
-  type AddWallStyleState,
-  updateWallStyleAction,
-  addFurnitureAction,
-  type AddFurnitureState,
-  updateFurnitureAction,
-  addLightFixtureAction,
-  type AddLightFixtureState,
-  updateLightFixtureAction,
-} from "./actions";
+export { addProjectAction, updateProjectAction } from "./actions/projects";
+export { addFloorAction, updateFloorAction } from "./actions/floors";
+export { addRoomAction, updateRoomAction } from "./actions/rooms";
+export { addOpeningAction, updateOpeningAction } from "./actions/openings";
+export { addStairAction, updateStairAction } from "./actions/stairs";
+export { addFixtureAction, updateFixtureAction } from "./actions/fixtures";
+export { addWallStyleAction, updateWallStyleAction } from "./actions/wall-styles";
+export { addFurnitureAction, updateFurnitureAction } from "./actions/furniture";
+export { addLightFixtureAction, updateLightFixtureAction } from "./actions/light-fixtures";
 export * from "./types";

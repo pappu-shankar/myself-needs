@@ -1,5 +1,5 @@
-import type { CameraMovement, ExerciseMode, WeightUnit } from "@/modules/health/types";
-import type { EntryTarget, PersonalRecord, PlannedSet } from "@/modules/health/engine/types";
+import type { CameraMovement, ExerciseMode, WeightUnit } from "@/modules/health/contracts";
+import type { EntryTarget, PersonalRecord, PlannedSet } from "@/modules/health/contracts";
 import {
   formatDuration,
   formatPace,
@@ -7,7 +7,7 @@ import {
   paceSecPerKm,
   roundTo,
   speedKmh,
-} from "@/modules/health/engine/units";
+} from "@/modules/health/contracts";
 import { parseIsoDate } from "@/lib/dates";
 
 /** Display helpers shared by the live workout and history pages. */

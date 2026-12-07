@@ -1,3 +1,4 @@
+import "server-only";
 /** Public surface — the only thing other modules/app routes may import from `plans`. */
 export {
   getGoals,
@@ -6,12 +7,12 @@ export {
   createGoal,
   setGoalProgress,
   searchPlans,
-} from "./service";
+} from "./service/goals";
 export {
   addGoalAction,
   type AddGoalState,
   updateGoalProgressAction,
   type UpdateGoalProgressState,
-} from "./actions";
-export type { Goal } from "./types";
-export { GOAL_TYPES, GOAL_PRIORITIES, type GoalType, type GoalPriority } from "./types";
+} from "./actions/goals";
+export { GOAL_TYPES, GOAL_PRIORITIES } from "./contracts";
+export type { Goal, GoalType, GoalPriority } from "./contracts";

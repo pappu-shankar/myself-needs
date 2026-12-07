@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Play, Timer, X } from "lucide-react";
-import { formatDuration } from "@/modules/health/engine/units";
+import { formatDuration } from "@/modules/health/contracts";
 import { Button } from "@/components/ui/button";
 import { useNow } from "../_hooks/clock";
 import { beep, vibrate } from "../_hooks/alerts";

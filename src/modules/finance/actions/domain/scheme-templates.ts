@@ -1,46 +1,26 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
+import type { ActionState } from "@/modules/core/action/types";
 import { createSchemeTemplate } from "../../service/domain/scheme-templates";
 
-const schemeTemplateSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  lockInMonths: z.coerce.number().int().positive().optional(),
-  interestRate: z.coerce.number().optional(),
-  notes: z.string().optional(),
-});
-
-export interface AddSchemeTemplateState {
-  error?: string;
-}
+export type AddSchemeTemplateState = ActionState;
 
 export const addSchemeTemplateAction = defineFormAction(
-  async (
-    _prevState: AddSchemeTemplateState,
-    formData: FormData,
-  ): Promise<AddSchemeTemplateState> => {
-    const parsed = schemeTemplateSchema.safeParse({
-      name: formData.get("name"),
-      lockInMonths: formData.get("lockInMonths") || undefined,
-      interestRate: formData.get("interestRate") || undefined,
-      notes: formData.get("notes") || undefined,
-    });
-
-    if (!parsed.success) {
-      return { error: parsed.error.issues[0]?.message ?? "Invalid scheme template" };
-    }
-
+  z.object({
+    name: z.string({ error: "Name is required" }).min(1, "Name is required"),
+    lockInMonths: z.coerce.number().int().positive().optional(),
+    interestRate: z.coerce.number().optional(),
+    notes: z.string().optional(),
+  }),
+  (input) => {
     createSchemeTemplate({
-      name: parsed.data.name,
-      lockInMonths: parsed.data.lockInMonths ?? null,
-      interestRate: parsed.data.interestRate ?? null,
-      notes: parsed.data.notes ?? null,
+      name: input.name,
+      lockInMonths: input.lockInMonths ?? null,
+      interestRate: input.interestRate ?? null,
+      notes: input.notes ?? null,
     });
-
-    revalidatePath("/finance/investments/scheme-templates");
-    revalidatePath("/finance/investments");
-    return {};
   },
+  { name: "finance:add-scheme-template" },
 );

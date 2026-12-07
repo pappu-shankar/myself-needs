@@ -7,10 +7,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { LIFTS } from "@/modules/health/engine/strength";
-import { formatWeight } from "@/modules/health/engine/units";
+import { LIFTS } from "@/modules/health/contracts";
+import { formatWeight } from "@/modules/health/contracts";
 import type { BodyOverview } from "@/modules/health";
-import type { Sex, WeightUnit } from "@/modules/health/types";
+import type { Sex, WeightUnit } from "@/modules/health/contracts";
 import { LEVEL_LABELS, LIFT_LABELS } from "./body-helpers";
 
 interface StrengthStandardsProps {

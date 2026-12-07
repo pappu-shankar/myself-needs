@@ -9,7 +9,7 @@ import {
   SET_KIND_LABELS,
   type EffortScale,
   type WeightUnit,
-} from "@/modules/health/types";
+} from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

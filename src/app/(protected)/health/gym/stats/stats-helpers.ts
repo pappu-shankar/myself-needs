@@ -1,10 +1,10 @@
 import { addDays } from "@/lib/dates";
-import { weekStartOf } from "@/modules/health/engine/calendar";
-import type { AcwrZone } from "@/modules/health/engine/load";
-import type { MuscleVolume, VolumeLandmark, VolumeStatus } from "@/modules/health/engine/types";
-import type { WeeklyTonnage } from "@/modules/health/engine/volume";
-import { toDisplayWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/types";
+import { weekStartOf } from "@/modules/health/contracts";
+import type { AcwrZone } from "@/modules/health/contracts";
+import type { MuscleVolume, VolumeLandmark, VolumeStatus } from "@/modules/health/contracts";
+import type { WeeklyTonnage } from "@/modules/health/contracts";
+import { toDisplayWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 
 export const RANGE_LABELS = {
   week: "7 days",

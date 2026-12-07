@@ -1,13 +1,10 @@
-import { and, eq, gte, lt, sql } from "drizzle-orm";
-import { getDb } from "@/modules/core/db/client";
-import { transactions } from "../../db/schema/domain/transactions";
-import { categories } from "../../db/schema/domain/categories";
-import { live } from "../../db/queries/lifecycle";
+import { sumIncomeExpenseByTaxFlag } from "../../db/queries/domain/cash-flow";
 import { listAccounts, getAccountsTotalByCurrency } from "../../db/queries/domain/accounts";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 import { getNetWorthByScope, type NetWorthScope } from "./net-worth-scopes";
-import { getCashFlowStatement } from "./cash-flow";
+import { getCashFlowStatement, type CashFlowStatement } from "./cash-flow";
+import { loadHoldingLedger, type HoldingLedger } from "./ledger";
 import { aggregateToBase, type MoneyAggregate } from "../utility/aggregate";
 import { convert } from "../utility/fx";
 import { addDays, addMonths, monthKey, startOfMonth, todayIso } from "@/lib/dates";
@@ -44,10 +41,11 @@ export interface WealthPoint {
 export function getWealthHistory(months = 12, scope: NetWorthScope = "total"): WealthPoint[] {
   const today = todayIso();
   const points: WealthPoint[] = [];
+  const ledger = loadHoldingLedger();
   for (let i = months - 1; i >= 0; i -= 1) {
     const monthStart = addMonths(startOfMonth(today), -i);
     const asOf = i === 0 ? today : addDays(addMonths(monthStart, 1), -1);
-    const value = getNetWorthByScope(asOf).scopes[scope].value;
+    const value = getNetWorthByScope(asOf, ledger).scopes[scope].value;
     points.push({ month: monthKey(monthStart), asOf, value, unknown: !value.complete });
   }
   return points;
@@ -108,25 +106,7 @@ export interface WealthAttribution {
 /** Income and expense totals for the period, split by whether the category is
  * flagged as tax. */
 function operatingSplit(startDate: string, endDate: string) {
-  const rows = getDb()
-    .select({
-      type: transactions.type,
-      isTax: sql<number>`COALESCE(${categories.isTax}, 0)`.mapWith(Number),
-      currency: transactions.currency,
-      totalMinor: sql<number>`SUM(${transactions.amountMinor})`.mapWith(Number),
-    })
-    .from(transactions)
-    .leftJoin(categories, eq(transactions.categoryId, categories.id))
-    .where(
-      and(
-        sql`${transactions.type} <> 'transfer'`,
-        gte(transactions.date, startDate),
-        lt(transactions.date, endDate),
-        live(transactions.voidedAt),
-      ),
-    )
-    .groupBy(transactions.type, categories.isTax, transactions.currency)
-    .all();
+  const rows = sumIncomeExpenseByTaxFlag(startDate, endDate);
 
   const income = new Map<Currency, number>();
   const spending = new Map<Currency, number>();
@@ -159,6 +139,8 @@ export function getWealthAttribution(
   startDate: string,
   endDate: string,
   scope: NetWorthScope = "total",
+  /** Inputs a caller has already loaded; `cashFlow` must cover the same period. */
+  shared: { ledger?: HoldingLedger; cashFlow?: CashFlowStatement } = {},
 ): WealthAttribution {
   const baseCurrency = getBaseCurrency();
   const openingAsOf = addDays(startDate, -1);
@@ -167,8 +149,9 @@ export function getWealthAttribution(
   const openingRates = listFxRatesAsOf(openingAsOf);
   const closingBasis = { baseCurrency, asOf: closingAsOf, rates: closingRates };
 
-  const openingView = getNetWorthByScope(openingAsOf).scopes[scope];
-  const closingView = getNetWorthByScope(closingAsOf).scopes[scope];
+  const ledger = shared.ledger ?? loadHoldingLedger();
+  const openingView = getNetWorthByScope(openingAsOf, ledger).scopes[scope];
+  const closingView = getNetWorthByScope(closingAsOf, ledger).scopes[scope];
   const openingMinor = openingView.value.baseMinor;
   const closingMinor = closingView.value.baseMinor;
 
@@ -191,7 +174,7 @@ export function getWealthAttribution(
   // Investment and property gain: the change in each class's value, less what
   // was put in. The cash-flow statement already separates contributions from
   // dividends, so net contributions come from there rather than being re-derived.
-  const flows = getCashFlowStatement(startDate, endDate);
+  const flows = shared.cashFlow ?? getCashFlowStatement(startDate, endDate);
   const netContributionsMinor =
     flows.investing.outflow.baseMinor - flows.investing.inflow.baseMinor;
 

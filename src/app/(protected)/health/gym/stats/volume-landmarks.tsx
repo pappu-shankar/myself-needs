@@ -1,5 +1,5 @@
-import { MUSCLE_LABELS } from "@/modules/health/types";
-import type { MuscleVolume } from "@/modules/health/engine/types";
+import { MUSCLE_LABELS } from "@/modules/health/contracts";
+import type { MuscleVolume } from "@/modules/health/contracts";
 import { landmarkGeometry, STATUS_INFO, visibleVolumes } from "./stats-helpers";
 
 function sets(n: number): string {

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { requireUser } from "@/modules/core/session/guard";
 import { listBodyParts, listEquipmentOptions, listExercises } from "@/modules/health";
-import { primaryMuscleOf } from "@/modules/health/engine/muscles";
-import { MUSCLES, MUSCLE_LABELS } from "@/modules/health/types";
+import { primaryMuscleOf } from "@/modules/health/contracts";
+import { MUSCLES, MUSCLE_LABELS } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -21,10 +21,9 @@ import {
   parseLibraryParams,
 } from "./library-params";
 import { Pager } from "./pager";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export const metadata: Metadata = { title: "Exercise library — Gym — Personal Life OS" };
-
-const selectClass = "border-input bg-background h-8 w-full rounded-md border px-3 text-sm";
 
 export default async function ExerciseLibraryPage({
   searchParams,
@@ -91,21 +90,21 @@ export default async function ExerciseLibraryPage({
             />
           </FormField>
           <FormField label="Body part" htmlFor="lib-bodyPart">
-            <select name="bodyPart" defaultValue={filters.bodyPart} className={selectClass}>
+            <NativeSelect name="bodyPart" defaultValue={filters.bodyPart}>
               <option value="">All body parts</option>
               {bodyParts.map((b) => (
                 <option key={b.bodyPart} value={b.bodyPart}>
                   {capitalize(b.bodyPart)} ({b.count})
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
           <FormField
             label="Equipment"
             htmlFor="lib-equipment"
             hint={filters.bodyPart ? "Narrowed to the chosen body part" : undefined}
           >
-            <select name="equipment" defaultValue={filters.equipment} className={selectClass}>
+            <NativeSelect name="equipment" defaultValue={filters.equipment}>
               <option value="">Any equipment</option>
               {equipmentOptions.map((o) => (
                 <option key={o.equipment} value={o.equipment}>
@@ -113,17 +112,17 @@ export default async function ExerciseLibraryPage({
                   {o.count > 0 ? ` (${o.count})` : ""}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
           <FormField label="Primary muscle" htmlFor="lib-muscle">
-            <select name="muscle" defaultValue={filters.muscle ?? ""} className={selectClass}>
+            <NativeSelect name="muscle" defaultValue={filters.muscle ?? ""}>
               <option value="">Any muscle</option>
               {MUSCLES.map((m) => (
                 <option key={m} value={m}>
                   {MUSCLE_LABELS[m]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </FormField>
         </div>
         <fieldset className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -160,7 +159,7 @@ export default async function ExerciseLibraryPage({
           </label>
         </fieldset>
         <div className="flex gap-2">
-          <Button type="submit">
+          <Button variant="outline" type="submit">
             <Search aria-hidden="true" />
             Apply filters
           </Button>

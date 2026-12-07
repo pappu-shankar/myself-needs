@@ -5,8 +5,8 @@ import { expectNoAxeViolations } from "@/test/a11y";
 import { setupTestDb, teardownTestDb } from "@/test/db";
 import { createAccount } from "@/modules/finance/service/domain/accounts";
 import { createMetric } from "@/modules/health/service/metrics";
-import { createMedication } from "@/modules/mental/service";
-import { createGoal } from "@/modules/plans/service";
+import { createMedication } from "@/modules/mental/service/medications";
+import { createGoal } from "@/modules/plans/service/goals";
 import DashboardPage from "./page";
 
 beforeEach(setupTestDb);

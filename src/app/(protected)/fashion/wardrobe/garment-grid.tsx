@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { deleteGarmentAction } from "@/modules/fashion/actions";
+import { deleteGarmentAction } from "@/modules/fashion/actions/garments";
 import type { getGarments } from "@/modules/fashion";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 
 type Garment = ReturnType<typeof getGarments>[number];
 
@@ -12,45 +13,52 @@ const CATEGORY_LABELS: Record<Garment["category"], string> = { shirt: "Shirt", p
 export function GarmentGrid({ garments }: { garments: Garment[] }) {
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
+  const [error, setError] = useState<string | null>(null);
+
   async function handleDelete(id: number) {
     setDeletingId(id);
+    setError(null);
     const formData = new FormData();
     formData.set("id", String(id));
-    await deleteGarmentAction({}, formData);
+    const result = await deleteGarmentAction({}, formData);
+    setError(result.error ?? null);
     setDeletingId(null);
   }
 
   return (
-    <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-      {garments.map((garment) => (
-        <div key={garment.id} className="overflow-hidden rounded-lg border border-border">
-          {/* eslint-disable-next-line @next/next/no-img-element -- served from a
+    <>
+      <FormNotice error={error} className="mt-4" />
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+        {garments.map((garment) => (
+          <div key={garment.id} className="overflow-hidden rounded-lg border border-border">
+            {/* eslint-disable-next-line @next/next/no-img-element -- served from a
               runtime, session-gated Route Handler, not a static/optimizable asset */}
-          <img
-            src={`/api/fashion/garments/${garment.filename}`}
-            alt={garment.originalName ?? garment.category}
-            className="aspect-square w-full bg-muted object-contain p-2"
-          />
-          <div className="flex items-center justify-between gap-2 p-2">
-            <span className="flex items-center gap-1.5 text-xs">
-              <span
-                className="inline-block size-3 rounded-full border border-border"
-                style={{ backgroundColor: garment.representativeColorHex }}
-              />
-              {CATEGORY_LABELS[garment.category]}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={deletingId === garment.id}
-              onClick={() => handleDelete(garment.id)}
-            >
-              {deletingId === garment.id ? "…" : "Delete"}
-            </Button>
+            <img
+              src={`/api/fashion/garments/${garment.filename}`}
+              alt={garment.originalName ?? garment.category}
+              className="aspect-square w-full bg-muted object-contain p-2"
+            />
+            <div className="flex items-center justify-between gap-2 p-2">
+              <span className="flex items-center gap-1.5 text-xs">
+                <span
+                  className="inline-block size-3 rounded-full border border-border"
+                  style={{ backgroundColor: garment.representativeColorHex }}
+                />
+                {CATEGORY_LABELS[garment.category]}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={deletingId === garment.id}
+                onClick={() => handleDelete(garment.id)}
+              >
+                {deletingId === garment.id ? "…" : "Delete"}
+              </Button>
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }

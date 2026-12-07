@@ -2,8 +2,8 @@
 
 import { useId, useState } from "react";
 import { ChartCard } from "@/components/ui/chart-card";
-import { MUSCLES, MUSCLE_LABELS, type Muscle, type Sex } from "@/modules/health/types";
-import type { MuscleLevel } from "@/modules/health/engine/muscles";
+import { MUSCLES, MUSCLE_LABELS, type Muscle, type Sex } from "@/modules/health/contracts";
+import type { MuscleLevel } from "@/modules/health/contracts";
 import { BODY_MAP } from "./body-map-paths";
 
 /** 5-step sequential ramp from the primary token; level 0 = neutral muscle fill.

@@ -12,8 +12,8 @@ import {
   YAxis,
 } from "recharts";
 import { addDays } from "@/lib/dates";
-import { formatWeight, toDisplayWeight } from "@/modules/health/engine/units";
-import type { WeightUnit } from "@/modules/health/types";
+import { formatWeight, toDisplayWeight } from "@/modules/health/contracts";
+import type { WeightUnit } from "@/modules/health/contracts";
 import { ChartCard } from "@/components/ui/chart-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,6 +32,7 @@ import {
   type GoalDirection,
   type WeightChangePoint,
 } from "./body-helpers";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type Weight = BodyOverview["weight"];
 type Point = WeightChangePoint;
@@ -213,17 +214,16 @@ export function WeightSection({
         emptyDescription="Log your weight below to see the chart."
       >
         <FormField label="Range" htmlFor="weightRange" className="mb-4 sm:w-48">
-          <select
+          <NativeSelect
             value={rangeKey}
             onChange={(e) => setRangeKey(e.target.value as typeof rangeKey)}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             {WEIGHT_RANGES.map((r) => (
               <option key={r.key} value={r.key}>
                 {r.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">

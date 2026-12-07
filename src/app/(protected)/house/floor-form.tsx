@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { addFloorAction, updateFloorAction, type AddFloorState } from "@/modules/house/actions";
+import { useActionState, useState } from "react";
+import { addFloorAction, updateFloorAction } from "@/modules/house/actions/floors";
+import type { ActionState } from "@/modules/core/action/types";
+import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 
-const initialState: AddFloorState = {};
+const initialState: ActionState = {};
 
 export interface FloorFormValues {
   id: number;
@@ -29,11 +31,7 @@ export function FloorForm({
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(floor);
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">

@@ -1,0 +1,9 @@
+[
+  "src/app/(protected)/finance/import/statement-import.tsx",
+  "src/app/(protected)/finance/investments/holdings/holding-detail.tsx",
+  "src/app/(protected)/finance/page.tsx",
+  "src/modules/finance/importers/parse-csv.ts",
+  "src/modules/finance/service/domain/investments.ts",
+  "src/modules/finance/service/domain/tax.ts",
+  "src/modules/finance/service/domain/wealth-tree.ts"
+]

@@ -11,11 +11,12 @@ import {
   UNIT_PRICED_TYPES,
   ACCRUAL_TYPES,
   type InvestmentType,
-} from "@/modules/finance/types";
+} from "@/modules/finance/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const initialState: AddHoldingState = {};
 
@@ -85,18 +86,17 @@ export function HoldingForm({
     <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
       {isEdit && <input type="hidden" name="id" value={holdingId} />}
       <FormField label="Type" htmlFor="holdingType">
-        <select
+        <NativeSelect
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as InvestmentType)}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
         >
           {INVESTMENT_TYPES.map((t) => (
             <option key={t} value={t}>
               {TYPE_LABELS[t]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
       <FormField label="Name" htmlFor="holdingName" required error={fieldError("name")}>
         <Input
@@ -108,18 +108,14 @@ export function HoldingForm({
         />
       </FormField>
       <FormField label="Account" htmlFor="holdingAccountId">
-        <select
-          name="accountId"
-          defaultValue={initialValues?.accountId ?? ""}
-          className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-        >
+        <NativeSelect name="accountId" defaultValue={initialValues?.accountId ?? ""}>
           <option value="">Standalone (no account)</option>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </FormField>
 
       {isUnitPriced && (
@@ -183,10 +179,9 @@ export function HoldingForm({
 
       {isGovtScheme && (
         <FormField label="Scheme template" htmlFor="schemeTemplateId">
-          <select
+          <NativeSelect
             name="schemeTemplateId"
             defaultValue={initialValues?.schemeTemplateId ?? ""}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="">None / custom</option>
             {schemeTemplates.map((s) => (
@@ -194,7 +189,7 @@ export function HoldingForm({
                 {s.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       )}
 
@@ -241,18 +236,14 @@ export function HoldingForm({
 
       {goals.length > 0 && (
         <FormField label="Linked goal" htmlFor="holdingLinkedGoalId">
-          <select
-            name="linkedGoalId"
-            defaultValue={initialValues?.linkedGoalId ?? ""}
-            className="h-8 rounded-md border border-input bg-background px-3 text-sm"
-          >
+          <NativeSelect name="linkedGoalId" defaultValue={initialValues?.linkedGoalId ?? ""}>
             <option value="">Not linked</option>
             {goals.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
       )}
 

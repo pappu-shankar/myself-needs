@@ -1,4 +1,4 @@
-import type { ContrastVerdict } from "@/modules/fashion/types";
+import type { ContrastVerdict } from "@/modules/fashion/contracts";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<ContrastVerdict, string> = {
