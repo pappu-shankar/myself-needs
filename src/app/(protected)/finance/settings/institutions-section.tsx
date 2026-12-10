@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import {
   addInstitutionAction,
   editInstitutionAction,
@@ -15,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const KINDS = [
   { value: "bank", label: "Bank" },
@@ -42,7 +42,7 @@ function InstitutionForm({
 }) {
   const isEdit = !!institution;
   const action = isEdit ? editInstitutionAction : addInstitutionAction;
-  const [state, formAction, isPending] = useActionState(action, {} as ActionState);
+  const [state, formAction, isPending] = useSafeActionState(action, {} as ActionState);
   useActionSuccess(state, () => onSuccess?.());
 
   return (

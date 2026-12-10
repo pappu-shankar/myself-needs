@@ -50,7 +50,6 @@ export default async function HoldingsPage({
   return (
     <ListPage
       title="Holdings"
-      description="Add holdings, record cash flows and valuations, refresh mutual fund NAVs."
       actions={
         <>
           <Link

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   confirmRecurringAction,
   type ConfirmRecurringState,
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type DueItem = ReturnType<typeof getDueWorklist>[number];
 
@@ -19,7 +20,7 @@ const initialState: ConfirmRecurringState = {};
 
 function DueItemRow({ item }: { item: DueItem }) {
   const [expanded, setExpanded] = useState(false);
-  const [state, formAction, isPending] = useActionState(confirmRecurringAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(confirmRecurringAction, initialState);
 
   const detail =
     item.type === "transfer"

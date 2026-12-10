@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { todayIso } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -30,6 +30,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { ProvenanceBadge } from "../../_components/money";
 import { CashFlowRowActions } from "./cash-flow-row-actions";
 import { flowTypeLabel, formatUnits, UNIT_FLOWS, type CashFlow } from "./holding-format";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const cashFlowInitial: AddCashFlowState = {};
 
@@ -42,7 +43,7 @@ export function CashFlowSection({
   holdingType: InvestmentType;
   cashFlows: CashFlow[];
 }) {
-  const [state, formAction, isPending] = useActionState(addCashFlowAction, cashFlowInitial);
+  const [state, formAction, isPending] = useSafeActionState(addCashFlowAction, cashFlowInitial);
   const [flowType, setFlowType] = useState<CashFlowType>("contribution");
   const formRef = useRef<HTMLFormElement>(null);
   useActionSuccess(state, () => {

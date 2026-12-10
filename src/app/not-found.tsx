@@ -13,7 +13,7 @@ export default function NotFound() {
         description="That page doesn't exist, or the item it pointed to has been deleted."
         action={
           <Link href="/dashboard" className={buttonVariants({ variant: "default" })}>
-            Go to dashboard
+            Go to Today
           </Link>
         }
       />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import {
   CartesianGrid,
   Line,
@@ -40,6 +40,7 @@ import {
 import { AXIS_LINE, AXIS_TICK, PointTooltip, shortDate, yAxisLabel } from "../stats/chart-style";
 import { formatChange, formatMagnitude, measurementRows, type SeriesPoint } from "./body-helpers";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 interface MeasurementsSectionProps {
   series: Array<{ site: MeasurementSite; points: SeriesPoint[] }>;
@@ -49,7 +50,7 @@ interface MeasurementsSectionProps {
 const initialState: AddMeasurementsState = {};
 
 function EntryForm({ today }: { today: string }) {
-  const [state, formAction, pending] = useActionState(addMeasurementsAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(addMeasurementsAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const [dirty, setDirty] = useState(false);
   useActionSuccess(state, () => {

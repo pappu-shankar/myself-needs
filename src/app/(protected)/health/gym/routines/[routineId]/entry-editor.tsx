@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   updateRoutineEntryAction,
   type UpdateRoutineEntryState,
@@ -26,6 +26,7 @@ import { SaveBar } from "@/components/patterns/save-bar";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: UpdateRoutineEntryState = {};
 
@@ -124,7 +125,7 @@ interface EntryEditorProps {
 
 /** Every field of one routine entry. Blank numbers clear the value. */
 export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryEditorProps) {
-  const [state, formAction, pending] = useActionState(updateRoutineEntryAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(updateRoutineEntryAction, initialState);
   const [mode, setMode] = useState<ExerciseMode>(entry.mode);
   const [policy, setPolicy] = useState<ProgressionPolicy | "inherit">(
     entry.progressionPolicy ?? "inherit",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { addFixtureAction, updateFixtureAction } from "@/modules/house/actions/fixtures";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -10,6 +10,7 @@ import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
@@ -42,7 +43,7 @@ export function FixtureForm({
   onSuccess?: () => void;
 }) {
   const action = fixture ? updateFixtureAction : addFixtureAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(fixture);
 

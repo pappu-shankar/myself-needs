@@ -39,7 +39,6 @@ export default async function InvestmentsPage() {
   return (
     <DashboardPage
       title="Investments"
-      description="Holdings, cash flows, valuations, and government scheme templates."
       stats={
         <>
           <StatTile

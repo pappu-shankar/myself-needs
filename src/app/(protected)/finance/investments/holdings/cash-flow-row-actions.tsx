@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { MoreHorizontalIcon, PencilIcon, Undo2Icon } from "lucide-react";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { toMajor } from "@/lib/format";
@@ -35,6 +35,7 @@ import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { flowTypeLabel, UNIT_FLOWS, type CashFlow } from "./holding-format";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const cashFlowInitial: AddCashFlowState = {};
 
@@ -46,8 +47,11 @@ export function CashFlowRowActions({
   holdingType: InvestmentType;
 }) {
   const [dialog, setDialog] = useState<"void" | "correct" | null>(null);
-  const [voidState, voidAction, voidPending] = useActionState(voidCashFlowAction, cashFlowInitial);
-  const [correctState, correctAction, correctPending] = useActionState(
+  const [voidState, voidAction, voidPending] = useSafeActionState(
+    voidCashFlowAction,
+    cashFlowInitial,
+  );
+  const [correctState, correctAction, correctPending] = useSafeActionState(
     correctCashFlowAction,
     cashFlowInitial,
   );

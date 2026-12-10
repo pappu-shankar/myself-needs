@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
-import { todayIso } from "@/lib/dates";
+import { addDays, todayIso } from "@/lib/dates";
 import { getRecurringRules, getInsurancePolicies } from "@/modules/finance";
 import type { SearchParams } from "@/lib/list-params";
 import { listHref, parseListParams } from "@/lib/list-params";
@@ -16,9 +16,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { ListToolbar } from "@/components/patterns/list-toolbar";
 import { NoMatches, NoRecords } from "@/components/patterns/list-empty";
+import { FactsCard } from "@/components/ui/side-cards";
+import { fmt } from "../_components/overview-format";
 import { AddInsurance, InsuranceActions } from "./insurance-row-actions";
 import { filterPolicies, SPEC } from "./list";
 
@@ -39,11 +41,32 @@ export default async function InsurancePage({
   const all = getInsurancePolicies({ includeArchived: true });
   const shown = filterPolicies(all, state);
   const today = todayIso();
+  const horizon = addDays(today, 60);
+  const renewing = all
+    .filter(
+      (p) => !p.archivedAt && p.renewalDate && p.renewalDate >= today && p.renewalDate <= horizon,
+    )
+    .sort((a, b) => (a.renewalDate ?? "").localeCompare(b.renewalDate ?? ""));
 
   return (
-    <ListPage
+    <DetailPage
+      aside={
+        <FactsCard
+          title="Next 60 days"
+          rows={
+            renewing.length > 0
+              ? renewing.map((p) => ({
+                  label: `${p.provider} — ${p.name}`,
+                  value: fmt(p.premiumAmountMinor, p.currency),
+                  hint: p.renewalDate ?? undefined,
+                }))
+              : [{ label: "Nothing renews", value: "—" }]
+          }
+          href="/calendar"
+          link="Calendar"
+        />
+      }
       title="Insurance"
-      description="Life, health, term, and vehicle insurance policies."
       // The empty state offers the same button, so show it once.
       actions={all.length > 0 ? <AddInsurance recurringRules={recurringRules} /> : undefined}
     >
@@ -167,6 +190,6 @@ export default async function InsurancePage({
           )}
         </>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

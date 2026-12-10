@@ -24,10 +24,7 @@ export default async function AdminInvitesPage() {
   const invites = listInvitesForAdmin();
 
   return (
-    <ListPage
-      title="Invites"
-      description="Invite links are single-use and expire. The link is shown once, when you create it."
-    >
+    <ListPage title="Invites">
       <InviteForm />
       <h2 className="text-lg font-semibold">All invites</h2>
       {invites.length === 0 ? (

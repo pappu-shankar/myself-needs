@@ -104,10 +104,7 @@ export default async function GymStatsPage({
   const zone = load.zone ? ZONE_INFO[load.zone] : null;
 
   return (
-    <DetailPage
-      title="Stats"
-      description="What your training adds up to — all derived from your logged sets."
-    >
+    <DetailPage title="Stats">
       <nav aria-label="Time range" className="flex flex-wrap gap-2">
         {STATS_RANGES.map((r) => (
           <Link

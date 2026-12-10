@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { removeMemberAction, setMemberRoleAction } from "@/modules/core/spaces/actions";
 import type { SpaceRole } from "@/modules/core/auth/spaces-store";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ROLE_LABELS } from "../space-labels";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface MemberRow {
   userId: string;
@@ -24,7 +25,7 @@ const ROLES: SpaceRole[] = ["owner", "editor", "viewer"];
 const initialState: ActionState = {};
 
 function RoleForm({ spaceId, member }: { spaceId: string; member: MemberRow }) {
-  const [state, formAction, isPending] = useActionState(setMemberRoleAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(setMemberRoleAction, initialState);
   const selectId = `role-${member.userId}`;
   return (
     <form action={formAction} className="flex flex-col gap-1">

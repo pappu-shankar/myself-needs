@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import {
   addSchemeTemplateAction,
   type AddSchemeTemplateState,
@@ -10,11 +9,12 @@ import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddSchemeTemplateState = {};
 
 export function SchemeTemplateForm({ onSuccess }: { onSuccess?: () => void } = {}) {
-  const [state, formAction, isPending] = useActionState(addSchemeTemplateAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addSchemeTemplateAction, initialState);
   useActionSuccess(state, () => onSuccess?.());
 
   return (

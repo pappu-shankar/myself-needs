@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, History, Play } from "lucide-react";
 import { requireUser } from "@/modules/core/session/guard";
-import { getActiveWorkout, getGymSettings, listWorkouts } from "@/modules/health";
-import { ListPage } from "@/components/patterns/page-templates";
+import { getActiveWorkout, getGymOverview, getGymSettings, listWorkouts } from "@/modules/health";
+import { todayIso } from "@/lib/dates";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
 import { NoRecords } from "@/components/patterns/list-empty";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -33,11 +35,24 @@ export default async function WorkoutHistoryPage({
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const active = getActiveWorkout();
   const { weightUnit } = getGymSettings();
+  const overview = getGymOverview(todayIso());
+  const plannedSessions = overview.week.filter((d) => d.routineId !== null).length;
   const linkButton = cn(buttonVariants({ variant: "outline" }), "h-11 px-3 md:h-10");
 
   return (
-    <ListPage
+    <DetailPage
       title="History"
+      aside={
+        <FactsCard
+          title="This week"
+          href="/health/gym/plan"
+          link="Plan"
+          rows={[
+            { label: "Planned sessions", value: plannedSessions },
+            { label: "Finished sessions", value: overview.sessionsThisWeek },
+          ]}
+        />
+      }
       description={
         total > 0
           ? `${total} finished ${total === 1 ? "workout" : "workouts"}. Open one to see its records or fix a set.`
@@ -109,6 +124,6 @@ export default async function WorkoutHistoryPage({
           )}
         </>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

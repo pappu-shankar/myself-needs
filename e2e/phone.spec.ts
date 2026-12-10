@@ -5,12 +5,13 @@ import { createAccount } from "./helpers/data-seeding";
 const { viewport, userAgent, hasTouch, isMobile } = devices["Pixel 7"];
 test.use({ viewport, userAgent, hasTouch, isMobile });
 
-test("a phone has four tabs and reaches the rest through More", async ({ page }) => {
+test("a phone has three tabs, quick add and More", async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto("/dashboard");
 
   const tabs = page.getByRole("navigation", { name: "Primary" });
-  await expect(tabs.getByRole("link")).toHaveCount(4);
+  await expect(tabs.getByRole("link")).toHaveCount(3);
+  await expect(tabs.getByRole("button", { name: "Quick add" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
 
   await tabs.getByRole("button", { name: "More" }).click();

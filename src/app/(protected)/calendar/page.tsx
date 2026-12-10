@@ -72,7 +72,6 @@ export default async function CalendarPage({
   return (
     <ListPage
       title={monthLabel(month)}
-      description="Renewals, due dates, goals and workouts from across your modules."
       actions={
         <nav aria-label="Month" className="flex items-center gap-2">
           <Link href={calendarHref(prev)} className={buttonVariants({ variant: "outline" })}>

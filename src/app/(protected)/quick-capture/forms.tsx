@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { todayIso } from "@/lib/dates";
 import { formatMoney, toMinor } from "@/lib/format";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -16,6 +16,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { QuickCaptureOptions } from "./types";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initial: ActionState<void> = {};
 const FORM = "grid grid-cols-1 gap-4";
@@ -41,7 +42,7 @@ export function ExpenseForm({
   onDone,
 }: FormProps & { options: Pick<QuickCaptureOptions, "accounts" | "categories"> }) {
   const notify = useNotify();
-  const [state, formAction, pending] = useActionState(addTransactionAction, initial);
+  const [state, formAction, pending] = useSafeActionState(addTransactionAction, initial);
   const [accountId, setAccountId] = useState(String(options.accounts[0]?.id ?? ""));
   const [categoryId, setCategoryId] = useState(String(options.categories[0]?.id ?? ""));
   const [amount, setAmount] = useState("");
@@ -133,7 +134,7 @@ export function MetricForm({
   onDone,
 }: FormProps & { options: Pick<QuickCaptureOptions, "metricTypes"> }) {
   const notify = useNotify();
-  const [state, formAction, pending] = useActionState(addMetricAction, initial);
+  const [state, formAction, pending] = useSafeActionState(addMetricAction, initial);
   const [type, setType] = useState(options.metricTypes[0]?.value ?? "weight");
   const [value, setValue] = useState("");
   const [label, setLabel] = useState("");
@@ -207,7 +208,7 @@ const RATINGS = [
 
 export function CheckinForm({ onDone }: FormProps) {
   const notify = useNotify();
-  const [state, formAction, pending] = useActionState(upsertReadinessCheckinAction, initial);
+  const [state, formAction, pending] = useSafeActionState(upsertReadinessCheckinAction, initial);
 
   useActionSuccess(state, () => {
     notify({ tone: "success", message: "Check-in saved for today" });
@@ -250,7 +251,7 @@ export function GoalForm({
   onDone,
 }: FormProps & { options: Pick<QuickCaptureOptions, "goals"> }) {
   const notify = useNotify();
-  const [state, formAction, pending] = useActionState(updateGoalProgressAction, initial);
+  const [state, formAction, pending] = useSafeActionState(updateGoalProgressAction, initial);
   const [goalId, setGoalId] = useState(String(options.goals[0]?.id ?? ""));
   // The box starts at the goal's current progress; once edited it is the person's.
   const [typed, setTyped] = useState<Record<string, string>>({});

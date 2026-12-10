@@ -55,7 +55,7 @@ type DragState =
  * click-dragging empty canvas, and moving/resizing an existing room by
  * dragging its body/corner handle — both commit through the same
  * `addRoomAction`/`updateRoomAction` Server Actions the room form uses,
- * called directly (bypassing `useActionState`) since there's no form here.
+ * called directly (bypassing the form hook) since there's no form here.
  * A plain click (no drag) on a room opens its edit dialog, same as clicking
  * its wall in the 3D view — see `HouseSelection`. A save the server refuses
  * is shown above the plan rather than dropped.

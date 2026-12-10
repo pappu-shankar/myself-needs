@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
 import { saveOutfitAction, type SaveOutfitState } from "@/modules/fashion/actions/outfits";
@@ -17,12 +17,13 @@ import {
   estimateSkinSampleRegion,
   sampleSkinToneLab,
 } from "@/modules/fashion/client/skin-sampling";
-import { recolorCanvas } from "@/modules/fashion/client/recolor-canvas";
+import { createRecolorer, type Recolorer } from "@/modules/fashion/client/recolorer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormNotice } from "@/components/ui/alert";
 import { FormField } from "@/components/ui/form-field";
 import { ContrastBadge } from "./contrast-badge";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type Photo = NonNullable<ReturnType<typeof getPhoto>>;
 
@@ -48,7 +49,10 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
       : null,
   );
 
-  const [saveState, saveFormAction, isSaving] = useActionState(saveOutfitAction, saveInitialState);
+  const [saveState, saveFormAction, isSaving] = useSafeActionState(
+    saveOutfitAction,
+    saveInitialState,
+  );
 
   // Guards against running analysis twice: the <img>'s onLoad only fires if
   // the image wasn't already loaded at mount time. A previously-cached
@@ -56,6 +60,7 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
   // attaches the listener, so onLoad never fires at all — the mount effect
   // below covers that case by checking img.complete directly.
   const analysisStartedRef = useRef(false);
+  const recolorerRef = useRef<Recolorer | null>(null);
 
   async function handleImageLoad() {
     if (analysisStartedRef.current) return;
@@ -122,8 +127,23 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
   // across repeated calls.
   useEffect(() => {
     if (status !== "ready" || !analysis || !canvasRef.current) return;
-    recolorCanvas(canvasRef.current, analysis.shirtMask, shirtHex, analysis.pantsMask, pantsHex);
+    recolorerRef.current ??= createRecolorer();
+    recolorerRef.current.run({
+      canvas: canvasRef.current,
+      shirtMask: analysis.shirtMask,
+      shirtHex,
+      pantsMask: analysis.pantsMask,
+      pantsHex,
+    });
   }, [status, analysis, shirtHex, pantsHex]);
+
+  // The worker lives as long as the editor does.
+  useEffect(() => {
+    return () => {
+      recolorerRef.current?.dispose();
+      recolorerRef.current = null;
+    };
+  }, []);
 
   const shirtContrast = skinTone ? scoreContrast(shirtHex, skinTone) : null;
   const pantsContrast = skinTone ? scoreContrast(pantsHex, skinTone) : null;

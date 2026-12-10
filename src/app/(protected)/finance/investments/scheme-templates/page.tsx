@@ -12,8 +12,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { NoRecords } from "@/components/patterns/list-empty";
+import { TipCard } from "@/components/ui/side-cards";
 import { AddSchemeTemplate } from "./scheme-template-actions";
 
 export const metadata: Metadata = {
@@ -25,9 +26,13 @@ export default async function SchemeTemplatesPage() {
   const schemeTemplates = getSchemeTemplates();
 
   return (
-    <ListPage
+    <DetailPage
       title="Scheme templates"
-      description="Government scheme reference rates and lock-in periods."
+      aside={
+        <TipCard title="Rates change">
+          Government rates are revised quarterly. Edit a scheme when its rate changes.
+        </TipCard>
+      }
       actions={
         <>
           <Link href="/finance/investments" className={buttonVariants({ variant: "outline" })}>
@@ -69,6 +74,6 @@ export default async function SchemeTemplatesPage() {
           </Table>
         </Card>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

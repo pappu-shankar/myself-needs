@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   updateInsightsSettingsAction,
   type UpdateInsightsSettingsState,
@@ -11,6 +11,7 @@ import { FormNotice } from "@/components/ui/alert";
 import { SaveBar } from "@/components/patterns/save-bar";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type InsightsSettings = ReturnType<typeof getInsightsSettingsView>;
 
@@ -42,7 +43,10 @@ function NumberField({
 }
 
 export function InsightsSettingsForm({ settings }: { settings: InsightsSettings }) {
-  const [state, formAction, isPending] = useActionState(updateInsightsSettingsAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(
+    updateInsightsSettingsAction,
+    initialState,
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const [dirty, setDirty] = useState(false);
   useActionSuccess(state, () => setDirty(false));

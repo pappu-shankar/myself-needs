@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { addRoomAction, updateRoomAction } from "@/modules/house/actions/rooms";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState<{ id: number }> = {};
 
@@ -62,7 +63,7 @@ export function RoomForm({
   onSuccess?: () => void;
 }) {
   const action = room ? updateRoomAction : addRoomAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — later `room` prop changes (e.g. a revalidation
   // landing while this dialog is mid-close after saving) must not reach back
   // into these already-initialized uncontrolled inputs' `defaultValue`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { addAccountAction, editAccountAction } from "@/modules/finance/actions/domain/accounts";
 import type { ActionState } from "@/modules/core/action/types";
 import { ACCOUNT_TYPES, type AccountType } from "@/modules/finance/contracts";
@@ -11,6 +11,7 @@ import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const LABELS: Record<AccountType, string> = {
   checking: "Checking",
@@ -43,7 +44,7 @@ export function AccountForm({ onSuccess, account }: AccountFormProps) {
   const isEdit = !!account;
   const action = isEdit ? editAccountAction : addAccountAction;
   const initialState: ActionState = {};
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   const [type, setType] = useState<AccountType>(account?.type ?? "checking");
   const isLiability = LIABILITY_TYPES.has(type);
   useActionSuccess(state, () => onSuccess?.());

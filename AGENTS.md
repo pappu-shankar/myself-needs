@@ -17,6 +17,7 @@ Multi-user, self-hosted personal life management app (finance/health/mental/plan
 - **Build plan / current status:** [ROADMAP.md](./ROADMAP.md)
 - **Design system:** [DESIGN.md](./DESIGN.md)
 - **Security / multi-user:** [docs/architecture/security.md](./docs/architecture/security.md), [docs/architecture/multi-user-contracts.md](./docs/architecture/multi-user-contracts.md)
+- **Offline, service worker, web worker:** [docs/architecture/offline.md](./docs/architecture/offline.md)
 - **Deploying:** [docs/deploy.md](./docs/deploy.md)
 
 ## The one rule that matters most

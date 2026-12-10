@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
-import { getGarments } from "@/modules/fashion";
-import { ListPage } from "@/components/patterns/page-templates";
+import { getGarments, getPhotos } from "@/modules/fashion";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { NextCard } from "@/components/ui/side-cards";
 import { NoRecords } from "@/components/patterns/list-empty";
 import { AddGarment } from "./garment-upload-form";
 import { GarmentGrid } from "./garment-grid";
@@ -13,13 +14,28 @@ export const metadata: Metadata = {
 export default async function WardrobePage() {
   await requireUser();
   const garments = getGarments();
+  // Every fashion photo is a full-body photo, so none means there is nothing to try outfits on.
+  const hasPhoto = getPhotos().length > 0;
 
   return (
-    <ListPage
+    <DetailPage
       title="Wardrobe"
-      description="Upload photos of shirts and pants you own — pick from these when dressing your character."
       // The empty state offers the same button, so show it once.
       actions={garments.length > 0 ? <AddGarment /> : undefined}
+      aside={
+        hasPhoto ? undefined : (
+          <NextCard
+            items={[
+              {
+                title: "Add a full-body photo",
+                detail: "Needed to try outfits on",
+                href: "/fashion",
+                action: "Upload",
+              },
+            ]}
+          />
+        )
+      }
     >
       {garments.length === 0 ? (
         <NoRecords
@@ -30,6 +46,6 @@ export default async function WardrobePage() {
       ) : (
         <GarmentGrid garments={garments} />
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

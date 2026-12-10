@@ -6,7 +6,8 @@ import { getGoals } from "@/modules/plans";
 import { getHoldingsByGoalId } from "@/modules/finance";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
 import { NoRecords } from "@/components/patterns/list-empty";
 import { AddGoal } from "./add-goal";
 import { GoalRow } from "./goal-row";
@@ -18,13 +19,38 @@ export const metadata: Metadata = {
 export default async function PlansPage() {
   await requireUser();
   const goals = getGoals();
+  const tracked = goals.filter((g) => g.progressPercent !== null);
+  const averageProgress =
+    tracked.length > 0
+      ? Math.round(tracked.reduce((sum, g) => sum + (g.progressPercent ?? 0), 0) / tracked.length)
+      : null;
+  const mustHave = goals.filter((g) => g.priority === "must_have").length;
 
   return (
-    <ListPage
+    <DetailPage
       title="Plans"
-      description="Financial and non-financial goals, sorted by priority."
       // The empty state offers the same button, so show it once.
       actions={goals.length > 0 ? <AddGoal /> : undefined}
+      aside={
+        goals.length > 0 ? (
+          <FactsCard
+            title="This year"
+            rows={[
+              { label: "Goals", value: goals.length },
+              { label: "Must have", value: mustHave, hint: "top priority" },
+              ...(averageProgress !== null
+                ? [
+                    {
+                      label: "Average progress",
+                      value: `${averageProgress}%`,
+                      hint: "tracked goals",
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        ) : undefined
+      }
     >
       {goals.length === 0 ? (
         <NoRecords
@@ -56,6 +82,6 @@ export default async function PlansPage() {
           </Table>
         </Card>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

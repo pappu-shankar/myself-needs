@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useActionSuccess } from "@/lib/use-action-success";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
@@ -10,11 +10,12 @@ import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: UploadPhotoState = {};
 
 function UploadForm({ onSuccess }: { onSuccess?: () => void }) {
-  const [state, formAction, isPending] = useActionState(uploadPhotoAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(uploadPhotoAction, initialState);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
   useActionSuccess(state, () => onSuccess?.());
 

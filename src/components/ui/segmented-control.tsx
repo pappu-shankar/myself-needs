@@ -24,7 +24,7 @@ export function SegmentedControl({
           key={option.value}
           href={option.href}
           aria-current={option.value === value ? "true" : undefined}
-          className="rounded-md px-3 py-1 text-sm font-medium text-muted-foreground focus-ring hover:text-foreground aria-current:bg-background aria-current:text-foreground aria-current:shadow-sm pointer-coarse:py-2.5"
+          className="rounded-md px-3 py-1 text-sm font-medium text-muted-foreground focus-ring hover:text-foreground aria-current:bg-card aria-current:text-foreground aria-current:shadow-sm pointer-coarse:py-2.5"
         >
           {option.label}
         </Link>

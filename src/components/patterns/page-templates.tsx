@@ -1,5 +1,6 @@
 import * as React from "react";
 import { PageHeader } from "@/components/ui/page-header";
+import { StatStrip } from "@/components/ui/stat-tile";
 import { cn } from "@/lib/utils";
 
 /*
@@ -65,7 +66,7 @@ export function DashboardPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader {...header} className="pb-0" />
-      {stats && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{stats}</div>}
+      {stats && <StatStrip>{stats}</StatStrip>}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">{children}</div>
     </div>
   );

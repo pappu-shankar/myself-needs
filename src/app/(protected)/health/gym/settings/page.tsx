@@ -19,10 +19,7 @@ export default async function GymSettingsPage() {
   const overrides = getLandmarkOverrides();
 
   return (
-    <SettingsPage
-      title="Gym settings"
-      description="How workouts are logged, timed and calculated. Everything stays on this device."
-    >
+    <SettingsPage title="Gym settings">
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Weight unit</CardTitle>

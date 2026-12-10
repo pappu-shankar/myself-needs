@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { loginAction } from "@/modules/core/auth/actions";
 import type { AuthFormState } from "@/modules/core/auth/types";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { PassphraseInput } from "@/components/ui/passphrase-input";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/app/(auth)/_components/form-error";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 /** What the profile picker needs per account (a subset of `PickerProfile`). */
 export interface LoginProfile {
@@ -53,7 +54,7 @@ function focusPassword() {
 }
 
 export function LoginForm({ profiles }: { profiles: LoginProfile[] }) {
-  const [state, formAction, pending] = useActionState(loginAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(loginAction, initialState);
   const [username, setUsername] = useState(state.values?.username ?? "");
   const picker = profiles.length > 0;
 

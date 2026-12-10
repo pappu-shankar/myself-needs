@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { claimAction } from "@/modules/core/auth/actions";
 import type { AuthFormState } from "@/modules/core/auth/types";
 import { Choice } from "@/components/ui/checkbox";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { PassphraseInput } from "@/components/ui/passphrase-input";
 import { FormError } from "@/app/(auth)/_components/form-error";
 import { NewPasswordFields } from "@/app/(auth)/_components/new-password-fields";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AuthFormState = {};
 
@@ -19,7 +20,7 @@ const initialState: AuthFormState = {};
  * optional — by default the passphrase becomes the account password.
  */
 export function ClaimForm() {
-  const [state, formAction, pending] = useActionState(claimAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(claimAction, initialState);
   const [changePassword, setChangePassword] = useState(false);
 
   return (

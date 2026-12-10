@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { ActionState } from "@/modules/core/action/types";
+import { isConnectionError, UNREACHABLE_MESSAGE } from "@/lib/use-safe-action-state";
 
 /**
  * Runs a programmatic (non-form) Server Action in a transition and keeps its
@@ -18,7 +19,13 @@ export function useRunAction() {
   ) {
     setError(null);
     startTransition(async () => {
-      const result = await action();
+      let result: ActionState<T>;
+      try {
+        result = await action();
+      } catch (e) {
+        if (!isConnectionError(e)) throw e;
+        result = { error: UNREACHABLE_MESSAGE };
+      }
       if (result.ok) onSuccess?.(result.data);
       else setError(result.error ?? "Something went wrong. Please try again.");
     });

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Target } from "lucide-react";
 import { requireUser } from "@/modules/core/session/guard";
-import { getGoals, getGoalProgress } from "@/modules/finance";
+import { getGoals, getGoalProgress, getIncomeExpenseReport } from "@/modules/finance";
 import { formatMoney, formatPercent } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -13,8 +13,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { NoRecords } from "@/components/patterns/list-empty";
+import { FactsCard } from "@/components/ui/side-cards";
+import { fmt } from "../_components/overview-format";
 import { AddGoal, GoalActions } from "./goal-row-actions";
 
 export const metadata: Metadata = {
@@ -33,14 +35,44 @@ const PRIORITY_VARIANT: Record<string, "destructive" | "warning" | "info"> = {
   lifestyle: "info",
 };
 
+function putAsideRows() {
+  const month = getIncomeExpenseReport({ months: 1 });
+  const recent = getIncomeExpenseReport({ months: 6 });
+  const rows = [];
+  if (month.totalIncome.complete && month.totalExpense.complete) {
+    rows.push({
+      label: "Left over this month",
+      value: fmt(month.totalIncome.baseMinor - month.totalExpense.baseMinor, month.baseCurrency),
+    });
+  }
+  if (recent.savingsRate !== null) {
+    rows.push({
+      label: "Savings rate",
+      value: formatPercent(recent.savingsRate, 0),
+      hint: "last 6 months",
+    });
+  }
+  return rows;
+}
+
 export default async function GoalsPage() {
   await requireUser();
   const goals = getGoals();
+  const aside = putAsideRows();
 
   return (
-    <ListPage
+    <DetailPage
       title="Goals"
-      description="Financial goals, funding, and progress."
+      aside={
+        aside.length > 0 ? (
+          <FactsCard
+            title="What you can put aside"
+            rows={aside}
+            href="/finance/reports"
+            link="Reports"
+          />
+        ) : undefined
+      }
       // The empty state offers the same button, so show it once.
       actions={goals.length > 0 ? <AddGoal /> : undefined}
     >
@@ -138,6 +170,6 @@ export default async function GoalsPage() {
           </Table>
         </Card>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

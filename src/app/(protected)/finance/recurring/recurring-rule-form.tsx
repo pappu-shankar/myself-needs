@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { todayIso } from "@/lib/dates";
 import {
   addRecurringRuleAction,
@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface RecurringRuleFormData {
   id: number;
@@ -52,7 +53,7 @@ export function RecurringRuleForm({
   const isEdit = !!rule;
   const action = isEdit ? editRecurringRuleAction : addRecurringRuleAction;
   const initialState: ActionState = {};
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   const [type, setType] = useState<TransactionType>(rule?.type ?? "expense");
 
   useActionSuccess(state, () => onSuccess?.());

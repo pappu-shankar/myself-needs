@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useRef } from "react";
 import {
   addTaxSlabAction,
   deleteTaxSlabAction,
@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { toMajor } from "@/lib/format";
 import { fromRateBps } from "@/modules/finance/contracts";
 import { STATUTORY_TAX_CURRENCY as STATUTORY_CURRENCY } from "@/modules/finance/contracts";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type Slab = ReturnType<typeof getTaxPolicyView>["oldSlabs"][number];
 
@@ -87,8 +88,11 @@ function SlabRow({
   previousUpto: number;
   editable: boolean;
 }) {
-  const [saveState, saveAction, isSaving] = useActionState(updateTaxSlabAction, initialState);
-  const [deleteState, deleteAction, isDeleting] = useActionState(deleteTaxSlabAction, initialState);
+  const [saveState, saveAction, isSaving] = useSafeActionState(updateTaxSlabAction, initialState);
+  const [deleteState, deleteAction, isDeleting] = useSafeActionState(
+    deleteTaxSlabAction,
+    initialState,
+  );
   const formId = `slab-${slab.id}`;
   // Remount the inputs when the saved values change or a failed save echoes values back.
   const inputKey = `${slab.uptoAmountMinor}:${slab.rateBps}:${saveState.error ? JSON.stringify(saveState.values) : ""}`;
@@ -150,7 +154,7 @@ function SlabRow({
 }
 
 function AddSlabRow({ fiscalYear, regime }: { fiscalYear: string; regime: "old" | "new" }) {
-  const [state, formAction, isPending] = useActionState(addTaxSlabAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addTaxSlabAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const formId = `add-slab-${fiscalYear}-${regime}`;
   useActionSuccess(state, () => formRef.current?.reset());

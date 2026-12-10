@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   MoreHorizontalIcon,
@@ -35,6 +35,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initial: ActionState = {};
 
@@ -126,7 +127,7 @@ function DeleteUserDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [state, formAction, pending] = useActionState(deleteUserAction, initial);
+  const [state, formAction, pending] = useSafeActionState(deleteUserAction, initial);
   const [typed, setTyped] = useState("");
   useActionSuccess(state, () => onOpenChange(false));
 

@@ -68,3 +68,12 @@ Both viewers have their own "Export" button, each reading from a ref they alread
 ## Deferred
 
 No delete (consistent with the rest of the app). No individual stair treads/risers or balusters, no full 2D CAD *elevation* drawings with dimension lines (the North/South/East/West 3D-view toggle is still a flat orthographic camera look, not linework — the new 2D plan view above is a separate top-down thing), no furniture sub-parts or 3D model library, no shadow-casting light fixtures, no file *import*, no multi-user sharing, no furniture drag-and-drop onto the 3D view (see "2D plan view" above for why). Revisit if/when they come up.
+
+## Calculators
+
+Stateless helpers at `/house/calculators` (linked from the House page; no database, nothing saved). The maths is pure and client-safe in `src/modules/house/service/{area,tiles,paint,concrete}.ts`, exported through `contracts.ts` and unit-tested in `service/calculators.test.ts`.
+
+- **Land area converter** (`/house/calculators/area`): type a value in any unit and see acre, cent, guntha, ground (Tamil Nadu, 2400 sq ft), sq yard (gaj), sq metre, hectare, ankanam, kuncham and sq ft at once (1 acre = 100 cents = 40 guntha = 43,560 sq ft). Bigha, biswa and katha vary by state, so bigha is a separate converter that takes a user-typed sq ft per bigha.
+- **Tile calculator** (`/house/calculators/tiles`): room length and width in ft or m, tile preset or custom size, wastage % (default 10), optional price per tile and tiles per box. Shows area, tiles with wastage, boxes and cost.
+- **Paint calculator** (`/house/calculators/paint`): wall area less doors (21 sq ft) and windows (15 sq ft), coats (default 2), coverage (default 100 sq ft per litre), optional ceiling. Shows litres and a whole-tin hint using 20, 10, 4 and 1 litre tins.
+- **Concrete calculator** (`/house/calculators/concrete`): slab or footing volume in m³ and cu ft; M10 to M25 nominal mixes give cement bags (50 kg, 0.035 m³ each), sand and aggregate in m³ and approximate tonnes (1.6 and 1.5 t/m³), using a dry volume factor of 1.54. An estimate only.

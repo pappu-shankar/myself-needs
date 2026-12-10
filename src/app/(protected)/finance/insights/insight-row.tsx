@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
 import {
   dismissInsightAction,
@@ -10,6 +9,7 @@ import type { Insight } from "@/modules/finance";
 import { FormNotice } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: DismissInsightState = {};
 
@@ -28,7 +28,7 @@ const SEVERITY_LABEL = {
 } as const;
 
 export function InsightRow({ insight }: { insight: Insight }) {
-  const [state, formAction, isPending] = useActionState(dismissInsightAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(dismissInsightAction, initialState);
 
   return (
     <li className="flex items-start justify-between gap-4 border-b border-border py-3 last:border-0">

@@ -59,7 +59,7 @@ describe("search palette quick add", () => {
   it("still goes to a page", async () => {
     renderPalette();
     await act(async () => {
-      fireEvent.click(await screen.findByText("Dashboard"));
+      fireEvent.click(await screen.findByText("Today"));
     });
     expect(router.push).toHaveBeenCalledWith(expect.stringMatching(/^\//));
     expect(open).not.toHaveBeenCalled();

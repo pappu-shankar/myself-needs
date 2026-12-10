@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 // Import directly from actions/, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
 import { addProjectAction, updateProjectAction } from "@/modules/house/actions/projects";
@@ -12,6 +12,7 @@ import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
@@ -37,7 +38,7 @@ export function ProjectForm({
   onSuccess?: () => void;
 }) {
   const action = project ? updateProjectAction : addProjectAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(project);
   const [roofType, setRoofType] = useState<RoofType>(initial?.roofType ?? "gabled");

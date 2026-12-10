@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   createProgramAction,
   type CreateProgramState,
@@ -12,6 +12,7 @@ import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: CreateProgramState = {};
 
@@ -24,7 +25,7 @@ const KIND_HELP: Record<ProgramKind, string> = {
 
 export function ProgramForm({ today, hasActive }: { today: string; hasActive: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, formAction, pending] = useActionState(createProgramAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(createProgramAction, initialState);
   const [kind, setKind] = useState<ProgramKind>("block");
   useActionSuccess(state, () => formRef.current?.reset());
   const err = (name: string) => state.fieldErrors?.[name]?.[0];

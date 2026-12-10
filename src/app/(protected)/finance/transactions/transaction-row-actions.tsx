@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { BanIcon, MoreHorizontalIcon, PencilIcon } from "lucide-react";
 import {
   correctTransactionAction,
@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 interface TransactionRowActionsProps {
   transaction: TransactionRow;
@@ -55,7 +56,7 @@ function VoidDialog({
 }
 
 function VoidForm({ transaction, onClose }: { transaction: TransactionRow; onClose: () => void }) {
-  const [state, formAction, isPending] = useActionState(voidTransactionAction, {});
+  const [state, formAction, isPending] = useSafeActionState(voidTransactionAction, {});
   useActionSuccess(state, onClose);
 
   return (
@@ -112,7 +113,7 @@ function CorrectForm({
   categories,
   onClose,
 }: TransactionRowActionsProps & { onClose: () => void }) {
-  const [state, formAction, isPending] = useActionState(correctTransactionAction, {});
+  const [state, formAction, isPending] = useSafeActionState(correctTransactionAction, {});
   const [type, setType] = useState<TransactionType>(t.type);
   useActionSuccess(state, onClose);
 

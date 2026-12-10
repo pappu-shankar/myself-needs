@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import {
@@ -24,6 +24,7 @@ import {
 import { ConfirmDialog } from "../../workout/_components/confirm-dialog";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 interface WorkoutActionsProps {
   workout: {
@@ -92,7 +93,7 @@ function MetaForm({
   workout: WorkoutActionsProps["workout"];
   onSaved: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(updateWorkoutMetaAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(updateWorkoutMetaAction, initialState);
   useActionSuccess(state, onSaved);
   const nameId = useId();
   const dateId = useId();

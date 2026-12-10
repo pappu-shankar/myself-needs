@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/modules/core/session/guard";
-import { getCategoriesByType, getBudgetsForMonth } from "@/modules/finance";
+import { getCategoriesByType, getBudgetsForMonth, type BudgetForMonth } from "@/modules/finance";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
@@ -13,8 +13,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { NoRecords } from "@/components/patterns/list-empty";
+import { FactsCard } from "@/components/ui/side-cards";
+import { endOfMonth, todayIso } from "@/lib/dates";
+import { formatPercent } from "@/lib/format";
+import { fmt } from "../_components/overview-format";
 import { MoneyFigure } from "../_components/money";
 import { AddBudget } from "./add-budget";
 
@@ -22,15 +26,37 @@ export const metadata: Metadata = {
   title: "Budgets — Personal Life OS",
 };
 
+/** Limits and spend are added only when every budget is in one currency and its spend is complete. */
+function paceRows(budgets: BudgetForMonth[]) {
+  const currency = budgets[0]?.currency;
+  if (!currency || budgets.some((b) => b.currency !== currency || !b.spend.complete)) return [];
+  const limit = budgets.reduce((sum, b) => sum + b.monthlyLimitMinor, 0);
+  const spent = budgets.reduce((sum, b) => sum + b.spend.baseMinor, 0);
+  if (limit <= 0) return [];
+  const today = todayIso();
+  const daysInMonth = Number(endOfMonth(today).slice(8, 10));
+  const day = Number(today.slice(8, 10));
+  return [
+    { label: "Used", value: formatPercent(spent / limit, 0), hint: `of ${fmt(limit, currency)}` },
+    { label: "Month gone", value: formatPercent(day / daysInMonth, 0) },
+    {
+      label: "Left",
+      value: spent > limit ? "Over" : fmt(limit - spent, currency),
+      hint: `${daysInMonth - day} days`,
+    },
+  ];
+}
+
 export default async function BudgetsPage() {
   await requireUser();
   const expenseCategories = getCategoriesByType("expense");
   const budgets = getBudgetsForMonth();
+  const pace = paceRows(budgets);
 
   return (
-    <ListPage
+    <DetailPage
       title="Budgets"
-      description="Monthly spending limits by category."
+      aside={pace.length > 0 ? <FactsCard title="Pace" rows={pace} /> : undefined}
       actions={
         expenseCategories.length > 0 ? <AddBudget categories={expenseCategories} /> : undefined
       }
@@ -104,6 +130,6 @@ export default async function BudgetsPage() {
           </Table>
         </Card>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

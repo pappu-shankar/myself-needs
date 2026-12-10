@@ -20,7 +20,6 @@ export default async function ImportHoldingsPage() {
   return (
     <FormPage
       title="Import broker holdings"
-      description="Review a dated portfolio snapshot before adding or refreshing holdings."
       actions={
         <Button
           variant="outline"

@@ -18,10 +18,7 @@ export default async function CameraRepCounterPage() {
   const settings = getGymSettings();
 
   return (
-    <DetailPage
-      title="Camera rep counter"
-      description="Counts reps from your webcam, scores range of motion and flags common form faults."
-    >
+    <DetailPage title="Camera rep counter">
       <Card>
         <CardContent>
           <RepCounterPanel voiceCoach={settings.voiceCoach} />

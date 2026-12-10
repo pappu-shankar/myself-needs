@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/modules/core/session/guard";
 import { listUsersForAdmin } from "@/modules/core/auth/queries";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -22,9 +23,18 @@ export default async function AdminUsersPage() {
   const users = listUsersForAdmin();
 
   return (
-    <ListPage
+    <DetailPage
       title="Users"
-      description="Admins can manage accounts but cannot see or open any user's data — each vault is encrypted with that user's own password."
+      aside={
+        <FactsCard
+          title="Accounts"
+          rows={[
+            { label: "Total", value: users.length },
+            { label: "Admins", value: users.filter((u) => u.role === "admin").length },
+            { label: "Online now", value: users.filter((u) => u.online).length },
+          ]}
+        />
+      }
     >
       <Table>
         <TableHeader>
@@ -103,6 +113,6 @@ export default async function AdminUsersPage() {
           ))}
         </TableBody>
       </Table>
-    </ListPage>
+    </DetailPage>
   );
 }

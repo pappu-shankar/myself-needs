@@ -26,3 +26,11 @@ security, P1 wrong behaviour, P2 quality.
 | F-19 | P2 | open | The step tables in `docs/roadmap/phase-8-multi-user.md` and `phase-9-finance-remodel.md` still show steps as "Not started" or "Not run" that the code has since delivered. They need reconciling against the code. |
 | F-20 | P2 | fixed | The end-to-end tests ran against `next dev`, which stopped answering mid-run on a busy machine. They now run against a production build (`E2E_DEV=1` uses `next dev` for debugging), which finished a full run in 3 minutes with no failures. |
 | F-21 | P2 | fixed | Breadcrumbs on the wealth pages and the fashion photo editor linked to routes with no page (404). They now open the group home, and a test checks every route. |
+| F-22 | P2 | open | Buttons that call an action directly in a transition (favourite, remove exercise, measurements, body profile, progress photos, gym settings and insights, workout history actions, exercise picker, open space, space switcher, account menu, user actions, house drag) do not all catch a lost connection, so the error screen can replace the page. Forms (`useSafeActionState`) and `useRunAction` do. |
+| F-23 | P2 | open | If the connection drops after a save is committed, retrying an "Add" form can create a second record. The message asks the person to check first. |
+| F-24 | P2 | open | A lost sign-in sends a save to `/login` with no explanation and no way back to the page. |
+| F-25 | P2 | open | Add buttons are still shown on phones next to Quick add. Hiding them needs the phone end-to-end tests (`e2e/phone.spec.ts` and others) rewritten to use Quick add first. |
+| F-26 | P2 | open | The settings tabs have no side column (facts or tip cards) like the other elevated pages. |
+| F-27 | P2 | open | Dialogs, menus and empty states only got the new motion; their look is not restyled to the elevated design. |
+| F-28 | P2 | open | The design system artifact still shows the earlier design, not the finished app. |
+| F-29 | P2 | open | The week label on the transactions page can be off by a day in some timezones (it should use `todayIso()` from `src/lib/dates.ts`). |

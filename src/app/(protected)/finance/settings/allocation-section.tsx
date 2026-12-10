@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import {
   setAllocationTargetAction,
   type SetAllocationTargetState,
@@ -23,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { MoneyFigure } from "../_components/money";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type TargetRow = ReturnType<typeof getAllocationReport>["rows"][number];
 type Report = ReturnType<typeof getAllocationReport>;
@@ -38,7 +38,7 @@ const CLASS_LABELS: Record<TargetRow["assetClass"], string> = {
 const dobInitial: SetDateOfBirthState = {};
 
 function DateOfBirthForm({ settings }: { settings: Settings }) {
-  const [state, formAction, isPending] = useActionState(setDateOfBirthAction, dobInitial);
+  const [state, formAction, isPending] = useSafeActionState(setDateOfBirthAction, dobInitial);
 
   return (
     <form action={formAction} className="flex flex-wrap items-start gap-4">
@@ -68,7 +68,10 @@ function DateOfBirthForm({ settings }: { settings: Settings }) {
 const targetInitial: SetAllocationTargetState = {};
 
 function TargetRowForm({ row }: { row: TargetRow }) {
-  const [state, formAction, isPending] = useActionState(setAllocationTargetAction, targetInitial);
+  const [state, formAction, isPending] = useSafeActionState(
+    setAllocationTargetAction,
+    targetInitial,
+  );
   const isOver = row.variance !== null && row.variance > 0.5;
   const isUnder = row.variance !== null && row.variance < -0.5;
   const current =
@@ -94,6 +97,7 @@ function TargetRowForm({ row }: { row: TargetRow }) {
             min="0"
             max="100"
             name="targetPercentage"
+            aria-label={`Target percentage for ${row.assetClass}`}
             defaultValue={row.targetPercentage.toFixed(1)}
             className="w-20 text-right tabular-nums"
           />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { addOpeningAction, updateOpeningAction } from "@/modules/house/actions/openings";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -19,6 +19,7 @@ import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
@@ -73,7 +74,7 @@ export function OpeningForm({
   onSuccess?: () => void;
 }) {
   const action = opening ? updateOpeningAction : addOpeningAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(opening);
   const [type, setType] = useState<OpeningType>(initial?.type ?? "door");

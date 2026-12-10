@@ -80,37 +80,37 @@
 
 :root {
   color-scheme: light;
-  --success: oklch(0.5 0.13 150);
-  --warning: oklch(0.52 0.11 70);
-  --info: oklch(0.5 0.13 250);
+  --success: #13683f;
+  --warning: #835000;
+  --info: #1b589e;
   --gain: var(--success);
   --loss: var(--destructive);
-  --success-soft: color-mix(in oklch, var(--success) 10%, var(--background));
-  --warning-soft: color-mix(in oklch, var(--warning) 12%, var(--background));
-  --info-soft: color-mix(in oklch, var(--info) 10%, var(--background));
+  --success-soft: #e2f1e7;
+  --warning-soft: #fbefd7;
+  --info-soft: #e5eefa;
   --gain-soft: var(--success-soft);
   --loss-soft: var(--destructive-soft);
-  --destructive-soft: color-mix(in oklch, var(--destructive) 10%, var(--background));
-  --border-strong: oklch(0.65 0 0);
+  --destructive-soft: #fdeae7;
+  --border-strong: #7c8985;
   --scrim: oklch(0 0 0 / 40%);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.44 0.1 200);
-  --primary-foreground: oklch(0.98 0.005 200);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.52 0 0);
-  --accent: oklch(0.95 0.03 200);
-  --accent-foreground: oklch(0.3 0.07 200);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.64 0.1 200);
+  --background: #f4f6f4;
+  --foreground: #131a19;
+  --card: #ffffff;
+  --card-foreground: #131a19;
+  --popover: #ffffff;
+  --popover-foreground: #131a19;
+  --primary: #0a5c60;
+  --primary-foreground: #f2fbfa;
+  --secondary: #e9edea;
+  --secondary-foreground: #131a19;
+  --muted: #e9edea;
+  --muted-foreground: #505e5b;
+  --accent: #dcefec;
+  --accent-foreground: #084346;
+  --destructive: #b0231a;
+  --border: #dfe4e1;
+  --input: #7c8985;
+  --ring: #0a7a80;
   /* Categorical chart palette — validated via the dataviz skill's
      scripts/validate_palette.js (adjacent-pair CVD + normal-vision floors,
      contrast vs surface) rather than picked by eye. Fixed hue order is the
@@ -125,45 +125,45 @@
   --chart-7: #4a3aa7; /* violet */
   --chart-8: #e34948; /* red */
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.44 0.1 200);
-  --sidebar-primary-foreground: oklch(0.98 0.005 200);
-  --sidebar-accent: oklch(0.95 0.03 200);
-  --sidebar-accent-foreground: oklch(0.3 0.07 200);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.64 0.1 200);
+  --sidebar: #0f201e;
+  --sidebar-foreground: #b9ccc8;
+  --sidebar-primary: #0a5c60;
+  --sidebar-primary-foreground: #f2fbfa;
+  --sidebar-accent: #1d3a37;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1d3a37;
+  --sidebar-ring: #5fd0c8;
 }
 
 .dark {
   color-scheme: dark;
-  --success: oklch(0.76 0.15 152);
-  --warning: oklch(0.8 0.13 80);
-  --info: oklch(0.74 0.12 250);
-  --success-soft: color-mix(in oklch, var(--success) 16%, var(--background));
-  --warning-soft: color-mix(in oklch, var(--warning) 16%, var(--background));
-  --info-soft: color-mix(in oklch, var(--info) 16%, var(--background));
-  --destructive-soft: color-mix(in oklch, var(--destructive) 16%, var(--background));
-  --border-strong: oklch(0.55 0 0);
+  --success: #62d391;
+  --warning: #f0b65f;
+  --info: #84b7f2;
+  --success-soft: #132e1f;
+  --warning-soft: #32250e;
+  --info-soft: #132941;
+  --destructive-soft: #3a1815;
+  --border-strong: #64746f;
   --scrim: oklch(0 0 0 / 60%);
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.75 0.12 195);
-  --primary-foreground: oklch(0.16 0.03 200);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.3 0.06 200);
-  --accent-foreground: oklch(0.9 0.05 195);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.6 0.1 195);
+  --background: #0c1110;
+  --foreground: #edf3f2;
+  --card: #141b1a;
+  --card-foreground: #edf3f2;
+  --popover: #1b2423;
+  --popover-foreground: #edf3f2;
+  --primary: #5fd0c8;
+  --primary-foreground: #05201f;
+  --secondary: #1e2726;
+  --secondary-foreground: #edf3f2;
+  --muted: #1e2726;
+  --muted-foreground: #9db0ac;
+  --accent: #163a37;
+  --accent-foreground: #bfeee9;
+  --destructive: #ff8d80;
+  --border: #27312f;
+  --input: #64746f;
+  --ring: #5fd0c8;
   --chart-1: #3987e5; /* blue */
   --chart-2: #d95926; /* orange */
   --chart-3: #199e70; /* aqua */
@@ -172,14 +172,14 @@
   --chart-6: #008300; /* green */
   --chart-7: #9085e9; /* violet */
   --chart-8: #e66767; /* red */
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.75 0.12 195);
-  --sidebar-primary-foreground: oklch(0.16 0.03 200);
-  --sidebar-accent: oklch(0.3 0.06 200);
-  --sidebar-accent-foreground: oklch(0.9 0.05 195);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.6 0.1 195);
+  --sidebar: #080d0c;
+  --sidebar-foreground: #a9bcb8;
+  --sidebar-primary: #5fd0c8;
+  --sidebar-primary-foreground: #05201f;
+  --sidebar-accent: #17302d;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b2423;
+  --sidebar-ring: #5fd0c8;
 }
 
 @layer base {
@@ -259,6 +259,27 @@
   }
 }
 
+/* The sidebar is a dark ink rail in both themes. Anything inside it that asks for
+   the page's text, line or fill colours gets the rail's. Popups are portaled out. */
+[data-surface="ink"] {
+  --foreground: #ffffff;
+  --muted-foreground: var(--sidebar-foreground);
+  --border: var(--sidebar-border);
+  --muted: var(--sidebar-accent);
+  --background: var(--sidebar);
+  --accent: var(--sidebar-accent);
+  --accent-foreground: var(--sidebar-accent-foreground);
+  --ring: var(--sidebar-ring);
+}
+
+/* The same shell controls on the phone's top bar, which is a light surface. */
+[data-surface="paper"] {
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+}
+
 /* What fixed bars must clear: the phone tab bar below, the sidebar beside. */
 :root {
   --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
@@ -335,5 +356,42 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* A skeleton stays invisible for the first 150ms, so a fast load never flashes one,
+   then fades in and pulses. Reduced motion gets the placeholder without either. */
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.skeleton-delayed {
+  opacity: 0;
+  animation:
+    skeleton-in 150ms ease-out 150ms forwards,
+    skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 300ms infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-delayed {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@keyframes nav-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
   }
 }

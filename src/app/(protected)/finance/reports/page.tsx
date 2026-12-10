@@ -31,7 +31,6 @@ export default async function ReportsPage() {
   return (
     <DashboardPage
       title="Reports"
-      description="Income, expenses, allocation, and emergency fund coverage."
       actions={
         <>
           <Link href="/finance/settings" className={buttonVariants({ variant: "outline" })}>

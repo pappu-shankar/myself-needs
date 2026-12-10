@@ -68,7 +68,6 @@ export default async function ExerciseLibraryPage({
   return (
     <ListPage
       title="Exercise library"
-      description="Search the built-in exercises, or add your own."
       actions={<ExerciseFormDialog equipmentOptions={allEquipment.map((o) => o.equipment)} />}
     >
       <form

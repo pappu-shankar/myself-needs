@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getMyProfile, listMyAlerts, listMySpaces } from "@/modules/core/auth/queries";
 import { requireUser } from "@/modules/core/session/guard";
 import { SidebarNav } from "./sidebar-nav";
 import { Breadcrumbs } from "./breadcrumbs";
+import { NavProgress } from "@/components/shell/nav-progress";
+import { OfflineBanner } from "@/components/shell/offline-banner";
 import { RouteFocus } from "@/components/shell/route-focus";
 import { NoticesProvider } from "@/components/shell/notices";
 import { QuickCaptureProvider } from "./quick-capture/quick-capture-provider";
@@ -53,6 +56,9 @@ export default async function ProtectedLayout({ children }: { children: React.Re
             enabledModules={activeSpace ? activeSpace.modules : null}
             alertCount={alertCount}
           />
+          <Suspense fallback={null}>
+            <NavProgress />
+          </Suspense>
           <main
             id="main"
             tabIndex={-1}
@@ -60,6 +66,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
             className="min-w-0 flex-1 overflow-x-auto p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] outline-none md:p-6 lg:p-8"
           >
             <div className="mx-auto w-full max-w-page">
+              <OfflineBanner />
               <Breadcrumbs />
               {children}
             </div>

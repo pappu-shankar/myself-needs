@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useRef } from "react";
 import { todayIso } from "@/lib/dates";
 import { useActionSuccess } from "@/lib/use-action-success";
 import {
@@ -22,6 +22,7 @@ import { FormNotice } from "@/components/ui/alert";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { formatPrice, type Valuation } from "./holding-format";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const valuationInitial: AddValuationState = {};
 const refreshInitial: RefreshNavState = {};
@@ -35,10 +36,10 @@ export function ValuationSection({
   valuations: Valuation[];
   externalCode: string | null;
 }) {
-  const [state, formAction, isPending] = useActionState(addValuationAction, valuationInitial);
+  const [state, formAction, isPending] = useSafeActionState(addValuationAction, valuationInitial);
   const formRef = useRef<HTMLFormElement>(null);
   useActionSuccess(state, () => formRef.current?.reset());
-  const [refreshState, refreshAction, isRefreshing] = useActionState(
+  const [refreshState, refreshAction, isRefreshing] = useSafeActionState(
     refreshNavAction,
     refreshInitial,
   );

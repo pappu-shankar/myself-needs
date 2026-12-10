@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { todayIso } from "@/lib/dates";
 import { useActionSuccess } from "@/lib/use-action-success";
 // Import directly from actions.ts, not the module's index.ts barrel — see
@@ -10,11 +9,12 @@ import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddMedicationState = {};
 
 export function MedicationForm({ onSuccess }: { onSuccess?: () => void }) {
-  const [state, formAction, isPending] = useActionState(addMedicationAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addMedicationAction, initialState);
   useActionSuccess(state, () => onSuccess?.());
 
   return (

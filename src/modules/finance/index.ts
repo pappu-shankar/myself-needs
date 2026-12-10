@@ -129,6 +129,7 @@ export {
   type FundingPlan,
 } from "./service/domain/goals";
 export { getIncomeExpenseReport, getEmergencyFundMonths } from "./service/domain/reports";
+export type { IncomeExpenseReport } from "./service/domain/reports";
 export {
   /** Operating / investing / financing — the split that lets the app say what
    * was actually free to invest. See docs/prd/finance/cash-flow.md. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { updateTaxSettingsAction } from "@/modules/finance/actions/config/tax";
 import type { getTaxPolicyView } from "@/modules/finance";
 import type { ActionState } from "@/modules/core/action/types";
@@ -12,6 +12,7 @@ import { FormField } from "@/components/ui/form-field";
 import { toMajor } from "@/lib/format";
 import { fromRateBps } from "@/modules/finance/contracts";
 import { STATUTORY_TAX_CURRENCY as STATUTORY_CURRENCY } from "@/modules/finance/contracts";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type TaxSettings = ReturnType<typeof getTaxPolicyView>["settings"];
 
@@ -99,7 +100,7 @@ export function TaxSettingsForm({
   settings: TaxSettings;
   editable: boolean;
 }) {
-  const [state, formAction, isPending] = useActionState(updateTaxSettingsAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(updateTaxSettingsAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const [dirty, setDirty] = useState(false);
   useActionSuccess(state, () => setDirty(false));

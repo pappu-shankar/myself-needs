@@ -32,7 +32,6 @@ export default async function RoutinesPage({
   return (
     <ListPage
       title="Routines"
-      description="Reusable workouts. Loads and reps adjust themselves from your history."
       actions={
         <>
           <Link

@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/modules/core/session/guard";
 import {
+  getGymSettings,
   getWeekPlan,
   getWeekSchedule,
   listRoutines,
   listScheduleOverrides,
+  listWorkouts,
 } from "@/modules/health";
 import { addDays, todayIso } from "@/lib/dates";
+import { FactsCard } from "@/components/ui/side-cards";
+import { formatWeight } from "@/modules/health/contracts";
+import { formatMinutes } from "../workout/_lib/format";
 import { Card } from "@/components/ui/card";
 import { NoRecords } from "@/components/patterns/list-empty";
 import { DetailPage } from "@/components/patterns/page-templates";
@@ -27,11 +32,27 @@ export default async function GymPlanPage() {
   const thisWeek = getWeekPlan(today);
   const nextWeek = getWeekPlan(addDays(today, 7));
   const overrides = listScheduleOverrides(today, addDays(today, 60));
+  const last = listWorkouts({ limit: 1 }).rows[0];
+  const { weightUnit } = getGymSettings();
 
   return (
     <DetailPage
       title="Weekly plan"
-      description="Which routine you train on each weekday, plus one-off changes for particular dates."
+      aside={
+        last ? (
+          <FactsCard
+            title="Last session"
+            href="/health/gym/history"
+            link="History"
+            rows={[
+              { label: "Workout", value: last.name },
+              { label: "Duration", value: formatMinutes(last.durationMin) },
+              { label: "Sets", value: last.setsCompleted },
+              { label: "Tonnage", value: formatWeight(last.tonnageKg, weightUnit) },
+            ]}
+          />
+        ) : undefined
+      }
     >
       <div className="flex flex-col gap-8">
         <section aria-labelledby="repeat-heading">

@@ -13,10 +13,7 @@ export const metadata: Metadata = {
 export default async function GymImportPage() {
   await requireUser();
   return (
-    <DetailPage
-      title="Import & export"
-      description="Bring in history from other apps, share a plan, or back up your gym data."
-    >
+    <DetailPage title="Import & export">
       <div className="flex flex-col gap-6">
         <WorkoutImport />
         <AppleHealthImport />

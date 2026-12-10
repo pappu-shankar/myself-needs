@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import {
@@ -31,6 +31,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Choice } from "@/components/ui/checkbox";
 import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 /** Primary-muscle choices, in the exercise dataset's vocabulary. */
 const TARGET_OPTIONS: Array<[value: string, label: string]> = [
@@ -77,7 +78,7 @@ function ExerciseForm({
   equipmentOptions: string[];
   onDone: (id: number | undefined) => void;
 }) {
-  const [state, formAction, isPending] = useActionState<CreateCustomExerciseState, FormData>(
+  const [state, formAction, isPending] = useSafeActionState<CreateCustomExerciseState, FormData>(
     (exercise ? updateCustomExerciseAction : createCustomExerciseAction) as (
       prev: CreateCustomExerciseState,
       formData: FormData,

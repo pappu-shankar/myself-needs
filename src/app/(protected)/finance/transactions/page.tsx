@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
-import { getAccounts, getCategories, getTransactionsPage } from "@/modules/finance";
-import { ListPage } from "@/components/patterns/page-templates";
+import {
+  getAccounts,
+  getCategories,
+  getIncomeExpenseReport,
+  getTransactionsPage,
+} from "@/modules/finance";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { StatStrip, StatTile } from "@/components/ui/stat-tile";
+import { fmt } from "../_components/overview-format";
+import { SpendCard } from "../_components/spend-card";
 import { AddTransactionDialog } from "./add-transaction-dialog";
 import { TransactionsTable } from "./transactions-table";
 import { encodeCursor, parseCursor } from "./cursor";
@@ -48,11 +56,40 @@ export default async function TransactionsPage({
   const olderHref = hasOlder && oldest ? pageHref("before", oldest) : undefined;
   const newerHref = hasNewer && newest ? pageHref("after", newest) : undefined;
 
+  // The month's totals cover every account, so they are left off a filtered list.
+  const month = filterAccount ? null : getIncomeExpenseReport({ months: 1 });
+
   return (
-    <ListPage
+    <DetailPage
       title="Transactions"
-      description="Income, expenses, and transfers across your accounts."
       actions={<AddTransactionDialog accounts={accounts} categories={categories} />}
+      aside={
+        month && month.totalIncome.baseMinor + month.totalExpense.baseMinor > 0 ? (
+          <>
+            <StatStrip>
+              <StatTile
+                label="In"
+                hint="This month"
+                value={fmt(month.totalIncome.baseMinor, month.baseCurrency)}
+              />
+              <StatTile
+                label="Out"
+                hint="This month"
+                value={fmt(month.totalExpense.baseMinor, month.baseCurrency)}
+              />
+              <StatTile
+                label="Left over"
+                hint="This month"
+                value={fmt(
+                  month.totalIncome.baseMinor - month.totalExpense.baseMinor,
+                  month.baseCurrency,
+                )}
+              />
+            </StatStrip>
+            <SpendCard report={month} />
+          </>
+        ) : undefined
+      }
     >
       {filterAccount && (
         <p className="text-sm">
@@ -75,6 +112,6 @@ export default async function TransactionsPage({
         olderHref={olderHref}
         newerHref={newerHref}
       />
-    </ListPage>
+    </DetailPage>
   );
 }

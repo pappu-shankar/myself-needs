@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { todayIso } from "@/lib/dates";
 import { addBudgetAction, type AddBudgetState } from "@/modules/finance/actions/domain/budgets";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -9,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddBudgetState = {};
 
@@ -18,7 +18,7 @@ interface BudgetFormProps {
 }
 
 export function BudgetForm({ categories, onSuccess }: BudgetFormProps) {
-  const [state, formAction, isPending] = useActionState(addBudgetAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addBudgetAction, initialState);
   useActionSuccess(state, () => onSuccess?.());
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 // Import directly from actions.ts, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
 import { addGoalAction, type AddGoalState } from "@/modules/plans/actions/goals";
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddGoalState = {};
 
@@ -31,7 +32,7 @@ const PRIORITY_LABELS: Record<GoalPriority, string> = {
 };
 
 export function GoalForm({ onSuccess }: { onSuccess?: () => void }) {
-  const [state, formAction, isPending] = useActionState(addGoalAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addGoalAction, initialState);
   const [type, setType] = useState<GoalType>("other");
   useActionSuccess(state, () => onSuccess?.());
 

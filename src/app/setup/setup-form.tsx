@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { setupAction } from "@/modules/core/auth/actions";
 import type { AuthFormState } from "@/modules/core/auth/types";
 import { Button } from "@/components/ui/button";
@@ -10,12 +9,13 @@ import { PassphraseInput } from "@/components/ui/passphrase-input";
 import { FormError } from "@/app/(auth)/_components/form-error";
 import { NewPasswordFields } from "@/app/(auth)/_components/new-password-fields";
 import { RecoveryKeyReveal } from "@/app/(auth)/_components/recovery-key-reveal";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AuthFormState = {};
 
 /** Creates the first admin on a fresh install, then shows their recovery key once. */
 export function SetupForm({ pendingReveal = false }: { pendingReveal?: boolean }) {
-  const [state, formAction, pending] = useActionState(setupAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(setupAction, initialState);
 
   if (state.recoveryKey || pendingReveal) {
     return <RecoveryKeyReveal recoveryKey={state.recoveryKey} />;

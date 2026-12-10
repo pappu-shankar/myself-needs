@@ -21,7 +21,6 @@ export default async function MentalPage() {
   return (
     <ListPage
       title="Mental"
-      description="Mental-health medications — a starting skeleton, deepened later."
       // The empty state offers the same button, so show it once.
       actions={medications.length > 0 ? <AddMedication /> : undefined}
     >

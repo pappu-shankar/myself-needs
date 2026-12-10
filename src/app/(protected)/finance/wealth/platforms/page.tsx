@@ -21,13 +21,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { NoRecords } from "@/components/patterns/list-empty";
+import { NextCard } from "@/components/ui/side-cards";
 import { fmt, Folded, MoneyChange, WIDE } from "../../_components/overview-format";
 
 export const metadata: Metadata = {
   title: "Platforms — Finance — Personal Life OS",
 };
+
+/** The name the wealth tree gives to holdings with no institution. */
+const UNASSIGNED = "Unassigned";
 
 interface PlatformAggregate {
   platform: string;
@@ -99,7 +103,23 @@ export default async function PlatformsPage() {
   const platforms = aggregatePlatforms(tree.categories, tree.liabilities);
 
   return (
-    <ListPage title="Platforms">
+    <DetailPage
+      title="Platforms"
+      aside={
+        platforms.some((p) => p.platform !== UNASSIGNED) ? undefined : (
+          <NextCard
+            items={[
+              {
+                title: "Name your banks",
+                detail: "Group accounts by platform",
+                href: "/finance/accounts",
+                action: "Open",
+              },
+            ]}
+          />
+        )
+      }
+    >
       {platforms.length === 0 ? (
         <NoRecords
           title="No platforms yet"
@@ -130,7 +150,7 @@ export default async function PlatformsPage() {
           </Table>
         </Card>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }
 

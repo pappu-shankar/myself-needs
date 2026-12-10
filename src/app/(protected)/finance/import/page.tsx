@@ -15,10 +15,7 @@ export default async function ImportPage() {
   const duplicates = listPossibleImportDuplicates();
 
   return (
-    <FormPage
-      title="Import statement"
-      description="Upload a CSV bank statement. The file is parsed in your browser — nothing leaves your device until you review and confirm."
-    >
+    <FormPage title="Import statement">
       <StatementImport
         accounts={accounts.map((a) => ({
           id: a.id,

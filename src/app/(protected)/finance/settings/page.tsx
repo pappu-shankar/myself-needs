@@ -66,10 +66,7 @@ export default async function FinanceSettingsPage({
   const institutions = getInstitutions();
 
   return (
-    <SettingsPage
-      title="Settings"
-      description="Every editable number Finance uses: allocation targets, tax reference rates, and insight thresholds — none of it hardcoded."
-    >
+    <SettingsPage title="Settings">
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Allocation</CardTitle>

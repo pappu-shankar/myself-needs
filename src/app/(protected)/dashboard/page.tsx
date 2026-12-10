@@ -1,37 +1,64 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
-import { getNetWorth } from "@/modules/finance";
+import { getBudgetsForMonth, getIncomeExpenseReport, getFinanceOverview } from "@/modules/finance";
 import { getGymDashboardSummary, getLatestMetricSummary } from "@/modules/health";
 import { getActiveMedicationsCount } from "@/modules/mental";
-import { getActiveGoalsCount } from "@/modules/plans";
+import { getActiveGoalsCount, getGoals } from "@/modules/plans";
 import Link from "next/link";
-import { MoneyFigure } from "../finance/_components/money";
-import { todayIso } from "@/lib/dates";
+import { fmt } from "../finance/_components/overview-format";
+import { NetWorthCard } from "../finance/_components/net-worth-card";
+import { SpendCard } from "../finance/_components/spend-card";
+import { ComingUp, GoalsCard, NeedsYou } from "./_components/today-cards";
+import { todayLists } from "./_components/today-data";
+import { parseIsoDate, todayIso } from "@/lib/dates";
 import { StatTile } from "@/components/ui/stat-tile";
 import { DashboardPage as DashboardLayout } from "@/components/patterns/page-templates";
 
 export const metadata: Metadata = {
-  title: "Dashboard — Personal Life OS",
+  title: "Today — Personal Life OS",
 };
+
+const LONG_DATE = new Intl.DateTimeFormat("en-IN", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
 
 export default async function DashboardPage() {
   await requireUser();
-  const totalBalance = getNetWorth();
   const latestMetric = getLatestMetricSummary();
   const today = todayIso();
   const activeMedicationsCount = getActiveMedicationsCount(today);
   const activeGoalsCount = getActiveGoalsCount();
   const gym = getGymDashboardSummary(today);
+  const overview = getFinanceOverview();
+  // Each budget is counted in its own currency, so only the base-currency ones can be added up.
+  const budgets = getBudgetsForMonth().filter((b) => b.currency === overview.baseCurrency);
+  // A spend figure that could not be fully converted would make the sum look better than it is.
+  const budgetsKnown = budgets.length > 0 && budgets.every((b) => b.spend.complete);
+  const budgetLeftMinor = budgets.reduce(
+    (sum, budget) => sum + budget.monthlyLimitMinor - budget.spend.baseMinor,
+    0,
+  );
+  const { needs, moreDue, coming } = todayLists(today, gym);
 
   return (
     <DashboardLayout
-      title="Dashboard"
-      description="A cross-module overview — finance, health, training, mental, and plans."
+      title="Today"
+      description={LONG_DATE.format(parseIsoDate(today))}
       stats={
-        // One column on a phone, two on a tablet, three to five on a desktop;
-        // the template's own two-column stats grid spans only its own width.
-        <div className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          <StatTile label="Total balance" value={<MoneyFigure aggregate={totalBalance} />} />
+        <>
+          <StatTile
+            label="Budget left"
+            value={budgetsKnown ? fmt(budgetLeftMinor, overview.baseCurrency) : "—"}
+            hint={
+              budgets.length === 0
+                ? "No budgets yet"
+                : budgetsKnown
+                  ? "This month"
+                  : "Some spending could not be converted"
+            }
+          />
           <StatTile
             label="Latest health metric"
             value={
@@ -74,10 +101,18 @@ export default async function DashboardPage() {
           />
           <StatTile label="Mental health medications" value={activeMedicationsCount} />
           <StatTile label="Active goals" value={activeGoalsCount} />
-        </div>
+        </>
       }
     >
-      {null}
+      <div className="flex flex-col gap-6">
+        <NeedsYou items={needs} more={moreDue} />
+        <NetWorthCard valueMinor={overview.tree.totalValueMinor} currency={overview.baseCurrency} />
+        <GoalsCard goals={getGoals()} />
+      </div>
+      <div className="flex flex-col gap-6">
+        <ComingUp items={coming} />
+        <SpendCard report={getIncomeExpenseReport({ months: 1 })} />
+      </div>
     </DashboardLayout>
   );
 }

@@ -24,3 +24,7 @@ Checked by tools: module boundaries, action wrappers, session guards, dates, mon
 
 - Add one only when it removes real work. Run `pnpm audit --prod` after any change; an advisory for something the app reaches blocks the change.
 - This Next.js version differs from common knowledge: read `node_modules/next/dist/docs/` before using a Next API.
+
+## Forms and a lost connection
+
+- Use `useSafeActionState` (`src/lib/use-safe-action-state.ts`), not React's `useActionState`; `src/test/architecture.test.ts` checks it.

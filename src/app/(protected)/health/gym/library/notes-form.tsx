@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import {
   updateExerciseNotesAction,
   type UpdateExerciseNotesState,
@@ -8,11 +7,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: UpdateExerciseNotesState = {};
 
 export function NotesForm({ id, notes }: { id: number; notes: string | null }) {
-  const [state, formAction, isPending] = useActionState(updateExerciseNotesAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(
+    updateExerciseNotesAction,
+    initialState,
+  );
 
   return (
     <form action={formAction} className="grid gap-3">

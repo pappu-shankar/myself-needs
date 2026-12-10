@@ -23,7 +23,8 @@ export function AuthCard({
 }) {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
-      <Card className={cn("w-full", wide ? "max-w-md" : "max-w-sm")}>
+      <p className="text-sm font-medium text-muted-foreground">Personal Life OS</p>
+      <Card className={cn("w-full shadow-none", wide ? "max-w-md" : "max-w-sm")}>
         <CardHeader>
           <CardTitle>
             <h1 className="text-xl">{title}</h1>

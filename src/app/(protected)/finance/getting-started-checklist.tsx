@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
 import Link from "next/link";
 import { CircleCheck, Circle } from "lucide-react";
 import { dismissGettingStartedAction } from "@/modules/finance/actions/config/allocation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 interface Step {
   label: string;
@@ -23,7 +23,7 @@ interface Step {
  * explore on their own terms.
  */
 export function GettingStartedChecklist({ steps }: { steps: Step[] }) {
-  const [state, dismiss, isPending] = useActionState(dismissGettingStartedAction, {});
+  const [state, dismiss, isPending] = useSafeActionState(dismissGettingStartedAction, {});
 
   return (
     <Card className="mb-6">

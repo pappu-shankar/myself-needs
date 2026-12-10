@@ -16,7 +16,7 @@ describe("Breadcrumbs", () => {
       "href",
       "/finance/investments",
     );
-    expect(screen.getByRole("link", { name: "Finance" })).toHaveAttribute("href", "/finance");
+    expect(screen.getByRole("link", { name: "Money" })).toHaveAttribute("href", "/finance");
   });
 });
 

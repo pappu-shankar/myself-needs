@@ -19,7 +19,6 @@ export default async function FashionPage() {
   return (
     <ListPage
       title="Fashion"
-      description="Upload a photo to see your physique summary and dress your character from your wardrobe."
       actions={
         <div className="flex flex-wrap gap-2">
           <Link href="/fashion/wardrobe" className={buttonVariants({ variant: "outline" })}>

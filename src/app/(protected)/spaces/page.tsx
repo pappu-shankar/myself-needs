@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { TipCard } from "@/components/ui/side-cards";
 import { CreateSpaceForm } from "./create-space-form";
 import { OpenSpaceButton } from "./open-space-button";
 import { moduleList, ROLE_LABELS } from "./space-labels";
@@ -22,9 +23,13 @@ export default async function SpacesPage() {
   const spaces = listMySpaces(scope);
 
   return (
-    <ListPage
+    <DetailPage
       title="Spaces"
-      description="Shared vaults for things you track with other people — household finances, a house project. Your personal data is never shared."
+      aside={
+        <TipCard title="What others see">
+          People in a space see only that space. Your personal vault stays yours.
+        </TipCard>
+      }
     >
       <section aria-labelledby="my-spaces-heading" className="flex max-w-2xl flex-col gap-3">
         <h2 id="my-spaces-heading" className="text-lg font-semibold">
@@ -88,6 +93,6 @@ export default async function SpacesPage() {
           <CreateSpaceForm modules={SPACE_MODULES} />
         </CardContent>
       </Card>
-    </ListPage>
+    </DetailPage>
   );
 }

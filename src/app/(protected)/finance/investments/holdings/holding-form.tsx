@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   addHoldingAction,
   editHoldingAction,
@@ -19,6 +19,7 @@ import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Choice } from "@/components/ui/checkbox";
 import { FormNotice } from "@/components/ui/alert";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddHoldingState = {};
 
@@ -70,7 +71,7 @@ export function HoldingForm({
   onSuccess,
 }: HoldingFormProps) {
   const isEdit = holdingId !== undefined;
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useSafeActionState(
     isEdit ? editHoldingAction : addHoldingAction,
     initialState,
   );

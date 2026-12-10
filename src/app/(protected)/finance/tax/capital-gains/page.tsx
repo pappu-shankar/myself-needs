@@ -3,7 +3,8 @@ import { requireUser } from "@/modules/core/session/guard";
 import { currentFiscalYear, getCapitalGainsEstimate } from "@/modules/finance";
 import { STATUTORY_CURRENCY } from "@/modules/finance";
 import { Money } from "../../_components/money";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
 import { Alert } from "@/components/ui/alert";
 import { GainLoss } from "@/components/ui/gain-loss";
 import { formatMoney } from "@/lib/format";
@@ -36,9 +37,37 @@ export default async function CapitalGainsPage({
   const capitalGains = getCapitalGainsEstimate(fy);
 
   return (
-    <ListPage
+    <DetailPage
       title="Capital gains"
       description={`FIFO-matched capital gains estimate for redemptions in FY ${fy.label} (${fy.start} to ${fy.end}).`}
+      aside={
+        <FactsCard
+          title="This year"
+          href="/finance/tax"
+          link="Tax"
+          rows={[
+            {
+              label: "Short term",
+              value: (
+                <Money
+                  minor={capitalGains.stcgEquityMinor + capitalGains.stcgOtherMinor}
+                  currency={STATUTORY_CURRENCY}
+                />
+              ),
+              hint: `FY ${fy.label}`,
+            },
+            {
+              label: "Long term",
+              value: (
+                <Money
+                  minor={capitalGains.ltcgEquityMinor + capitalGains.ltcgOtherMinor}
+                  currency={STATUTORY_CURRENCY}
+                />
+              ),
+            },
+          ]}
+        />
+      }
     >
       <FiscalYearPicker
         basePath="/finance/tax/capital-gains"
@@ -209,6 +238,6 @@ export default async function CapitalGainsPage({
           )}
         </CardContent>
       </Card>
-    </ListPage>
+    </DetailPage>
   );
 }

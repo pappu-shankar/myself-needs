@@ -11,9 +11,11 @@
 | Yes/no, one of few | `Checkbox`, `Radio`, `Choice`, `ChoiceGroup`; `Switch` only for instant settings |
 | Views held in the URL | `SegmentedControl` |
 | Overlays | `Dialog` (bottom sheet on phones), `ConfirmDialog`, `Sheet`, `Popover`, `DropdownMenu`, `Tooltip` |
-| Feedback | `Alert`, `FormNotice`, `Spinner`, `Badge`, `EmptyState`, `Skeleton` |
+| Feedback | `Alert`, `FormNotice`, `Spinner`, `Badge`, `EmptyState`, `Skeleton` (hidden for the first 150ms so a fast load never flashes one) |
 | Change in value | `GainLoss` (sign, arrow and token colour; pass the formatted magnitude) |
-| Data | `Card`, `StatTile`, `Table`, `DataTable`, `ChartCard`, `CursorPagination` |
+| Data | `Card`, `StatTile` in a `StatStrip`, `Table`, `DataTable`, `ChartCard`, `CursorPagination` |
+| A value against a limit, a trend | `Meter` (bar), `Sparkline` (line); both decorative, so state the figures in text beside them |
+| Beside the main content | `FactsCard` (named figures), `TipCard` (one note), `NextCard` (what to do next), through `DetailPage`'s `aside` |
 
 ## Page patterns (`components/patterns`)
 
@@ -32,7 +34,7 @@
 
 | Width | Navigation |
 |---|---|
-| under 768px | top bar, four bottom tabs and "More" |
+| under 768px | top bar, three bottom tabs, a central Quick add and "More" |
 | 768–1023px | icon rail |
 | 1024px and up | full sidebar, collapsible |
 

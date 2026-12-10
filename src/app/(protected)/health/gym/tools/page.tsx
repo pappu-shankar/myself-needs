@@ -3,6 +3,10 @@ import { requireUser } from "@/modules/core/session/guard";
 import { getGymSettings } from "@/modules/health";
 import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BmiCalculator } from "./bmi-calculator";
+import { BodyFatCalculator } from "./body-fat-calculator";
+import { CaloriesCalculator } from "./calories-calculator";
+import { IdealWeight } from "./ideal-weight";
 import { OneRmCalculator } from "./one-rm-calculator";
 import { PlateCalculator } from "./plate-calculator";
 import { RpeTool } from "./rpe-tool";
@@ -33,10 +37,7 @@ export default async function GymToolsPage() {
   const stepKg = loadStepKg(settings.platesKg, unit);
 
   return (
-    <DetailPage
-      title="Tools"
-      description="Calculators that run in your browser. Nothing here is saved."
-    >
+    <DetailPage title="Tools">
       <div className="grid gap-6">
         <Tool title="Plate calculator">
           <PlateCalculator
@@ -64,6 +65,18 @@ export default async function GymToolsPage() {
         </Tool>
         <Tool title="kg ↔ lb">
           <UnitConverter />
+        </Tool>
+        <Tool title="BMI calculator">
+          <BmiCalculator unit={unit} />
+        </Tool>
+        <Tool title="Calories & macros">
+          <CaloriesCalculator unit={unit} />
+        </Tool>
+        <Tool title="Body fat (US Navy)">
+          <BodyFatCalculator unit={unit} />
+        </Tool>
+        <Tool title="Ideal weight">
+          <IdealWeight unit={unit} />
         </Tool>
       </div>
     </DetailPage>

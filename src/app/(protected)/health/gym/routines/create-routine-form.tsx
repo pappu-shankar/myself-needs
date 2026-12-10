@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   createRoutineAction,
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: CreateRoutineState = {};
 
@@ -32,7 +33,7 @@ export function AddRoutine() {
 function CreateRoutineForm({ onCreated }: { onCreated: () => void }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, formAction, pending] = useActionState(createRoutineAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(createRoutineAction, initialState);
 
   useActionSuccess(state, (data) => {
     formRef.current?.reset();

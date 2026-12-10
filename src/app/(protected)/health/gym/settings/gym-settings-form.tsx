@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { updateGymSettingsAction } from "@/modules/health/actions/gym/settings";
 import type { GymSettings } from "@/modules/health";
 import type { ActionState } from "@/modules/core/action/types";
@@ -11,6 +11,7 @@ import { Choice } from "@/components/ui/checkbox";
 import { SaveBar } from "@/components/patterns/save-bar";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
@@ -43,7 +44,7 @@ export function GymSettingsForm({
   settings: GymSettings;
   equipment: string[];
 }) {
-  const [state, formAction, isPending] = useActionState(updateGymSettingsAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(updateGymSettingsAction, initialState);
   const owned = new Set(settings.ownedEquipment);
   const unit = settings.weightUnit;
   const shown = (kg: number) => toDisplayWeight(kg, unit);

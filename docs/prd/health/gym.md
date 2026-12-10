@@ -90,7 +90,7 @@ Derived, never stored: PRs, e1RM, current program week, effective training max a
 | `/health/gym/library`, `/health/gym/library/[exerciseId]` | Exercise browser; detail with history, PRs, e1RM curve, notes |
 | `/health/gym/stats` | Heatmap, muscle map, volume vs landmarks, balance, effort, load (ACWR) |
 | `/health/gym/body` | Weight vs goal, measurements, body composition, strength standards |
-| `/health/gym/tools` | Plate calculator, warm-ups, 1RM calculator, RPE chart |
+| `/health/gym/tools` | Plate calculator, warm-ups, 1RM calculator, RPE chart, training max, kg/lb converter, BMI, calories and macros (Mifflin-St Jeor / Katch-McArdle), US Navy body fat, ideal weight |
 | `/health/gym/camera` | Stand-alone camera rep counter |
 | `/health/gym/import` | Imports and exports |
 | `/health/gym/settings` | Gym preferences, volume landmark overrides |

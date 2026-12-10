@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   deleteSpaceAction,
@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { ModuleCheckboxes } from "../module-checkboxes";
 import { ROLE_DESCRIPTIONS } from "../space-labels";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
@@ -40,7 +41,7 @@ function FormMessages({ state, success }: { state: ActionState<unknown>; success
 }
 
 export function InviteMemberForm({ spaceId }: { spaceId: string }) {
-  const [state, formAction, isPending] = useActionState(inviteMemberAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(inviteMemberAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   useActionSuccess(state, () => formRef.current?.reset());
   const roles: SpaceRole[] = ["editor", "viewer", "owner"];
@@ -89,7 +90,7 @@ export function SpaceModulesForm({
   modules: readonly SpaceModule[];
   enabled: readonly SpaceModule[];
 }) {
-  const [state, formAction, isPending] = useActionState(setSpaceModulesAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(setSpaceModulesAction, initialState);
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="spaceId" value={spaceId} />
@@ -108,7 +109,7 @@ export function SpaceModulesForm({
 }
 
 export function RenameSpaceForm({ spaceId, name }: { spaceId: string; name: string }) {
-  const [state, formAction, isPending] = useActionState(renameSpaceAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(renameSpaceAction, initialState);
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="spaceId" value={spaceId} />
@@ -152,7 +153,7 @@ export function LeaveSpaceButton({ spaceId, name }: { spaceId: string; name: str
 
 export function DeleteSpaceForm({ spaceId, name }: { spaceId: string; name: string }) {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState(deleteSpaceAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(deleteSpaceAction, initialState);
   useActionSuccess(state, () => router.push("/spaces"));
 
   return (

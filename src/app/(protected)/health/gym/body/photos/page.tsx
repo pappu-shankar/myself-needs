@@ -40,10 +40,7 @@ export default async function ProgressPhotosPage({
   }));
 
   return (
-    <DetailPage
-      title="Progress photos"
-      description="Front, side and back photos taken the same way each time, lined up so you can see the change."
-    >
+    <DetailPage title="Progress photos">
       <Link
         href="/health/gym/body"
         className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground md:min-h-0"

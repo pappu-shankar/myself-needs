@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
-import { getAccounts, getDebtTermsByAccount } from "@/modules/finance";
+import {
+  getAccounts,
+  getDebtTermsByAccount,
+  getEmergencyFundMonths,
+  getNetWorthByScope,
+  getWealthTree,
+} from "@/modules/finance";
 import { getCreditUtilization } from "@/modules/finance/contracts";
 import { Money } from "../_components/money";
-import { ListPage } from "@/components/patterns/page-templates";
-import { Folded } from "../_components/overview-format";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
+import { fmt, Folded } from "../_components/overview-format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -33,6 +40,15 @@ export default async function DebtsPage() {
     (a) => a.type === "credit_card" || a.type === "revolving_credit",
   );
   const loans = accounts.filter((a) => a.type === "loan");
+  const nw = getNetWorthByScope();
+  const tree = getWealthTree(nw.scopes.total.components, nw.asOf, nw.baseCurrency);
+  const cash = getEmergencyFundMonths().liquidAssets;
+  const against = [
+    { label: "Owed", value: fmt(Math.abs(tree.liabilities?.valueMinor ?? 0), tree.currency) },
+    ...(cash.complete
+      ? [{ label: "Cash on hand", value: fmt(cash.baseMinor, cash.baseCurrency) }]
+      : []),
+  ];
 
   /**
    * A utilization figure is only produced when the balance and the limit are in
@@ -84,7 +100,18 @@ export default async function DebtsPage() {
   });
 
   return (
-    <ListPage title="Debts" description="Credit cards and loans — filtered from your accounts.">
+    <DetailPage
+      title="Debts"
+      description="Credit cards and loans — filtered from your accounts."
+      aside={
+        <FactsCard
+          title="Against what you own"
+          rows={against}
+          href="/finance/accounts"
+          link="Accounts"
+        />
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Credit cards</CardTitle>
@@ -273,6 +300,6 @@ export default async function DebtsPage() {
       </Card>
 
       {amortizableLoans.length > 0 && <LoanAmortization loans={amortizableLoans} />}
-    </ListPage>
+    </DetailPage>
   );
 }

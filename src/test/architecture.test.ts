@@ -361,3 +361,13 @@ describe("Money", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("forms survive a dropped connection", () => {
+  it("uses useSafeActionState, never React's useActionState", () => {
+    const offenders = sourceFiles
+      .filter(({ file }) => !file.endsWith("use-safe-action-state.ts"))
+      .filter(({ text }) => /\buseActionState\b(?=\s*[,}(<])/.test(text))
+      .map(({ file }) => file);
+    expect(offenders).toEqual([]);
+  });
+});

@@ -63,7 +63,7 @@ describe("mobileTabItems", () => {
 describe("navDestinations", () => {
   it("lists child pages under their section and drops disabled modules", () => {
     expect(navDestinations(["health"]).map((d) => d.label)).toEqual([
-      "Dashboard",
+      "Today",
       "Calendar",
       "Health",
       "Health › Gym",

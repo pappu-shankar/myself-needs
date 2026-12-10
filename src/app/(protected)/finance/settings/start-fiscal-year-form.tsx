@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { startFiscalYearAction } from "@/modules/finance/actions/config/tax";
 import type { ActionState } from "@/modules/core/action/types";
@@ -8,6 +7,7 @@ import { useActionSuccess } from "@/lib/use-action-success";
 import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState<{ fiscalYear: string }> = {};
 
@@ -21,7 +21,7 @@ export function StartFiscalYearForm({
   defaultValue: string;
   copyFrom: string;
 }) {
-  const [state, formAction, isPending] = useActionState(startFiscalYearAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(startFiscalYearAction, initialState);
   const router = useRouter();
   useActionSuccess(state, (data) => {
     if (data) router.push(`/finance/settings?fy=${data.fiscalYear}`);

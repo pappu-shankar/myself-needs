@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listMyAlerts, listMyAuditEvents } from "@/modules/core/auth/queries";
+import { listMyAlerts, listMyAuditEvents, listMySessions } from "@/modules/core/auth/queries";
 import { requireUser } from "@/modules/core/session/guard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { NextCard } from "@/components/ui/side-cards";
 import { formatWhen } from "../format-when";
 import { AlertList, type AlertRow } from "./alert-list";
 
@@ -20,6 +21,7 @@ export default async function SecuritySettingsPage() {
     when: formatWhen(a.at),
   }));
   const activity = listMyAuditEvents(scope.userId, { limit: 25 });
+  const signedIn = listMySessions(scope).filter((s) => s.live).length;
 
   return (
     <div className="space-y-6">
@@ -83,6 +85,23 @@ export default async function SecuritySettingsPage() {
           )}
         </CardContent>
       </Card>
+
+      <NextCard
+        items={[
+          {
+            title: "Check your recovery key",
+            detail: "It is the only way back in",
+            href: "/settings/password",
+            action: "Open",
+          },
+          {
+            title: "Review devices",
+            detail: `${signedIn} signed in`,
+            href: "/settings/devices",
+            action: "Open",
+          },
+        ]}
+      />
     </div>
   );
 }

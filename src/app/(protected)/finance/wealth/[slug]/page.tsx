@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/modules/core/session/guard";
 import {
+  getFinanceOverview,
+  getHoldingsWithValue,
   getNetWorthByScope,
   getWealthTree,
   HOME_CATEGORY_SLUGS,
@@ -14,7 +16,8 @@ import {
 import { formatPercent } from "@/lib/format";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatTile } from "@/components/ui/stat-tile";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
 import { NoRecords } from "@/components/patterns/list-empty";
 import { fmt, MoneyChange, RateChange } from "../../_components/overview-format";
 import { ByInstrumentTable, ByPlatformTable } from "./wealth-tables";
@@ -62,10 +65,8 @@ export default async function CategoryPage({
   const label = HOME_CATEGORY_LABELS[category];
 
   return (
-    <ListPage
-      title={label}
-      summary={catNode && <SummaryRow node={catNode} currency={cur} valueOnly={valueOnly} />}
-    >
+    <DetailPage title={label} aside={<WealthAside category={category} currency={cur} />}>
+      {catNode && <SummaryRow node={catNode} currency={cur} valueOnly={valueOnly} />}
       {catNode ? (
         <>
           {!valueOnly && (
@@ -105,7 +106,7 @@ export default async function CategoryPage({
           }
         />
       )}
-    </ListPage>
+    </DetailPage>
   );
 }
 
@@ -135,5 +136,54 @@ function SummaryRow({
         <StatTile label="XIRR" value={<RateChange rate={node.xirr.rate} />} />
       )}
     </div>
+  );
+}
+
+function WealthAside({ category, currency }: { category: HomeCategory; currency: string }) {
+  const overview = getFinanceOverview();
+  const { tree } = overview;
+  const lastMonthRepaid = overview.cashFlow.financing.outflow.baseMinor;
+
+  const maturities =
+    category === "fixed_deposits"
+      ? getHoldingsWithValue()
+          .filter((h) => (h.type === "fd" || h.type === "rd") && !h.closed && h.maturityDate)
+          .sort((a, b) => (a.maturityDate ?? "").localeCompare(b.maturityDate ?? ""))
+      : [];
+
+  return (
+    <>
+      <FactsCard
+        title="Across your wealth"
+        href="/finance"
+        link="Overview"
+        rows={[
+          { label: "Net worth", value: fmt(tree.totalValueMinor, currency) },
+          { label: "You own", value: fmt(overview.assetTotalMinor, currency) },
+          {
+            label: "Profit so far",
+            value: <MoneyChange minor={tree.totalPlMinor} currency={currency} />,
+          },
+        ]}
+      />
+      {maturities.length > 0 && (
+        <FactsCard
+          title="Maturity"
+          rows={maturities.map((h) => ({
+            label: h.name,
+            value: h.maturityDate,
+            hint: h.rateBps !== null ? `${h.rateBps / 100}% interest` : undefined,
+          }))}
+        />
+      )}
+      {category === "loans_cards" && lastMonthRepaid > 0 && (
+        <FactsCard
+          title="Repayment"
+          href="/finance/debts"
+          link="Debts"
+          rows={[{ label: "Paid last month", value: fmt(lastMonthRepaid, currency) }]}
+        />
+      )}
+    </>
   );
 }

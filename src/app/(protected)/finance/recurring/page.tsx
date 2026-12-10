@@ -16,9 +16,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { ListToolbar } from "@/components/patterns/list-toolbar";
 import { NoMatches, NoRecords } from "@/components/patterns/list-empty";
+import { FactsCard } from "@/components/ui/side-cards";
+import { todayIso } from "@/lib/dates";
+import { fmt } from "../_components/overview-format";
 import { AddRecurringRule, RecurringActions } from "./recurring-row-actions";
 import { DueWorklist } from "./due-worklist";
 import { filterRules, SPEC } from "./list";
@@ -28,6 +31,40 @@ export const metadata: Metadata = {
 };
 
 const PATH = "/finance/recurring";
+
+type Rule = ReturnType<typeof getRecurringRules>[number];
+
+/** Money leaving each month: active monthly expense and transfer rules. Income would cancel the total. */
+function monthlyRows(rules: Rule[]) {
+  const today = todayIso();
+  const out = rules.filter(
+    (r) =>
+      r.frequency === "monthly" &&
+      !r.archivedAt &&
+      !r.pausedAt &&
+      r.type !== "income" &&
+      (!r.endDate || r.endDate >= today),
+  );
+  if (out.length === 0) return [];
+  const rows = out.map((r) => ({
+    label: r.note ?? r.categoryName ?? "Rule",
+    value: fmt(r.amountMinor, r.currency),
+    hint: `on day ${Number(r.startDate.slice(8, 10))}`,
+  }));
+  // One total only when every rule is in the same currency.
+  const currency = out[0].currency;
+  if (out.every((r) => r.currency === currency)) {
+    rows.push({
+      label: "Total",
+      value: fmt(
+        out.reduce((sum, r) => sum + r.amountMinor, 0),
+        currency,
+      ),
+      hint: "",
+    });
+  }
+  return rows;
+}
 
 export default async function RecurringPage({
   searchParams,
@@ -43,27 +80,26 @@ export default async function RecurringPage({
   const dueItems = getDueWorklist();
   // Cross-module composition at the app layer — see docs/prd/finance/goal-linked-investments.md.
   const goals = getGoals();
+  const monthly = monthlyRows(all);
 
   return (
-    <ListPage
+    <DetailPage
       title="Recurring"
-      description="Recurring rules — rent, subscriptions, EMIs — and their unconfirmed occurrences."
       actions={
         accounts.length > 0 ? (
           <AddRecurringRule accounts={accounts} categories={categories} goals={goals} />
         ) : undefined
       }
-      summary={
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-medium">Due — not yet logged</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DueWorklist items={dueItems} />
-          </CardContent>
-        </Card>
-      }
+      aside={monthly.length > 0 ? <FactsCard title="Every month" rows={monthly} /> : undefined}
     >
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-medium">Due — not yet logged</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DueWorklist items={dueItems} />
+        </CardContent>
+      </Card>
       {accounts.length === 0 ? (
         <NoRecords
           title="Add an account first"
@@ -189,6 +225,6 @@ export default async function RecurringPage({
           )}
         </>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

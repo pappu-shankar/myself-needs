@@ -21,10 +21,7 @@ export default async function PhotoEditorPage({
   if (!photo) notFound();
 
   return (
-    <DetailPage
-      title="Live preview"
-      description="Adjust shirt and pants colors and see them update instantly."
-    >
+    <DetailPage title="Live preview">
       <EditorWorkspace photo={photo} />
     </DetailPage>
   );

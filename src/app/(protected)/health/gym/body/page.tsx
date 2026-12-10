@@ -31,10 +31,7 @@ export default async function GymBodyPage() {
   const { settings, weight } = body;
 
   return (
-    <DetailPage
-      title="Body"
-      description="Weight, measurements, body composition and strength relative to your size."
-    >
+    <DetailPage title="Body">
       <NavCard
         href="/health/gym/body/photos"
         title="Progress photos"

@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { todayIso } from "@/lib/dates";
 import {
   addInsurancePolicyAction,
@@ -15,6 +14,7 @@ import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface InsurancePolicyFormData {
   id: number;
@@ -44,7 +44,7 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
   const isEdit = !!policy;
   const action = isEdit ? editInsurancePolicyAction : addInsurancePolicyAction;
   const initialState: ActionState = {};
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
 
   useActionSuccess(state, () => onSuccess?.());
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { todayIso } from "@/lib/dates";
 import {
   addTransactionAction,
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddTransactionState = {};
 
@@ -23,7 +24,7 @@ interface TransactionFormProps {
 }
 
 export function TransactionForm({ accounts, categories, onSuccess }: TransactionFormProps) {
-  const [state, formAction, isPending] = useActionState(addTransactionAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addTransactionAction, initialState);
   const [type, setType] = useState<TransactionType>("expense");
 
   useActionSuccess(state, () => onSuccess?.());

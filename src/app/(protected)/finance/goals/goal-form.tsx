@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { addGoalAction, editGoalAction } from "@/modules/finance/actions/domain/goals";
 import type { ActionState } from "@/modules/core/action/types";
 import { GOAL_KINDS, GOAL_PRIORITIES } from "@/modules/finance/contracts";
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const KIND_LABELS: Record<(typeof GOAL_KINDS)[number], string> = {
   retirement: "Retirement",
@@ -47,7 +47,7 @@ export function GoalForm({ onSuccess, goal }: GoalFormProps) {
   const isEdit = !!goal;
   const action = isEdit ? editGoalAction : addGoalAction;
   const initialState: ActionState = {};
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
 
   useActionSuccess(state, () => onSuccess?.());
 

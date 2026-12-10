@@ -3,10 +3,10 @@ import Link from "next/link";
 import { requireUser } from "@/modules/core/session/guard";
 import { attributionHeadline, getFinanceOverview } from "@/modules/finance";
 import { buttonVariants } from "@/components/ui/button";
-import { StatTile } from "@/components/ui/stat-tile";
 import { DashboardPage } from "@/components/patterns/page-templates";
 import { GettingStartedChecklist } from "./getting-started-checklist";
 import { fmt } from "./_components/overview-format";
+import { NetWorthCard } from "./_components/net-worth-card";
 import {
   AttentionPanel,
   GoalsPanel,
@@ -56,18 +56,20 @@ export default async function FinancePage() {
   return (
     <>
       {gettingStarted.show && <GettingStartedChecklist steps={gettingStartedSteps} />}
-      <DashboardPage
-        title="Finance overview"
-        actions={<QuickActions />}
-        stats={
-          <StatTile
-            className="col-span-2"
-            label="Net worth"
-            value={fmt(tree.totalValueMinor, cur)}
-            hint={attributionHint(attr, cur)}
-          />
-        }
-      >
+      <DashboardPage title="Finance overview" actions={<QuickActions />}>
+        <div className="lg:col-span-2">
+          <NetWorthCard
+            valueMinor={tree.totalValueMinor}
+            currency={cur}
+            note={attributionHint(attr, cur)}
+          >
+            <dl className="grid grid-cols-2 gap-3 border-t pt-3 sm:grid-cols-3">
+              <Fact label="You own">{fmt(overview.assetTotalMinor, cur)}</Fact>
+              <Fact label="You owe">{fmt(-(tree.liabilities?.valueMinor ?? 0) || 0, cur)}</Fact>
+              <Fact label="Profit so far">{fmt(tree.totalPlMinor, cur)}</Fact>
+            </dl>
+          </NetWorthCard>
+        </div>
         <div className="lg:col-span-2">
           <StatementTable tree={tree} assetTotal={overview.assetTotalMinor} currency={cur} />
         </div>
@@ -82,6 +84,15 @@ export default async function FinancePage() {
         {overview.goals.length > 0 && <GoalsPanel goals={overview.goals} />}
       </DashboardPage>
     </>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-semibold tabular-nums">{children}</dd>
+    </div>
   );
 }
 
@@ -101,7 +112,7 @@ function QuickActions() {
   return (
     <>
       <Link href="/finance/transactions" className={buttonVariants()}>
-        + Transaction
+        Add transaction
       </Link>
       <Link href="/finance/import" className={buttonVariants({ variant: "outline" })}>
         Import

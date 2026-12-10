@@ -44,7 +44,6 @@ export default async function AdminOverviewPage() {
   return (
     <DashboardPage
       title="Admin overview"
-      description="Account and server health. Admins manage accounts only — never anyone's data."
       stats={
         <>
           <StatTile

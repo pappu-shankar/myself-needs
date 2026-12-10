@@ -60,10 +60,7 @@ export default async function GymProgramsPage() {
   const progress = active && context ? weekProgress(context.week, active.weeks) : null;
 
   return (
-    <ListPage
-      title="Programs"
-      description="Training blocks and 5/3/1 cycles laid over your weekly plan."
-    >
+    <ListPage title="Programs">
       <div className="flex flex-col gap-8">
         <section aria-labelledby="active-heading">
           <h2 id="active-heading" className="mb-3 text-lg font-medium">
