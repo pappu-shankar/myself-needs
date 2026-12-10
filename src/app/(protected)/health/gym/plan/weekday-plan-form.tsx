@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import {
   setWeekdayRoutineAction,
   type SetWeekdayRoutineState,
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { MONDAY_FIRST } from "./plan-format";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: SetWeekdayRoutineState = {};
 
@@ -20,7 +20,7 @@ export interface RoutineOption {
 }
 
 function WeekdayRow({ day, routines }: { day: WeekScheduleDay; routines: RoutineOption[] }) {
-  const [state, formAction, pending] = useActionState(setWeekdayRoutineAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(setWeekdayRoutineAction, initialState);
   const selectId = `weekday-${day.weekday}`;
   const hasCurrent = day.routineId !== null && routines.some((r) => r.id === day.routineId);
 

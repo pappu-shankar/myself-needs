@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { recoverAction } from "@/modules/core/auth/actions";
 import type { AuthFormState } from "@/modules/core/auth/types";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { FormError } from "@/app/(auth)/_components/form-error";
 import { NewPasswordFields } from "@/app/(auth)/_components/new-password-fields";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AuthFormState = {};
 
@@ -17,7 +18,7 @@ const initialState: AuthFormState = {};
  * password is reset, the user is signed in and redirected.
  */
 export function RecoverForm() {
-  const [state, formAction, pending] = useActionState(recoverAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(recoverAction, initialState);
   const [username, setUsername] = useState("");
   const [recoveryKey, setRecoveryKey] = useState("");
 

@@ -1,4 +1,5 @@
-import { and, eq, or, isNull, gte, lte, desc, like, sql } from "drizzle-orm";
+import { containsText, SEARCH_RESULT_LIMIT } from "@/lib/search-like";
+import { and, eq, or, isNull, gte, lte, desc, sql } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { medications, medicationLogs } from "../schema";
 
@@ -61,7 +62,7 @@ export function searchMedicationsByName(query: string) {
   return getDb()
     .select()
     .from(medications)
-    .where(like(medications.name, `%${query}%`))
-    .limit(5)
+    .where(containsText(medications.name, query))
+    .limit(SEARCH_RESULT_LIMIT)
     .all();
 }

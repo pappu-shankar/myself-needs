@@ -36,7 +36,6 @@ export function CategoryActions({
       archiveAction={archiveCategoryAction}
       unarchiveAction={unarchiveCategoryAction}
       deleteAction={deleteCategoryAction}
-      archiveHint={`Archive "${category.name}"? It will be hidden from pickers but transactions filed under it stay intact.`}
     />
   );
 }

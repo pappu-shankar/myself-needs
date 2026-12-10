@@ -22,7 +22,7 @@ export function PossibleDuplicates({
   if (rows.length === 0) return null;
 
   return (
-    <Card className="mt-6">
+    <Card>
       <CardHeader>
         <CardTitle>Possible duplicates</CardTitle>
         <CardDescription>
@@ -39,22 +39,31 @@ export function PossibleDuplicates({
           <TableHeader>
             <TableRow>
               <TableHead>Date</TableHead>
-              <TableHead>Account</TableHead>
+              <TableHead className="hidden md:table-cell">Account</TableHead>
               <TableHead>Description</TableHead>
               <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="text-right">Copies</TableHead>
+              <TableHead className="hidden text-right md:table-cell">Copies</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.id}>
                 <TableCell className="tabular-nums">{row.date}</TableCell>
-                <TableCell>{accountNames.get(row.accountId) ?? "Unknown account"}</TableCell>
-                <TableCell>{row.note}</TableCell>
+                <TableCell className="hidden md:table-cell">
+                  {accountNames.get(row.accountId) ?? "Unknown account"}
+                </TableCell>
+                <TableCell>
+                  {row.note}
+                  <span className="block text-xs text-muted-foreground md:hidden">
+                    {accountNames.get(row.accountId) ?? "Unknown account"} · {row.copies} copies
+                  </span>
+                </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {formatMoney({ minor: row.amountMinor, currency: row.currency })}
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{row.copies}</TableCell>
+                <TableCell className="hidden text-right tabular-nums md:table-cell">
+                  {row.copies}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

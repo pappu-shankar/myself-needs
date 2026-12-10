@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
 import { NavCard } from "@/components/ui/nav-card";
 
 export const metadata: Metadata = {
@@ -17,12 +17,7 @@ export const metadata: Metadata = {
 export default async function CalculatorsPage() {
   await requireUser();
   return (
-    <>
-      <PageHeader
-        title="Calculators"
-        description="Sandbox math — nothing here reads or writes your real data."
-      />
-
+    <ListPage title="Calculators">
       <div className="flex flex-col gap-2">
         <NavCard
           href="/finance/calculators/sip"
@@ -59,7 +54,37 @@ export default async function CalculatorsPage() {
           title="EMI Calculator"
           description="Equated monthly installment on a loan."
         />
+        <NavCard
+          href="/finance/calculators/step-up-sip"
+          title="Step-up SIP Calculator"
+          description="Future value of a monthly investment you raise every year."
+        />
+        <NavCard
+          href="/finance/calculators/swp"
+          title="SWP Calculator"
+          description="How long a corpus lasts with a fixed monthly withdrawal."
+        />
+        <NavCard
+          href="/finance/calculators/fd"
+          title="FD Calculator"
+          description="Maturity value of a fixed deposit with your compounding."
+        />
+        <NavCard
+          href="/finance/calculators/rd"
+          title="RD Calculator"
+          description="Maturity value of a monthly recurring deposit."
+        />
+        <NavCard
+          href="/finance/calculators/ppf"
+          title="PPF Calculator"
+          description="Maturity value of yearly Public Provident Fund deposits."
+        />
+        <NavCard
+          href="/finance/calculators/gst"
+          title="GST Calculator"
+          description="Add GST to a price or remove it, with the CGST and SGST split."
+        />
       </div>
-    </>
+    </ListPage>
   );
 }

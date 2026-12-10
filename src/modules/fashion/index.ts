@@ -3,6 +3,7 @@ import "server-only";
 export { getPhotos, getPhoto, getPhotoFileBytes } from "./service/photos";
 export { getOutfitsForPhoto, getOutfit } from "./service/outfits";
 export { getGarments, getGarment, getGarmentFileBytes } from "./service/garments";
+export { searchFashion } from "./service/search";
 export { getPhysiqueForPhoto } from "./service/physiques";
 export { uploadPhotoAction, type UploadPhotoState } from "./actions/photos";
 export { updateSkinToneAction, type UpdateSkinToneState } from "./actions/photos";

@@ -7,10 +7,10 @@ import { POLICY_LABELS } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { ListPage } from "@/components/patterns/page-templates";
 import { cn } from "@/lib/utils";
-import { CreateRoutineForm } from "./create-routine-form";
+import { AddRoutine } from "./create-routine-form";
 import { RoutineActions } from "./routine-actions";
 import { TemplatesSection } from "./templates-section";
 
@@ -30,36 +30,29 @@ export default async function RoutinesPage({
   const templates = listTemplates();
 
   return (
-    <>
-      <PageHeader
-        title="Routines"
-        description="Reusable workouts. Loads and reps adjust themselves from your history."
-        actions={
+    <ListPage
+      title="Routines"
+      actions={
+        <>
           <Link
             href={showArchived ? "/health/gym/routines" : "/health/gym/routines?archived=1"}
             className={cn(buttonVariants({ variant: "outline" }))}
           >
             {showArchived ? "Hide archived" : "Show archived"}
           </Link>
-        }
-      />
-
-      <section aria-labelledby="new-routine-heading" className="mb-8">
-        <h2 id="new-routine-heading" className="mb-3 text-lg font-medium">
-          New routine
-        </h2>
-        <CreateRoutineForm />
-      </section>
-
-      <section aria-labelledby="routines-heading" className="mb-8">
+          <AddRoutine />
+        </>
+      }
+    >
+      <section aria-labelledby="routines-heading">
         <h2 id="routines-heading" className="mb-3 text-lg font-medium">
           Your routines
         </h2>
         {routines.length === 0 ? (
-          <EmptyState
+          <NoRecords
             icon={Dumbbell}
             title="No routines yet"
-            description="Create one above, or add a starter program below and edit it to taste."
+            description="Create one with New routine, or add a starter program below and edit it to taste."
             action={
               <a
                 href="#templates-heading"
@@ -130,6 +123,6 @@ export default async function RoutinesPage({
         </p>
         <TemplatesSection templates={templates} />
       </section>
-    </>
+    </ListPage>
   );
 }

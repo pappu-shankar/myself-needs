@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   updateRoutineAction,
   type UpdateRoutineState,
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: UpdateRoutineState = {};
 
@@ -28,7 +29,7 @@ interface RoutineHeaderFormProps {
 
 /** Name, notes and the routine-wide default progression rule. */
 export function RoutineHeaderForm({ id, name, notes, progressionPolicy }: RoutineHeaderFormProps) {
-  const [state, formAction, pending] = useActionState(updateRoutineAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(updateRoutineAction, initialState);
   const [policy, setPolicy] = useState(progressionPolicy);
 
   return (

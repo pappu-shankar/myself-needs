@@ -129,6 +129,7 @@ export {
   type FundingPlan,
 } from "./service/domain/goals";
 export { getIncomeExpenseReport, getEmergencyFundMonths } from "./service/domain/reports";
+export type { IncomeExpenseReport } from "./service/domain/reports";
 export {
   /** Operating / investing / financing — the split that lets the app say what
    * was actually free to invest. See docs/prd/finance/cash-flow.md. */
@@ -138,6 +139,7 @@ export {
   type FlowSide,
 } from "./service/domain/cash-flow";
 export { getFinanceOverview } from "./service/domain/overview";
+export { getTimelineItems } from "./service/domain/timeline";
 export { getHoldingHistories } from "./service/domain/ledger";
 export { sharePercent, savingsRateOf, attributionHeadline } from "./service/utility/overview";
 export { getCurrentAllocation, getAllocationReport } from "./service/domain/allocation";

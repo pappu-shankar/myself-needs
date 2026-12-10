@@ -4,7 +4,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { todayIso, parseIsoDate } from "@/lib/dates";
 import { getGymOverview } from "@/modules/health";
 import { formatWeight } from "@/modules/health/contracts";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -37,19 +37,113 @@ export default async function GymHubPage() {
   const { planned, preview, active } = overview;
 
   return (
-    <>
-      <PageHeader
-        title="Gym"
-        description="Plan, log and understand your training."
-        actions={
-          <Link href="/health/gym/workout" className={buttonVariants({ variant: "default" })}>
-            {active ? "Resume workout" : "Start workout"}
-          </Link>
-        }
-      />
+    <DetailPage
+      title="Gym"
+      aside={
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base font-medium">This week</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-3 text-sm tabular-nums">
+                {overview.sessionsThisWeek} of {overview.settings.weeklySessionGoal} sessions ·{" "}
+                {overview.streakWeeks}-week streak
+              </p>
+              <ol className="grid grid-cols-7 gap-1 text-center text-xs">
+                {overview.week.map((day) => {
+                  const done = logged.has(day.date);
+                  return (
+                    <li
+                      key={day.date}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-md py-1.5",
+                        day.date === today && "ring-1 ring-primary",
+                      )}
+                      title={day.routineName ?? (day.isRestOverride ? "Rest" : "Nothing planned")}
+                    >
+                      <span className="text-muted-foreground">
+                        {DAY.format(parseIsoDate(day.date))}
+                      </span>
+                      <span
+                        role="img"
+                        aria-label={done ? "trained" : day.routineName ? "planned" : "free"}
+                        className={cn(
+                          "size-3 rounded-full",
+                          done
+                            ? "bg-primary"
+                            : day.routineName
+                              ? "ring-1 ring-primary"
+                              : "bg-muted",
+                        )}
+                      />
+                    </li>
+                  );
+                })}
+              </ol>
+              {overview.bodyweight && (
+                <p className="mt-3 text-sm text-muted-foreground tabular-nums">
+                  Body weight{" "}
+                  {formatWeight(overview.bodyweight.weightKg, overview.settings.weightUnit)} (
+                  {overview.bodyweight.date})
+                </p>
+              )}
+            </CardContent>
+          </Card>
 
+          <ReadinessCard readiness={overview.readiness} />
+          <Card>
+            <CardContent>
+              <details>
+                <summary className="cursor-pointer text-sm text-primary">
+                  {checkin ? "Update today's check-in" : "Do today's check-in"}
+                </summary>
+                <div className="mt-3">
+                  <ReadinessCheckinForm date={today} existing={checkin} />
+                </div>
+              </details>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base font-medium">Recent workouts</CardTitle>
+              <Link
+                href="/health/gym/history"
+                className="text-sm text-primary underline-offset-4 hover:underline"
+              >
+                All
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {overview.recent.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No finished workouts yet.</p>
+              ) : (
+                <ul className="flex flex-col gap-2 text-sm">
+                  {overview.recent.map((w) => (
+                    <li key={w.id} className="flex flex-col">
+                      <Link href={`/health/gym/history/${w.id}`} className="hover:underline">
+                        {w.name}
+                      </Link>
+                      <span className="text-muted-foreground tabular-nums">
+                        {w.date} · {w.setsCompleted} sets ·{" "}
+                        {formatWeight(w.tonnageKg, overview.settings.weightUnit)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      }
+      actions={
+        <Link href="/health/gym/workout" className={buttonVariants({ variant: "default" })}>
+          {active ? "Resume workout" : "Start workout"}
+        </Link>
+      }
+    >
       {!overview.hasRoutines && !active && (
-        <Card className="mb-6">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base font-medium">Get started</CardTitle>
           </CardHeader>
@@ -77,193 +171,92 @@ export default async function GymHubPage() {
         </Card>
       )}
 
-      <div className="mb-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base font-medium">Today</CardTitle>
-            {overview.program && (
-              <p className="text-sm text-muted-foreground">{overview.program.label}</p>
-            )}
-          </CardHeader>
-          <CardContent>
-            {active ? (
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium">{active.name} is in progress</p>
-                  <p className="text-sm text-muted-foreground tabular-nums">
-                    {active.setsDone} of {active.setsTotal} sets done
-                  </p>
-                </div>
-                <Link href="/health/gym/workout" className={buttonVariants({ variant: "default" })}>
-                  Resume
-                </Link>
-              </div>
-            ) : preview ? (
-              <>
-                <p className="mb-3 font-medium">
-                  {preview.routineName}
-                  {planned.source === "override" && (
-                    <Badge variant="outline" className="ml-2">
-                      moved here
-                    </Badge>
-                  )}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-normal text-muted-foreground">Today</CardTitle>
+          {overview.program && (
+            <p className="text-sm text-muted-foreground">{overview.program.label}</p>
+          )}
+        </CardHeader>
+        <CardContent>
+          {active ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-3xl font-semibold tracking-tight">
+                  {active.name} is in progress
                 </p>
-                <SessionPreview plan={preview} unit={overview.settings.weightUnit} />
-              </>
-            ) : planned.isRestOverride ? (
-              <p className="text-sm">Rest day{planned.note ? ` — ${planned.note}` : ""}.</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Nothing planned today. Start an empty workout or{" "}
-                <Link
-                  href="/health/gym/plan"
-                  className="text-primary underline-offset-4 hover:underline"
-                >
-                  plan your week
-                </Link>
-                .
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {active.setsDone} of {active.setsTotal} sets done
+                </p>
+              </div>
+              <Link href="/health/gym/workout" className={buttonVariants({ variant: "default" })}>
+                Resume
+              </Link>
+            </div>
+          ) : preview ? (
+            <>
+              <p className="mb-3 text-3xl font-semibold tracking-tight">
+                {preview.routineName}
+                {planned.source === "override" && (
+                  <Badge variant="outline" className="ml-2">
+                    moved here
+                  </Badge>
+                )}
               </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="flex flex-col gap-6">
-          <ReadinessCard readiness={overview.readiness} />
-          <Card>
-            <CardContent>
-              <details>
-                <summary className="cursor-pointer text-sm text-primary">
-                  {checkin ? "Update today's check-in" : "Do today's check-in"}
-                </summary>
-                <div className="mt-3">
-                  <ReadinessCheckinForm date={today} existing={checkin} />
-                </div>
-              </details>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-medium">This week</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-3 text-sm tabular-nums">
-              {overview.sessionsThisWeek} of {overview.settings.weeklySessionGoal} sessions ·{" "}
-              {overview.streakWeeks}-week streak
+              <SessionPreview plan={preview} unit={overview.settings.weightUnit} />
+            </>
+          ) : planned.isRestOverride ? (
+            <p className="text-sm">Rest day{planned.note ? ` — ${planned.note}` : ""}.</p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Nothing planned today. Start an empty workout or{" "}
+              <Link href="/health/gym/plan" className="text-primary underline underline-offset-4">
+                plan your week
+              </Link>
+              .
             </p>
-            <ol className="grid grid-cols-7 gap-1 text-center text-xs">
-              {overview.week.map((day) => {
-                const done = logged.has(day.date);
-                return (
-                  <li
-                    key={day.date}
-                    className={cn(
-                      "flex flex-col items-center gap-1 rounded-md py-1.5",
-                      day.date === today && "ring-1 ring-primary",
-                    )}
-                    title={day.routineName ?? (day.isRestOverride ? "Rest" : "Nothing planned")}
-                  >
-                    <span className="text-muted-foreground">
-                      {DAY.format(parseIsoDate(day.date))}
-                    </span>
-                    <span
-                      aria-label={done ? "trained" : day.routineName ? "planned" : "free"}
-                      className={cn(
-                        "size-3 rounded-full",
-                        done ? "bg-primary" : day.routineName ? "ring-1 ring-primary" : "bg-muted",
-                      )}
-                    />
-                  </li>
-                );
-              })}
-            </ol>
-            {overview.bodyweight && (
-              <p className="mt-3 text-sm text-muted-foreground tabular-nums">
-                Body weight{" "}
-                {formatWeight(overview.bodyweight.weightKg, overview.settings.weightUnit)} (
-                {overview.bodyweight.date})
-              </p>
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </CardContent>
+      </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base font-medium">Insights</CardTitle>
-            {overview.insights.length > 4 && (
-              <span className="text-sm text-muted-foreground">
-                {overview.insights.length} total
-              </span>
-            )}
-          </CardHeader>
-          <CardContent>
-            <GymInsights insights={overview.insights} limit={6} />
-          </CardContent>
-        </Card>
-      </div>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base font-medium">Insights</CardTitle>
+          {overview.insights.length > 4 && (
+            <span className="text-sm text-muted-foreground">{overview.insights.length} total</span>
+          )}
+        </CardHeader>
+        <CardContent>
+          <GymInsights insights={overview.insights} limit={6} />
+        </CardContent>
+      </Card>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-medium">Personal records this week</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {overview.recentRecords.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No new records in the last 7 days.</p>
-            ) : (
-              <ul className="flex flex-col gap-2 text-sm">
-                {overview.recentRecords.slice(0, 8).map((r) => (
-                  <li
-                    key={`${r.exerciseId}-${r.type}-${r.workoutId}-${r.context}`}
-                    className="flex justify-between gap-3"
-                  >
-                    <Link href={`/health/gym/library/${r.exerciseId}`} className="hover:underline">
-                      {r.exerciseName}
-                    </Link>
-                    <span className="text-muted-foreground tabular-nums">
-                      {RECORD_LABELS[r.type]}: {r.context}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base font-medium">Recent workouts</CardTitle>
-            <Link
-              href="/health/gym/history"
-              className="text-sm text-primary underline-offset-4 hover:underline"
-            >
-              All
-            </Link>
-          </CardHeader>
-          <CardContent>
-            {overview.recent.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No finished workouts yet.</p>
-            ) : (
-              <ul className="flex flex-col gap-2 text-sm">
-                {overview.recent.map((w) => (
-                  <li key={w.id} className="flex justify-between gap-3">
-                    <Link href={`/health/gym/history/${w.id}`} className="hover:underline">
-                      {w.name}
-                    </Link>
-                    <span className="text-muted-foreground tabular-nums">
-                      {w.date} · {w.setsCompleted} sets ·{" "}
-                      {formatWeight(w.tonnageKg, overview.settings.weightUnit)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-medium">Personal records this week</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {overview.recentRecords.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No new records in the last 7 days.</p>
+          ) : (
+            <ul className="flex flex-col gap-2 text-sm">
+              {overview.recentRecords.slice(0, 8).map((r) => (
+                <li
+                  key={`${r.exerciseId}-${r.type}-${r.workoutId}-${r.context}`}
+                  className="flex justify-between gap-3"
+                >
+                  <Link href={`/health/gym/library/${r.exerciseId}`} className="hover:underline">
+                    {r.exerciseName}
+                  </Link>
+                  <span className="text-muted-foreground tabular-nums">
+                    {RECORD_LABELS[r.type]}: {r.context}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </DetailPage>
   );
 }

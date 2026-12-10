@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import Link from "next/link";
 import type { TransactionRow } from "@/modules/finance";
-import { DataTable, type DataTableColumnDef } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { addDays, parseIsoDate, todayIso } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { GainLoss } from "@/components/ui/gain-loss";
 
 import { formatMoney } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { ProvenanceBadge } from "../_components/money";
 import { TransactionRowActions } from "./transaction-row-actions";
 
@@ -15,107 +16,108 @@ type AccountOption = { id: number; name: string };
 type CategoryOption = { id: number; name: string; type: string };
 
 /**
- * The correction trail.
+ * Income is a gain and an expense a loss, so each reads by sign and arrow as
+ * well as colour. A reversed amount is struck through and uncoloured: the
+ * figure that no longer counts cannot be mistaken for one that does.
+ */
+function Amount({ transaction: t }: { transaction: TransactionRow }) {
+  const money = formatMoney({ minor: t.amountMinor, currency: t.currency });
+  if (t.voidedAt !== null) {
+    return <span className="text-muted-foreground line-through">{money}</span>;
+  }
+  if (t.type === "transfer") return <span>{money}</span>;
+  return <GainLoss value={t.type === "income" ? t.amountMinor : -t.amountMinor}>{money}</GainLoss>;
+}
+
+/** Monday-based weeks, newest first, in the order the rows arrive. */
+function byWeek(transactions: TransactionRow[]) {
+  const thisWeek = startOfWeek(todayIso());
+  const groups = new Map<string, TransactionRow[]>();
+  for (const t of transactions) {
+    const week = startOfWeek(t.date);
+    const label =
+      week === thisWeek
+        ? "This week"
+        : week === addDays(thisWeek, -7)
+          ? "Last week"
+          : `Week of ${week}`;
+    groups.set(label, [...(groups.get(label) ?? []), t]);
+  }
+  return [...groups];
+}
+
+function startOfWeek(iso: string) {
+  return addDays(iso, -((parseIsoDate(iso).getDay() + 6) % 7));
+}
+
+/**
+ * The ledger: one row per transaction, grouped by week.
  *
  * A reversed row stays visible rather than disappearing, because the thing
- * worth seeing is the *pair*: the mistake and what replaced it, with the stated
- * reason. A listing that silently dropped the voided row would show a corrected
- * balance with no account of why it changed, which is indistinguishable from
- * the number having been wrong all along.
- *
- * Voided rows only appear when the view asks for them (`?corrections=1`), so
- * the ordinary listing stays a listing.
+ * worth seeing is the pair: the mistake and what replaced it, with the reason.
  */
-function buildColumns(
-  accounts: AccountOption[],
-  categories: CategoryOption[],
-): DataTableColumnDef<TransactionRow>[] {
-  return [
-    {
-      accessorKey: "date",
-      header: "Date",
-      meta: { width: "110px", sortable: true },
-    },
-    {
-      accessorKey: "type",
-      header: "Type",
-      meta: { width: "90px", sortable: true },
-      cell: ({ row }) => (
-        <span className="text-muted-foreground capitalize">{row.original.type}</span>
-      ),
-    },
-    {
-      id: "account",
-      header: "Account",
-      cell: ({ row }) => {
-        const t = row.original;
-        return t.type === "transfer" ? `${t.accountName} → ${t.toAccountName}` : t.accountName;
-      },
-    },
-    {
-      accessorKey: "categoryName",
-      header: "Category",
-      cell: ({ row }) => row.original.categoryName ?? "—",
-    },
-    {
-      accessorKey: "amountMinor",
-      header: "Amount",
-      meta: { align: "right", width: "140px", sortable: true },
-      cell: ({ row }) => {
-        const t = row.original;
-        return (
-          <span
-            className={cn(
-              t.type === "expense" && t.voidedAt === null && "text-destructive",
-              // A reversed amount is struck through, so the figure that no longer
-              // counts cannot be mistaken for one that does.
-              t.voidedAt !== null && "text-muted-foreground line-through",
-            )}
-          >
-            {t.type === "expense" ? "-" : t.type === "income" ? "+" : ""}
-            {formatMoney({ minor: t.amountMinor, currency: t.currency })}
-          </span>
-        );
-      },
-    },
-    {
-      accessorKey: "note",
-      header: "Note",
-      cell: ({ row }) => {
-        const t = row.original;
-        if (t.voidedAt === null) {
-          return (
-            <span className="text-muted-foreground">
-              {t.note ?? ""}
-              <ProvenanceBadge source={t.source} method={t.method} confidence={t.confidence} />
-            </span>
-          );
-        }
-        return (
-          <span className="flex flex-col gap-0.5">
-            <span className="text-muted-foreground">{t.note ?? ""}</span>
-            <span className="text-xs text-destructive">
-              Reversed {t.voidedAt}
-              {t.voidReason ? ` — ${t.voidReason}` : ""}
-              {t.supersededById !== null && " · replaced below"}
-            </span>
-          </span>
-        );
-      },
-    },
-    {
-      id: "actions",
-      header: "",
-      meta: { width: "48px" },
-      cell: ({ row }) => (
-        <TransactionRowActions
-          transaction={row.original}
-          accounts={accounts}
-          categories={categories}
-        />
-      ),
-    },
-  ];
+function Ledger({
+  transactions,
+  accounts,
+  categories,
+  footer,
+}: {
+  transactions: TransactionRow[];
+  accounts: AccountOption[];
+  categories: CategoryOption[];
+  footer?: React.ReactNode;
+}) {
+  return (
+    <Card className="gap-0 py-0">
+      {byWeek(transactions).map(([week, rows]) => (
+        <section key={week}>
+          <h2 className="border-b bg-muted px-4 py-2 text-xs font-medium text-muted-foreground">
+            {week}
+          </h2>
+          <ul className="divide-y border-b last:border-b-0">
+            {rows.map((t) => {
+              const account =
+                t.type === "transfer" ? `${t.accountName} → ${t.toAccountName}` : t.accountName;
+              return (
+                <li key={t.id} className="flex items-start gap-2 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">
+                      {t.note || (t.type === "transfer" ? "Transfer" : (t.categoryName ?? "—"))}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t.type === "transfer" ? "Transfer" : (t.categoryName ?? "—")} · {t.date} ·{" "}
+                      {account}
+                      <ProvenanceBadge
+                        source={t.source}
+                        method={t.method}
+                        confidence={t.confidence}
+                      />
+                    </p>
+                    {t.voidedAt !== null && (
+                      <p className="text-xs text-destructive">
+                        Reversed {t.voidedAt}
+                        {t.voidReason ? ` — ${t.voidReason}` : ""}
+                        {t.supersededById !== null && " · replaced below"}
+                      </p>
+                    )}
+                  </div>
+                  <span className="shrink-0 text-sm font-medium tabular-nums">
+                    <Amount transaction={t} />
+                  </span>
+                  <TransactionRowActions
+                    transaction={t}
+                    accounts={accounts}
+                    categories={categories}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {footer}
+    </Card>
+  );
 }
 
 export function TransactionsTable({
@@ -126,7 +128,6 @@ export function TransactionsTable({
   filterAccountName,
   olderHref,
   newerHref,
-  className,
 }: {
   transactions: TransactionRow[];
   hasAccounts: boolean;
@@ -137,10 +138,8 @@ export function TransactionsTable({
   /** Keyset-pagination links — real `<a href>`s (via `Link`), so paging works without client JS. Omitted when there's no further page in that direction. */
   olderHref?: string;
   newerHref?: string;
-  className?: string;
 }) {
-  const data = useMemo(() => transactions, [transactions]);
-  const columns = useMemo(() => buildColumns(accounts, categories), [accounts, categories]);
+  const data = transactions;
 
   const emptyTitle = !hasAccounts
     ? "Add an account first"
@@ -189,13 +188,17 @@ export function TransactionsTable({
       </div>
     ) : undefined;
 
+  if (data.length > 0) {
+    return (
+      <Ledger transactions={data} accounts={accounts} categories={categories} footer={pager} />
+    );
+  }
+
   return (
-    <DataTable
-      columns={columns}
-      data={data}
-      emptyTitle={emptyTitle}
-      emptyDescription={emptyDescription}
-      emptyAction={
+    <EmptyState
+      title={emptyTitle}
+      description={emptyDescription}
+      action={
         !hasAccounts ? (
           <Link
             href="/finance/accounts"
@@ -203,19 +206,15 @@ export function TransactionsTable({
           >
             Go to Accounts
           </Link>
-        ) : (
-          filterAccountName && (
-            <Link
-              href="/finance/transactions"
-              className="text-sm text-primary underline-offset-4 hover:underline"
-            >
-              Clear filter
-            </Link>
-          )
-        )
+        ) : filterAccountName ? (
+          <Link
+            href="/finance/transactions"
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
+            Clear filter
+          </Link>
+        ) : undefined
       }
-      footer={pager}
-      className={className}
     />
   );
 }

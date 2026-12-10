@@ -1,14 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useRef, useState } from "react";
 import {
   updateInsightsSettingsAction,
   type UpdateInsightsSettingsState,
 } from "@/modules/finance/actions/config/insights";
 import type { getInsightsSettingsView } from "@/modules/finance";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
+import { SaveBar } from "@/components/patterns/save-bar";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Button } from "@/components/ui/button";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type InsightsSettings = ReturnType<typeof getInsightsSettingsView>;
 
@@ -40,7 +43,13 @@ function NumberField({
 }
 
 export function InsightsSettingsForm({ settings }: { settings: InsightsSettings }) {
-  const [state, formAction, isPending] = useActionState(updateInsightsSettingsAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(
+    updateInsightsSettingsAction,
+    initialState,
+  );
+  const formRef = useRef<HTMLFormElement>(null);
+  const [dirty, setDirty] = useState(false);
+  useActionSuccess(state, () => setDirty(false));
   const formKey = [
     settings.creditUtilizationThresholdPercent,
     settings.idleCashMonthsMultiple,
@@ -54,7 +63,13 @@ export function InsightsSettingsForm({ settings }: { settings: InsightsSettings 
   ].join(",");
 
   return (
-    <form key={formKey} action={formAction} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <form
+      key={formKey}
+      ref={formRef}
+      action={formAction}
+      onChange={() => setDirty(true)}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+    >
       <NumberField
         label="Credit utilization threshold %"
         name="creditUtilizationThresholdPercent"
@@ -106,16 +121,18 @@ export function InsightsSettingsForm({ settings }: { settings: InsightsSettings 
         defaultValue={settings.staleFxRateDays}
         hint="Days before a foreign-currency rate is flagged as stale"
       />
-      <div className="flex flex-col justify-end gap-1.5">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : "Save thresholds"}
-        </Button>
+      <FormNotice error={state.error} className="sm:col-span-2" />
+      <div className="sm:col-span-2">
+        <SaveBar
+          dirty={dirty}
+          pending={isPending}
+          onDiscard={() => {
+            formRef.current?.reset();
+            setDirty(false);
+          }}
+          saveLabel="Save thresholds"
+        />
       </div>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
-          {state.error}
-        </p>
-      )}
     </form>
   );
 }

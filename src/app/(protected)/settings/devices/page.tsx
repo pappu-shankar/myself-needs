@@ -4,6 +4,7 @@ import { listMySessions } from "@/modules/core/auth/queries";
 import { requireUser } from "@/modules/core/session/guard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TipCard } from "@/components/ui/side-cards";
 import { formatWhen } from "../format-when";
 import { DeviceList, type DeviceRow } from "./device-list";
 
@@ -56,6 +57,10 @@ export default async function DevicesSettingsPage() {
           </form>
         </CardContent>
       </Card>
+
+      <TipCard title="Staying signed in">
+        You are signed out after a while without activity. The server admin sets how long.
+      </TipCard>
     </div>
   );
 }

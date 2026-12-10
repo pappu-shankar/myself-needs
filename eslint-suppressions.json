@@ -1,7 +1,7 @@
 {
   "e2e/finance/accounts.spec.ts": {
     "playwright/no-networkidle": {
-      "count": 3
+      "count": 2
     }
   },
   "e2e/finance/budgets.spec.ts": {
@@ -59,14 +59,9 @@
       "count": 1
     }
   },
-  "src/app/(auth)/_components/recovery-key-reveal.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/fashion/photo-editor/[photoId]/editor-workspace.tsx": {
     "better-tailwindcss/no-restricted-classes": {
-      "count": 2
+      "count": 1
     }
   },
   "src/app/(protected)/finance/_components/money.tsx": {
@@ -75,34 +70,6 @@
     },
     "jsx-a11y/no-noninteractive-tabindex": {
       "count": 1
-    }
-  },
-  "src/app/(protected)/finance/accounts/account-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/finance/import/statement-import.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 3
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/finance/insurance/insurance-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/finance/investments/holdings/holding-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/finance/page.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 4
     }
   },
   "src/app/(protected)/finance/transactions/transaction-row-actions.tsx": {
@@ -118,17 +85,6 @@
   "src/app/(protected)/health/gym/_components/body-map.test.tsx": {
     "vitest/valid-expect": {
       "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/_components/camera/rep-counter-panel.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    },
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "src/app/(protected)/health/gym/_components/camera/set-replay.tsx": {
@@ -154,11 +110,6 @@
       "count": 1
     }
   },
-  "src/app/(protected)/health/gym/body/photos/photo-camera.tsx": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/health/gym/body/photos/photo-compare.tsx": {
     "better-tailwindcss/no-restricted-classes": {
       "count": 2
@@ -172,44 +123,6 @@
       "count": 1
     }
   },
-  "src/app/(protected)/health/gym/library/exercise-form-dialog.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/health/gym/library/favorite-button.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/library/page.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "src/app/(protected)/health/gym/programs/program-form.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/routines/[routineId]/entry-editor.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "src/app/(protected)/health/gym/routines/templates-section.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/app/(protected)/health/gym/settings/gym-settings-form.tsx": {
-    "jsx-a11y/label-has-associated-control": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/app/(protected)/health/gym/stats/muscle-map-card.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -220,16 +133,8 @@
       "count": 1
     }
   },
-  "src/app/(protected)/spaces/module-checkboxes.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/app/claim/claim-form.tsx": {
     "jsx-a11y/no-autofocus": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
       "count": 1
     }
   },

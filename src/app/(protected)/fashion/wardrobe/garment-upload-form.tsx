@@ -10,12 +10,15 @@ import { extractGarmentColor } from "@/modules/fashion/client/garment-color";
 // the note in recolor-canvas.ts.
 import { labToHex } from "@/modules/fashion/contracts";
 import { GARMENT_CATEGORIES, type GarmentCategory } from "@/modules/fashion/contracts";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
+import { FormNotice } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 
 const CATEGORY_LABELS: Record<GarmentCategory, string> = { shirt: "Shirt", pants: "Pants" };
 
-export function GarmentUploadForm() {
+export function GarmentUploadForm({ onSuccess }: { onSuccess?: () => void }) {
   const [category, setCategory] = useState<GarmentCategory>("shirt");
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +63,7 @@ export function GarmentUploadForm() {
 
       const result = await uploadGarmentAction({}, formData);
       if (result.error) setError(result.error);
+      else onSuccess?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't process this photo");
     } finally {
@@ -69,10 +73,9 @@ export function GarmentUploadForm() {
   }
 
   return (
-    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
+    <div className="flex flex-col gap-4">
       <FormField label="Category" htmlFor="garmentCategory">
         <NativeSelect
-          id="garmentCategory"
           value={category}
           onChange={(e) => setCategory(e.target.value as GarmentCategory)}
           disabled={isUploading}
@@ -90,23 +93,29 @@ export function GarmentUploadForm() {
         htmlFor="garmentPhoto"
         hint="A plain background (bed, wall, table) works best — it's removed automatically"
       >
-        <input
+        <Input
           ref={fileInputRef}
           type="file"
-          id="garmentPhoto"
           accept="image/jpeg,image/png,image/webp"
           onChange={handleFileChange}
           disabled={isUploading}
-          className="block w-full rounded-md border border-input bg-background text-sm file:mr-3 file:rounded-sm file:border file:border-input file:bg-secondary file:px-2 file:py-1"
         />
       </FormField>
 
       {isUploading && <p className="text-sm text-muted-foreground">Processing…</p>}
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <FormNotice error={error} />
     </div>
+  );
+}
+
+export function AddGarment() {
+  return (
+    <AddRecordDialog
+      label="Add garment"
+      title="Add garment"
+      description="Upload a shirt or pants photo. The background is removed automatically."
+    >
+      {(close) => <GarmentUploadForm onSuccess={close} />}
+    </AddRecordDialog>
   );
 }

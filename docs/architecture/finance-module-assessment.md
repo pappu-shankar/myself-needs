@@ -59,7 +59,7 @@ The 14 roadmap steps describe the build sequence: accounts/categories; transacti
 | Tax | Editable financial-year policy/slab configuration | Deduction utilization, capital-gain estimates, and regime comparison are estimates, not filing. |
 | Reports and insights | SQL-derived values and rule outputs | Net worth, allocation, spending, and insight snapshots are calculated from finance records rather than stored as duplicate totals. |
 
-Money columns use integer paise at the database boundary and expose rupees to application code via [money.ts](../../src/modules/finance/db/schema/money.ts). This is a good fit for a single-currency INR ledger and avoids floating-point drift in monetary sums. Single currency and no external account linking are also explicit product constraints in [PRD.md](../../PRD.md).
+Money columns use integer paise at the database boundary and expose rupees to application code via [currency.ts](../../src/modules/finance/db/schema/currency.ts). This is a good fit for a single-currency INR ledger and avoids floating-point drift in monetary sums. Single currency and no external account linking are also explicit product constraints in [PRD.md](../../PRD.md).
 
 ### Investment valuation paths
 

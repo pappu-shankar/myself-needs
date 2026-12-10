@@ -1,34 +1,20 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import {
   addInstitutionAction,
   editInstitutionAction,
   deleteInstitutionAction,
 } from "@/modules/finance/actions/domain/institutions";
 import type { ActionState } from "@/modules/core/action/types";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
+import { RecordActions } from "@/components/patterns/record-actions";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FormField } from "@/components/ui/form-field";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const KINDS = [
   { value: "bank", label: "Bank" },
@@ -56,7 +42,7 @@ function InstitutionForm({
 }) {
   const isEdit = !!institution;
   const action = isEdit ? editInstitutionAction : addInstitutionAction;
-  const [state, formAction, isPending] = useActionState(action, {} as ActionState);
+  const [state, formAction, isPending] = useSafeActionState(action, {} as ActionState);
   useActionSuccess(state, () => onSuccess?.());
 
   return (
@@ -77,96 +63,42 @@ function InstitutionForm({
       <FormField label="Country" htmlFor="instCountry">
         <Input id="instCountry" name="country" defaultValue={institution?.country ?? ""} />
       </FormField>
-      <FormFieldAction label={isEdit ? "Save" : "Add"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : isEdit ? "Save" : "Add institution"}
-        </Button>
-      </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-2">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
+      <Button
+        type="submit"
+        loading={isPending}
+        className="self-end sm:col-span-2 sm:justify-self-end"
+      >
+        {isEdit ? "Save" : "Add institution"}
+      </Button>
     </form>
   );
 }
 
 function InstitutionRowActions({ institution }: { institution: InstitutionRow }) {
-  const [editOpen, setEditOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-
-  async function submitAction(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    action: (prev: any, fd: FormData) => Promise<any>,
-    data: Record<string, string>,
-  ) {
-    const fd = new FormData();
-    for (const [k, v] of Object.entries(data)) fd.append(k, v);
-    const result = await action({}, fd);
-    if (result && typeof result === "object" && "error" in result && result.error) {
-      throw new Error(result.error as string);
-    }
-  }
-
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
-          <MoreHorizontalIcon className="size-4" />
-          <span className="sr-only">Actions</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setEditOpen(true)}>
-            <PencilIcon className="size-4" /> Edit
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={() => setConfirmDelete(true)}>
-            <Trash2Icon className="size-4" /> Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Edit institution</DialogTitle>
-            <DialogDescription>Update institution details.</DialogDescription>
-          </DialogHeader>
-          <InstitutionForm institution={institution} onSuccess={() => setEditOpen(false)} />
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title="Delete institution"
-        description={`Permanently delete "${institution.name}"? Accounts and holdings linked to it will need to be reassigned.`}
-        confirmLabel="Delete"
-        onConfirm={() => submitAction(deleteInstitutionAction, { id: String(institution.id) })}
-      />
-    </>
+    <RecordActions
+      id={institution.id}
+      name={institution.name}
+      noun="institution"
+      editForm={(close) => <InstitutionForm institution={institution} onSuccess={close} />}
+      deleteAction={deleteInstitutionAction}
+    />
   );
 }
 
 export function InstitutionsSection({ institutions }: { institutions: InstitutionRow[] }) {
-  const [addOpen, setAddOpen] = useState(false);
-
   return (
     <section>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-medium">Institutions</h2>
-        <Dialog open={addOpen} onOpenChange={setAddOpen}>
-          <DialogTrigger render={<Button size="sm" />}>Add institution</DialogTrigger>
-          <DialogContent className="sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Add institution</DialogTitle>
-              <DialogDescription>
-                Banks, brokers, AMCs, and other institutions where you hold accounts.
-              </DialogDescription>
-            </DialogHeader>
-            <InstitutionForm onSuccess={() => setAddOpen(false)} />
-          </DialogContent>
-        </Dialog>
+        <AddRecordDialog
+          label="Add institution"
+          title="Add institution"
+          description="Banks, brokers, AMCs, and other institutions where you hold accounts."
+        >
+          {(close) => <InstitutionForm onSuccess={close} />}
+        </AddRecordDialog>
       </div>
       {institutions.length === 0 ? (
         <p className="text-sm text-muted-foreground">

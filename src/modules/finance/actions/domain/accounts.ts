@@ -1,10 +1,8 @@
 "use server";
 
-import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
 import { toMinor } from "@/lib/format";
-import { zCheckbox, zId } from "@/lib/validation";
 import { DomainError } from "@/modules/core/errors";
 import {
   archiveAccountById,
@@ -15,30 +13,8 @@ import {
   unarchiveAccountById,
 } from "../../service/domain/accounts";
 import { toRateBps } from "../../service/utility/units";
-import { ACCOUNT_TYPES } from "../../types";
-import { CURRENCIES } from "../../db/schema/currency";
+import { accountIdSchema, accountSchema, editAccountSchema } from "../../validation/accounts";
 import { getBaseCurrency } from "../../db/queries/config/settings";
-
-/**
- * The form collects what people type: major-unit amounts (₹1,234.56) and
- * percentages (8.65). Converting to minor units and basis points happens here,
- * at the boundary, and nothing downstream sees a float. The account's own
- * currency picks the exponent, so this stays correct for a currency that is not
- * 2-decimal.
- */
-const accountSchema = z.object({
-  name: z.string({ error: "Name is required" }).min(1, "Name is required"),
-  type: z.enum(ACCOUNT_TYPES),
-  currency: z.enum(CURRENCIES).optional(),
-  openingBalance: z.coerce.number().default(0),
-  creditLimit: z.coerce.number().optional(),
-  interestRate: z.coerce.number().optional(),
-  originalAmount: z.coerce.number().optional(),
-  emiAmount: z.coerce.number().optional(),
-  tenureMonths: z.coerce.number().int().optional(),
-  /** Only meaningful for `receivable` — see account-form.tsx. */
-  includeInNetWorth: zCheckbox,
-});
 
 export type AddAccountState = ActionState;
 
@@ -94,20 +70,6 @@ export const addAccountAction = defineFormAction(
  * right exponent for the new opening balance, and the service refuses the
  * change outright once the account has any transaction.
  */
-const editAccountSchema = z.object({
-  id: zId,
-  name: z.string().min(1, "Name is required").optional(),
-  type: z.enum(ACCOUNT_TYPES).optional(),
-  currency: z.enum(CURRENCIES).optional(),
-  openingBalance: z.coerce.number().optional(),
-  creditLimit: z.coerce.number().optional(),
-  interestRate: z.coerce.number().optional(),
-  originalAmount: z.coerce.number().optional(),
-  emiAmount: z.coerce.number().optional(),
-  tenureMonths: z.coerce.number().int().optional(),
-  includeInNetWorth: zCheckbox.optional(),
-});
-
 export const editAccountAction = defineFormAction(
   editAccountSchema,
   (input) => {
@@ -157,7 +119,7 @@ export const editAccountAction = defineFormAction(
 );
 
 export const archiveAccountAction = defineFormAction(
-  z.object({ id: zId }),
+  accountIdSchema,
   (input) => {
     archiveAccountById(input.id);
   },
@@ -165,7 +127,7 @@ export const archiveAccountAction = defineFormAction(
 );
 
 export const unarchiveAccountAction = defineFormAction(
-  z.object({ id: zId }),
+  accountIdSchema,
   (input) => {
     unarchiveAccountById(input.id);
   },
@@ -176,7 +138,7 @@ export const unarchiveAccountAction = defineFormAction(
  * DomainError message is what the form shows, and it names archiving as the
  * answer. */
 export const deleteAccountAction = defineFormAction(
-  z.object({ id: zId }),
+  accountIdSchema,
   (input) => {
     deleteAccountById(input.id);
   },

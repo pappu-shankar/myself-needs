@@ -1,19 +1,22 @@
-import { Skeleton } from "@/components/ui/skeleton";
+"use client";
 
+import { usePathname } from "next/navigation";
+import { DashboardSkeleton } from "@/components/patterns/skeletons";
+import { FinanceSectionNav } from "./finance/section-nav";
+import { GymNav } from "./health/gym/_components/gym-nav";
+
+/**
+ * What shows while a page's own layout and data are still on the way. The
+ * section tabs of finance and the gym come from the pathname alone, so they
+ * are drawn here too; otherwise they would appear later and push the page down.
+ */
 export default function ProtectedLoading() {
+  const pathname = usePathname();
   return (
-    <div aria-busy="true" aria-live="polite" className="space-y-6">
-      <span className="sr-only">Loading…</span>
-      <div className="space-y-2">
-        <Skeleton className="h-7 w-48" />
-        <Skeleton className="h-4 w-72" />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
-      </div>
-      <Skeleton className="h-64" />
-    </div>
+    <>
+      {pathname.startsWith("/finance") && <FinanceSectionNav />}
+      {pathname.startsWith("/health/gym") && <GymNav />}
+      <DashboardSkeleton />
+    </>
   );
 }

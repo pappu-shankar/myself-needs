@@ -3,9 +3,17 @@ import {
   searchExercisesByName,
   searchMedicationsByName,
   searchMetricsByLabel,
+  searchProgramsByName,
+  searchProgressPhotosByNote,
+  searchBodyMeasurementsByNote,
   searchRoutinesByName,
+  searchWorkouts,
 } from "../db/queries/search";
 import { ensureExerciseCatalog } from "./gym/catalog";
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
 
 export function searchHealth(query: string): SearchResult[] {
   const trimmed = query.trim();
@@ -32,7 +40,7 @@ export function searchHealth(query: string): SearchResult[] {
     type: "exercise",
     id: e.id,
     label: e.name,
-    subtitle: `${e.bodyPart} · ${e.equipment}`,
+    subtitle: `${e.archivedAt ? "Archived · " : ""}${e.bodyPart} · ${e.equipment}`,
     href: `/health/gym/library/${e.id}`,
   }));
 
@@ -40,9 +48,50 @@ export function searchHealth(query: string): SearchResult[] {
     type: "routine",
     id: r.id,
     label: r.name,
-    subtitle: "Gym routine",
+    subtitle: r.archivedAt ? "Archived" : "Gym routine",
     href: `/health/gym/routines/${r.id}`,
   }));
 
-  return [...metrics, ...medications, ...routines, ...exercises];
+  const programs: SearchResult[] = searchProgramsByName(trimmed).map((p) => ({
+    type: "program",
+    id: p.id,
+    label: p.name,
+    subtitle: p.status === "archived" ? "Archived" : `${capitalize(p.status)} · ${p.kind}`,
+    href: "/health/gym/programs",
+  }));
+
+  const workouts: SearchResult[] = searchWorkouts(trimmed).map((w) => ({
+    type: "workout",
+    id: w.id,
+    label: w.name,
+    subtitle: w.date,
+    href: `/health/gym/history/${w.id}`,
+  }));
+
+  const measurements: SearchResult[] = searchBodyMeasurementsByNote(trimmed).map((m) => ({
+    type: "measurement",
+    id: m.id,
+    label: m.note ?? "",
+    subtitle: `${m.site} · ${m.date}`,
+    href: "/health/gym/body",
+  }));
+
+  const photos: SearchResult[] = searchProgressPhotosByNote(trimmed).map((p) => ({
+    type: "progress_photo",
+    id: p.id,
+    label: p.note ?? "",
+    subtitle: `${p.pose} · ${p.date}`,
+    href: "/health/gym/body/photos",
+  }));
+
+  return [
+    ...metrics,
+    ...medications,
+    ...routines,
+    ...exercises,
+    ...programs,
+    ...workouts,
+    ...measurements,
+    ...photos,
+  ];
 }

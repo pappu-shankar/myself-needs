@@ -1,9 +1,7 @@
 "use server";
 
-import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
-import { zId, zIsoDate, zOptionalText, zPositiveAmount } from "@/lib/validation";
 import {
   archiveRecurringRuleById,
   confirmRecurringOccurrence,
@@ -15,39 +13,18 @@ import {
   resumeRecurringRuleById,
   unarchiveRecurringRuleById,
 } from "../../service/domain/recurring";
-import { TRANSACTION_TYPES, RECURRING_FREQUENCIES } from "../../types";
+import {
+  confirmRecurringSchema,
+  editRecurringRuleSchema,
+  recurringRuleIdSchema,
+  recurringRuleSchema,
+} from "../../validation/recurring";
 import { toMinor } from "@/lib/format";
 import { DomainError } from "@/modules/core/errors";
 import { getAccountCurrency } from "../../service/domain/accounts";
 
 export type AddRecurringRuleState = ActionState;
 export type ConfirmRecurringState = ActionState;
-
-const recurringRuleSchema = z
-  .object({
-    type: z.enum(TRANSACTION_TYPES, { error: "Pick a transaction type" }),
-    accountId: zId,
-    toAccountId: zId.optional(),
-    categoryId: zId.optional(),
-    amount: zPositiveAmount,
-    frequency: z.enum(RECURRING_FREQUENCIES, { error: "Pick a frequency" }),
-    startDate: zIsoDate,
-    endDate: zIsoDate.optional(),
-    note: zOptionalText(),
-    linkedGoalId: zId.optional(),
-  })
-  .refine((data) => data.type !== "transfer" || data.toAccountId !== undefined, {
-    message: "Destination account is required for transfers",
-    path: ["toAccountId"],
-  })
-  .refine((data) => data.type === "transfer" || data.categoryId !== undefined, {
-    message: "Category is required",
-    path: ["categoryId"],
-  })
-  .refine((data) => data.type !== "transfer" || data.accountId !== data.toAccountId, {
-    message: "Source and destination accounts must be different",
-    path: ["toAccountId"],
-  });
 
 export const addRecurringRuleAction = defineFormAction(
   recurringRuleSchema,
@@ -77,15 +54,7 @@ export const addRecurringRuleAction = defineFormAction(
  * `confirmRecurringOccurrence`.
  */
 export const confirmRecurringAction = defineFormAction(
-  z.object({
-    ruleId: zId,
-    periodStart: zIsoDate,
-    amount: zPositiveAmount,
-    /** Only for a cross-currency rule: what actually landed. */
-    toAmount: zPositiveAmount.optional(),
-    date: zIsoDate,
-    note: zOptionalText(),
-  }),
+  confirmRecurringSchema,
   (input) => {
     const rule = getRecurringRule(input.ruleId);
     if (!rule) throw new DomainError("Recurring rule not found");
@@ -114,20 +83,6 @@ export const confirmRecurringAction = defineFormAction(
  * will be denominated in from then on. The service refuses the currency change
  * once the rule has confirmed transactions.
  */
-const editRecurringRuleSchema = z.object({
-  id: zId,
-  type: z.enum(TRANSACTION_TYPES).optional(),
-  accountId: zId.optional(),
-  toAccountId: zId.optional(),
-  categoryId: zId.optional(),
-  amount: zPositiveAmount.optional(),
-  frequency: z.enum(RECURRING_FREQUENCIES).optional(),
-  startDate: zIsoDate.optional(),
-  endDate: zIsoDate.optional(),
-  note: zOptionalText(),
-  linkedGoalId: zId.optional(),
-});
-
 export const editRecurringRuleAction = defineFormAction(
   editRecurringRuleSchema,
   (input) => {
@@ -168,7 +123,7 @@ export const editRecurringRuleAction = defineFormAction(
 /** Pausing stops future due periods on a rule that is still current; archiving
  * retires it. Both are offered because they are not the same thing. */
 export const pauseRecurringRuleAction = defineFormAction(
-  z.object({ id: zId }),
+  recurringRuleIdSchema,
   (input) => {
     pauseRecurringRuleById(input.id);
   },
@@ -176,7 +131,7 @@ export const pauseRecurringRuleAction = defineFormAction(
 );
 
 export const resumeRecurringRuleAction = defineFormAction(
-  z.object({ id: zId }),
+  recurringRuleIdSchema,
   (input) => {
     resumeRecurringRuleById(input.id);
   },
@@ -184,7 +139,7 @@ export const resumeRecurringRuleAction = defineFormAction(
 );
 
 export const archiveRecurringRuleAction = defineFormAction(
-  z.object({ id: zId }),
+  recurringRuleIdSchema,
   (input) => {
     archiveRecurringRuleById(input.id);
   },
@@ -192,7 +147,7 @@ export const archiveRecurringRuleAction = defineFormAction(
 );
 
 export const unarchiveRecurringRuleAction = defineFormAction(
-  z.object({ id: zId }),
+  recurringRuleIdSchema,
   (input) => {
     unarchiveRecurringRuleById(input.id);
   },
@@ -202,7 +157,7 @@ export const unarchiveRecurringRuleAction = defineFormAction(
 /** Refused by the service when a confirmed transaction or an insurance policy
  * references the rule. */
 export const deleteRecurringRuleAction = defineFormAction(
-  z.object({ id: zId }),
+  recurringRuleIdSchema,
   (input) => {
     deleteRecurringRuleById(input.id);
   },

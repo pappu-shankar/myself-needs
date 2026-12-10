@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -10,6 +9,7 @@ import {
 } from "@/modules/health/actions/gym/readiness";
 import type { ReadinessField } from "@/modules/health/contracts";
 import type { ReadinessCheckin } from "@/modules/health";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const SCALES: Array<{ field: ReadinessField; label: string; low: string; high: string }> = [
   { field: "sleepQuality", label: "Sleep quality", low: "Terrible", high: "Great" },
@@ -29,7 +29,10 @@ export function ReadinessCheckinForm({
   date: string;
   existing: ReadinessCheckin | null;
 }) {
-  const [state, formAction, pending] = useActionState(upsertReadinessCheckinAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(
+    upsertReadinessCheckinAction,
+    initialState,
+  );
 
   // Remount when the saved answers change so the radios pick up the new defaults.
   const formKey = existing ? SCALES.map((s) => existing[s.field]).join("-") : "new";

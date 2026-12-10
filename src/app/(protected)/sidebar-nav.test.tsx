@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { axe } from "vitest-axe";
 import { expectNoAxeViolations } from "@/test/a11y";
 import { SidebarNav, type SidebarNavProps } from "./sidebar-nav";
+import { QuickCaptureProvider } from "./quick-capture/quick-capture-provider";
 
 const router = { push: vi.fn(), refresh: vi.fn() };
 let pathname = "/finance/transactions";
@@ -83,8 +84,8 @@ describe("SidebarNav", () => {
     );
     const nav = desktopNav();
     expect(within(nav).getByRole("link", { name: "House" })).toBeTruthy();
-    expect(within(nav).queryByRole("link", { name: "Finance" })).toBeNull();
-    expect(within(nav).getByRole("link", { name: "Dashboard" })).toBeTruthy();
+    expect(within(nav).queryByRole("link", { name: "Money" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Today" })).toBeTruthy();
     expect(within(nav).getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
     expect(
       within(nav).getByRole("button", { name: "Switch space (current: Household)" }),
@@ -124,5 +125,21 @@ describe("SidebarNav", () => {
     const menu = await openSwitcher();
     // The popup is portaled to <body>, outside the page landmarks by design.
     expectNoAxeViolations(await axe(menu, { rules: { region: { enabled: false } } }));
+  });
+
+  it("keeps Quick add on a phone when a space has fewer than three tabs", () => {
+    render(
+      <QuickCaptureProvider canWrite enabledModules={["finance"]}>
+        <SidebarNav {...props({ enabledModules: ["finance"] })} />
+      </QuickCaptureProvider>,
+    );
+    const tabs = screen.getByRole("navigation", { name: "Primary" });
+    expect(within(tabs).getByRole("button", { name: "Quick add" })).toBeTruthy();
+  });
+
+  it("names a group above its first visible section, even when the usual first is off", () => {
+    render(<SidebarNav {...props({ enabledModules: ["house"] })} />);
+    expect(within(desktopNav()).getByText("Life")).toBeTruthy();
+    expect(within(desktopNav()).queryByText("Money")).toBeNull();
   });
 });

@@ -1,8 +1,9 @@
 import { getDb } from "@/modules/core/db/client";
 import { DomainError } from "@/modules/core/errors";
 import { createTransaction } from "./transactions";
-import { getAccountByIdRow } from "../../db/queries/domain/accounts";
-import { identityKey, type RowIdentity } from "../../importers/identity";
+import { detectTransferPairs } from "./transfer-detect";
+import { getAccountByIdRow, listAccounts } from "../../db/queries/domain/accounts";
+import { identityKey, transferLegKey, type RowIdentity } from "../../importers/identity";
 import { normalizeDescription } from "../../importers/parse-csv";
 import {
   getImportBatchById,
@@ -26,8 +27,13 @@ export interface CommitCandidateInput extends StatementRow {
   /** User decision from the review UI. */
   type: "income" | "expense" | "transfer";
   categoryId: number | null;
-  /** For transfers: the destination account. */
+  /** For transfers: the OTHER account of the movement (never the statement's own). */
   toAccountId: number | null;
+  /**
+   * For transfers between accounts in different currencies: the amount on the
+   * other account's side, in its currency (amount received for an outgoing row,
+   * amount sent for an incoming one). Left empty for same-currency transfers.
+   */
   toAmountMinor: number | null;
 }
 
@@ -106,7 +112,7 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
   return getDb().transaction(() => {
     // Counted before this chunk inserts anything, so two identical rows in one
     // chunk are compared with the same starting ledger.
-    const held = countLedgerCopies(accountId, candidates);
+    const alreadyHeld = heldFlags(countLedgerCopies(accountId, candidates), candidates);
     let committed = 0;
     let skipped = 0;
     const errors: Array<{ rowIndex: number; message: string }> = [];
@@ -115,7 +121,7 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
       const candidate = candidates[i];
 
       // 1. Dedup check
-      if (isAlreadyHeld(held, candidate)) {
+      if (alreadyHeld[i]) {
         skipped++;
         continue;
       }
@@ -128,30 +134,26 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
           continue;
         }
 
-        createTransaction({
-          type: candidate.type,
-          accountId,
-          toAccountId: candidate.type === "transfer" ? (candidate.toAccountId ?? null) : null,
-          categoryId: candidate.type === "transfer" ? null : candidate.categoryId,
-          amountMinor,
-          currency: account.currency,
-          toAmountMinor: candidate.type === "transfer" ? (candidate.toAmountMinor ?? null) : null,
-          date: candidate.date,
-          note: candidate.description,
-          // Provenance
-          source: "import",
-          method: "statement_import",
-          confidence: "reported",
-          asOf: candidate.date,
-          importBatchId,
-          externalRef: candidate.externalRef,
-        });
+        createTransaction(
+          candidate.type === "transfer"
+            ? transferEntry(account, candidate, amountMinor, importBatchId)
+            : {
+                type: candidate.type,
+                accountId,
+                toAccountId: null,
+                categoryId: candidate.categoryId,
+                amountMinor,
+                currency: account.currency,
+                toAmountMinor: null,
+                ...provenance(candidate, importBatchId),
+              },
+        );
 
         committed++;
 
         // 3. Learn category mapping
         const payee = normalizeDescription(candidate.description);
-        if (candidate.categoryId != null && payee) {
+        if (candidate.type !== "transfer" && candidate.categoryId != null && payee) {
           upsertCategoryMapping(payee, candidate.categoryId);
         }
       } catch (err) {
@@ -173,31 +175,180 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
   });
 }
 
+function provenance(candidate: StatementRow, importBatchId: number) {
+  return {
+    date: candidate.date,
+    note: candidate.description,
+    source: "import" as const,
+    method: "statement_import" as const,
+    confidence: "reported" as const,
+    asOf: candidate.date,
+    importBatchId,
+    externalRef: candidate.externalRef,
+  };
+}
+
+/**
+ * One transfer for one statement row. An outgoing row moves money from the
+ * statement's account to the counterpart; an incoming row is the counterpart
+ * sending it, so the counterpart is the source. The row's direction comes from
+ * its sign, never from the client.
+ */
+function transferEntry(
+  account: NonNullable<ReturnType<typeof getAccountByIdRow>>,
+  candidate: CommitCandidateInput,
+  amountMinor: number,
+  importBatchId: number,
+) {
+  if (candidate.toAccountId == null) {
+    throw new DomainError("Pick the other account for a transfer.");
+  }
+  if (candidate.toAccountId === account.id) {
+    throw new DomainError("A transfer needs a different account than the statement's own.");
+  }
+  const other = getAccountByIdRow(candidate.toAccountId);
+  if (!other) throw new DomainError("The other account no longer exists.");
+  const crossCurrency = other.currency !== account.currency;
+  const outgoing = candidate.signedAmountMinor < 0;
+  const otherAmount = candidate.toAmountMinor;
+
+  const base = {
+    type: "transfer" as const,
+    categoryId: null,
+    ...provenance(candidate, importBatchId),
+  };
+  if (outgoing) {
+    return {
+      ...base,
+      accountId: account.id,
+      currency: account.currency,
+      toAccountId: other.id,
+      amountMinor,
+      toAmountMinor: crossCurrency ? otherAmount : null,
+    };
+  }
+  if (crossCurrency && (otherAmount == null || otherAmount <= 0)) {
+    throw new DomainError("Enter the amount that was sent from the other account.");
+  }
+  return {
+    ...base,
+    accountId: other.id,
+    currency: other.currency,
+    toAccountId: account.id,
+    amountMinor: crossCurrency ? (otherAmount as number) : amountMinor,
+    toAmountMinor: crossCurrency ? amountMinor : null,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Duplicates
 // ---------------------------------------------------------------------------
 
-function countLedgerCopies(accountId: number, rows: RowIdentity[]): Map<string, number> {
-  const counts = new Map<string, number>();
+interface LedgerCopies {
+  /** Copies by full identity (day, amount, description, reference). */
+  exact: Map<string, number>;
+  /** Of those, the transfer legs. */
+  exactTransfers: Map<string, number>;
+  /** Transfer legs by day and signed amount, wording ignored. */
+  transferLegs: Map<string, number>;
+}
+
+function countLedgerCopies(accountId: number, rows: RowIdentity[]): LedgerCopies {
+  const held: LedgerCopies = {
+    exact: new Map(),
+    exactTransfers: new Map(),
+    transferLegs: new Map(),
+  };
+  const add = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
   const movements = listAccountMovements(
     accountId,
     rows.map((row) => row.date),
   );
   for (const movement of movements) {
     const key = identityKey(movement);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
+    add(held.exact, key);
+    if (movement.isTransfer) {
+      add(held.exactTransfers, key);
+      add(held.transferLegs, transferLegKey(movement));
+    }
   }
-  return counts;
+  return held;
 }
 
-function isAlreadyHeld(held: Map<string, number>, row: StatementRow): boolean {
-  return (held.get(identityKey(row)) ?? 0) > row.occurrenceIndex;
+/**
+ * Whether the ledger already holds this row. Walks the rows in order because a
+ * transfer leg recorded from the other account's statement is matched loosely
+ * (see `transferLegKey`), and each such leg may explain only one row.
+ */
+function heldFlags(held: LedgerCopies, rows: StatementRow[]): boolean[] {
+  const legs = new Map(held.transferLegs);
+  const takeLeg = (row: StatementRow) => {
+    const key = transferLegKey(row);
+    const left = legs.get(key) ?? 0;
+    if (left > 0) legs.set(key, left - 1);
+    return left > 0;
+  };
+  return rows.map((row) => {
+    const key = identityKey(row);
+    if ((held.exact.get(key) ?? 0) > row.occurrenceIndex) {
+      // An exact match on a transfer leg also uses up that leg.
+      if ((held.exactTransfers.get(key) ?? 0) > row.occurrenceIndex) takeLeg(row);
+      return true;
+    }
+    return takeLeg(row);
+  });
 }
 
 /** Positions in `rows` that the ledger already holds, for the review screen. */
 export function findDuplicateRows(accountId: number, rows: StatementRow[]): number[] {
-  const held = countLedgerCopies(accountId, rows);
-  return rows.flatMap((row, index) => (isAlreadyHeld(held, row) ? [index] : []));
+  const flags = heldFlags(countLedgerCopies(accountId, rows), rows);
+  return rows.flatMap((_row, index) => (flags[index] ? [index] : []));
+}
+
+export interface TransferSuggestion {
+  /** Position of the row in the statement. */
+  index: number;
+  /** The likely counterpart account, when one can be told apart. */
+  accountId: number | null;
+  reason: string;
+}
+
+/**
+ * Rows that look like transfers, for the review screen to ask about. Nothing is
+ * decided here: the user answers yes or no. A row is suggested when it pairs
+ * with an opposite row of the same amount on the same or next day
+ * (`detectTransferPairs`). The counterpart is named only when the description
+ * mentions exactly one of the user's other accounts, or when there is just one
+ * other account in the same currency.
+ */
+export function suggestTransfers(
+  accountId: number,
+  rows: Array<{ date: string; signedAmountMinor: number; description: string }>,
+): TransferSuggestion[] {
+  const current = getAccountByIdRow(accountId);
+  if (!current) return [];
+  const others = listAccounts().filter((account) => account.id !== accountId);
+  const pairs = detectTransferPairs(
+    rows.map((row) => ({ ...row, normalizedDescription: normalizeDescription(row.description) })),
+    current.currency,
+  );
+
+  const guess = (description: string): number | null => {
+    const lower = description.toLowerCase();
+    const named = others.filter((account) => lower.includes(account.name.toLowerCase()));
+    if (named.length === 1) return named[0].id;
+    const sameCurrency = others.filter((account) => account.currency === current.currency);
+    return named.length === 0 && sameCurrency.length === 1 ? sameCurrency[0].id : null;
+  };
+
+  return pairs
+    .flatMap((pair) => [pair.debitIndex, pair.creditIndex].map((index) => ({ index, pair })))
+    .sort((a, b) => a.index - b.index)
+    .map(({ index, pair }) => ({
+      index,
+      accountId: others.length === 0 ? null : guess(rows[index].description),
+      reason: pair.reason,
+    }));
 }
 
 /**

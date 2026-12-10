@@ -1,9 +1,0 @@
-[
-  "src/app/(protected)/finance/_components/money.tsx",
-  "src/app/(protected)/finance/calculators/cagr/cagr-calculator.tsx",
-  "src/app/(protected)/finance/calculators/irr/irr-calculator.tsx",
-  "src/app/(protected)/finance/calculators/xirr/xirr-calculator.tsx",
-  "src/app/(protected)/finance/investments/holdings/holdings-table.tsx",
-  "src/app/(protected)/finance/investments/page.tsx",
-  "src/app/(protected)/finance/reports/page.tsx"
-]

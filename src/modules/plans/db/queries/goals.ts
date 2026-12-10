@@ -1,4 +1,5 @@
-import { desc, eq, count, like, sql } from "drizzle-orm";
+import { containsText, SEARCH_RESULT_LIMIT } from "@/lib/search-like";
+import { desc, eq, count, sql } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { goals } from "../schema/goals";
 
@@ -36,7 +37,7 @@ export function searchGoalsByName(query: string) {
   return getDb()
     .select()
     .from(goals)
-    .where(like(goals.name, `%${query}%`))
-    .limit(5)
+    .where(containsText(goals.name, query))
+    .limit(SEARCH_RESULT_LIMIT)
     .all();
 }

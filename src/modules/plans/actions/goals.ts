@@ -1,6 +1,6 @@
 "use server";
 
-import { defineFormAction } from "@/modules/core/action/define-action";
+import { defineAction, defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
 import { toMinor } from "@/lib/format";
 import { createGoal, setGoalProgress } from "../service/goals";
@@ -35,5 +35,10 @@ export const addGoalAction = defineFormAction(addGoalSchema, (input) => {
 export type UpdateGoalProgressState = ActionState;
 
 export const updateGoalProgressAction = defineFormAction(updateGoalProgressSchema, (input) => {
+  setGoalProgress(input.id, input.progressPercent);
+});
+
+/** The same progress save for the instant-update caller (no FormData). */
+export const setGoalProgressInstantAction = defineAction(updateGoalProgressSchema, (input) => {
   setGoalProgress(input.id, input.progressPercent);
 });

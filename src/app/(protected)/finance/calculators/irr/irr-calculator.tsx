@@ -1,14 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { formatPercent } from "@/lib/format";
 import { computeIrr } from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-
-function formatPercent(rate: number | null) {
-  return rate === null ? "—" : `${(rate * 100).toFixed(2)}%`;
-}
 
 interface Row {
   id: string;
@@ -80,7 +77,7 @@ export function IrrCalculator() {
         </div>
         <div>
           <p className="text-sm text-muted-foreground">IRR</p>
-          <p className="text-xl font-semibold tabular-nums">{formatPercent(irr)}</p>
+          <p className="text-xl font-semibold tabular-nums">{formatPercent(irr, 2)}</p>
         </div>
       </CardContent>
     </Card>

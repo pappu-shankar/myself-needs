@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   addHoldingAction,
   editHoldingAction,
@@ -17,6 +17,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Choice } from "@/components/ui/checkbox";
+import { FormNotice } from "@/components/ui/alert";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddHoldingState = {};
 
@@ -68,7 +71,7 @@ export function HoldingForm({
   onSuccess,
 }: HoldingFormProps) {
   const isEdit = holdingId !== undefined;
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useSafeActionState(
     isEdit ? editHoldingAction : addHoldingAction,
     initialState,
   );
@@ -83,7 +86,7 @@ export function HoldingForm({
   const isDomesticMf = type === "mutual_fund_domestic";
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {isEdit && <input type="hidden" name="id" value={holdingId} />}
       <FormField label="Type" htmlFor="holdingType">
         <NativeSelect
@@ -136,7 +139,7 @@ export function HoldingForm({
               defaultValue={initialValues?.isin ?? ""}
             />
           </FormField>
-          <p className="text-sm text-muted-foreground sm:col-span-4">
+          <p className="text-sm text-muted-foreground sm:col-span-2">
             Units come from your buys and sells: after adding the holding, record each purchase as a
             contribution with its units.
           </p>
@@ -220,18 +223,11 @@ export function HoldingForm({
       </FormField>
 
       <FormFieldAction label="80C eligible">
-        <div className="flex h-8 items-center gap-2">
-          <input
-            type="checkbox"
-            name="is80cEligible"
-            id="holdingIs80cEligible"
-            className="size-4"
-            defaultChecked={initialValues?.is80cEligible}
-          />
-          <label htmlFor="holdingIs80cEligible" className="text-sm font-medium">
-            80C eligible
-          </label>
-        </div>
+        <Choice
+          name="is80cEligible"
+          label="80C eligible"
+          defaultChecked={initialValues?.is80cEligible}
+        />
       </FormFieldAction>
 
       {goals.length > 0 && (
@@ -247,17 +243,11 @@ export function HoldingForm({
         </FormField>
       )}
 
-      <FormFieldAction label={isEdit ? "Save" : "Add holding"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? (isEdit ? "Saving…" : "Adding…") : isEdit ? "Save" : "Add holding"}
-        </Button>
-      </FormFieldAction>
+      <FormNotice error={state.fieldErrors ? undefined : state.error} className="sm:col-span-2" />
 
-      {state.error && !state.fieldErrors && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-4">
-          {state.error}
-        </p>
-      )}
+      <Button type="submit" loading={isPending} className="sm:col-span-2 sm:justify-self-end">
+        {isEdit ? "Save" : "Add holding"}
+      </Button>
     </form>
   );
 }

@@ -8,6 +8,7 @@ export {
   setGoalProgress,
   searchPlans,
 } from "./service/goals";
+export { getTimelineItems } from "./service/timeline";
 export {
   addGoalAction,
   type AddGoalState,

@@ -1,17 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import {
-  addAccountAction,
-  editAccountAction,
-  type AddAccountState,
-} from "@/modules/finance/actions/domain/accounts";
+import { useState } from "react";
+import { addAccountAction, editAccountAction } from "@/modules/finance/actions/domain/accounts";
 import type { ActionState } from "@/modules/core/action/types";
 import { ACCOUNT_TYPES, type AccountType } from "@/modules/finance/contracts";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const LABELS: Record<AccountType, string> = {
   checking: "Checking",
@@ -43,22 +43,17 @@ interface AccountFormProps {
 export function AccountForm({ onSuccess, account }: AccountFormProps) {
   const isEdit = !!account;
   const action = isEdit ? editAccountAction : addAccountAction;
-  const initialState: ActionState | AddAccountState = {};
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const initialState: ActionState = {};
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   const [type, setType] = useState<AccountType>(account?.type ?? "checking");
   const isLiability = LIABILITY_TYPES.has(type);
-
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {isEdit && <input type="hidden" name="id" value={account.id} />}
 
-      <FormField label="Name" htmlFor="name" required>
+      <FormField label="Name" htmlFor="name" required className="sm:col-span-2">
         <Input type="text" name="name" required defaultValue={account?.name} />
       </FormField>
 
@@ -118,33 +113,22 @@ export function AccountForm({ onSuccess, account }: AccountFormProps) {
       )}
 
       {type === "receivable" && (
-        <FormFieldAction label="Include in net worth">
-          <div className="flex h-8 items-center gap-2">
-            <input
-              type="checkbox"
-              name="includeInNetWorth"
-              id="includeInNetWorth"
-              className="size-4"
-              defaultChecked={account ? !account.excludeFromNetWorth : undefined}
-            />
-            <label htmlFor="includeInNetWorth" className="text-sm font-medium">
-              Include in net worth
-            </label>
-          </div>
-        </FormFieldAction>
+        <Choice
+          name="includeInNetWorth"
+          label="Include in net worth"
+          className="sm:col-span-2"
+          defaultChecked={account ? !account.excludeFromNetWorth : undefined}
+        />
       )}
 
-      <FormFieldAction label={isEdit ? "Save" : "Add account"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : isEdit ? "Save" : "Add account"}
-        </Button>
-      </FormFieldAction>
-
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-4">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
+      <Button
+        type="submit"
+        loading={isPending}
+        className="self-end sm:col-span-2 sm:justify-self-end"
+      >
+        {isEdit ? "Save" : "Add account"}
+      </Button>
     </form>
   );
 }

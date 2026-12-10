@@ -16,8 +16,8 @@ import { PROGRAM_KIND_LABELS } from "@/modules/health/contracts";
 import { todayIso } from "@/lib/dates";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { ListPage } from "@/components/patterns/page-templates";
 import { ActiveProgramActions } from "./active-program-actions";
 import { DeleteProgramButton } from "./confirm-delete-button";
 import { ProgramForm } from "./program-form";
@@ -60,19 +60,14 @@ export default async function GymProgramsPage() {
   const progress = active && context ? weekProgress(context.week, active.weeks) : null;
 
   return (
-    <>
-      <PageHeader
-        title="Programs"
-        description="Training blocks and 5/3/1 cycles laid over your weekly plan."
-      />
-
+    <ListPage title="Programs">
       <div className="flex flex-col gap-8">
         <section aria-labelledby="active-heading">
           <h2 id="active-heading" className="mb-3 text-lg font-medium">
             Active program
           </h2>
           {!active ? (
-            <EmptyState
+            <NoRecords
               title="No program running"
               description="Your routines run as written. Start a block or 5/3/1 cycle below to periodize them."
             />
@@ -197,6 +192,6 @@ export default async function GymProgramsPage() {
           )}
         </section>
       </div>
-    </>
+    </ListPage>
   );
 }

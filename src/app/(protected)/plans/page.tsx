@@ -4,11 +4,12 @@ import { getGoals } from "@/modules/plans";
 // Cross-module composition at the app layer, not a plans→finance import —
 // see docs/prd/finance/goal-linked-investments.md.
 import { getHoldingsByGoalId } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { EmptyState } from "@/components/ui/empty-state";
-import { GoalForm } from "./goal-form";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { AddGoal } from "./add-goal";
 import { GoalRow } from "./goal-row";
 
 export const metadata: Metadata = {
@@ -18,37 +19,55 @@ export const metadata: Metadata = {
 export default async function PlansPage() {
   await requireUser();
   const goals = getGoals();
+  const tracked = goals.filter((g) => g.progressPercent !== null);
+  const averageProgress =
+    tracked.length > 0
+      ? Math.round(tracked.reduce((sum, g) => sum + (g.progressPercent ?? 0), 0) / tracked.length)
+      : null;
+  const mustHave = goals.filter((g) => g.priority === "must_have").length;
 
   return (
-    <>
-      <PageHeader
-        title="Plans"
-        description="Financial and non-financial goals, sorted by priority."
-      />
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="text-base font-medium">Add goal</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <GoalForm />
-        </CardContent>
-      </Card>
-
+    <DetailPage
+      title="Plans"
+      // The empty state offers the same button, so show it once.
+      actions={goals.length > 0 ? <AddGoal /> : undefined}
+      aside={
+        goals.length > 0 ? (
+          <FactsCard
+            title="This year"
+            rows={[
+              { label: "Goals", value: goals.length },
+              { label: "Must have", value: mustHave, hint: "top priority" },
+              ...(averageProgress !== null
+                ? [
+                    {
+                      label: "Average progress",
+                      value: `${averageProgress}%`,
+                      hint: "tracked goals",
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        ) : undefined
+      }
+    >
       {goals.length === 0 ? (
-        <EmptyState
+        <NoRecords
           title="No goals yet"
-          description="Add your first goal above to start tracking."
+          description="Add your first goal to start tracking."
+          action={<AddGoal />}
         />
       ) : (
-        <Card>
+        <Card className="py-0">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Priority</TableHead>
-                <TableHead>Target date</TableHead>
+                <TableHead className="hidden md:table-cell">Priority</TableHead>
+                <TableHead className="hidden md:table-cell">Target date</TableHead>
                 <TableHead>Progress</TableHead>
-                <TableHead>Note</TableHead>
+                <TableHead className="hidden md:table-cell">Note</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -63,6 +82,6 @@ export default async function PlansPage() {
           </Table>
         </Card>
       )}
-    </>
+    </DetailPage>
   );
 }

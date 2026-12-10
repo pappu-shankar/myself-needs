@@ -5,7 +5,7 @@ import { CAMERA_MOVEMENTS, CAMERA_MOVEMENT_LABELS } from "@/modules/health/contr
 // Pure config data (no browser APIs), shared with the panel so the placement
 // guidance here can't drift from what the counter actually measures.
 import { MOVEMENT_CONFIGS } from "@/modules/health/client/pose/movements";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RepCounterPanel } from "../_components/camera/rep-counter-panel";
 
@@ -18,13 +18,8 @@ export default async function CameraRepCounterPage() {
   const settings = getGymSettings();
 
   return (
-    <>
-      <PageHeader
-        title="Camera rep counter"
-        description="Counts reps from your webcam, scores range of motion and flags common form faults."
-      />
-
-      <Card className="mb-6">
+    <DetailPage title="Camera rep counter">
+      <Card>
         <CardContent>
           <RepCounterPanel voiceCoach={settings.voiceCoach} />
         </CardContent>
@@ -62,6 +57,6 @@ export default async function CameraRepCounterPage() {
           </p>
         </CardContent>
       </Card>
-    </>
+    </DetailPage>
   );
 }

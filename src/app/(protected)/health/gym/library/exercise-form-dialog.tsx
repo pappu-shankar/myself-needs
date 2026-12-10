@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil } from "lucide-react";
 import {
   createCustomExerciseAction,
   updateCustomExerciseAction,
@@ -28,7 +28,10 @@ import { Input } from "@/components/ui/input";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { capitalize } from "./library-params";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Choice } from "@/components/ui/checkbox";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 /** Primary-muscle choices, in the exercise dataset's vocabulary. */
 const TARGET_OPTIONS: Array<[value: string, label: string]> = [
@@ -75,7 +78,7 @@ function ExerciseForm({
   equipmentOptions: string[];
   onDone: (id: number | undefined) => void;
 }) {
-  const [state, formAction, isPending] = useActionState<CreateCustomExerciseState, FormData>(
+  const [state, formAction, isPending] = useSafeActionState<CreateCustomExerciseState, FormData>(
     (exercise ? updateCustomExerciseAction : createCustomExerciseAction) as (
       prev: CreateCustomExerciseState,
       formData: FormData,
@@ -166,26 +169,18 @@ function ExerciseForm({
           defaultValue={text("secondaryMuscles", exercise?.secondaryMuscles.join(", ") ?? "")}
         />
       </FormField>
-      <fieldset className="flex flex-col gap-2 text-sm">
+      <fieldset className="flex flex-col text-sm">
         <legend className="sr-only">Options</legend>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            name="isBodyweight"
-            className="size-4"
-            defaultChecked={checked("isBodyweight", exercise?.isBodyweight ?? false)}
-          />
-          Bodyweight (logged weight means added load)
-        </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            name="isUnilateral"
-            className="size-4"
-            defaultChecked={checked("isUnilateral", exercise?.isUnilateral ?? false)}
-          />
-          One side at a time
-        </label>
+        <Choice
+          name="isBodyweight"
+          defaultChecked={checked("isBodyweight", exercise?.isBodyweight ?? false)}
+          label="Bodyweight (logged weight means added load)"
+        />
+        <Choice
+          name="isUnilateral"
+          defaultChecked={checked("isUnilateral", exercise?.isUnilateral ?? false)}
+          label="One side at a time"
+        />
       </fieldset>
       <FormField
         label="Instructions"
@@ -226,32 +221,46 @@ export function ExerciseFormDialog({
   exercise?: ExerciseFormValues;
   equipmentOptions: string[];
 }) {
-  const [open, setOpen] = useState(false);
   const router = useRouter();
-  const label = exercise ? "Edit" : "New exercise";
+  const [open, setOpen] = useState(false);
+
+  if (!exercise) {
+    return (
+      <AddRecordDialog
+        label="New exercise"
+        title="New exercise"
+        description="Name and body part are enough; everything else has a sensible default."
+      >
+        {(close) => (
+          <ExerciseForm
+            equipmentOptions={equipmentOptions}
+            onDone={(id) => {
+              close();
+              if (id !== undefined) router.push(`/health/gym/library/${id}`);
+            }}
+          />
+        )}
+      </AddRecordDialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant={exercise ? "outline" : "default"} />}>
-        {exercise ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}
-        {label}
+      <DialogTrigger render={<Button variant="outline" />}>
+        <Pencil aria-hidden="true" />
+        Edit
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent size="md" className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{exercise ? "Edit exercise" : "New exercise"}</DialogTitle>
+          <DialogTitle>Edit exercise</DialogTitle>
           <DialogDescription>
-            {exercise
-              ? "Changes apply to your history too, since it points at this exercise."
-              : "Name and body part are enough; everything else has a sensible default."}
+            Changes apply to your history too, since it points at this exercise.
           </DialogDescription>
         </DialogHeader>
         <ExerciseForm
           exercise={exercise}
           equipmentOptions={equipmentOptions}
-          onDone={(id) => {
-            setOpen(false);
-            if (!exercise && id !== undefined) router.push(`/health/gym/library/${id}`);
-          }}
+          onDone={() => setOpen(false)}
         />
       </DialogContent>
     </Dialog>

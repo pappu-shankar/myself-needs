@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -33,6 +33,7 @@ import {
   type WeightChangePoint,
 } from "./body-helpers";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 type Weight = BodyOverview["weight"];
 type Point = WeightChangePoint;
@@ -49,7 +50,7 @@ const DIRECTION_COLOR: Record<GoalDirection, string> = {
 const initialState: LogBodyweightState = {};
 
 function LogForm({ today, unit }: { today: string; unit: WeightUnit }) {
-  const [state, formAction, pending] = useActionState(logBodyweightAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(logBodyweightAction, initialState);
   const [typed, setTyped] = useState("");
   const typedNumber = Number(typed);
   // The action takes kg: the visible field is in the display unit, the posted one is converted.
@@ -66,6 +67,7 @@ function LogForm({ today, unit }: { today: string; unit: WeightUnit }) {
         error={state.fieldErrors?.weightKg?.[0]}
       >
         <Input
+          id="bodyweightKg"
           type="number"
           value={typed}
           onChange={(e) => setTyped(e.target.value)}

@@ -2,11 +2,21 @@
 
 import { useMemo, useState } from "react";
 import type { getHoldingsWithValue } from "@/modules/finance";
-import { DataTable, type DataTableColumnDef } from "@/components/ui/data-table";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { FormField } from "@/components/ui/form-field";
-import { HoldingRowActions } from "./holding-row-actions";
-import { formatMoney, formatMoneyAmount } from "@/lib/format";
 import { NativeSelect } from "@/components/ui/native-select";
+import { GainLoss } from "@/components/ui/gain-loss";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { formatMoney, formatMoneyAmount, formatPercent } from "@/lib/format";
+import { HoldingActions } from "./holding-actions";
 
 type Holding = ReturnType<typeof getHoldingsWithValue>[number];
 
@@ -23,10 +33,6 @@ function totalsByCurrency(holdings: Holding[]): { currency: string; minor: numbe
     .sort((a, b) => a.currency.localeCompare(b.currency));
 }
 
-function formatPercent(rate: number | null) {
-  return rate === null ? "—" : `${(rate * 100).toFixed(1)}%`;
-}
-
 const BASIS_LABEL = {
   valuation: "market",
   accrual: "accrued est.",
@@ -39,6 +45,29 @@ const ALL = "__all__";
 
 function typeLabel(type: string) {
   return type.replace(/_/g, " ");
+}
+
+function Xirr({ rate }: { rate: number | null }) {
+  if (rate === null) return <>{formatPercent(rate, 1)}</>;
+  return <GainLoss value={rate}>{formatPercent(Math.abs(rate), 1)}</GainLoss>;
+}
+
+function CurrentValue({ holding: h }: { holding: Holding }) {
+  if (h.missing === "units") return <span className="text-destructive">Add units</span>;
+  if (h.missing === "price") return <span className="text-muted-foreground">No price yet</span>;
+  return (
+    <>
+      {formatMoneyAmount({ minor: h.currentValueMinor, currency: h.currency })}
+      <span className="ml-1 text-xs text-muted-foreground">
+        ({h.closed ? "closed" : BASIS_LABEL[h.basis]})
+      </span>
+      {h.maturedOn && (
+        <span className="block text-xs text-destructive">
+          Matured on {h.maturedOn} — record the payout
+        </span>
+      )}
+    </>
+  );
 }
 
 export function HoldingsTable({
@@ -85,89 +114,11 @@ export function HoldingsTable({
 
   const filteredTotals = useMemo(() => totalsByCurrency(filtered), [filtered]);
 
-  const columns: DataTableColumnDef<Holding>[] = useMemo(
-    () => [
-      { accessorKey: "name", header: "Name" },
-      {
-        accessorKey: "type",
-        header: "Type",
-        meta: { width: "160px" },
-        cell: ({ row }) => (
-          <span className="text-muted-foreground capitalize">{typeLabel(row.original.type)}</span>
-        ),
-      },
-      {
-        id: "account",
-        header: "Account",
-        meta: { width: "160px" },
-        cell: ({ row }) => row.original.accountName ?? "Standalone",
-      },
-      {
-        id: "goal",
-        header: "Goal",
-        meta: { width: "140px" },
-        cell: ({ row }) => {
-          const goalId = row.original.linkedGoalId;
-          return (
-            <span className="text-muted-foreground">
-              {goalId ? (goalNameById.get(goalId) ?? "—") : "—"}
-            </span>
-          );
-        },
-      },
-      {
-        id: "currentValue",
-        header: "Current value",
-        meta: { align: "right", width: "200px" },
-        cell: ({ row }) => {
-          const h = row.original;
-          if (h.missing === "units") return <span className="text-destructive">Add units</span>;
-          if (h.missing === "price")
-            return <span className="text-muted-foreground">No price yet</span>;
-          return (
-            <>
-              {formatMoneyAmount({ minor: h.currentValueMinor, currency: h.currency })}
-              <span className="ml-1 text-xs text-muted-foreground">
-                ({h.closed ? "closed" : BASIS_LABEL[h.basis]})
-              </span>
-              {h.maturedOn && (
-                <span className="block text-xs text-destructive">
-                  Matured on {h.maturedOn} — record the payout
-                </span>
-              )}
-            </>
-          );
-        },
-      },
-      {
-        id: "xirr",
-        header: "XIRR",
-        meta: { align: "right", width: "90px" },
-        cell: ({ row }) => formatPercent(row.original.xirr),
-      },
-      {
-        id: "actions",
-        header: "",
-        meta: { width: "48px" },
-        cell: ({ row }) => (
-          <HoldingRowActions
-            holding={row.original}
-            accounts={accounts}
-            schemeTemplates={schemeTemplates}
-            goals={goals}
-          />
-        ),
-      },
-    ],
-    [goalNameById, accounts, schemeTemplates, goals],
-  );
-
   return (
-    <div>
-      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <FormField label="Account" htmlFor="holdingsAccountFilter">
           <NativeSelect
-            id="holdingsAccountFilter"
             value={accountFilter}
             onChange={(e) => setAccountFilter(e.target.value)}
             className="w-full"
@@ -183,7 +134,6 @@ export function HoldingsTable({
         </FormField>
         <FormField label="Type" htmlFor="holdingsTypeFilter">
           <NativeSelect
-            id="holdingsTypeFilter"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             className="w-full"
@@ -209,12 +159,88 @@ export function HoldingsTable({
         </div>
       </div>
 
-      <DataTable
-        columns={columns}
-        data={filtered}
-        emptyTitle="No matching holdings"
-        emptyDescription="Try a different account or type filter."
-      />
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No matching holdings"
+          description="Try a different account or type filter."
+        />
+      ) : (
+        <Card className="py-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead className="hidden md:table-cell">Type</TableHead>
+                <TableHead className="hidden md:table-cell">Account</TableHead>
+                <TableHead className="hidden lg:table-cell">Goal</TableHead>
+                <TableHead className="text-right">Current value</TableHead>
+                <TableHead className="hidden text-right md:table-cell">XIRR</TableHead>
+                <TableHead className="w-14">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((h) => {
+                const goalName = h.linkedGoalId ? (goalNameById.get(h.linkedGoalId) ?? "—") : "—";
+                return (
+                  <TableRow key={h.id}>
+                    <TableCell>
+                      <span className="font-medium">{h.name}</span>
+                      {/* On a phone type, account and return fold under the name. */}
+                      <span className="mt-0.5 block text-xs text-muted-foreground capitalize md:hidden">
+                        {typeLabel(h.type)} · {h.accountName ?? "Standalone"}
+                        {h.xirr !== null && (
+                          <>
+                            {" · "}
+                            <Xirr rate={h.xirr} />
+                          </>
+                        )}
+                      </span>
+                    </TableCell>
+                    <TableCell className="hidden text-muted-foreground capitalize md:table-cell">
+                      {typeLabel(h.type)}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {h.accountName ?? "Standalone"}
+                    </TableCell>
+                    <TableCell className="hidden text-muted-foreground lg:table-cell">
+                      {goalName}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      <CurrentValue holding={h} />
+                    </TableCell>
+                    <TableCell className="hidden text-right tabular-nums md:table-cell">
+                      <Xirr rate={h.xirr} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <HoldingActions
+                        holding={{
+                          id: h.id,
+                          type: h.type,
+                          name: h.name,
+                          accountId: h.accountId,
+                          interestRate: h.rateBps === null ? undefined : h.rateBps / 100,
+                          maturityDate: h.maturityDate,
+                          schemeTemplateId: h.schemeTemplateId,
+                          isin: h.isin,
+                          externalCode: h.externalCode,
+                          notes: h.notes,
+                          is80cEligible: h.is80cEligible,
+                          linkedGoalId: h.linkedGoalId,
+                        }}
+                        accounts={accounts}
+                        schemeTemplates={schemeTemplates}
+                        goals={goals}
+                      />
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
     </div>
   );
 }

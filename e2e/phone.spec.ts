@@ -5,12 +5,13 @@ import { createAccount } from "./helpers/data-seeding";
 const { viewport, userAgent, hasTouch, isMobile } = devices["Pixel 7"];
 test.use({ viewport, userAgent, hasTouch, isMobile });
 
-test("a phone has four tabs and reaches the rest through More", async ({ page }) => {
+test("a phone has three tabs, quick add and More", async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto("/dashboard");
 
   const tabs = page.getByRole("navigation", { name: "Primary" });
-  await expect(tabs.getByRole("link")).toHaveCount(4);
+  await expect(tabs.getByRole("link")).toHaveCount(3);
+  await expect(tabs.getByRole("button", { name: "Quick add" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
 
   await tabs.getByRole("button", { name: "More" }).click();
@@ -37,7 +38,12 @@ test("a category can be added, archived and found again on a phone", async ({ pa
 
   await page.getByRole("button", { name: `Actions for ${name}` }).click();
   await page.getByRole("menuitem", { name: "Archive" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Archive" }).click();
+  // Archiving is undoable, so it happens at once and offers Undo.
+  const notice = page.getByRole("status").filter({ hasText: `Archived ${name}` });
+  await expect(notice).toBeVisible();
+  // On a phone the message sits at the top, clear of the page's buttons and the tab bar.
+  const box = (await notice.boundingBox())!;
+  expect(box.y).toBeLessThan(page.viewportSize()!.height / 3);
   await expect(page.getByRole("main").getByText(name, { exact: true })).toBeHidden();
 
   await page.getByRole("link", { name: "Archived", exact: true }).click();

@@ -144,7 +144,7 @@ export function StartWorkoutForm({
                 No routines yet — start an empty workout, or{" "}
                 <Link
                   href="/health/gym/routines"
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-primary underline underline-offset-4"
                 >
                   set up a routine
                 </Link>{" "}

@@ -31,7 +31,7 @@ export function HistoryTable({
           <TableHead scope="col" className="text-right">
             Top set
           </TableHead>
-          <TableHead scope="col" className="text-right">
+          <TableHead scope="col" className="hidden text-right md:table-cell">
             Tonnage
           </TableHead>
         </TableRow>
@@ -52,8 +52,12 @@ export function HistoryTable({
             </TableCell>
             <TableCell className="text-right tabular-nums">
               {row.topWeightKg ? formatWeight(row.topWeightKg, weightUnit) : "—"}
+              {/* On a phone the tonnage column folds under the top set. */}
+              <span className="block text-xs text-muted-foreground md:hidden">
+                {row.tonnageKg > 0 ? formatWeight(row.tonnageKg, weightUnit) : "—"} tonnage
+              </span>
             </TableCell>
-            <TableCell className="text-right tabular-nums">
+            <TableCell className="hidden text-right tabular-nums md:table-cell">
               {row.tonnageKg > 0 ? formatWeight(row.tonnageKg, weightUnit) : "—"}
             </TableCell>
           </TableRow>

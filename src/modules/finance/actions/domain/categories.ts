@@ -1,9 +1,7 @@
 "use server";
 
-import { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
-import { zId, zText } from "@/lib/validation";
 import {
   createCategory,
   deleteCategoryById,
@@ -11,13 +9,7 @@ import {
   archiveCategoryById,
   unarchiveCategoryById,
 } from "../../service/domain/categories";
-import { CATEGORY_TYPES } from "../../types";
-
-const categorySchema = z.object({
-  name: z.string({ error: "Name is required" }).min(1, "Name is required"),
-  type: z.enum(CATEGORY_TYPES),
-  parentCategoryId: z.coerce.number().int().optional(),
-});
+import { categoryIdSchema, categorySchema, editCategorySchema } from "../../validation/categories";
 
 export type AddCategoryState = ActionState;
 
@@ -39,14 +31,7 @@ export const addCategoryAction = defineFormAction(
  * not retired. Noted in the service.
  */
 export const editCategoryAction = defineFormAction(
-  z.object({
-    id: zId,
-    name: zText("Name").optional(),
-    type: z.enum(CATEGORY_TYPES).optional(),
-    /** Sent as the literal string "none" to clear the parent, since an absent
-     * field means "unchanged" rather than "no parent". */
-    parentCategoryId: z.union([zId, z.literal("none")]).optional(),
-  }),
+  editCategorySchema,
   (input) => {
     editCategory(input.id, {
       name: input.name,
@@ -65,7 +50,7 @@ export const editCategoryAction = defineFormAction(
 /** Refused by the service when transactions, budgets, recurring rules or
  * sub-categories reference it. */
 export const deleteCategoryAction = defineFormAction(
-  z.object({ id: zId }),
+  categoryIdSchema,
   (input) => {
     deleteCategoryById(input.id);
   },
@@ -74,7 +59,7 @@ export const deleteCategoryAction = defineFormAction(
 
 /** The answer to a refused delete: retire the category, keep the history. */
 export const archiveCategoryAction = defineFormAction(
-  z.object({ id: zId }),
+  categoryIdSchema,
   (input) => {
     archiveCategoryById(input.id);
   },
@@ -82,7 +67,7 @@ export const archiveCategoryAction = defineFormAction(
 );
 
 export const unarchiveCategoryAction = defineFormAction(
-  z.object({ id: zId }),
+  categoryIdSchema,
   (input) => {
     unarchiveCategoryById(input.id);
   },

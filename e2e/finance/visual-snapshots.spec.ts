@@ -21,6 +21,8 @@ test.describe("finance visual snapshots", () => {
         fullPage: true,
         maxDiffPixelRatio: 0.05,
         animations: "disabled",
+        // Month names move with the calendar.
+        mask: [page.locator('[data-slot="sparkline-labels"]')],
       });
     });
   }

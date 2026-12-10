@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
-import { getAccounts, getCategories, getTransactionsPage } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
+import {
+  getAccounts,
+  getCategories,
+  getIncomeExpenseReport,
+  getTransactionsPage,
+} from "@/modules/finance";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { StatStrip, StatTile } from "@/components/ui/stat-tile";
+import { fmt } from "../_components/overview-format";
+import { SpendCard } from "../_components/spend-card";
 import { AddTransactionDialog } from "./add-transaction-dialog";
 import { TransactionsTable } from "./transactions-table";
 import { encodeCursor, parseCursor } from "./cursor";
@@ -48,31 +56,52 @@ export default async function TransactionsPage({
   const olderHref = hasOlder && oldest ? pageHref("before", oldest) : undefined;
   const newerHref = hasNewer && newest ? pageHref("after", newest) : undefined;
 
-  return (
-    <>
-      <PageHeader
-        title="Transactions"
-        description="Income, expenses, and transfers across your accounts."
-      />
+  // The month's totals cover every account, so they are left off a filtered list.
+  const month = filterAccount ? null : getIncomeExpenseReport({ months: 1 });
 
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-lg font-medium">
-          {filterAccount ? (
-            <>
-              Transactions for <span className="font-semibold">{filterAccount.name}</span>{" "}
-              <Link
-                href="/finance/transactions"
-                className="text-sm font-normal text-primary underline-offset-4 hover:underline"
-              >
-                Clear filter
-              </Link>
-            </>
-          ) : (
-            "All transactions"
-          )}
-        </h2>
-        <AddTransactionDialog accounts={accounts} categories={categories} />
-      </div>
+  return (
+    <DetailPage
+      title="Transactions"
+      actions={<AddTransactionDialog accounts={accounts} categories={categories} />}
+      aside={
+        month && month.totalIncome.baseMinor + month.totalExpense.baseMinor > 0 ? (
+          <>
+            <StatStrip>
+              <StatTile
+                label="In"
+                hint="This month"
+                value={fmt(month.totalIncome.baseMinor, month.baseCurrency)}
+              />
+              <StatTile
+                label="Out"
+                hint="This month"
+                value={fmt(month.totalExpense.baseMinor, month.baseCurrency)}
+              />
+              <StatTile
+                label="Left over"
+                hint="This month"
+                value={fmt(
+                  month.totalIncome.baseMinor - month.totalExpense.baseMinor,
+                  month.baseCurrency,
+                )}
+              />
+            </StatStrip>
+            <SpendCard report={month} />
+          </>
+        ) : undefined
+      }
+    >
+      {filterAccount && (
+        <p className="text-sm">
+          Showing transactions for <span className="font-semibold">{filterAccount.name}</span>{" "}
+          <Link
+            href="/finance/transactions"
+            className="text-primary underline-offset-4 hover:underline"
+          >
+            Clear filter
+          </Link>
+        </p>
+      )}
 
       <TransactionsTable
         transactions={transactions}
@@ -82,8 +111,7 @@ export default async function TransactionsPage({
         filterAccountName={filterAccount?.name}
         olderHref={olderHref}
         newerHref={newerHref}
-        className="mb-6"
       />
-    </>
+    </DetailPage>
   );
 }

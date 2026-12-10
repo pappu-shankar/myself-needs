@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { todayIso } from "@/lib/dates";
 import { addMetricAction, type AddMetricState } from "@/modules/health/actions/metrics";
 import {
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddMetricState = {};
 
@@ -23,7 +24,7 @@ const TYPE_LABELS: Record<HealthMetricType, string> = {
 };
 
 export function MetricForm() {
-  const [state, formAction, isPending] = useActionState(addMetricAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addMetricAction, initialState);
   const [type, setType] = useState<HealthMetricType>("weight");
 
   return (

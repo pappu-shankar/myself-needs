@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getGymSettings, getLandmarkOverrides, listEquipmentOptions } from "@/modules/health";
 import { DEFAULT_LANDMARKS } from "@/modules/health/contracts";
-import { PageHeader } from "@/components/ui/page-header";
+import { SettingsPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GymSettingsForm } from "./gym-settings-form";
 import { LandmarkOverrides } from "./landmark-overrides";
@@ -19,12 +19,8 @@ export default async function GymSettingsPage() {
   const overrides = getLandmarkOverrides();
 
   return (
-    <>
-      <PageHeader
-        title="Gym settings"
-        description="How workouts are logged, timed and calculated. Everything stays on this device."
-      />
-      <Card className="mb-6">
+    <SettingsPage title="Gym settings">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Weight unit</CardTitle>
         </CardHeader>
@@ -32,7 +28,7 @@ export default async function GymSettingsPage() {
           <UnitSwitch unit={settings.weightUnit} />
         </CardContent>
       </Card>
-      <Card className="mb-6">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Preferences</CardTitle>
         </CardHeader>
@@ -53,6 +49,6 @@ export default async function GymSettingsPage() {
           <LandmarkOverrides defaults={DEFAULT_LANDMARKS} overrides={overrides} />
         </CardContent>
       </Card>
-    </>
+    </SettingsPage>
   );
 }

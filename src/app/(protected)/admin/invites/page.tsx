@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/modules/core/session/guard";
 import { listInvitesForAdmin } from "@/modules/core/auth/queries";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -23,24 +24,23 @@ export default async function AdminInvitesPage() {
   const invites = listInvitesForAdmin();
 
   return (
-    <>
-      <PageHeader
-        title="Invites"
-        description="Invite links are single-use and expire. The link is shown once, when you create it."
-      />
+    <ListPage title="Invites">
       <InviteForm />
-      <h2 className="mt-8 mb-3 text-lg font-semibold">All invites</h2>
+      <h2 className="text-lg font-semibold">All invites</h2>
       {invites.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No invites yet.</p>
+        <NoRecords
+          title="No invites yet"
+          description="Create an invite link above to bring someone in."
+        />
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Note</TableHead>
-              <TableHead>State</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead>Expires</TableHead>
-              <TableHead>Used</TableHead>
+              <TableHead className="hidden md:table-cell">State</TableHead>
+              <TableHead className="hidden md:table-cell">Created</TableHead>
+              <TableHead className="hidden md:table-cell">Expires</TableHead>
+              <TableHead className="hidden md:table-cell">Used</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -49,13 +49,25 @@ export default async function AdminInvitesPage() {
               <TableRow key={i.id}>
                 <TableCell>
                   {i.note ?? <span className="text-muted-foreground">No note</span>}
+                  <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground tabular-nums md:hidden">
+                    <Badge variant={i.state === "pending" ? "secondary" : "outline"}>
+                      {i.state}
+                    </Badge>
+                    Expires {formatWhen(i.expiresAt)}
+                  </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden md:table-cell">
                   <Badge variant={i.state === "pending" ? "secondary" : "outline"}>{i.state}</Badge>
                 </TableCell>
-                <TableCell className="tabular-nums">{formatWhen(i.createdAt)}</TableCell>
-                <TableCell className="tabular-nums">{formatWhen(i.expiresAt)}</TableCell>
-                <TableCell className="tabular-nums">{formatWhen(i.usedAt)}</TableCell>
+                <TableCell className="hidden tabular-nums md:table-cell">
+                  {formatWhen(i.createdAt)}
+                </TableCell>
+                <TableCell className="hidden tabular-nums md:table-cell">
+                  {formatWhen(i.expiresAt)}
+                </TableCell>
+                <TableCell className="hidden tabular-nums md:table-cell">
+                  {formatWhen(i.usedAt)}
+                </TableCell>
                 <TableCell>
                   {i.state === "pending" && (
                     <RevokeButton inviteId={i.id} label={i.note ?? formatWhen(i.createdAt)} />
@@ -66,6 +78,6 @@ export default async function AdminInvitesPage() {
           </TableBody>
         </Table>
       )}
-    </>
+    </ListPage>
   );
 }

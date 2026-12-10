@@ -3,7 +3,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { todayIso } from "@/lib/dates";
 import { getMetrics, getMetricTrend, getMedications, getTodaysMedications } from "@/modules/health";
 import { HEALTH_METRIC_TYPES, type HealthMetricType } from "@/modules/health/contracts";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -36,17 +36,14 @@ export default async function HealthPage() {
   ) as Record<HealthMetricType, ReturnType<typeof getMetricTrend>>;
 
   return (
-    <>
-      <PageHeader title="Health" description="Vitals, medications and training." />
-
+    <DetailPage title="Health" description="Vitals, medications and training.">
       <NavCard
         href="/health/gym"
         title="Gym & training"
         description="Routines, live workouts, progression, recovery and body composition."
-        className="mb-6"
       />
 
-      <Card className="mb-6">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Add entry</CardTitle>
         </CardHeader>
@@ -55,36 +52,42 @@ export default async function HealthPage() {
         </CardContent>
       </Card>
 
-      <div className="mb-6">
-        <MetricTrendChart trendsByType={trendsByType} />
-      </div>
+      <MetricTrendChart trendsByType={trendsByType} />
 
       {metrics.length === 0 ? (
         <EmptyState
           title="No entries yet"
           description="Add your first metric above to start tracking."
-          className="mb-6"
         />
       ) : (
-        <Card className="mb-6">
+        <Card>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Label</TableHead>
                 <TableHead className="text-right">Value</TableHead>
-                <TableHead>Note</TableHead>
+                <TableHead className="hidden md:table-cell">Note</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {metrics.map((m) => (
                 <TableRow key={m.id}>
                   <TableCell className="tabular-nums">{m.date}</TableCell>
-                  <TableCell>{m.label}</TableCell>
+                  <TableCell>
+                    {m.label}
+                    {m.note && (
+                      <span className="block text-xs text-muted-foreground md:hidden">
+                        {m.note}
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {m.value ?? "—"} {m.unit}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{m.note ?? ""}</TableCell>
+                  <TableCell className="hidden text-muted-foreground md:table-cell">
+                    {m.note ?? ""}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -92,7 +95,7 @@ export default async function HealthPage() {
         </Card>
       )}
 
-      <Card className="mb-6">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Today&apos;s medications</CardTitle>
         </CardHeader>
@@ -114,6 +117,6 @@ export default async function HealthPage() {
           )}
         </CardContent>
       </Card>
-    </>
+    </DetailPage>
   );
 }

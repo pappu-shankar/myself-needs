@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { createInviteAction } from "@/modules/core/auth/admin-actions";
 import type { ActionState } from "@/modules/core/action/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 interface InviteResult {
   token: string;
@@ -16,7 +17,7 @@ interface InviteResult {
 const initial: ActionState<InviteResult> = {};
 
 export function InviteForm() {
-  const [state, formAction, pending] = useActionState(createInviteAction, initial);
+  const [state, formAction, pending] = useSafeActionState(createInviteAction, initial);
   const [copied, setCopied] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
@@ -54,7 +55,11 @@ export function InviteForm() {
             {state.error}
           </p>
         )}
-        <Button type="submit" disabled={pending} className="self-start sm:col-span-2">
+        <Button
+          type="submit"
+          disabled={pending}
+          className="w-full sm:col-span-2 sm:w-auto sm:self-start"
+        >
           {pending ? "Creating…" : "Create invite link"}
         </Button>
       </form>

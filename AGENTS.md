@@ -17,6 +17,7 @@ Multi-user, self-hosted personal life management app (finance/health/mental/plan
 - **Build plan / current status:** [ROADMAP.md](./ROADMAP.md)
 - **Design system:** [DESIGN.md](./DESIGN.md)
 - **Security / multi-user:** [docs/architecture/security.md](./docs/architecture/security.md), [docs/architecture/multi-user-contracts.md](./docs/architecture/multi-user-contracts.md)
+- **Offline, service worker, web worker:** [docs/architecture/offline.md](./docs/architecture/offline.md)
 - **Deploying:** [docs/deploy.md](./docs/deploy.md)
 
 ## The one rule that matters most
@@ -39,6 +40,13 @@ Modules (`src/modules/finance`, `health`, `mental`, `plans`, `house`, `fashion`,
 | Shared helpers (dates, money/percent formatting, Zod field types, action-success hook) | `src/lib/` |
 | Action wrapper, session guard, vault crypto, logging | `src/modules/core/` |
 | Why a technical decision was made | `docs/architecture/` |
+| Rules that no tool checks (coding, UI, review) | `docs/rules/` |
+| Open problems, the active feature, the session log | `docs/process/` |
+| Project skills (`feature`, `status`, `ui`, `audit`, `wrap`) | `.claude/skills/` (served to other agents through `.agents/skills`) |
+
+## Working notes
+
+Open problems live in `docs/process/findings.md` (IDs are never reused; an open P0 or P1 blocks "done"). One feature is active at a time in `docs/process/current-feature.md`; `docs/process/session-log.md` says where the last session stopped. Use the `status` skill to read them and `wrap` to update them. `pnpm verify` checks that documentation links, cited paths and `pnpm` commands still exist.
 
 ## Parallelize independent work by default in auto mode
 

@@ -21,6 +21,7 @@ export {
   type LogDoseState,
 } from "./actions/medications";
 export { searchHealth } from "./service/search";
+export { getTimelineItems } from "./service/gym/timeline";
 // --- Gym & training (docs/prd/health/gym.md). Client components import
 // actions from ./actions/gym/* directly, never from this barrel.
 export { ensureExerciseCatalog, CATALOG_SIZE } from "./service/gym/catalog";

@@ -2,7 +2,19 @@
  * The client-safe half of the `health` module: types, constants and pure functions.
  * Nothing here may reach the database, Next.js server APIs or Node.
  */
-export { bmiCategory, bodyFatCategory } from "./engine/body-composition";
+export { bmi, bmiCategory, bodyFatCategory, navyBodyFat } from "./engine/body-composition";
+export type { BmiCategory, BodyFatCategory } from "./engine/body-composition";
+export {
+  ACTIVITY_LEVELS,
+  GOALS,
+  bmr,
+  healthyWeightRange,
+  idealWeights,
+  katchMcArdle,
+  macroSplit,
+  tdee,
+} from "./engine/nutrition";
+export type { ActivityLevelId, GoalId, IdealWeights, MacroSplit } from "./engine/nutrition";
 export { weekStartOf } from "./engine/calendar";
 export { REP_CAP, estimate1rm, isWorkSet, repMaxTable } from "./engine/e1rm";
 export { toScale } from "./engine/effort";

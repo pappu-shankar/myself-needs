@@ -21,7 +21,7 @@ import {
   switchVaultAction,
 } from "@/modules/core/spaces/actions";
 import { getMedications } from "../service/medications";
-import { addMedicationAction, logDoseAction } from "./medications";
+import { addMedicationAction, logDoseAction, logDoseInstantAction } from "./medications";
 
 beforeEach(() => {
   setupMultiUserEnv();
@@ -75,6 +75,16 @@ describe("mental actions", () => {
     );
     expect((await logDoseAction({}, form({ medicationId: "999", date: "2026-01-02" }))).error).toBe(
       "The medication no longer exists.",
+    );
+  });
+
+  it("logs a dose from a plain object and refuses a viewer", async () => {
+    await joinAsViewer();
+    expect((await logDoseInstantAction({ medicationId: 1, date: "2026-01-02" })).error).toBe(
+      VIEWER_READ_ONLY_MESSAGE,
+    );
+    expect((await logDoseInstantAction({ medicationId: 999, date: "" })).error).toBe(
+      VIEWER_READ_ONLY_MESSAGE,
     );
   });
 

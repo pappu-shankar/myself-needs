@@ -136,6 +136,8 @@ export function listAccountMovements(accountId: number, dates: string[]) {
     signedAmountMinor: number;
     description: string;
     externalRef: string | null;
+    /** A transfer leg: the other account's statement words it differently. */
+    isTransfer: boolean;
   }> = [];
 
   for (let i = 0; i < unique.length; i += CHUNK) {
@@ -168,6 +170,7 @@ export function listAccountMovements(accountId: number, dates: string[]) {
         signedAmountMinor: incoming ? amount : -amount,
         description: row.note ?? "",
         externalRef: row.externalRef,
+        isTransfer: row.type === "transfer",
       });
     }
   }

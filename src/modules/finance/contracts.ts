@@ -13,6 +13,15 @@ export {
 } from "./service/utility/loans";
 export type { AmortizationRow } from "./service/utility/loans";
 export {
+  computeFdMaturity,
+  computeGst,
+  computePpfMaturity,
+  computeRdMaturity,
+  computeStepUpSipFutureValue,
+  computeSwp,
+} from "./service/utility/deposits";
+export type { FdCompounding } from "./service/utility/deposits";
+export {
   computeCagr,
   computeInflationAdjustedValue,
   computeIrr,

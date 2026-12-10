@@ -1,9 +1,10 @@
 "use client";
 
+import * as React from "react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Ellipsis, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Ellipsis, PanelLeftClose, PanelLeftOpen, Plus, Search } from "lucide-react";
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
 import { cn } from "@/lib/utils";
 import { activeNavHref, adminNavItem, mobileTabItems, visibleNavItems } from "@/config/nav";
@@ -12,6 +13,8 @@ import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { LinkPending } from "@/components/shell/link-pending";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { SearchPalette } from "./search-palette";
+import { SidebarFlyout } from "./sidebar-flyout";
+import { useQuickCapture } from "./quick-capture/quick-capture-provider";
 import { AccountMenu, AlertsBell } from "./sidebar-account-menu";
 import type { AvatarUser } from "./sidebar-avatar";
 import { SpaceSwitcher, type SwitcherSpace } from "./sidebar-space-switcher";
@@ -29,8 +32,49 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
   const pathname = usePathname();
   const activeHref = activeNavHref(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Null for a viewer, or a space with none of the modules it captures into.
+  const quickCapture = useQuickCapture();
   const items = visibleNavItems(enabledModules);
   const tabs = mobileTabItems(enabledModules);
+  // With Quick add the bar holds three tabs, the button between the second and third,
+  // or at the end when a space has fewer than three.
+  const barTabs = quickCapture ? tabs.slice(0, 3) : tabs;
+  const barNodes: React.ReactNode[] = barTabs.map(({ href, label, icon: Icon }) => {
+    // A child route (e.g. Gym) keeps its parent tab active.
+    const active =
+      activeHref !== undefined && (activeHref === href || activeHref.startsWith(`${href}/`));
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-ring transition-colors",
+          active ? "font-medium text-primary" : "text-muted-foreground",
+        )}
+      >
+        <Icon className="size-5" aria-hidden="true" />
+        <span className="max-w-full truncate">{label}</span>
+      </Link>
+    );
+  });
+  if (quickCapture) {
+    barNodes.splice(
+      Math.min(2, barNodes.length),
+      0,
+      <div key="quick-add" className="flex h-14 flex-1 items-center justify-center">
+        <button
+          type="button"
+          onClick={() => quickCapture.open()}
+          aria-label="Quick add"
+          aria-haspopup="dialog"
+          className="flex size-12 press items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md focus-ring"
+        >
+          <Plus className="size-5" aria-hidden="true" />
+        </button>
+      </div>,
+    );
+  }
   const [moreOpen, setMoreOpen] = useState(false);
   // Between phone and desktop widths the sidebar is an icon rail; on desktop the
   // user can choose the rail too.
@@ -65,14 +109,17 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
   return (
     <>
       {/* Mobile top bar: space switcher + search + alerts + account. Full sidebar below is desktop-only. */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-sidebar-border bg-sidebar p-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-sidebar-foreground md:hidden">
+      <header
+        data-surface="paper"
+        className="flex shrink-0 items-center justify-between gap-2 border-b bg-card p-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-foreground md:hidden"
+      >
         <SpaceSwitcher spaces={spaces} compact />
         <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search"
-            className="flex size-11 items-center justify-center rounded-md text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60"
+            className="flex size-11 items-center justify-center rounded-md text-muted-foreground focus-ring transition-colors hover:bg-muted"
           >
             <Search className="size-4" aria-hidden="true" />
           </button>
@@ -91,6 +138,7 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
       <nav
         aria-label="Main"
         data-collapsed={collapsed}
+        data-surface="ink"
         className={cn(
           "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-2 text-sidebar-foreground md:flex",
           rail ? "w-16" : "w-16 lg:w-60 lg:p-4",
@@ -102,42 +150,78 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
         <div className="mb-3">
           <SpaceSwitcher spaces={spaces} compact={rail} />
         </div>
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          className={cn(
-            "mb-4 flex items-center justify-between gap-2.5 rounded-md border px-2.5 py-2 text-sm text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60",
-            rail ? "justify-center" : "md:max-lg:justify-center",
-          )}
-        >
-          <span className="flex items-center gap-2.5">
-            <Search className="size-4" aria-hidden="true" />
-            <span className={labelClass}>Search</span>
-          </span>
-          <kbd
-            className={cn("text-xs text-muted-foreground", rail ? "hidden" : "md:max-lg:hidden")}
+        <div className={cn("mb-4 flex gap-1", rail ? "flex-col" : "md:max-lg:flex-col")}>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className={cn(
+              "flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-md border px-2.5 py-2 text-sm text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60",
+              rail ? "justify-center" : "md:max-lg:justify-center",
+            )}
           >
-            ⌘K
-          </kbd>
-        </button>
+            <span className="flex items-center gap-2.5">
+              <Search className="size-4" aria-hidden="true" />
+              <span className={labelClass}>Search</span>
+            </span>
+            <kbd
+              className={cn("text-xs text-muted-foreground", rail ? "hidden" : "md:max-lg:hidden")}
+            >
+              ⌘K
+            </kbd>
+          </button>
+          {quickCapture && (
+            <button
+              type="button"
+              onClick={() => quickCapture.open()}
+              aria-label="Quick add"
+              aria-haspopup="dialog"
+              title="Quick add"
+              className="flex shrink-0 items-center justify-center rounded-md border px-2.5 py-2 text-sidebar-foreground/70 focus-ring transition-colors hover:bg-sidebar-accent/60"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
         {/* Only the links scroll, so search above and the account below stay put. */}
         <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const { href, label, icon: Icon } = item;
+            // The heading goes above the first visible section of its group.
+            const group = GROUP_OF[href];
+            const heading =
+              group && group !== GROUP_OF[items[index - 1]?.href ?? ""] ? group : undefined;
             const active = activeHref === href;
             const children = "children" in item ? item.children : [];
+            const sectionLink = (
+              <Link
+                href={href}
+                // A section with a flyout names itself there, not in a native tooltip.
+                title={rail && children.length === 0 ? label : undefined}
+                className={linkClass(active)}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                <span className={labelClass}>{label}</span>
+                <LinkPending />
+              </Link>
+            );
             return (
               <li key={href}>
-                <Link
-                  href={href}
-                  title={rail ? label : undefined}
-                  className={linkClass(active)}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                  <span className={labelClass}>{label}</span>
-                  <LinkPending />
-                </Link>
+                {heading && (
+                  <p
+                    className={cn(
+                      "px-2.5 pt-3 pb-1 text-xs font-medium text-muted-foreground",
+                      rail ? "sr-only" : "md:max-lg:sr-only",
+                    )}
+                  >
+                    {heading}
+                  </p>
+                )}
+                {rail && children.length > 0 ? (
+                  <SidebarFlyout label={label} links={children} trigger={sectionLink} />
+                ) : (
+                  sectionLink
+                )}
                 {children.length > 0 && (
                   <ul
                     // The rail has no room for sub-pages; each section's own nav lists them.
@@ -215,38 +299,16 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
       {/* Phone bottom tabs: four sections and "More" for the rest. */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-header flex border-t border-sidebar-border bg-sidebar pb-safe md:hidden"
+        className="fixed inset-x-0 bottom-0 z-header flex border-t bg-card pb-safe text-foreground md:hidden"
       >
-        {tabs.map(({ href, label, icon: Icon }) => {
-          // A child route (e.g. Gym) keeps its parent tab active.
-          const active =
-            activeHref !== undefined && (activeHref === href || activeHref.startsWith(`${href}/`));
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-ring transition-colors",
-                active
-                  ? "font-medium text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/70",
-              )}
-            >
-              <Icon className="size-5" aria-hidden="true" />
-              <span className="max-w-full truncate">{label}</span>
-            </Link>
-          );
-        })}
+        {barNodes}
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
           aria-haspopup="dialog"
           className={cn(
             "flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs focus-ring",
-            moreActive
-              ? "font-medium text-sidebar-accent-foreground"
-              : "text-sidebar-foreground/70",
+            moreActive ? "font-medium text-primary" : "text-muted-foreground",
           )}
         >
           <Ellipsis className="size-5" aria-hidden="true" />
@@ -283,6 +345,17 @@ export function SidebarNav({ user, isAdmin, spaces, enabledModules, alertCount }
     </>
   );
 }
+
+/** Sidebar headings: the group each section sits under. */
+const GROUP_OF: Record<string, string> = {
+  "/finance": "Money",
+  "/health": "Body & mind",
+  "/mental": "Body & mind",
+  "/plans": "Life",
+  "/house": "Life",
+  "/fashion": "Life",
+  "/settings": "Life",
+};
 
 const COLLAPSED_KEY = "sidebar-collapsed";
 const collapsedListeners = new Set<() => void>();

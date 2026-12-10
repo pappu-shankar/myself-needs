@@ -7,7 +7,9 @@ import { requireUser } from "@/modules/core/session/guard";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
+import { buttonVariants } from "@/components/ui/button";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { TipCard } from "@/components/ui/side-cards";
 import { CreateSpaceForm } from "./create-space-form";
 import { OpenSpaceButton } from "./open-space-button";
 import { moduleList, ROLE_LABELS } from "./space-labels";
@@ -21,13 +23,15 @@ export default async function SpacesPage() {
   const spaces = listMySpaces(scope);
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <PageHeader
-        title="Spaces"
-        description="Shared vaults for things you track with other people — household finances, a house project. Your personal data is never shared."
-      />
-
-      <section aria-labelledby="my-spaces-heading" className="space-y-3">
+    <DetailPage
+      title="Spaces"
+      aside={
+        <TipCard title="What others see">
+          People in a space see only that space. Your personal vault stays yours.
+        </TipCard>
+      }
+    >
+      <section aria-labelledby="my-spaces-heading" className="flex max-w-2xl flex-col gap-3">
         <h2 id="my-spaces-heading" className="text-lg font-semibold">
           Your spaces
         </h2>
@@ -62,7 +66,7 @@ export default async function SpacesPage() {
                     <OpenSpaceButton spaceId={space.id} name={space.name} active={space.active} />
                     <Link
                       href={`/spaces/${space.id}`}
-                      className="inline-flex h-7 items-center px-2.5 text-[0.8rem] font-medium text-primary underline-offset-4 hover:underline"
+                      className={buttonVariants({ variant: "ghost", size: "sm" })}
                     >
                       {space.role === "owner" ? "Manage" : "Details"}
                       <span className="sr-only"> {space.name}</span>
@@ -75,7 +79,7 @@ export default async function SpacesPage() {
         )}
       </section>
 
-      <Card id="new-space" className="scroll-mt-4">
+      <Card id="new-space" className="max-w-2xl scroll-mt-4">
         <CardHeader>
           <CardTitle>
             <h2>New space</h2>
@@ -89,6 +93,6 @@ export default async function SpacesPage() {
           <CreateSpaceForm modules={SPACE_MODULES} />
         </CardContent>
       </Card>
-    </div>
+    </DetailPage>
   );
 }
