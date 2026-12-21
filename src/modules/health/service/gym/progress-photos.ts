@@ -112,7 +112,7 @@ export function updateProgressPhotoNote(id: number, note: string | null): Progre
   const cleaned = note?.trim() || null;
   if (cleaned && cleaned.length > 500)
     throw new DomainError("Notes must be at most 500 characters.");
-  return updateProgressPhotoNoteRow(id, cleaned)!;
+  return updateProgressPhotoNoteRow(id, cleaned);
 }
 
 export function deleteProgressPhoto(id: number): void {

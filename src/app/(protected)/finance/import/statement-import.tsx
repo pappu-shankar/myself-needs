@@ -28,7 +28,6 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Step 1: File selection */}
       <Card>
         <CardHeader>
           <CardTitle>Upload statement</CardTitle>
@@ -83,7 +82,6 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
         />
       )}
 
-      {/* Step 3: Review table */}
       {(step === "review" || step === "committing") && parseResult && (
         <ReviewCard
           parseResult={parseResult}
@@ -104,7 +102,6 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
         />
       )}
 
-      {/* Step 4: Done */}
       {step === "done" && totals && (
         <Card>
           <CardContent className="py-6">

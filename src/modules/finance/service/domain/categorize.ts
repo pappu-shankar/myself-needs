@@ -1,9 +1,7 @@
 import { getCategoryMapping, listCategoryMappings } from "../../db/queries/domain/import";
 import { getCategoryByIdRow, listCategories } from "../../db/queries/domain/categories";
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 export interface CategorySuggestion {
   categoryId: number;
@@ -14,9 +12,7 @@ export interface CategorySuggestion {
   source: "history" | "keyword";
 }
 
-// ---------------------------------------------------------------------------
 // Single suggestion
-// ---------------------------------------------------------------------------
 
 /**
  * Suggests a category for a single transaction description.
@@ -27,8 +23,8 @@ export interface CategorySuggestion {
  *    (confidence 0.7, source 'history'). Longest match wins.
  * 3. null if no confident match.
  *
- * `transactionSign` is used to prefer categories of the matching type when
- * multiple mappings could apply (debit = expense, credit = income).
+ * A category is only suggested when its type matches `transactionSign`
+ * (debit = expense, credit = income); the commit rejects any other pairing.
  */
 export function suggestCategory(
   normalizedDescription: string,
@@ -36,12 +32,13 @@ export function suggestCategory(
 ): CategorySuggestion | null {
   const desc = normalizedDescription.trim().toLowerCase();
   if (!desc) return null;
+  // A refund from a known merchant is a credit: it cannot take the expense category.
+  const expectedType = transactionSign === "debit" ? "expense" : "income";
 
-  // 1. Exact match
   const exact = getCategoryMapping(desc);
   if (exact) {
     const category = getCategoryByIdRow(exact.categoryId);
-    if (category) {
+    if (category && category.type === expectedType) {
       return {
         categoryId: category.id,
         categoryName: category.name,
@@ -52,7 +49,6 @@ export function suggestCategory(
     }
   }
 
-  // 2. Partial match — load all mappings and check if any is a substring
   const allMappings = listCategoryMappings();
   let bestMatch: { categoryId: number; payeeLength: number; hitCount: number } | null = null;
 
@@ -76,27 +72,21 @@ export function suggestCategory(
 
   if (bestMatch) {
     const category = getCategoryByIdRow(bestMatch.categoryId);
-    if (category) {
-      // Filter by transaction sign: debit should match expense, credit should match income
-      const expectedType = transactionSign === "debit" ? "expense" : "income";
-      if (category.type === expectedType) {
-        return {
-          categoryId: category.id,
-          categoryName: category.name,
-          categoryType: category.type,
-          confidence: 0.7,
-          source: "history",
-        };
-      }
+    if (category && category.type === expectedType) {
+      return {
+        categoryId: category.id,
+        categoryName: category.name,
+        categoryType: category.type,
+        confidence: 0.7,
+        source: "history",
+      };
     }
   }
 
   return null;
 }
 
-// ---------------------------------------------------------------------------
 // Batch suggestions
-// ---------------------------------------------------------------------------
 
 /**
  * Suggests categories for a batch of descriptions in a single pass. More
@@ -109,12 +99,10 @@ export function suggestCategories(
   const result = new Map<number, CategorySuggestion | null>();
   if (items.length === 0) return result;
 
-  // Load all mappings and categories once
   const allMappings = listCategoryMappings();
   const allCategories = listCategories({ includeArchived: true });
   const categoryById = new Map(allCategories.map((c) => [c.id, c]));
 
-  // Build a lookup from normalized payee to { categoryId, hitCount }
   const payeeLookup = new Map(allMappings.map((m) => [m.normalizedPayee.trim().toLowerCase(), m]));
 
   for (let i = 0; i < items.length; i++) {
@@ -126,11 +114,10 @@ export function suggestCategories(
       continue;
     }
 
-    // 1. Exact match
     const exact = payeeLookup.get(desc);
     if (exact) {
       const category = categoryById.get(exact.categoryId);
-      if (category) {
+      if (category && category.type === expectedType) {
         result.set(i, {
           categoryId: category.id,
           categoryName: category.name,
@@ -142,7 +129,6 @@ export function suggestCategories(
       }
     }
 
-    // 2. Partial match — find the longest payee that is a substring of desc
     let bestMatch: { categoryId: number; payeeLength: number; hitCount: number } | null = null;
     for (const mapping of allMappings) {
       const payee = mapping.normalizedPayee.trim().toLowerCase();

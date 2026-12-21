@@ -55,12 +55,12 @@ type FormFieldName =
 function displayValue(settings: TaxSettings, name: FormFieldName): number {
   if (name in MONEY_FIELDS) {
     const stored = settings[MONEY_FIELDS[name as keyof typeof MONEY_FIELDS]];
-    return toMajor(Number(stored), STATUTORY_CURRENCY);
+    return toMajor(stored, STATUTORY_CURRENCY);
   }
   if (name in RATE_FIELDS) {
-    return fromRateBps(Number(settings[RATE_FIELDS[name as keyof typeof RATE_FIELDS]]));
+    return fromRateBps(settings[RATE_FIELDS[name as keyof typeof RATE_FIELDS]]);
   }
-  return Number(settings[MONTH_FIELDS[name as keyof typeof MONTH_FIELDS]]);
+  return settings[MONTH_FIELDS[name as keyof typeof MONTH_FIELDS]];
 }
 
 const initialState: ActionState = {};

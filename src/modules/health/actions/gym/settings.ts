@@ -1,12 +1,9 @@
 "use server";
 
 import { defineAction, defineFormAction } from "@/modules/core/action/define-action";
-import type { ActionState } from "@/modules/core/action/types";
 import { fromDisplayWeight } from "../../engine/units";
 import { updateGymSettings } from "../../service/gym/settings";
 import { updateGymSettingsSchema, patchGymSettingsSchema } from "../../validation/gym/settings";
-
-export type UpdateGymSettingsState = ActionState;
 
 /**
  * The gym settings form. It posts every field: blanks clear the optional body

@@ -50,7 +50,6 @@ export const RECURRING_FREQUENCIES = [
 export type RecurringFrequency = (typeof RECURRING_FREQUENCIES)[number];
 
 export const INSURANCE_TYPES = ["life", "health", "term", "vehicle", "other"] as const;
-export type InsuranceType = (typeof INSURANCE_TYPES)[number];
 
 export const INVESTMENT_TYPES = [
   "equity",

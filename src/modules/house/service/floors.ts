@@ -1,5 +1,4 @@
 import {
-  getFloorByIdRow,
   insertFloor,
   listFloorsForProject,
   updateFloorRow,
@@ -9,10 +8,6 @@ import { requireUpdated } from "./guards";
 
 export function getFloorsForProject(projectId: number) {
   return listFloorsForProject(projectId);
-}
-
-export function getFloor(id: number) {
-  return getFloorByIdRow(id) ?? null;
 }
 
 export function createFloor(entry: NewFloor) {

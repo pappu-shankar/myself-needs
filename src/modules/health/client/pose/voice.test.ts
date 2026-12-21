@@ -48,8 +48,14 @@ function setup(voices: SpeechSynthesisVoice[] = []) {
   let t = 0;
   const coach = createVoiceCoach({
     engine: fake.engine,
-    createUtterance: (text) =>
-      ({ text, voice: null, lang: "", rate: 1, onend: null, onerror: null }) as CoachUtterance,
+    createUtterance: (text) => ({
+      text,
+      voice: null,
+      lang: "",
+      rate: 1,
+      onend: null,
+      onerror: null,
+    }),
     now: () => t,
     preferredLang: "en-GB",
   });
@@ -70,7 +76,7 @@ function voice(name: string, lang: string, extra: Partial<SpeechSynthesisVoice> 
     localService: true,
     voiceURI: name,
     ...extra,
-  } as SpeechSynthesisVoice;
+  };
 }
 
 describe("createVoiceCoach", () => {

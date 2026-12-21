@@ -20,20 +20,6 @@ const MONTHS: Record<string, number> = {
   dec: 12,
 };
 
-export const DATE_FORMATS = [
-  "YYYY-MM-DD",
-  "DD/MM/YYYY",
-  "MM/DD/YYYY",
-  "DD-MM-YYYY",
-  "DD/MM/YY",
-  "DD MMM YYYY",
-  "DD-MMM-YYYY",
-  "DD MMM YY",
-  "YYYY/MM/DD",
-] as const;
-
-export type DateFormat = (typeof DATE_FORMATS)[number];
-
 const pad = (n: number): string => String(n).padStart(2, "0");
 
 /** Validates that year/month/day form a real calendar date and returns YYYY-MM-DD. */
@@ -115,7 +101,6 @@ export function parseDate(value: string, format: string): string | null {
  * (Indian/UK bias — correct for this app's primary user base).
  */
 function parseDateAuto(value: string): string | null {
-  // ISO
   let result = parseDate(value, "YYYY-MM-DD");
   if (result) return result;
 
@@ -131,7 +116,6 @@ function parseDateAuto(value: string): string | null {
   result = parseDate(value, "YYYY/MM/DD");
   if (result) return result;
 
-  // DD/MM/YY
   result = parseDate(value, "DD/MM/YY");
   if (result) return result;
 
@@ -161,23 +145,18 @@ export function detectDateFormat(samples: string[]): string {
 
   // Check for named months — unambiguous
   if (cleaned.some((s) => /[A-Za-z]{3}/.test(s))) {
-    // Determine which named-month format
     if (cleaned.some((s) => /^\d{1,2}\s+[A-Za-z]+\s+\d{4}$/.test(s))) return "DD MMM YYYY";
     if (cleaned.some((s) => /^\d{1,2}-[A-Za-z]+-\d{4}$/.test(s))) return "DD-MMM-YYYY";
     if (cleaned.some((s) => /^\d{1,2}\s+[A-Za-z]+\s+\d{2}$/.test(s))) return "DD MMM YY";
     return "DD MMM YYYY"; // best guess for named months
   }
 
-  // Check ISO format
   if (cleaned.some((s) => /^\d{4}-\d{2}-\d{2}$/.test(s))) return "YYYY-MM-DD";
 
-  // Check YYYY/MM/DD
   if (cleaned.some((s) => /^\d{4}\/\d{2}\/\d{2}$/.test(s))) return "YYYY/MM/DD";
 
-  // Check 2-digit year
   if (cleaned.some((s) => /^\d{1,2}\/\d{1,2}\/\d{2}$/.test(s))) return "DD/MM/YY";
 
-  // Slash-separated with 4-digit year: disambiguate DD/MM vs MM/DD
   const slashDates = cleaned.filter((s) => /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s));
   if (slashDates.length > 0) {
     const parts = slashDates.map((s) => s.split("/").map(Number));
@@ -189,7 +168,6 @@ export function detectDateFormat(samples: string[]): string {
     return "DD/MM/YYYY";
   }
 
-  // Dash-separated with 4-digit year
   const dashDates = cleaned.filter((s) => /^\d{1,2}-\d{1,2}-\d{4}$/.test(s));
   if (dashDates.length > 0) return "DD-MM-YYYY";
 

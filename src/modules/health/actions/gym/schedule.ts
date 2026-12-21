@@ -14,7 +14,6 @@ import {
 } from "../../validation/gym/schedule";
 
 export type SetWeekdayRoutineState = ActionState;
-export type SetScheduleOverrideState = ActionState;
 
 export const setWeekdayRoutineAction = defineFormAction(
   setWeekdayRoutineSchema,

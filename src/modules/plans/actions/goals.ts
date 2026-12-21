@@ -32,8 +32,6 @@ export const addGoalAction = defineFormAction(addGoalSchema, (input) => {
   });
 });
 
-export type UpdateGoalProgressState = ActionState;
-
 export const updateGoalProgressAction = defineFormAction(updateGoalProgressSchema, (input) => {
   setGoalProgress(input.id, input.progressPercent);
 });

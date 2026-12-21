@@ -14,7 +14,7 @@ export {
   macroSplit,
   tdee,
 } from "./engine/nutrition";
-export type { ActivityLevelId, GoalId, IdealWeights, MacroSplit } from "./engine/nutrition";
+export type { ActivityLevelId, GoalId } from "./engine/nutrition";
 export { weekStartOf } from "./engine/calendar";
 export { REP_CAP, estimate1rm, isWorkSet, repMaxTable } from "./engine/e1rm";
 export { toScale } from "./engine/effort";

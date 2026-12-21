@@ -11,7 +11,6 @@ import {
   updateCustomExercise,
   updateExerciseNotes,
   type CustomExerciseInput,
-  type RemoveExerciseOutcome,
 } from "../../service/gym/exercises";
 import {
   createCustomExerciseSchema,
@@ -24,9 +23,7 @@ import {
 } from "../../validation/gym/exercises";
 
 export type CreateCustomExerciseState = ActionState<{ id: number }>;
-export type UpdateCustomExerciseState = ActionState;
 export type UpdateExerciseNotesState = ActionState;
-export type RemoveCustomExerciseState = ActionState<{ outcome: RemoveExerciseOutcome }>;
 
 function toInput(fields: z.output<z.ZodObject<typeof customExerciseFields>>): CustomExerciseInput {
   return { ...fields, equipment: fields.equipment ?? null, target: fields.target ?? null };

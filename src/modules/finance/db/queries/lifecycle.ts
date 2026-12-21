@@ -1,4 +1,4 @@
-import { isNull, isNotNull, type SQL } from "drizzle-orm";
+import { isNull, type SQL } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 
 /**
@@ -23,22 +23,11 @@ export function live(voidedAt: SQLiteColumn): SQL {
   return isNull(voidedAt);
 }
 
-/** Rows that have been reversed — for the correction trail, which has to show
- * both the mistake and its replacement. */
-export function voided(voidedAt: SQLiteColumn): SQL {
-  return isNotNull(voidedAt);
-}
-
 /** Descriptive rows still in use. Archived ones are kept because history
  * references them, so they are never deleted, only hidden from pickers. */
 export function unarchived(archivedAt: SQLiteColumn): SQL {
   return isNull(archivedAt);
 }
-
-/** Raw-SQL equivalent, for the hand-written UNION in `domain/accounts.ts`.
- * A string rather than a `SQL` fragment because it is interpolated into a
- * template that builds both legs the same way. */
-export const LIVE_SQL = "voided_at IS NULL";
 
 /**
  * Whether a listing includes rows that no longer count. Defaulting to

@@ -12,9 +12,7 @@ import {
 import { suggestCategories } from "../../service/domain/categorize";
 import { getColumnMapping, upsertColumnMapping } from "../../db/queries/domain/import";
 
-// ---------------------------------------------------------------------------
 // 1. Create import batch
-// ---------------------------------------------------------------------------
 
 export const createImportBatchAction = defineAction(
   z.object({
@@ -69,9 +67,7 @@ export const findDuplicateRowsAction = defineAction(
   { name: "finance:find-duplicate-rows", readOnly: true },
 );
 
-// ---------------------------------------------------------------------------
 // 2. Commit a chunk of candidates (chunked, idempotent)
-// ---------------------------------------------------------------------------
 
 export const commitImportChunkAction = defineAction(
   z.object({
@@ -102,9 +98,7 @@ export const commitImportChunkAction = defineAction(
   { name: "finance:commit-import-chunk" },
 );
 
-// ---------------------------------------------------------------------------
 // 3. Get category suggestions for a batch of descriptions
-// ---------------------------------------------------------------------------
 
 export const suggestCategoriesAction = defineAction(
   z.object({
@@ -124,9 +118,7 @@ export const suggestCategoriesAction = defineAction(
   { name: "finance:suggest-categories", readOnly: true },
 );
 
-// ---------------------------------------------------------------------------
 // 4. Save column mapping for future use
-// ---------------------------------------------------------------------------
 
 export const saveColumnMappingAction = defineAction(
   z.object({
@@ -147,9 +139,7 @@ export const saveColumnMappingAction = defineAction(
   { name: "finance:save-column-mapping" },
 );
 
-// ---------------------------------------------------------------------------
 // 5. Get saved column mapping
-// ---------------------------------------------------------------------------
 
 export const getColumnMappingAction = defineAction(
   z.object({ headerSignature: z.string().max(500) }),

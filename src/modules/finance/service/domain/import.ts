@@ -14,9 +14,7 @@ import {
   upsertCategoryMapping,
 } from "../../db/queries/domain/import";
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 export interface StatementRow extends RowIdentity {
   /** Which copy of an identical row this is; see `numberCopies`. */
@@ -50,9 +48,7 @@ export interface CommitBatchResult {
   errors: Array<{ rowIndex: number; message: string }>;
 }
 
-// ---------------------------------------------------------------------------
 // Create batch
-// ---------------------------------------------------------------------------
 
 export function createImportBatch(input: {
   accountId: number;
@@ -82,9 +78,7 @@ export function createImportBatch(input: {
   });
 }
 
-// ---------------------------------------------------------------------------
 // Commit batch
-// ---------------------------------------------------------------------------
 
 /**
  * Commits accepted import candidates as real transactions. For each candidate:
@@ -120,13 +114,11 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
     for (let i = 0; i < candidates.length; i++) {
       const candidate = candidates[i];
 
-      // 1. Dedup check
       if (alreadyHeld[i]) {
         skipped++;
         continue;
       }
 
-      // 2. Create transaction with provenance
       try {
         const amountMinor = Math.abs(candidate.signedAmountMinor);
         if (amountMinor === 0) {
@@ -151,7 +143,6 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
 
         committed++;
 
-        // 3. Learn category mapping
         const payee = normalizeDescription(candidate.description);
         if (candidate.type !== "transfer" && candidate.categoryId != null && payee) {
           upsertCategoryMapping(payee, candidate.categoryId);
@@ -162,7 +153,6 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
       }
     }
 
-    // 4. Update batch counts
     updateImportBatchCounts(importBatchId, {
       totalRows: batch.totalRows,
       committedRows: (batch.committedRows ?? 0) + committed,
@@ -240,9 +230,7 @@ function transferEntry(
   };
 }
 
-// ---------------------------------------------------------------------------
 // Duplicates
-// ---------------------------------------------------------------------------
 
 interface LedgerCopies {
   /** Copies by full identity (day, amount, description, reference). */

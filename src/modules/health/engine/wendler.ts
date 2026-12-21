@@ -97,7 +97,7 @@ const LOWER_BODY: ReadonlySet<string> = new Set<BodyPart>(["upper legs", "lower 
 
 /** Per-cycle TM bump: Wendler's +10 lb lower body / +5 lb upper body — as metric
  * 5 / 2.5 kg for kg users, exact pounds (in kg) for lb users. */
-export function tmIncrementKg(bodyPart: BodyPart | string, unit: WeightUnit = "kg"): number {
+export function tmIncrementKg(bodyPart: string, unit: WeightUnit = "kg"): number {
   const lower = LOWER_BODY.has(bodyPart.toLowerCase().trim());
   if (unit === "lb") return lbToKg(lower ? 10 : 5);
   return lower ? 5 : 2.5;
@@ -133,7 +133,7 @@ export interface TrainingMaxInput {
   effectiveFrom: string;
   programStart: string;
   today: string;
-  bodyPart: BodyPart | string;
+  bodyPart: string;
   stepKg: number;
   amrapResults: readonly AmrapResult[];
   /** Unit for bumps and the reasons' text; default kg. */

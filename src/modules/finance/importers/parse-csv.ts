@@ -132,10 +132,8 @@ function findHeaderRow(rows: string[][]): number {
 /* ------------------------------------------------------------------ column index lookup */
 
 function columnIndex(headers: string[], columnName: string): number {
-  // Try exact match first
   const exact = headers.indexOf(columnName);
   if (exact >= 0) return exact;
-  // Try normalized match
   const normalized = normalizeHeader(columnName);
   for (let i = 0; i < headers.length; i++) {
     if (normalizeHeader(headers[i]) === normalized) return i;
@@ -203,7 +201,6 @@ export function parseStatement(
   const warnings = new WarningCollector();
   const aid = accountId ?? "0";
 
-  // Parse the raw CSV
   const delimiter = sniffDelimiter(firstLine(text));
   const allRows = parseCsv(text, delimiter);
 
@@ -215,7 +212,6 @@ export function parseStatement(
   const headerRowIdx = findHeaderRow(allRows);
   const headers = allRows[headerRowIdx];
 
-  // Determine column mapping
   const {
     layout,
     mapping: detectedMapping,
@@ -234,12 +230,10 @@ export function parseStatement(
     );
   }
 
-  // Determine date format
   const skipRows = layout?.skipRows ?? 0;
   const dataStartIdx = headerRowIdx + 1 + skipRows;
   const dataRows = allRows.slice(dataStartIdx);
 
-  // Collect date samples for format detection
   const dateSamples: string[] = [];
   for (const row of dataRows.slice(0, 10)) {
     const dateCell = cellAt(row, headers, mapping.date);
@@ -254,7 +248,6 @@ export function parseStatement(
       ? "user-mapped"
       : "auto-mapped";
 
-  // Parse data rows
   const candidates: ImportCandidate[] = [];
   /** Track (date, amount, normalizedDesc) occurrences for the occurrence index. */
   const occurrenceMap = new Map<string, number>();
@@ -271,7 +264,6 @@ export function parseStatement(
       continue;
     }
 
-    // Date
     const rawDate = cellAt(row, headers, mapping.date);
     if (!rawDate) {
       warnings.add(`Row ${rowNum}: empty date, skipped.`);
@@ -283,22 +275,18 @@ export function parseStatement(
       continue;
     }
 
-    // Description
     const rawDesc = cellAt(row, headers, mapping.description);
     if (!rawDesc) {
       warnings.add(`Row ${rowNum}: empty description, skipped.`);
       continue;
     }
 
-    // Amount
     let signedAmountMinor: number | null = null;
 
     if (mapping.amount) {
-      // Single signed amount column
       const rawAmount = cellAt(row, headers, mapping.amount);
       signedAmountMinor = parseAmount(rawAmount, accountCurrency);
     } else if (mapping.debit || mapping.credit) {
-      // Separate debit/credit columns
       const rawDebit = mapping.debit ? cellAt(row, headers, mapping.debit) : "";
       const rawCredit = mapping.credit ? cellAt(row, headers, mapping.credit) : "";
 
@@ -323,7 +311,6 @@ export function parseStatement(
       continue;
     }
 
-    // Balance (optional)
     let balanceMinor: number | null = null;
     if (mapping.balance) {
       const rawBalance = cellAt(row, headers, mapping.balance);
@@ -336,11 +323,9 @@ export function parseStatement(
       }
     }
 
-    // Reference (optional)
     const rawRef = mapping.reference ? cellAt(row, headers, mapping.reference) : null;
     const externalRef = rawRef && rawRef.trim() ? rawRef.trim() : null;
 
-    // Normalization & dedup
     const normalizedDesc = normalizeDescription(rawDesc);
     const occKey = `${date}|${signedAmountMinor}|${normalizedDesc}`;
     const occIdx = occurrenceMap.get(occKey) ?? 0;
@@ -385,11 +370,9 @@ export function parseStatement(
     closingBalanceMinor = lastBalance;
   }
 
-  // Period
   const periodStart = candidates.length > 0 ? candidates[0].date : null;
   const periodEnd = candidates.length > 0 ? candidates[candidates.length - 1].date : null;
 
-  // Reconciliation
   const reconciles = reconcileBalances(candidates, openingBalanceMinor, closingBalanceMinor);
 
   return {

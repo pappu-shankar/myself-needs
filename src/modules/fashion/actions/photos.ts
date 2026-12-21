@@ -24,8 +24,6 @@ export const uploadPhotoAction = defineFormAction(
   },
 );
 
-export type UpdateSkinToneState = ActionState;
-
 /** Separate from uploadPhotoAction because skin-tone sampling only happens
  * after client-side pose/segmentation finishes running (async, post-
  * upload) — the photo row is created first so the upload flow doesn't

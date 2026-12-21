@@ -18,8 +18,6 @@ export const addMedicationAction = defineFormAction(addMedicationSchema, (input)
   });
 });
 
-export type LogDoseState = ActionState;
-
 export const logDoseAction = defineFormAction(logDoseSchema, (input) => {
   logMedicationDose(input.medicationId, input.date);
 });

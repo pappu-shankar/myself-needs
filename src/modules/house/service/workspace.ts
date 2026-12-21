@@ -59,8 +59,6 @@ export function getHouseWorkspace() {
   };
 }
 
-export type HouseWorkspaceData = ReturnType<typeof getHouseWorkspace>;
-
 export function getHouseModel(projectId: number): HouseModel | null {
   const project = getProjectByIdRow(projectId);
   return project ? buildHouseModel({ project, ...loadRows([projectId]) }) : null;

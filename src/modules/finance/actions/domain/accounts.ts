@@ -1,7 +1,6 @@
 "use server";
 
 import { defineFormAction } from "@/modules/core/action/define-action";
-import type { ActionState } from "@/modules/core/action/types";
 import { toMinor } from "@/lib/format";
 import { DomainError } from "@/modules/core/errors";
 import {
@@ -15,8 +14,6 @@ import {
 import { toRateBps } from "../../service/utility/units";
 import { accountIdSchema, accountSchema, editAccountSchema } from "../../validation/accounts";
 import { getBaseCurrency } from "../../db/queries/config/settings";
-
-export type AddAccountState = ActionState;
 
 export const addAccountAction = defineFormAction(
   accountSchema,

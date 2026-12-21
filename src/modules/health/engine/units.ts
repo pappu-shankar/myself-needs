@@ -89,7 +89,6 @@ export function formatPace(secPerKm: number): string {
   return `${formatDuration(secPerKm)} /km`;
 }
 
-// ---------------------------------------------------------------------------
 // Display unit (kg or lb). Storage is always kg; these convert at the edges.
 
 const lbFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 });

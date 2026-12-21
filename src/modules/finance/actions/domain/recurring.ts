@@ -23,7 +23,6 @@ import { toMinor } from "@/lib/format";
 import { DomainError } from "@/modules/core/errors";
 import { getAccountCurrency } from "../../service/domain/accounts";
 
-export type AddRecurringRuleState = ActionState;
 export type ConfirmRecurringState = ActionState;
 
 export const addRecurringRuleAction = defineFormAction(

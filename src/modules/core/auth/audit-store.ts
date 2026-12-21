@@ -80,7 +80,7 @@ export function sanitizeAuditDetail(
     else if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
     else if (typeof value === "string") out[key] = value.slice(0, DETAIL_STRING_MAX);
   }
-  return Object.keys(out).length > 0 ? (out as AuditDetail) : null;
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 let insertsSincePrune = 0;

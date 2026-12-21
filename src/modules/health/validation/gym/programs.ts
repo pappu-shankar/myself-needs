@@ -24,8 +24,6 @@ export const createProgramSchema = z.object({
   kind: z.enum(PROGRAM_KINDS, { error: "Pick a program type" }),
 });
 
-export const updateProgramSchema = z.object({ id: zId, ...programFields });
-
 export const endProgramSchema = z.object({ id: zId, status: z.enum(["completed", "archived"]) });
 
 export const deleteProgramSchema = z.object({ id: zId });

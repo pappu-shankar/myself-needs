@@ -14,12 +14,9 @@ import {
   insurancePolicyIdSchema,
   insurancePolicySchema,
 } from "../../validation/insurance";
-import type { ActionState } from "@/modules/core/action/types";
 import { toMinor } from "@/lib/format";
 import { DomainError } from "@/modules/core/errors";
 import { getBaseCurrency } from "../../db/queries/config/settings";
-
-export type AddInsurancePolicyState = ActionState;
 
 export const addInsurancePolicyAction = defineFormAction(
   insurancePolicySchema,

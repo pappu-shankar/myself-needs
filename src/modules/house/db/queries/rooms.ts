@@ -4,10 +4,6 @@ import { rooms } from "../schema/rooms";
 
 export type NewRoom = typeof rooms.$inferInsert;
 
-export function listRoomsForFloor(floorId: number) {
-  return getDb().select().from(rooms).where(eq(rooms.floorId, floorId)).orderBy(rooms.name).all();
-}
-
 /** Batched by floor, for assembling whole projects. */
 export function listRoomsForFloors(floorIds: number[]) {
   return getDb()

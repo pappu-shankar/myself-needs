@@ -116,7 +116,7 @@ export function createProgram(input: ProgramInput): Program {
 export function updateProgram(id: number, patch: ProgramUpdate): Program {
   programOrThrow(id);
   const values = validate(patch);
-  return Object.keys(values).length ? updateProgramRow(id, values)! : programOrThrow(id);
+  return Object.keys(values).length ? updateProgramRow(id, values) : programOrThrow(id);
 }
 
 /** Stops a program: `completed` (ran its course or was cut short) or `archived` (hidden). */
@@ -126,7 +126,7 @@ export function endProgram(id: number, status: "completed" | "archived"): Progra
     throw new DomainError("A program ends as completed or archived.");
   }
   if (program.status === status) return program;
-  return updateProgramRow(id, { status, endedAt: program.endedAt ?? todayIso() })!;
+  return updateProgramRow(id, { status, endedAt: program.endedAt ?? todayIso() });
 }
 
 /** Workouts logged under it stay, just no longer linked to a program. */

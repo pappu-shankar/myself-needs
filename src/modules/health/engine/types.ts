@@ -8,8 +8,6 @@
  * Enforced by src/test/architecture.test.ts. See docs/prd/health/gym.md.
  */
 import type {
-  BodyPart,
-  E1rmFormula,
   ExerciseMode,
   LoadingScheme,
   Muscle,
@@ -17,7 +15,6 @@ import type {
   ProgressionPolicy,
   ReadinessBand,
   SetKind,
-  Sex,
   WeightUnit,
 } from "../gym-types";
 
@@ -57,7 +54,7 @@ export interface ExerciseSession {
 /** A routine entry plus the exercise facts the engine needs to prescribe it. */
 export interface ExercisePlan {
   exerciseId: number;
-  bodyPart: BodyPart | string;
+  bodyPart: string;
   mode: ExerciseMode;
   sets: number;
   reps: number | null;
@@ -222,9 +219,4 @@ export interface StrengthStandard {
   level: StrengthLevel | null;
   /** kg needed for the next level, at the current bodyweight. */
   nextLevelKg: number | null;
-}
-
-export interface FormulaOptions {
-  formula: E1rmFormula;
-  sex: Sex | null;
 }

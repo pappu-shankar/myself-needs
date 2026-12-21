@@ -1,8 +1,6 @@
 "use server";
 
 import { defineAction } from "@/modules/core/action/define-action";
-import { type GymBackupV1 } from "../../importers/backup";
-import type { PlanFileV1 } from "../../importers/types";
 import {
   exportBackup,
   exportPlanFile,
@@ -36,14 +34,14 @@ export const importWeighInsAction = defineAction(
 
 export const importPlanFileAction = defineAction(
   importPlanFileSchema,
-  ({ plan }) => importPlanFile(plan as PlanFileV1),
+  ({ plan }) => importPlanFile(plan),
   { name: "health:gym-import-plan" },
 );
 
 /** A backup, or one piece of a split backup (<= 500 workouts per call). */
 export const importBackupAction = defineAction(
   importBackupSchema,
-  ({ backup }) => importBackup(backup as GymBackupV1),
+  ({ backup }) => importBackup(backup),
   { name: "health:gym-import-backup" },
 );
 

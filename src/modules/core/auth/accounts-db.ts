@@ -188,10 +188,6 @@ export function attachRegistryDb(db: RegistryDb | null): void {
   globalForRegistry.__accountsDb = db ?? undefined;
 }
 
-export function closeRegistryDb(): void {
-  attachRegistryDb(null);
-}
-
 /**
  * Runs `fn` in a registry transaction (IMMEDIATE, so concurrent writers queue
  * on `busy_timeout` instead of failing on upgrade). Nested calls become

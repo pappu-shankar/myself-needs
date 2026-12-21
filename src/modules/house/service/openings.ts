@@ -1,5 +1,4 @@
 import {
-  getOpeningByIdRow,
   insertOpening,
   listOpeningsForRoom,
   updateOpeningRow,
@@ -9,10 +8,6 @@ import { requireUpdated } from "./guards";
 
 export function getOpeningsForRoom(roomId: number) {
   return listOpeningsForRoom(roomId);
-}
-
-export function getOpening(id: number) {
-  return getOpeningByIdRow(id) ?? null;
 }
 
 export function createOpening(entry: NewOpening) {

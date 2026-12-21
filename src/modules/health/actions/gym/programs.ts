@@ -3,16 +3,10 @@
 import { defineAction, defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
 import { todayIso } from "@/lib/dates";
-import {
-  createProgram,
-  deleteProgram,
-  endProgram,
-  updateProgram,
-} from "../../service/gym/programs";
+import { createProgram, deleteProgram, endProgram } from "../../service/gym/programs";
 import { deleteTrainingMax, setTrainingMax } from "../../service/gym/training-maxes";
 import {
   createProgramSchema,
-  updateProgramSchema,
   endProgramSchema,
   deleteProgramSchema,
   setTrainingMaxSchema,
@@ -20,7 +14,6 @@ import {
 } from "../../validation/gym/programs";
 
 export type CreateProgramState = ActionState<{ id: number }>;
-export type UpdateProgramState = ActionState;
 export type SetTrainingMaxState = ActionState<{ id: number }>;
 
 /** Starting a program completes whichever one was active. */
@@ -34,18 +27,6 @@ export const createProgramAction = defineFormAction(
     }).id,
   }),
   { name: "health:gym-create-program" },
-);
-
-export const updateProgramAction = defineFormAction(
-  updateProgramSchema,
-  ({ id, ...input }) => {
-    updateProgram(id, {
-      ...input,
-      setRampPerWeek: input.setRampPerWeek ?? 0,
-      notes: input.notes ?? null,
-    });
-  },
-  { name: "health:gym-update-program" },
 );
 
 export const endProgramAction = defineAction(

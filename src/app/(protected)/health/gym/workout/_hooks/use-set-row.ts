@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { WorkoutSet } from "@/modules/health";
 import type { EffortScale, ExerciseMode, SetRecord } from "@/modules/health/contracts";
-import type { FieldSpec, SetField } from "../_lib/set-input";
+import type { FieldSpec } from "../_lib/set-input";
 import { buildCompletion, dropSavedEdits, isUnchanged, type Edits } from "../_lib/set-edit";
 import type { ActionResult, CompleteExtras, SetValues } from "./use-workout-sets";
 
@@ -89,5 +89,3 @@ export function useSetRow({
 
   return { textOf, fieldErrors, change, commit, complete, saveEffort };
 }
-
-export type { SetField };

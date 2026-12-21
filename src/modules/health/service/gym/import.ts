@@ -1,5 +1,5 @@
 import { DomainError } from "@/modules/core/errors";
-import type { ExerciseMode, ImportSource, SetKind } from "../../gym-types";
+import type { ExerciseMode, ImportSource } from "../../gym-types";
 import { BACKUP_FORMAT, type GymBackupV1 } from "../../importers/backup";
 import { guessExerciseTraits, matchExercise } from "../../importers/name-match";
 import { PLAN_FILE_FORMAT } from "../../importers/plan-file";
@@ -243,7 +243,7 @@ export function importWorkouts(
           },
           sets: exercise.sets.map((s, i) => ({
             position: i,
-            kind: s.kind as SetKind,
+            kind: s.kind,
             weightKg: s.weightKg,
             reps: s.reps,
             durationSec: s.durationSec,

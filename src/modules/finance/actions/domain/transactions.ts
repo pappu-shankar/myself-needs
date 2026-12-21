@@ -18,8 +18,6 @@ import {
 } from "../../validation/transactions";
 
 export type AddTransactionState = ActionState;
-export type VoidTransactionState = ActionState;
-export type CorrectTransactionState = ActionState;
 
 /**
  * Form values to a ledger row. Currency is pinned at the account, so the

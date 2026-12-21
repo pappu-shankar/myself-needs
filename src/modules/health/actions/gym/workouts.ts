@@ -14,7 +14,6 @@ import {
   reorderWorkoutEntries,
   uncompleteSet,
   updateSet,
-  updateWorkoutEntry,
   updateWorkoutMeta,
 } from "../../service/gym/workouts";
 import {
@@ -26,14 +25,12 @@ import {
   addWorkoutEntrySchema,
   removeWorkoutEntrySchema,
   reorderWorkoutEntriesSchema,
-  updateWorkoutEntrySchema,
   finishWorkoutSchema,
   discardWorkoutSchema,
   deleteWorkoutSchema,
   updateWorkoutMetaSchema,
 } from "../../validation/gym/workouts";
 
-// ---------------------------------------------------------------------------
 // Sets
 
 export const addSetAction = defineAction(
@@ -69,7 +66,6 @@ export const deleteSetAction = defineAction(
   { name: "health:delete-set" },
 );
 
-// ---------------------------------------------------------------------------
 // Entries
 
 export const addWorkoutEntryAction = defineAction(
@@ -94,14 +90,6 @@ export const reorderWorkoutEntriesAction = defineAction(
   },
   { name: "health:reorder-workout-entries" },
 );
-
-export const updateWorkoutEntryAction = defineAction(
-  updateWorkoutEntrySchema,
-  ({ entryId, ...patch }) => updateWorkoutEntry(entryId, patch),
-  { name: "health:update-workout-entry" },
-);
-
-export type FinishWorkoutState = ActionState<{ id: number }>;
 
 /** Form fields: `workoutId`, optional `sessionRpe` (1–10) and `notes`. */
 export const finishWorkoutAction = defineFormAction(

@@ -5,7 +5,6 @@ import {
   editInstitutionAction,
   deleteInstitutionAction,
 } from "@/modules/finance/actions/domain/institutions";
-import type { ActionState } from "@/modules/core/action/types";
 import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
 import { RecordActions } from "@/components/patterns/record-actions";
 import { FormNotice } from "@/components/ui/alert";
@@ -42,7 +41,7 @@ function InstitutionForm({
 }) {
   const isEdit = !!institution;
   const action = isEdit ? editInstitutionAction : addInstitutionAction;
-  const [state, formAction, isPending] = useSafeActionState(action, {} as ActionState);
+  const [state, formAction, isPending] = useSafeActionState(action, {});
   useActionSuccess(state, () => onSuccess?.());
 
   return (

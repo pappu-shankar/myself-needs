@@ -7,7 +7,6 @@
  * See docs/prd/health/gym.md.
  */
 import type {
-  BodyPart,
   ExerciseMode,
   ImportSource,
   LoadingScheme,
@@ -60,7 +59,7 @@ export interface ParseResult {
 export interface PlanFileExercise {
   catalogKey: string | null;
   name: string;
-  bodyPart: BodyPart | string;
+  bodyPart: string;
   equipment: string;
   target: string;
   secondaryMuscles: string[];

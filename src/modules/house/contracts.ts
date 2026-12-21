@@ -40,20 +40,11 @@ export {
   parseNumber,
   type AreaUnitId,
 } from "./service/area";
-export {
-  computeTiles,
-  FT_PER_M,
-  SQFT_PER_SQM,
-  TILE_PRESETS,
-  toFeet,
-  type LengthUnit,
-  type TileResult,
-} from "./service/tiles";
-export { computePaint, TIN_SIZES_LITRES, type PaintResult } from "./service/paint";
+export { computeTiles, TILE_PRESETS, toFeet, type LengthUnit } from "./service/tiles";
+export { computePaint } from "./service/paint";
 export {
   CONCRETE_GRADES,
   computeConcrete,
   type ConcreteGradeId,
-  type ConcreteResult,
   type ThicknessUnit,
 } from "./service/concrete";

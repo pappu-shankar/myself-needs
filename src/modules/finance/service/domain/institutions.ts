@@ -13,10 +13,6 @@ export function getInstitutions() {
   return listAllInstitutions();
 }
 
-export function getInstitution(id: number) {
-  return getInstitutionById(id) ?? null;
-}
-
 export function createInstitution(data: {
   name: string;
   kind: "bank" | "broker" | "amc" | "insurer" | "custodian" | "other";

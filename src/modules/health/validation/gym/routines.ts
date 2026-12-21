@@ -8,8 +8,6 @@ export const routineFields = {
   progressionPolicy: z.enum(PROGRESSION_POLICIES, { error: "Pick a progression rule" }).optional(),
 };
 
-export const nullableNumber = z.number().nullable().optional();
-
 export const createRoutineSchema = z.object(routineFields);
 
 export const updateRoutineSchema = z.object({ id: zId, ...routineFields });
@@ -41,27 +39,6 @@ export const updateRoutineEntrySchema = z.object({
   targetRpe: zNumber.optional(),
   scheme: z.enum(LOADING_SCHEMES).optional(),
   notes: zOptionalText(500),
-});
-
-export const patchRoutineEntrySchema = z.object({
-  id: zId,
-  patch: z.object({
-    mode: z.enum(EXERCISE_MODES).optional(),
-    sets: z.number().optional(),
-    reps: nullableNumber,
-    repsMin: nullableNumber,
-    weightKg: nullableNumber,
-    durationSec: nullableNumber,
-    distanceKm: nullableNumber,
-    restSec: nullableNumber,
-    perSide: z.boolean().optional(),
-    isBodyweight: z.boolean().optional(),
-    progressionPolicy: z.enum(PROGRESSION_POLICIES).nullable().optional(),
-    incrementKg: nullableNumber,
-    targetRpe: nullableNumber,
-    scheme: z.enum(LOADING_SCHEMES).optional(),
-    notes: z.string().max(500).nullable().optional(),
-  }),
 });
 
 export const removeRoutineEntrySchema = z.object({ id: zId });

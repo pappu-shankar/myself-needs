@@ -140,7 +140,7 @@ export function EntryEditor({ entry, routinePolicy, weightUnit, onDone }: EntryE
       ? allowed.includes(routinePolicy)
         ? routinePolicy
         : "off"
-      : (chosenPolicy as ProgressionPolicy);
+      : chosenPolicy;
   const fieldError = (name: string) => state.fieldErrors?.[name]?.[0];
   const id = entry.id;
 

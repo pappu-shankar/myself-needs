@@ -73,7 +73,7 @@ export function findExistingImportRefs(refs: readonly string[]): Set<string> {
     const rows = db
       .select({ ref: gymWorkouts.importRef })
       .from(gymWorkouts)
-      .where(inArray(gymWorkouts.importRef, refs.slice(i, i + CHUNK) as string[]))
+      .where(inArray(gymWorkouts.importRef, refs.slice(i, i + CHUNK)))
       .all();
     for (const row of rows) if (row.ref) found.add(row.ref);
   }

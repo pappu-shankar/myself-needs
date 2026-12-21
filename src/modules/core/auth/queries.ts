@@ -18,17 +18,15 @@ import { ipPrefix, listUserSessions } from "./sessions-store";
  * `getHealthStats`); alerts in security-alerts.ts (`listMyAlerts`).
  */
 
-export { getInstallState, type InstallState } from "./install-state";
+export { getInstallState } from "./install-state";
 export { announceSetupToken } from "./setup-token";
-export { listMyAlerts, type SecurityAlert } from "./security-alerts";
+export { listMyAlerts } from "./security-alerts";
 export {
   listUsersForAdmin,
   listInvitesForAdmin,
   getHealthStats,
   listRecentSecurityEventsForAdmin,
   getVaultStorageStats,
-  type AdminSecurityEvent,
-  type VaultStorageStat,
 } from "./admin-service";
 
 export interface PickerProfile {
@@ -120,9 +118,7 @@ export function listMySpaces(scope: RequestScope): (SpaceSummary & { active: boo
   }));
 }
 
-// ---------------------------------------------------------------------------
 // Security log ("Recent activity")
-// ---------------------------------------------------------------------------
 
 const MY_EVENT_LABELS: Record<string, string> = {
   "login.succeeded": "Signed in",

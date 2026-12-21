@@ -52,11 +52,9 @@ function expectXirrClose(actual: number | null, expected: number, label: string)
   ).toBeLessThan(0.001);
 }
 
-// ─────────────────────────────────────────────────────────────────────
 // ITC fixture — as of 2026-10-06, price ₹412.60
 //   Zerodha  120 shares @ ₹268.90 on 2022-07-11
 //   Upstox   200 shares @ ₹428.50 on 2024-04-08
-// ─────────────────────────────────────────────────────────────────────
 
 const ITC_ISIN = "INE154A01025";
 const ZERODHA_ID = 1;
@@ -138,9 +136,7 @@ describe("ITC fixture", () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────
 // ISIN merge: no-ISIN holdings stay separate
-// ─────────────────────────────────────────────────────────────────────
 
 describe("ISIN merge", () => {
   it("holdings without ISIN stay separate with merge hint", () => {
@@ -160,9 +156,7 @@ describe("ISIN merge", () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────
 // Unassigned platform
-// ─────────────────────────────────────────────────────────────────────
 
 describe("unassigned platform", () => {
   it("holding without institution shows as Unassigned", () => {
@@ -175,9 +169,7 @@ describe("unassigned platform", () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────
 // Bank accounts: value only
-// ─────────────────────────────────────────────────────────────────────
 
 describe("bank accounts", () => {
   it("show value only — no invested, P&L, or XIRR", () => {
@@ -201,9 +193,7 @@ describe("bank accounts", () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────
 // Mixed categories: P&L must not include bank account value
-// ─────────────────────────────────────────────────────────────────────
 
 describe("mixed categories", () => {
   it("P&L sums only investment categories, not bank accounts", () => {
@@ -232,9 +222,7 @@ describe("mixed categories", () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────
 // XIRR "—" with reason
-// ─────────────────────────────────────────────────────────────────────
 
 describe("XIRR unavailable", () => {
   it("reason: first flow < 365 days old", () => {
@@ -257,9 +245,7 @@ describe("XIRR unavailable", () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────
 // Purity: builds from synthetic data, proving query count is O(1)
-// ─────────────────────────────────────────────────────────────────────
 
 describe("purity", () => {
   it("works without DB access for any number of holdings", () => {

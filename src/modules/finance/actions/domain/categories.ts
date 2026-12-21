@@ -1,7 +1,6 @@
 "use server";
 
 import { defineFormAction } from "@/modules/core/action/define-action";
-import type { ActionState } from "@/modules/core/action/types";
 import {
   createCategory,
   deleteCategoryById,
@@ -10,8 +9,6 @@ import {
   unarchiveCategoryById,
 } from "../../service/domain/categories";
 import { categoryIdSchema, categorySchema, editCategorySchema } from "../../validation/categories";
-
-export type AddCategoryState = ActionState;
 
 export const addCategoryAction = defineFormAction(
   categorySchema,

@@ -77,9 +77,7 @@ function nameKey(raw: string): string {
   return normalizeUsername(raw).slice(0, 64);
 }
 
-// ---------------------------------------------------------------------------
 // Password sign-in
-// ---------------------------------------------------------------------------
 
 export async function verifyLogin(
   rawUsername: string,
@@ -127,17 +125,15 @@ export async function verifyLogin(
     };
   }
 
-  if (account!.status !== "active") {
-    recordAudit({ event: "login.disabled", userId: account!.id, ip: meta.ip });
+  if (account.status !== "active") {
+    recordAudit({ event: "login.disabled", userId: account.id, ip: meta.ip });
     return { ok: false, error: ACCOUNT_DISABLED };
   }
   recordLoginSuccess(key);
-  return { ok: true, account: account!, dekHex };
+  return { ok: true, account, dekHex };
 }
 
-// ---------------------------------------------------------------------------
 // Recovery key
-// ---------------------------------------------------------------------------
 
 export interface RecoverInput {
   username: string;
@@ -206,10 +202,10 @@ export async function verifyRecovery(
     };
   }
 
-  if (account!.status !== "active") {
+  if (account.status !== "active") {
     recordAudit({
       event: "login.disabled",
-      userId: account!.id,
+      userId: account.id,
       ip: meta.ip,
       detail: { via: "recovery" },
     });
@@ -217,27 +213,25 @@ export async function verifyRecovery(
   }
   recordLoginSuccess(key);
   if (input.newPassword === undefined) {
-    return { ok: true, account: account!, dekHex, passwordChanged: false };
+    return { ok: true, account, dekHex, passwordChanged: false };
   }
 
   try {
-    openVault({ kind: "user", id: account!.id }, dekHex);
-    await rewrapPassword(getUserDir(account!.id), dekHex, input.newPassword);
+    openVault({ kind: "user", id: account.id }, dekHex);
+    await rewrapPassword(getUserDir(account.id), dekHex, input.newPassword);
   } catch (err) {
     return {
       ok: false,
       error: safeMessage(err, "auth:recover-reset", "Couldn't reset your password."),
     };
   }
-  endUserSessions(account!.id, { reason: "password-changed" });
+  endUserSessions(account.id, { reason: "password-changed" });
   recordLoginSuccess(nameKey(input.username));
-  recordAudit({ event: "recovery.used", userId: account!.id, ip: meta.ip });
-  return { ok: true, account: account!, dekHex, passwordChanged: true };
+  recordAudit({ event: "recovery.used", userId: account.id, ip: meta.ip });
+  return { ok: true, account, dekHex, passwordChanged: true };
 }
 
-// ---------------------------------------------------------------------------
 // New accounts (invite, setup)
-// ---------------------------------------------------------------------------
 
 export interface NewAccountInput {
   username: string;
@@ -356,9 +350,7 @@ export async function createFirstAdmin(
   }
 }
 
-// ---------------------------------------------------------------------------
 // Legacy claim
-// ---------------------------------------------------------------------------
 
 export async function claimLegacy(
   input: { username: string; passphrase: string; newPassword?: string; confirmPassword?: string },

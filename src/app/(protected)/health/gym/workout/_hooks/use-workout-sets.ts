@@ -130,5 +130,3 @@ export function useWorkoutSets(entries: WorkoutDetailEntry[]) {
     },
   };
 }
-
-export type WorkoutSets = ReturnType<typeof useWorkoutSets>;

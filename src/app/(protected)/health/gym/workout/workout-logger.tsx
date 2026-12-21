@@ -126,7 +126,7 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
     }
     // Every set was done — log the counted one as an extra set.
     const added = await sets.addSet(entry.id, values);
-    const set = added.data as WorkoutSet | undefined;
+    const set = added.data;
     if (added.ok && set) void completeSet(entry, set, values, extras);
   }
 

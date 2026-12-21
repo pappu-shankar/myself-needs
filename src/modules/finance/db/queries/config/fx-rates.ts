@@ -1,7 +1,6 @@
-import { and, eq, lte } from "drizzle-orm";
+import { lte } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { fxRates } from "../../schema/config/fx-rates";
-import type { Currency } from "../../schema/currency";
 import type { FxRate } from "../../../service/utility/fx";
 
 export type NewFxRate = typeof fxRates.$inferInsert;
@@ -28,18 +27,6 @@ export function listFxRatesAsOf(asOf: string): FxRate[] {
     .from(fxRates)
     .where(lte(fxRates.date, asOf))
     .all();
-}
-
-/** The newest stored rate date for a pair, or null when the series is empty. */
-export function latestRateDate(base: Currency, quote: Currency): string | null {
-  const row = getDb()
-    .select({ date: fxRates.date })
-    .from(fxRates)
-    .where(and(eq(fxRates.base, base), eq(fxRates.quote, quote)))
-    .orderBy(fxRates.date)
-    .all()
-    .at(-1);
-  return row?.date ?? null;
 }
 
 /**

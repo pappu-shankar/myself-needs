@@ -14,7 +14,6 @@ import {
 } from "./rep-counter-view";
 import { useRepCounter, type RepCounterResult } from "./use-rep-counter";
 
-export { AUTO_FINISH_COUNTDOWN_S } from "./rep-session";
 export type { RepCounterResult } from "./use-rep-counter";
 
 /**

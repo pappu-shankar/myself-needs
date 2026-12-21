@@ -4,10 +4,6 @@ import { fixtures } from "../schema/fixtures";
 
 export type NewFixture = typeof fixtures.$inferInsert;
 
-export function listFixturesForFloor(floorId: number) {
-  return getDb().select().from(fixtures).where(eq(fixtures.floorId, floorId)).all();
-}
-
 /** Batched by floor, for assembling whole projects. */
 export function listFixturesForFloors(floorIds: number[]) {
   return getDb()
@@ -16,10 +12,6 @@ export function listFixturesForFloors(floorIds: number[]) {
     .where(inArray(fixtures.floorId, floorIds))
     .orderBy(fixtures.id)
     .all();
-}
-
-export function getFixtureByIdRow(id: number) {
-  return getDb().select().from(fixtures).where(eq(fixtures.id, id)).get();
 }
 
 export function insertFixture(entry: NewFixture) {

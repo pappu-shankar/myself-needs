@@ -26,7 +26,6 @@ import {
   deleteRoutineSchema,
   addRoutineEntrySchema,
   updateRoutineEntrySchema,
-  patchRoutineEntrySchema,
   removeRoutineEntrySchema,
   reorderRoutineEntriesSchema,
   linkSupersetSchema,
@@ -36,10 +35,7 @@ import {
 
 export type CreateRoutineState = ActionState<{ id: number }>;
 export type UpdateRoutineState = ActionState;
-export type DuplicateRoutineState = ActionState<{ id: number }>;
-export type AddRoutineEntryState = ActionState<{ id: number }>;
 export type UpdateRoutineEntryState = ActionState;
-export type ApplyTemplateState = ActionState<{ routineIds: number[] }>;
 
 export const createRoutineAction = defineFormAction(
   createRoutineSchema,
@@ -122,15 +118,6 @@ export const updateRoutineEntryAction = defineFormAction(
     });
   },
   { name: "health:gym-update-routine-entry" },
-);
-
-/** Inline edits (a sets stepper, a mode toggle): only the fields given change; null clears. */
-export const patchRoutineEntryAction = defineAction(
-  patchRoutineEntrySchema,
-  ({ id, patch }) => {
-    updateRoutineEntry(id, patch);
-  },
-  { name: "health:gym-patch-routine-entry" },
 );
 
 export const removeRoutineEntryAction = defineAction(

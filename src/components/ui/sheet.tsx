@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 
 export const Sheet = DialogPrimitive.Root;
 export const SheetTrigger = DialogPrimitive.Trigger;
-export const SheetClose = DialogPrimitive.Close;
 
 const SIDES = {
   right:

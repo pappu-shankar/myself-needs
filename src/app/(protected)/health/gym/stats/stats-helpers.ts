@@ -21,7 +21,6 @@ export function parseRange(value: string | string[] | undefined): RangeKey {
   return v && v in RANGE_LABELS ? (v as RangeKey) : "month";
 }
 
-// ---------------------------------------------------------------------------
 // Volume landmarks
 
 export const STATUS_INFO: Record<VolumeStatus, { label: string; color: string }> = {
@@ -63,7 +62,6 @@ export function landmarkGeometry(landmark: VolumeLandmark, sets: number): Landma
   };
 }
 
-// ---------------------------------------------------------------------------
 // Balance
 
 export interface Reading {
@@ -127,7 +125,6 @@ export function quadHamReading(ratio: number | null, quad: number, ham: number):
   };
 }
 
-// ---------------------------------------------------------------------------
 // Training load
 
 export const ZONE_INFO: Record<AcwrZone, { label: string; color: string; text: string }> = {
@@ -153,7 +150,6 @@ export const ZONE_INFO: Record<AcwrZone, { label: string; color: string; text: s
   },
 };
 
-// ---------------------------------------------------------------------------
 // Weekly tonnage
 
 /** The last `weeks` Monday-start weeks ending with the current one, zero-filled. */
@@ -170,7 +166,6 @@ export function fillWeeks(
   });
 }
 
-// ---------------------------------------------------------------------------
 // Muscle map and weights
 
 /** True when at least one muscle has a non-zero load. */

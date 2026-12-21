@@ -34,15 +34,6 @@ export function getBaseCurrency(): Currency {
   return getSettings()?.baseCurrency ?? DEFAULT_BASE_CURRENCY;
 }
 
-export function setBaseCurrency(baseCurrency: Currency) {
-  return getDb()
-    .insert(financeSettings)
-    .values({ id: SETTINGS_ID, baseCurrency })
-    .onConflictDoUpdate({ target: financeSettings.id, set: { baseCurrency } })
-    .returning()
-    .get();
-}
-
 export function dismissGettingStarted() {
   return getDb()
     .insert(financeSettings)

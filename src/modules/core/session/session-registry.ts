@@ -55,9 +55,7 @@ const state: RegistryState = (globalForRegistry.__sessionRegistry ??= {
 
 const personal = (userId: string): VaultRef => ({ kind: "user", id: userId });
 
-// ---------------------------------------------------------------------------
 // Vault-close listener (installed once per module load; a hot reload swaps it)
-// ---------------------------------------------------------------------------
 
 state.unsubscribe?.();
 state.unsubscribe = onVaultClosed((ref, reason) => {
@@ -84,9 +82,7 @@ state.unsubscribe = onVaultClosed((ref, reason) => {
   // "closed": an explicit close by us — nothing to do.
 });
 
-// ---------------------------------------------------------------------------
 // Sessions
-// ---------------------------------------------------------------------------
 
 function maxAgeMs(): number {
   return getConfig().sessionMaxHours * 60 * 60_000;
@@ -211,9 +207,7 @@ function releaseUser(userId: string): void {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Key cache
-// ---------------------------------------------------------------------------
 
 export function cacheKey(userId: string, ref: VaultRef, dekHex: string): void {
   let keys = state.keys.get(userId);

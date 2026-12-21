@@ -7,10 +7,6 @@ import { createGoal, editGoal, getGoal, retireGoal } from "../../service/domain/
 import { addGoalSchema, editGoalSchema, goalIdSchema } from "../../validation/goals";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 
-export interface AddGoalState {
-  error?: string;
-}
-
 export const addGoalAction = defineFormAction(
   addGoalSchema,
   (input) => {

@@ -9,7 +9,6 @@ import type { ColumnMapping, InstitutionLayout } from "./types";
 /* ------------------------------------------------------------------ known layouts */
 
 const KNOWN_LAYOUTS: InstitutionLayout[] = [
-  // HDFC Bank
   {
     name: "HDFC Bank",
     headerSignatures: [
@@ -34,7 +33,6 @@ const KNOWN_LAYOUTS: InstitutionLayout[] = [
     dateFormat: "DD/MM/YY",
     defaultCurrency: "INR",
   },
-  // SBI
   {
     name: "State Bank of India",
     headerSignatures: [
@@ -51,7 +49,6 @@ const KNOWN_LAYOUTS: InstitutionLayout[] = [
     dateFormat: "DD MMM YYYY",
     defaultCurrency: "INR",
   },
-  // ICICI Bank
   {
     name: "ICICI Bank",
     headerSignatures: [
@@ -77,7 +74,6 @@ const KNOWN_LAYOUTS: InstitutionLayout[] = [
     dateFormat: "DD/MM/YYYY",
     defaultCurrency: "INR",
   },
-  // Axis Bank
   {
     name: "Axis Bank",
     headerSignatures: [["tran date", "chq no", "particulars", "dr", "cr", "bal", "init br"]],
@@ -91,7 +87,6 @@ const KNOWN_LAYOUTS: InstitutionLayout[] = [
     dateFormat: "DD-MM-YYYY",
     defaultCurrency: "INR",
   },
-  // Kotak Mahindra Bank
   {
     name: "Kotak Mahindra Bank",
     headerSignatures: [
@@ -117,14 +112,12 @@ const KNOWN_LAYOUTS: InstitutionLayout[] = [
     dateFormat: "DD/MM/YYYY",
     defaultCurrency: "INR",
   },
-  // Generic: debit/credit split
   {
     name: "Generic (Debit/Credit)",
     headerSignatures: [["date", "description", "debit", "credit"]],
     mapping: { date: "Date", description: "Description", debit: "Debit", credit: "Credit" },
     dateFormat: "auto",
   },
-  // Generic: single amount
   {
     name: "Generic (Amount)",
     headerSignatures: [["date", "description", "amount"]],
@@ -243,7 +236,6 @@ export function autoMapColumns(headers: string[]): ColumnMapping | null {
   const balance = findColumn(headers, BALANCE_ALIASES);
   const reference = findColumn(headers, REF_ALIASES);
 
-  // Need at least one amount column
   if (!amount && !debit && !credit) return null;
 
   const mapping: ColumnMapping = { date, description };
@@ -272,18 +264,15 @@ export interface SuggestMappingResult {
  * the user needs to manually map columns.
  */
 export function suggestMapping(headers: string[]): SuggestMappingResult {
-  // 1. Try known layouts
   const layout = detectLayout(headers);
   if (layout) {
     return { layout, mapping: layout.mapping, needsUserMapping: false };
   }
 
-  // 2. Try auto-mapping
   const mapping = autoMapColumns(headers);
   if (mapping) {
     return { layout: null, mapping, needsUserMapping: false };
   }
 
-  // 3. Give up — user must map manually
   return { layout: null, mapping: null, needsUserMapping: true };
 }

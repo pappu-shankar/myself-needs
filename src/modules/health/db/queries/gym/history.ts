@@ -132,7 +132,6 @@ export function findWorkoutAnchor(id: number): WorkoutAnchor | undefined {
     .get();
 }
 
-// ---------------------------------------------------------------------------
 // Workout records (analytics input)
 
 function finishedBetween(from: string, to: string) {
@@ -193,7 +192,6 @@ export function listSetsForWorkoutsBetween(from: string, to: string) {
     .all();
 }
 
-// ---------------------------------------------------------------------------
 // One exercise's history table
 
 const exerciseInFinished = (exerciseId: number) =>

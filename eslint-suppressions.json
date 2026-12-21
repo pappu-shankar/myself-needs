@@ -213,11 +213,6 @@
       "count": 3
     }
   },
-  "src/modules/core/log.ts": {
-    "no-console": {
-      "count": 1
-    }
-  },
   "src/modules/finance/db/foundation-migration.test.ts": {
     "vitest/valid-expect": {
       "count": 1

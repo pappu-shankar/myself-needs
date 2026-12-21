@@ -20,8 +20,6 @@ export const zNumber = z.coerce
 
 export const zPositiveNumber = zNumber.refine((n) => n > 0, "Must be more than zero");
 
-export const zNonNegativeNumber = zNumber.refine((n) => n >= 0, "Can't be negative");
-
 /** Money in rupees: finite, at most two decimal places. */
 export const zAmount = zNumber.refine(
   (n) => Math.abs(Math.round(n * 100) - n * 100) < 1e-6,
@@ -57,11 +55,3 @@ export const zCheckbox = z
   .union([z.literal("on"), z.literal("true"), z.boolean()])
   .optional()
   .transform((value) => value === "on" || value === "true" || value === true);
-
-/** `#rrggbb` colour. */
-export const zHexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Pick a valid colour");
-
-/** An end date on or after a start date, for use in `.refine` on the object. */
-export function endNotBeforeStart(start?: string, end?: string): boolean {
-  return !start || !end || end >= start;
-}

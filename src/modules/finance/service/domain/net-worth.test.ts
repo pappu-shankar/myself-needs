@@ -87,7 +87,7 @@ describe("net-worth trend query batching (step 5.6)", () => {
     proto.prepare = function (this: unknown, sql: string) {
       queries += 1;
       return original.call(this, sql);
-    } as typeof original;
+    };
     try {
       return { result: run(), queries };
     } finally {

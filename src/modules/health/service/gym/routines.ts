@@ -201,7 +201,7 @@ export function updateRoutine(id: number, patch: Partial<RoutineInput>): Routine
     assertPolicy(patch.progressionPolicy);
     values.progressionPolicy = patch.progressionPolicy;
   }
-  return Object.keys(values).length ? updateRoutineRow(id, values)! : routineOrThrow(id);
+  return Object.keys(values).length ? updateRoutineRow(id, values) : routineOrThrow(id);
 }
 
 /** A copy of the routine and all its entries, named "<name> (copy)". */
@@ -231,12 +231,12 @@ export function duplicateRoutine(id: number): Routine {
 /** Hidden from lists and from the plan; history and the routine itself stay intact. */
 export function archiveRoutine(id: number): Routine {
   const routine = routineOrThrow(id);
-  return routine.archivedAt ? routine : updateRoutineRow(id, { archivedAt: nowLocalDateTime() })!;
+  return routine.archivedAt ? routine : updateRoutineRow(id, { archivedAt: nowLocalDateTime() });
 }
 
 export function restoreRoutine(id: number): Routine {
   const routine = routineOrThrow(id);
-  return routine.archivedAt ? updateRoutineRow(id, { archivedAt: null })! : routine;
+  return routine.archivedAt ? updateRoutineRow(id, { archivedAt: null }) : routine;
 }
 
 /** Hard delete. Logged workouts keep their snapshot name (their routine link becomes null). */
@@ -245,7 +245,6 @@ export function deleteRoutine(id: number): void {
   deleteRoutineRow(id);
 }
 
-// ---------------------------------------------------------------------------
 // Entries
 
 /** Editable prescription fields of one entry. `null` clears a field. */
@@ -447,10 +446,9 @@ export function updateRoutineEntry(entryId: number, patch: RoutineEntryPatch): R
   const entry = entryOrThrow(entryId);
   const values = applyPatch(pickEntryValues(entry), cleanPatchNotes(patch));
   assertEntry(values);
-  return updateRoutineEntryRow(entryId, values)!;
+  return updateRoutineEntryRow(entryId, values);
 }
 
-// ---------------------------------------------------------------------------
 // Order and supersets
 
 /**

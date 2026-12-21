@@ -22,7 +22,6 @@ export const setValues = {
   rpe: zClearableNumber,
 };
 
-// ---------------------------------------------------------------------------
 // The workout
 
 export const zSessionRpe = zNumber
@@ -59,13 +58,6 @@ export const removeWorkoutEntrySchema = z.object({ entryId: zId });
 export const reorderWorkoutEntriesSchema = z.object({
   workoutId: zId,
   orderedIds: z.array(zId).min(1),
-});
-
-export const updateWorkoutEntrySchema = z.object({
-  entryId: zId,
-  notes: z.string().nullable().optional(),
-  restSec: zClearableNumber,
-  supersetGroup: zClearableNumber,
 });
 
 export const finishWorkoutSchema = z.object({

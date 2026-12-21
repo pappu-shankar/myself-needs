@@ -10,9 +10,7 @@ export type NewImportBatch = typeof importBatches.$inferInsert;
 /** SQLite's `IN` clause has a variable limit; chunk large arrays. */
 const CHUNK = 500;
 
-// ---------------------------------------------------------------------------
 // Import batches
-// ---------------------------------------------------------------------------
 
 export function insertImportBatch(entry: NewImportBatch): { id: number } {
   return getDb().insert(importBatches).values(entry).returning({ id: importBatches.id }).get();
@@ -44,9 +42,7 @@ export function listImportBatches(limit = 25) {
     .all();
 }
 
-// ---------------------------------------------------------------------------
 // Category mappings (learned auto-categorization)
-// ---------------------------------------------------------------------------
 
 export function getCategoryMapping(normalizedPayee: string) {
   return getDb()
@@ -83,9 +79,7 @@ export function upsertCategoryMapping(normalizedPayee: string, categoryId: numbe
     .run();
 }
 
-// ---------------------------------------------------------------------------
 // Column mappings (remembered CSV layouts)
-// ---------------------------------------------------------------------------
 
 export function getColumnMapping(headerSignature: string) {
   return getDb()
@@ -120,9 +114,7 @@ export function upsertColumnMapping(
     .run();
 }
 
-// ---------------------------------------------------------------------------
 // Deduplication
-// ---------------------------------------------------------------------------
 
 /**
  * Non-voided ledger rows on the given dates that move money in or out of the

@@ -18,10 +18,6 @@ export function listOpeningsForRooms(roomIds: number[]) {
     .all();
 }
 
-export function getOpeningByIdRow(id: number) {
-  return getDb().select().from(openings).where(eq(openings.id, id)).get();
-}
-
 export function insertOpening(entry: NewOpening) {
   return getDb().insert(openings).values(entry).returning().get();
 }

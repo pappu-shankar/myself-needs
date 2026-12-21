@@ -60,9 +60,7 @@ export function fromLandmarkTuples(tuples: readonly LandmarkTuple[] | null): Pos
   return tuples.map(([x, y, visibility]) => ({ x, y, z: 0, visibility }));
 }
 
-// ---------------------------------------------------------------------------
 // Live pose check
-// ---------------------------------------------------------------------------
 
 export interface PoseCheck {
   /** Everything looks right for this pose. */
@@ -141,9 +139,7 @@ export function checkPhotoPose(
   return { ready: cues.length === 0, cues };
 }
 
-// ---------------------------------------------------------------------------
 // Alignment
-// ---------------------------------------------------------------------------
 
 export interface PhotoGeometry {
   width: number;
@@ -209,9 +205,7 @@ export function transformCss(t: AlignTransform): string {
   return `translate(${f(t.translateXPct)}%, ${f(t.translateYPct)}%) scale(${f(t.scale)})`;
 }
 
-// ---------------------------------------------------------------------------
 // Compare picks
-// ---------------------------------------------------------------------------
 
 /** Default comparison: oldest vs newest (ids). Photos may be in any order. */
 export function defaultComparePair<T extends { id: number; date: string }>(

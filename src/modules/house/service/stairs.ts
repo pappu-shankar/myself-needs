@@ -1,5 +1,4 @@
 import {
-  getStairByIdRow,
   insertStair,
   listStairsForProject,
   updateStairRow,
@@ -9,10 +8,6 @@ import { requireUpdated } from "./guards";
 
 export function getStairsForProject(projectId: number) {
   return listStairsForProject(projectId);
-}
-
-export function getStair(id: number) {
-  return getStairByIdRow(id) ?? null;
 }
 
 export function createStair(entry: NewStair) {

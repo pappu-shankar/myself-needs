@@ -22,8 +22,6 @@ export const addMedicationAction = defineFormAction(
   { name: "health:add-medication" },
 );
 
-export type LogDoseState = ActionState;
-
 export const logDoseAction = defineFormAction(
   logDoseSchema,
   ({ medicationId, date }) => {
