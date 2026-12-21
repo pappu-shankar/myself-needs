@@ -1,6 +1,10 @@
 "use client";
 
-import { deleteHoldingAction } from "@/modules/finance/actions/domain/investments";
+import {
+  archiveHoldingAction,
+  deleteHoldingAction,
+  unarchiveHoldingAction,
+} from "@/modules/finance/actions/domain/investments";
 import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
 import { RecordActions } from "@/components/patterns/record-actions";
 import { HoldingForm, type HoldingFormData } from "./holding-form";
@@ -24,13 +28,13 @@ export function AddHolding(options: Options) {
 }
 
 /**
- * A holding has a ledger of cash flows and valuations behind it, so it can only
- * be deleted (there is no archive, hence no undo).
+ * A holding has a ledger of cash flows and valuations behind it, so it is
+ * archived (with Undo); deleting is refused once the ledger has entries.
  */
 export function HoldingActions({
   holding,
   ...options
-}: Options & { holding: HoldingFormData & { name: string } }) {
+}: Options & { holding: HoldingFormData & { name: string; archivedAt: string | null } }) {
   return (
     <RecordActions
       id={holding.id}
@@ -44,6 +48,9 @@ export function HoldingActions({
           onSuccess={close}
         />
       )}
+      archived={Boolean(holding.archivedAt)}
+      archiveAction={archiveHoldingAction}
+      unarchiveAction={unarchiveHoldingAction}
       deleteAction={deleteHoldingAction}
     />
   );

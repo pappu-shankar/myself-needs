@@ -1,7 +1,7 @@
 import type { ListState } from "@/lib/list-params";
 
 export const SPEC = {
-  statuses: ["all", "open", "closed"],
+  statuses: ["active", "open", "closed", "archived"],
   sorts: ["name", "value", "xirr"],
 } as const;
 
@@ -11,6 +11,7 @@ type Sort = (typeof SPEC.sorts)[number];
 interface Listed {
   name: string;
   closed: boolean;
+  archivedAt: string | null;
   currentValueMinor: number;
   xirr: number | null;
 }
@@ -31,7 +32,11 @@ export function filterHoldings<T extends Listed>(
     xirr: (a, b) => (b.xirr ?? -Infinity) - (a.xirr ?? -Infinity) || byName(a, b),
   };
   return holdings
-    .filter((h) => status === "all" || (status === "closed") === h.closed)
+    .filter((h) => {
+      if (status === "archived") return Boolean(h.archivedAt);
+      if (h.archivedAt) return false;
+      return status === "active" || (status === "closed") === h.closed;
+    })
     .filter((h) => h.name.toLowerCase().includes(needle))
     .sort(compare[sort]);
 }

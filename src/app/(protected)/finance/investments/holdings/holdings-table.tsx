@@ -228,6 +228,7 @@ export function HoldingsTable({
                           notes: h.notes,
                           is80cEligible: h.is80cEligible,
                           linkedGoalId: h.linkedGoalId,
+                          archivedAt: h.archivedAt,
                         }}
                         accounts={accounts}
                         schemeTemplates={schemeTemplates}

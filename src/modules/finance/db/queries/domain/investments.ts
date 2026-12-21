@@ -35,6 +35,36 @@ export function deleteHoldingCascade(id: number) {
   });
 }
 
+/** `null` un-archives. One function for both directions so the column is only written here. */
+export function archiveHolding(id: number, archivedAt: string | null) {
+  return getDb()
+    .update(investmentHoldings)
+    .set({ archivedAt })
+    .where(eq(investmentHoldings.id, id))
+    .returning()
+    .get();
+}
+
+/** Whether any cash flow or valuation is recorded against the holding. */
+export function holdingHasHistory(id: number): boolean {
+  const db = getDb();
+  const flow = db
+    .select({ id: investmentCashFlows.id })
+    .from(investmentCashFlows)
+    .where(eq(investmentCashFlows.holdingId, id))
+    .limit(1)
+    .get();
+  if (flow) return true;
+  return Boolean(
+    db
+      .select({ id: investmentValuations.id })
+      .from(investmentValuations)
+      .where(eq(investmentValuations.holdingId, id))
+      .limit(1)
+      .get(),
+  );
+}
+
 const HOLDING_COLUMNS = {
   id: investmentHoldings.id,
   type: investmentHoldings.type,
@@ -66,6 +96,7 @@ const HOLDING_COLUMNS = {
   is80cEligible: investmentHoldings.is80cEligible,
   linkedGoalId: investmentHoldings.linkedGoalId,
   notes: investmentHoldings.notes,
+  archivedAt: investmentHoldings.archivedAt,
 } as const;
 
 export function listHoldings(scope: LifecycleScope = {}) {

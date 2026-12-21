@@ -7,7 +7,9 @@ import {
   correctCashFlow,
   createHolding,
   createValuation,
+  archiveHoldingById,
   deleteHoldingById,
+  unarchiveHoldingById,
   editHolding,
   recordCashFlow,
   refreshMutualFundNav,
@@ -32,12 +34,8 @@ import {
 } from "../../validation/investments";
 
 export type AddHoldingState = ActionState;
-export type EditHoldingState = ActionState;
-export type DeleteHoldingState = ActionState;
 export type AddCashFlowState = ActionState;
 export type AddValuationState = ActionState;
-export type VoidCashFlowState = ActionState;
-export type CorrectCashFlowState = ActionState;
 export type RefreshNavState = ActionState;
 
 /**
@@ -92,6 +90,22 @@ export const editHoldingAction = defineFormAction(
     });
   },
   { name: "finance:edit-holding" },
+);
+
+export const archiveHoldingAction = defineFormAction(
+  deleteHoldingSchema,
+  (input) => {
+    archiveHoldingById(input.id);
+  },
+  { name: "finance:archive-holding" },
+);
+
+export const unarchiveHoldingAction = defineFormAction(
+  deleteHoldingSchema,
+  (input) => {
+    unarchiveHoldingById(input.id);
+  },
+  { name: "finance:unarchive-holding" },
 );
 
 export const deleteHoldingAction = defineFormAction(

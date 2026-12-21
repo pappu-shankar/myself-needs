@@ -55,7 +55,7 @@ export function CashFlowRowActions({
     correctCashFlowAction,
     cashFlowInitial,
   );
-  const [flowType, setFlowType] = useState<CashFlowType>(cashFlow.flowType as CashFlowType);
+  const [flowType, setFlowType] = useState<CashFlowType>(cashFlow.flowType);
   useActionSuccess(voidState, () => setDialog(null));
   useActionSuccess(correctState, () => setDialog(null));
 

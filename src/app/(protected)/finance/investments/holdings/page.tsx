@@ -34,12 +34,13 @@ export default async function HoldingsPage({
   const state = parseListParams(await searchParams, SPEC);
   const accounts = getAccounts();
   const schemeTemplates = getSchemeTemplates();
-  const holdings = getHoldingsWithValue();
+  const allHoldings = getHoldingsWithValue(undefined, { includeArchived: true });
+  const holdings = allHoldings.filter((h) => !h.archivedAt);
   // Cross-module composition at the app layer, not a finance→plans import —
   // see docs/prd/finance/goal-linked-investments.md.
   const goals = getGoals();
   const goalNameById = new Map(goals.map((g) => [g.id, g.name]));
-  const shown = filterHoldings(holdings, state);
+  const shown = filterHoldings(allHoldings, state);
 
   const { cashFlowsByHolding, valuationsByHolding } = getHoldingHistories(
     holdings.map((h) => h.id),
@@ -62,7 +63,7 @@ export default async function HoldingsPage({
         </>
       }
     >
-      {holdings.length === 0 ? (
+      {allHoldings.length === 0 ? (
         <NoRecords
           title="No holdings yet"
           description="Add your first holding to get started."
@@ -74,7 +75,12 @@ export default async function HoldingsPage({
             path={PATH}
             spec={SPEC}
             state={state}
-            statusLabels={{ all: "All", open: "Open", closed: "Closed" }}
+            statusLabels={{
+              active: "Active",
+              open: "Open",
+              closed: "Closed",
+              archived: "Archived",
+            }}
             sortLabels={{ name: "Name", value: "Value", xirr: "XIRR" }}
             searchLabel="Search holdings"
           />
