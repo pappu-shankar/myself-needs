@@ -63,7 +63,8 @@ export function ResizeHandles({
         cy={room.z + room.depth}
         r={DOT_RADIUS}
         className="fill-background stroke-foreground"
-        strokeWidth={0.04}
+        // In screen pixels, as the stroke does not scale.
+        strokeWidth={1.5}
         vectorEffect="non-scaling-stroke"
       />
     </g>
