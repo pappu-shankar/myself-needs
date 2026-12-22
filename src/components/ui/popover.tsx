@@ -1,18 +1,29 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { FLOATING_CLASSES } from "@/components/ui/overlay-classes";
 import { cn } from "@/lib/utils";
 
 export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverTitle = PopoverPrimitive.Title;
+
+/** The popover's name, read out when it opens. */
+export function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+  return (
+    <PopoverPrimitive.Title
+      data-slot="popover-title"
+      className={cn("font-heading text-sm font-semibold", className)}
+      {...props}
+    />
+  );
+}
 
 /** Closes on Escape and outside click. */
 export function PopoverContent({
   className,
   side = "bottom",
   align = "start",
-  sideOffset = 4,
+  sideOffset = 6,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<PopoverPrimitive.Positioner.Props, "side" | "align" | "sideOffset">) {
@@ -28,7 +39,8 @@ export function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "max-h-(--available-height) w-64 max-w-[calc(100vw-1rem)] origin-(--transform-origin) overflow-y-auto rounded-xl border bg-popover p-3 text-sm text-popover-foreground shadow-md outline-none data-open:animate-in data-open:duration-150 data-open:ease-enter data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:duration-100 data-closed:ease-exit data-closed:fade-out-0 data-closed:zoom-out-95",
+            FLOATING_CLASSES,
+            "flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-3 p-4 text-sm",
             className,
           )}
           {...props}

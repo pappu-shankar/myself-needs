@@ -10,8 +10,8 @@
 | Text, select, long text | `Input`, `NativeSelect`, `Textarea`, inside `FormField` |
 | Yes/no, one of few | `Checkbox`, `Radio`, `Choice`, `ChoiceGroup`; `Switch` only for instant settings |
 | Views held in the URL | `SegmentedControl` |
-| Overlays | `Dialog` (bottom sheet on phones), `ConfirmDialog`, `Sheet`, `Popover`, `DropdownMenu`, `Tooltip` |
-| Feedback | `Alert`, `FormNotice`, `Spinner`, `Badge`, `EmptyState`, `Skeleton` (hidden for the first 150ms so a fast load never flashes one) |
+| Overlays | `Dialog` (bottom sheet on phones), `ConfirmDialog`, `Sheet`, `Popover`, `DropdownMenu`, `Tooltip`; their shared surface, title and menu-row classes live in `src/components/ui/overlay-classes.ts` |
+| Feedback | `Alert`, `FormNotice`, `Spinner`, `Badge`, `EmptyState` (a card of its own; frameless inside a `Card`), `Skeleton` (hidden for the first 150ms so a fast load never flashes one) |
 | Change in value | `GainLoss` (sign, arrow and token colour; pass the formatted magnitude) |
 | Data | `Card`, `StatTile` in a `StatStrip`, `Table`, `DataTable`, `ChartCard`, `CursorPagination` |
 | A value against a limit, a trend | `Meter` (bar), `Sparkline` (line); both decorative, so state the figures in text beside them |
