@@ -4,7 +4,12 @@ import { setupTestDb, teardownTestDb } from "@/test/db";
 import { parseStatement } from "../../importers/parse-csv";
 import { createAccount } from "./accounts";
 import { createImportBatch, commitImportBatch, listPossibleImportDuplicates } from "./import";
-import { correctTransaction, getTransactionsCount, voidTransaction } from "./transactions";
+import {
+  correctTransaction,
+  createTransaction,
+  getTransactionsCount,
+  voidTransaction,
+} from "./transactions";
 import { listImportedTransactions } from "../../db/queries/domain/import";
 
 beforeEach(setupTestDb);
@@ -148,6 +153,140 @@ describe("re-importing a statement", () => {
       voidTransaction(replacement.id, "Not mine after all");
 
       expect(importFile(accountId)).toMatchObject({ committed: 1, skipped: 3 });
+    });
+  });
+
+  describe("corrections that must not hide a real row", () => {
+    const bank = (name: string) => createAccount({ name, type: "checking", currency: "INR" }).id;
+
+    /** Commits one statement's rows, each as the given type (and other account). */
+    function commitRows(
+      accountId: number,
+      csv: string,
+      as: { type: "income" | "expense" | "transfer"; toAccountId?: number },
+    ) {
+      const { id } = createImportBatch({
+        accountId,
+        fileName: "statement.csv",
+        fileType: "csv",
+        institutionId: null,
+        periodStart: null,
+        periodEnd: null,
+        parserUsed: null,
+        totalRows: 1,
+      });
+      return commitImportBatch({
+        importBatchId: id,
+        accountId,
+        candidates: parseStatement(csv, "INR").candidates.map((candidate) => ({
+          ...candidate,
+          type: as.type,
+          categoryId: null,
+          toAccountId: as.toAccountId ?? null,
+          toAmountMinor: null,
+        })),
+      });
+    }
+
+    const statement = (...rows: string[]) => ["Date,Description,Debit,Credit", ...rows].join("\n");
+
+    it("does not hold a row on an account a corrected transfer was moved off", () => {
+      const [a, b, c] = [bank("A"), bank("B"), bank("C")];
+      commitRows(a, statement("20/03/2026,NEFT to savings,5000.00,"), {
+        type: "transfer",
+        toAccountId: b,
+      });
+      const original = listImportedTransactions()[0];
+      // It went to C, not B.
+      correctTransaction(
+        original.id,
+        {
+          type: "transfer",
+          accountId: a,
+          toAccountId: c,
+          categoryId: null,
+          amountMinor: original.amountMinor,
+          currency: "INR",
+          toAmountMinor: null,
+          date: original.date,
+          note: original.note,
+        },
+        "Wrong account",
+      );
+
+      // B never received it, so a real deposit on B that day is new.
+      expect(
+        commitRows(b, statement("20/03/2026,Cash deposit,,5000.00"), { type: "income" }),
+      ).toMatchObject({ committed: 1, skipped: 0 });
+      // A's own statement still recognises the original row.
+      expect(
+        commitRows(a, statement("20/03/2026,NEFT to savings,5000.00,"), {
+          type: "transfer",
+          toAccountId: c,
+        }),
+      ).toMatchObject({ committed: 0, skipped: 1 });
+    });
+
+    it("ignores the typo in a hand-entered transfer that was corrected", () => {
+      const [a, b] = [bank("A"), bank("B")];
+      const typed = createTransaction({
+        type: "transfer",
+        accountId: a,
+        toAccountId: b,
+        categoryId: null,
+        amountMinor: 500_000,
+        currency: "INR",
+        toAmountMinor: null,
+        date: "2026-03-20",
+        note: "To B",
+      });
+      correctTransaction(
+        typed.id,
+        {
+          type: "transfer",
+          accountId: a,
+          toAccountId: b,
+          categoryId: null,
+          amountMinor: 50_000,
+          currency: "INR",
+          toAmountMinor: null,
+          date: "2026-03-20",
+          note: "To B",
+        },
+        "Typo",
+      );
+
+      expect(
+        commitRows(b, statement("20/03/2026,Salary,,5000.00"), { type: "income" }),
+      ).toMatchObject({ committed: 1, skipped: 0 });
+    });
+
+    it("lets an expense corrected into a transfer explain one row, not two", () => {
+      const [a, b] = [bank("A"), bank("B")];
+      commitRows(a, statement("20/03/2026,UPI-X,5000.00,"), { type: "expense" });
+      const original = listImportedTransactions()[0];
+      correctTransaction(
+        original.id,
+        {
+          type: "transfer",
+          accountId: a,
+          toAccountId: b,
+          categoryId: null,
+          amountMinor: original.amountMinor,
+          currency: "INR",
+          toAmountMinor: null,
+          date: original.date,
+          note: "To savings",
+        },
+        "It was a transfer",
+      );
+
+      // A fuller statement for the same day: the original row and a cash withdrawal.
+      expect(
+        commitRows(a, statement("20/03/2026,UPI-X,5000.00,", "20/03/2026,ATM cash,5000.00,"), {
+          type: "expense",
+        }),
+      ).toMatchObject({ committed: 1, skipped: 1 });
     });
   });
 });

@@ -113,11 +113,15 @@ export function upsertColumnMapping(
  * signed from that account's point of view, each tagged with the correction
  * chain it belongs to (`chainId`: the id of the chain's live row).
  *
- * Live rows are included, and so are rows that were corrected away when their
- * chain still ends in a live row: a statement row keeps its original wording,
- * date and amount after the user fixes them, so its pre-correction identity is
- * what a re-import must match. A row that was only voided (or whose correction
- * was later voided) is left out, so a voided import can be imported again.
+ * Live rows are included, and so are imported rows that were corrected away
+ * when their chain still ends in a live row on this account: a statement row
+ * keeps its original wording, date and amount after the user fixes them, so its
+ * pre-correction identity is what a re-import must match. Left out:
+ * - a row that was only voided (or whose correction was later voided), so a
+ *   voided import can be imported again;
+ * - a corrected row that was typed by hand, since no statement holds its typo;
+ * - a corrected row whose correction moved it off this account (a transfer to
+ *   the wrong account, fixed), since this account's statement never showed it.
  */
 export function listAccountMovements(accountId: number, dates: string[]) {
   const unique = [...new Set(dates)];
@@ -140,9 +144,11 @@ export function listAccountMovements(accountId: number, dates: string[]) {
         type: transactions.type,
         accountId: transactions.accountId,
         amountMinor: transactions.amountMinor,
+        toAccountId: transactions.toAccountId,
         toAmountMinor: transactions.toAmountMinor,
         note: transactions.note,
         externalRef: transactions.externalRef,
+        importBatchId: transactions.importBatchId,
         voidedAt: transactions.voidedAt,
         supersededById: transactions.supersededById,
       })
@@ -156,14 +162,19 @@ export function listAccountMovements(accountId: number, dates: string[]) {
       )
       .all();
 
+    const known = new Map<number, ChainLink>(rows.map((row) => [row.id, row]));
     const liveEnd = correctionChainEnds(
-      rows.flatMap((row) => (row.voidedAt === null ? [] : [row.id])),
-      new Map(rows.map((row) => [row.id, row])),
+      rows.flatMap((row) => (row.voidedAt !== null && row.importBatchId !== null ? [row.id] : [])),
+      known,
     );
+    const touches = (id: number) => {
+      const end = known.get(id);
+      return end?.accountId === accountId || end?.toAccountId === accountId;
+    };
 
     for (const row of rows) {
       const chainId = row.voidedAt === null ? row.id : liveEnd.get(row.id);
-      if (chainId == null) continue;
+      if (chainId == null || !touches(chainId)) continue;
       const incoming = row.type === "income" || row.accountId !== accountId;
       const amount =
         row.accountId !== accountId ? (row.toAmountMinor ?? row.amountMinor) : row.amountMinor;
@@ -182,6 +193,8 @@ export function listAccountMovements(accountId: number, dates: string[]) {
 }
 
 interface ChainLink {
+  accountId: number;
+  toAccountId: number | null;
   voidedAt: string | null;
   supersededById: number | null;
 }
@@ -202,6 +215,8 @@ function correctionChainEnds(ids: number[], known: Map<number, ChainLink>): Map<
       const found = getDb()
         .select({
           id: transactions.id,
+          accountId: transactions.accountId,
+          toAccountId: transactions.toAccountId,
           voidedAt: transactions.voidedAt,
           supersededById: transactions.supersededById,
         })

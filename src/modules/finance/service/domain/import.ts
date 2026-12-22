@@ -254,7 +254,16 @@ function countLedgerCopies(accountId: number, rows: RowIdentity[]): LedgerCopies
   );
   // A corrected row and its replacement are one transaction: each identity it
   // has had counts once, so a correction that kept the amount and day does not
-  // explain two statement rows.
+  // explain two statement rows. And when the chain became a transfer, a match on
+  // any of its identities uses up its transfer leg (see `heldFlags`), so an
+  // expense corrected into a transfer cannot explain a second row through it.
+  const chainLegs = new Map<number, Set<string>>();
+  for (const movement of movements) {
+    if (!movement.isTransfer) continue;
+    const legs = chainLegs.get(movement.chainId) ?? new Set<string>();
+    legs.add(transferLegKey(movement));
+    chainLegs.set(movement.chainId, legs);
+  }
   const counted = new Set<string>();
   const once = (kind: keyof LedgerCopies, chainId: number, key: string) => {
     const tag = JSON.stringify([kind, chainId, key]);
@@ -264,11 +273,10 @@ function countLedgerCopies(accountId: number, rows: RowIdentity[]): LedgerCopies
   };
   for (const movement of movements) {
     const key = identityKey(movement);
+    const leg = transferLegKey(movement);
     once("exact", movement.chainId, key);
-    if (movement.isTransfer) {
-      once("exactTransfers", movement.chainId, key);
-      once("transferLegs", movement.chainId, transferLegKey(movement));
-    }
+    if (chainLegs.get(movement.chainId)?.has(leg)) once("exactTransfers", movement.chainId, key);
+    if (movement.isTransfer) once("transferLegs", movement.chainId, leg);
   }
   return held;
 }
