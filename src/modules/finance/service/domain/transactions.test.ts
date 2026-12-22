@@ -15,7 +15,7 @@ import { createRecurringRule } from "./recurring";
 import { listRecurringConfirmations } from "../../db/queries/domain/recurring";
 import { todayIso } from "@/lib/dates";
 import { createAccount } from "./accounts";
-import { createCategory } from "./categories";
+import { archiveCategoryById, createCategory } from "./categories";
 
 const listLoggedPeriodStartsForRule = (ruleId: number) =>
   listRecurringConfirmations()
@@ -319,6 +319,56 @@ describe("transactions service", () => {
         }),
       ).toThrow("moves a single amount");
     });
+  });
+});
+
+describe("archived categories", () => {
+  it("refuses a new transaction in an archived category", () => {
+    const account = createAccount({ name: "Checking", type: "checking" });
+    const category = createCategory({ name: "Old hobby", type: "expense" });
+    archiveCategoryById(category.id);
+
+    expect(() =>
+      createTransaction({
+        type: "expense",
+        accountId: account.id,
+        categoryId: category.id,
+        amountMinor: 1000,
+        date: "2026-02-01",
+      }),
+    ).toThrow(/"Old hobby" is archived/);
+  });
+
+  it("lets a correction keep the original's category after it was archived, but not move into another archived one", () => {
+    const account = createAccount({ name: "Checking", type: "checking" });
+    const hobby = createCategory({ name: "Old hobby", type: "expense" });
+    const other = createCategory({ name: "Retired", type: "expense" });
+    const original = createTransaction({
+      type: "expense",
+      accountId: account.id,
+      categoryId: hobby.id,
+      amountMinor: 1000,
+      date: "2026-02-01",
+    });
+    archiveCategoryById(hobby.id);
+    archiveCategoryById(other.id);
+
+    const entry = {
+      type: "expense" as const,
+      accountId: account.id,
+      amountMinor: 100,
+      date: "2026-02-01",
+    };
+    expect(() =>
+      correctTransaction(original.id, { ...entry, categoryId: other.id }, "Wrong category"),
+    ).toThrow(/"Retired" is archived/);
+
+    const { replacement } = correctTransaction(
+      original.id,
+      { ...entry, categoryId: hobby.id },
+      "Typo in the amount",
+    );
+    expect(replacement).toMatchObject({ categoryId: hobby.id, amountMinor: 100 });
   });
 });
 
