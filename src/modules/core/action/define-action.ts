@@ -4,12 +4,14 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { CredentialError, DomainError, VaultStateError } from "@/modules/core/errors";
 import { runWithScope } from "@/modules/core/db/request-scope";
-import type { RequestScope } from "@/modules/core/db/vault-types";
+import { vaultKey, type RequestScope } from "@/modules/core/db/vault-types";
 import { logError } from "@/modules/core/log";
 import { getUserForAction } from "@/modules/core/session/guard";
 import {
   ALREADY_SAVED_MESSAGE,
   IDEMPOTENCY_FIELD,
+  VAULT_FIELD,
+  WRONG_VAULT_MESSAGE,
   SIGNED_OUT_MESSAGE,
   STILL_SAVING_MESSAGE,
   type ActionState,
@@ -39,7 +41,7 @@ interface ActionOptions {
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9-]{16,64}$/;
 
 function isInternalField(key: string): boolean {
-  return key.startsWith("$ACTION") || key === IDEMPOTENCY_FIELD;
+  return key.startsWith("$ACTION") || key === IDEMPOTENCY_FIELD || key === VAULT_FIELD;
 }
 
 export const VIEWER_READ_ONLY_MESSAGE =
@@ -192,6 +194,12 @@ export function defineFormAction<TSchema extends z.ZodType, TResult = void>(
     const values = options.echoValues === false ? undefined : echoTextValues(raw);
     const { scope, denied } = await authorize(options);
     if (denied) return { ...denied, values };
+    // Opened in one vault, submitted after the session moved to another (a
+    // fresh sign-in starts in Personal): refuse instead of saving elsewhere.
+    const openedIn = formData.get(VAULT_FIELD);
+    if (typeof openedIn === "string" && openedIn !== vaultKey(scope.vault)) {
+      return { error: WRONG_VAULT_MESSAGE, kind: "wrongVault", values };
+    }
     const key = options.idempotent ? formData.get(IDEMPOTENCY_FIELD) : null;
     if (typeof key !== "string" || !IDEMPOTENCY_KEY.test(key)) {
       return runWithScope(scope, () => run(schema, handler, raw, values, options, scope));

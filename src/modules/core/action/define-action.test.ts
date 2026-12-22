@@ -33,7 +33,7 @@ const {
   formDataToObject,
   VIEWER_READ_ONLY_MESSAGE,
 } = await import("./define-action");
-const { SIGNED_OUT_MESSAGE } = await import("./types");
+const { SIGNED_OUT_MESSAGE, VAULT_FIELD, WRONG_VAULT_MESSAGE } = await import("./types");
 const { DomainError } = await import("@/modules/core/errors");
 const { currentScope } = await import("@/modules/core/db/request-scope");
 
@@ -72,6 +72,45 @@ const schema = z.object({
 });
 
 describe("defineFormAction", () => {
+  it("refuses a form opened in another vault and saves nothing", async () => {
+    const handler = vi.fn();
+    const action = defineFormAction(schema, handler);
+    const opened = `space:${"00000000-0000-4000-8000-00000000000a"}`;
+
+    const state = await action(
+      {},
+      form([
+        ["name", "x"],
+        ["amount", "5"],
+        [VAULT_FIELD, opened],
+      ]),
+    );
+
+    expect(state).toEqual({
+      error: WRONG_VAULT_MESSAGE,
+      kind: "wrongVault",
+      values: { name: "x", amount: "5" },
+    });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("saves a form stamped with the current vault, and never passes the stamp on", async () => {
+    const handler = vi.fn();
+    const action = defineFormAction(schema, handler);
+
+    const state = await action(
+      {},
+      form([
+        ["name", "x"],
+        ["amount", "5"],
+        [VAULT_FIELD, `user:${USER}`],
+      ]),
+    );
+
+    expect(state.ok).toBe(true);
+    expect(handler).toHaveBeenCalledWith({ name: "x", amount: 5 }, expect.anything());
+  });
+
   it("says the session ended, keeps the typed values and runs nothing, without redirecting", async () => {
     const handler = vi.fn();
     getUser.mockResolvedValueOnce(null);

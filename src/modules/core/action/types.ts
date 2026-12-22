@@ -12,6 +12,17 @@ export const SIGNED_OUT_MESSAGE =
  */
 export const IDEMPOTENCY_FIELD = "__idempotencyKey";
 
+/**
+ * The hidden field naming the vault a form was opened in (`"user:<id>"` or
+ * `"space:<id>"`). After a sign-in in another tab the session may point at a
+ * different vault; a submission stamped for another vault is refused rather
+ * than saved where the person was not looking.
+ */
+export const VAULT_FIELD = "__vault";
+
+export const WRONG_VAULT_MESSAGE =
+  "This form was opened in a different space or account from the one you're in now, so nothing was saved. Switch back to it, then save again.";
+
 export const ALREADY_SAVED_MESSAGE =
   "This was already saved, with the values first sent. Check it before adding another — saving again now adds a new one.";
 
@@ -39,7 +50,7 @@ export interface ActionState<T = undefined> {
    * `SIGNED_OUT_MESSAGE`; the client hooks offer a way to sign in again.
    * `alreadySaved`: a retry of an idempotent form with edited values; the
    * first values were kept (`ALREADY_SAVED_MESSAGE`). */
-  kind?: "signedOut" | "alreadySaved";
+  kind?: "signedOut" | "alreadySaved" | "wrongVault";
   fieldErrors?: FieldErrors;
   values?: Record<string, string>;
   data?: T;

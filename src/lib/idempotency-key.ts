@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { IDEMPOTENCY_FIELD } from "@/modules/core/action/types";
+import { IDEMPOTENCY_FIELD, VAULT_FIELD } from "@/modules/core/action/types";
+import { useVaultKey } from "./vault-context";
 
 /** A random v4 UUID. `crypto.randomUUID` needs a secure context; a LAN
  * address over plain HTTP isn't one, but `getRandomValues` works anywhere. */
@@ -24,10 +25,13 @@ export function newIdempotencyKey(): string {
  */
 export function useIdempotencyKey() {
   const key = useRef<string | null>(null);
+  const vault = useVaultKey();
   return {
+    /** Adds the form's key, and the vault the page was opened in. */
     stamp(formData: FormData) {
       key.current ??= newIdempotencyKey();
       formData.set(IDEMPOTENCY_FIELD, key.current);
+      if (vault) formData.set(VAULT_FIELD, vault);
     },
     settle(result: { ok?: boolean; kind?: string } | undefined) {
       if (result?.ok || result?.kind === "alreadySaved") key.current = null;
