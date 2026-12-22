@@ -4,7 +4,8 @@ import { setupTestDb, teardownTestDb } from "@/test/db";
 import { parseStatement } from "../../importers/parse-csv";
 import { createAccount } from "./accounts";
 import { createImportBatch, commitImportBatch, listPossibleImportDuplicates } from "./import";
-import { getTransactionsCount } from "./transactions";
+import { correctTransaction, getTransactionsCount, voidTransaction } from "./transactions";
+import { listImportedTransactions } from "../../db/queries/domain/import";
 
 beforeEach(setupTestDb);
 afterEach(teardownTestDb);
@@ -50,5 +51,103 @@ describe("re-importing a statement", () => {
     expect(getTransactionsCount()).toBe(4);
     // The two metro rides share one batch, so they are not reported.
     expect(listPossibleImportDuplicates()).toEqual([]);
+  });
+
+  describe("after a row is corrected", () => {
+    function setupImported() {
+      const { id } = createAccount({ name: "Bank", type: "checking", currency: "INR" });
+      importFile(id);
+      const swiggy = listImportedTransactions().find((row) => row.note === "UPI-Swiggy Order");
+      if (!swiggy) throw new Error("Swiggy row not imported");
+      return { accountId: id, swiggy };
+    }
+
+    function correct(
+      swiggy: ReturnType<typeof setupImported>["swiggy"],
+      accountId: number,
+      change: { amountMinor?: number; date?: string; note?: string },
+    ) {
+      return correctTransaction(
+        swiggy.id,
+        {
+          type: "expense",
+          accountId,
+          toAccountId: null,
+          categoryId: null,
+          amountMinor: change.amountMinor ?? swiggy.amountMinor,
+          currency: "INR",
+          toAmountMinor: null,
+          date: change.date ?? swiggy.date,
+          note: change.note ?? swiggy.note,
+        },
+        "Fixing the import",
+      );
+    }
+
+    it.each([
+      ["amount", { amountMinor: 35500 }],
+      ["date", { date: "2026-03-14" }],
+      ["note", { note: "Swiggy dinner with friends" }],
+      ["amount, date and note", { amountMinor: 1200, date: "2026-03-18", note: "Dinner" }],
+    ])("does not add the original again after a corrected %s", (_what, change) => {
+      const { accountId, swiggy } = setupImported();
+      correct(swiggy, accountId, change);
+
+      expect(importFile(accountId)).toMatchObject({ committed: 0, skipped: 4, errors: [] });
+      expect(getTransactionsCount()).toBe(4);
+    });
+
+    it("follows a chain of corrections to its live row", () => {
+      const { accountId, swiggy } = setupImported();
+      const first = correct(swiggy, accountId, { amountMinor: 36000 });
+      correctTransaction(
+        first.replacement.id,
+        { ...first.replacement, id: undefined, amountMinor: 37000, voidedAt: null },
+        "Fixed again",
+      );
+
+      expect(importFile(accountId)).toMatchObject({ committed: 0, skipped: 4, errors: [] });
+      expect(getTransactionsCount()).toBe(4);
+    });
+
+    it("counts a correction that kept the day and amount once, not twice", () => {
+      const { accountId, swiggy } = setupImported();
+      // Only the category changed: original and replacement share an identity.
+      correct(swiggy, accountId, {});
+      const csvTwice = parseStatement(CSV, "INR").candidates;
+      const swiggyRow = csvTwice[0];
+      const { id: batch } = createImportBatch({
+        accountId,
+        fileName: "twice.csv",
+        fileType: "csv",
+        institutionId: null,
+        periodStart: null,
+        periodEnd: null,
+        parserUsed: null,
+        totalRows: 2,
+      });
+      // A second, genuine Swiggy order of the same amount on the same day.
+      const result = commitImportBatch({
+        importBatchId: batch,
+        accountId,
+        candidates: [0, 1].map((occurrenceIndex) => ({
+          ...swiggyRow,
+          occurrenceIndex,
+          type: "expense" as const,
+          categoryId: null,
+          toAccountId: null,
+          toAmountMinor: null,
+        })),
+      });
+      expect(result).toMatchObject({ committed: 1, skipped: 1 });
+    });
+
+    it("imports the row again when its correction was later voided", () => {
+      const { accountId, swiggy } = setupImported();
+      const { replacement } = correct(swiggy, accountId, { amountMinor: 36000 });
+      voidTransaction(replacement.id, "Not mine after all");
+
+      expect(importFile(accountId)).toMatchObject({ committed: 1, skipped: 3 });
+    });
   });
 });

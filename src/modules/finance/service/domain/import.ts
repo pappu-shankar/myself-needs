@@ -252,12 +252,22 @@ function countLedgerCopies(accountId: number, rows: RowIdentity[]): LedgerCopies
     accountId,
     rows.map((row) => row.date),
   );
+  // A corrected row and its replacement are one transaction: each identity it
+  // has had counts once, so a correction that kept the amount and day does not
+  // explain two statement rows.
+  const counted = new Set<string>();
+  const once = (kind: keyof LedgerCopies, chainId: number, key: string) => {
+    const tag = JSON.stringify([kind, chainId, key]);
+    if (counted.has(tag)) return;
+    counted.add(tag);
+    add(held[kind], key);
+  };
   for (const movement of movements) {
     const key = identityKey(movement);
-    add(held.exact, key);
+    once("exact", movement.chainId, key);
     if (movement.isTransfer) {
-      add(held.exactTransfers, key);
-      add(held.transferLegs, transferLegKey(movement));
+      once("exactTransfers", movement.chainId, key);
+      once("transferLegs", movement.chainId, transferLegKey(movement));
     }
   }
   return held;
