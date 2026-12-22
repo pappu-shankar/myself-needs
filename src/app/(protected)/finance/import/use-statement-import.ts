@@ -21,6 +21,7 @@ import {
   type CategorySuggestion,
   type CommitTotals,
   type Step,
+  batchFileName,
   headerSignature,
   parseTransferAmount,
   transferProblem,
@@ -287,7 +288,7 @@ export function useStatementImport(accounts: AccountOption[]) {
     try {
       const batchRes = await createImportBatchAction({
         accountId: selectedAccount.id,
-        fileName: fileName || "statement.csv",
+        fileName: batchFileName(fileName),
         fileType: "csv",
         institutionId: selectedAccount.institutionId ?? undefined,
         periodStart: parseResult.periodStart ?? undefined,

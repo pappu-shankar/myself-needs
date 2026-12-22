@@ -75,6 +75,20 @@ export function transferProblem(
   return null;
 }
 
+/**
+ * The name the import batch records: the uploaded file's own name, trimmed and
+ * kept within the 500 characters the batch accepts. Only a file with no name
+ * (a pasted blob) falls back to a generic one.
+ */
+export function batchFileName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return "statement.csv";
+  if (trimmed.length <= 500) return trimmed;
+  const dot = trimmed.lastIndexOf(".");
+  const ext = dot > 0 && trimmed.length - dot <= 10 ? trimmed.slice(dot) : "";
+  return trimmed.slice(0, 500 - ext.length) + ext;
+}
+
 /** A stable key for a file's column layout: the headers, trimmed, lower-cased and order-free. */
 export function headerSignature(headers: string[]): string {
   const joined = headers
