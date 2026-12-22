@@ -12,19 +12,12 @@ test.describe("finance overview and wealth", () => {
     await expect(page.getByText(/net worth/i).first()).toBeVisible();
   });
 
-  test("wealth category links work if present", async ({ page }) => {
+  test("a wealth category page renders", async ({ page }) => {
     await page.goto("/finance");
     await page.waitForLoadState("networkidle");
-    const links = page.locator('a[href^="/finance/wealth/"]:not([href$="platforms"])');
-    const n = await links.count();
-    if (n === 0) {
-      test.skip(true, "no wealth category links on overview");
-      return;
-    }
-    const href = await links.first().getAttribute("href");
-    await page.goto(href!);
+    await page.goto("/finance/wealth/bank-accounts");
     await page.waitForLoadState("networkidle");
-    await expect(page).toHaveURL(/\/finance\/wealth\//);
+    await expect(page).toHaveURL(/\/finance\/wealth\/bank-accounts/);
     await expect(page.getByRole("heading").first()).toBeVisible();
   });
 

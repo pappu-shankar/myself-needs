@@ -74,6 +74,16 @@ const eslintConfig = defineConfig([
     },
   },
   { ...playwright.configs["flat/recommended"], files: ["e2e/**/*.ts"] },
+  {
+    // Helpers in e2e/helpers and local helpers that assert internally.
+    files: ["e2e/**/*.ts"],
+    rules: {
+      "playwright/expect-expect": [
+        "warn",
+        { assertFunctionNames: ["expectText", "createAccount", "addCategory"] },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

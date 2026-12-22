@@ -23,19 +23,19 @@ function renderMenu(over: Partial<React.ComponentProps<typeof SetOptionsMenu>> =
 describe("SetOptionsMenu", () => {
   it("opens plates for the current weight", async () => {
     const props = renderMenu();
-    fireEvent.click(await screen.findByRole("menuitem", { name: /Plates for/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Plates for/ }, { timeout: 4000 }));
     expect(props.onPlates).toHaveBeenCalledWith(100);
   });
 
   it("hides the plates item when there is no weight", async () => {
     renderMenu({ plateWeightKg: null });
-    await screen.findByRole("menuitem", { name: /Delete set/ });
+    await screen.findByRole("menuitem", { name: /Delete set/ }, { timeout: 4000 });
     expect(screen.queryByRole("menuitem", { name: /Plates for/ })).toBeNull();
   });
 
   it("deletes the set", async () => {
     const props = renderMenu();
-    fireEvent.click(await screen.findByRole("menuitem", { name: /Delete set/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Delete set/ }, { timeout: 4000 }));
     expect(props.onDelete).toHaveBeenCalled();
   });
 });

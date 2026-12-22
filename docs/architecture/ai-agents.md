@@ -19,4 +19,4 @@ This repo is set up so Claude Code, Codex, or any other AI coding agent (and you
 
 ## Before committing
 
-Pre-commit hooks (husky + lint-staged) run lint, typecheck, and affected tests. If bypassing that flow for any reason, run manually: `pnpm lint && pnpm exec tsc --noEmit && pnpm test`.
+Husky hooks (`.husky/`): **pre-commit** runs lint-staged (`eslint --fix` and `prettier` on staged files) and then the typecheck; **pre-push** runs the full test suite (`pnpm run test`). Tests do not run at commit time. If bypassing that flow for any reason, run manually: `pnpm lint && pnpm typecheck && pnpm test`.
