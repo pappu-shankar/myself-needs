@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 export default async function PasswordSettingsPage() {
   const scope = await requireUser();
   const { idleLockMinutes, sessionMaxHours } = getConfig();
-  // The security log keeps 90 days, so an older change can't be dated.
+  // The security log is trimmed by age and size, so an older change can't be dated.
   const events = listMyAuditEvents(scope.userId, { limit: 5000 });
   const latest = (...names: string[]) => {
     const found = events.find((e) => names.includes(e.event));
-    return found ? formatWhen(found.at) : "None in 90 days";
+    return found ? formatWhen(found.at) : "None on record";
   };
 
   return (
