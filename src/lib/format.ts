@@ -92,6 +92,15 @@ export function formatMoneyAmount(money: Money, options: { locale?: string } = {
 }
 
 /**
+ * How many decimals a currency's amounts carry: 2 for INR and USD, 0 for JPY,
+ * 3 for KWD. The same exponent `toMinor` converts with, so a typed amount that
+ * passes a check against it converts without rounding.
+ */
+export function currencyDecimals(currency: string): number {
+  return exponentOf(currency, localeFor(currency));
+}
+
+/**
  * A major-unit decimal the user typed → the integer minor-unit amount stored.
  *
  * This is the only place a money value crosses from a float to an integer, and
@@ -100,8 +109,7 @@ export function formatMoneyAmount(money: Money, options: { locale?: string } = {
  * `formatMoney` reads, so the round-trip cannot disagree with the display.
  */
 export function toMinor(major: number, currency: string): number {
-  const exponent = exponentOf(currency, localeFor(currency));
-  return Math.round(major * 10 ** exponent);
+  return Math.round(major * 10 ** currencyDecimals(currency));
 }
 
 /**
@@ -110,8 +118,7 @@ export function toMinor(major: number, currency: string): number {
  * the first place. Arithmetic happens in minor units.
  */
 export function toMajor(minor: number, currency: string): number {
-  const exponent = exponentOf(currency, localeFor(currency));
-  return minor / 10 ** exponent;
+  return minor / 10 ** currencyDecimals(currency);
 }
 
 /** Plain numbers (counts, units, axis ticks) with no currency to pick a locale from. */

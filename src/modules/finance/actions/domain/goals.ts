@@ -1,7 +1,7 @@
 "use server";
 
 import { defineFormAction } from "@/modules/core/action/define-action";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import { DomainError } from "@/modules/core/errors";
 import {
   archiveGoalById,
@@ -21,7 +21,7 @@ export const addGoalAction = defineFormAction(
     createGoal({
       name: input.name,
       kind: input.kind ?? "other",
-      targetAmountMinor: toMinor(input.targetAmount, currency),
+      targetAmountMinor: toMinorIn(input.targetAmount, currency),
       currency,
       targetDate: input.targetDate ?? null,
       priority: input.priority ?? "important",
@@ -42,7 +42,7 @@ export const editGoalAction = defineFormAction(
       name: input.name,
       kind: input.kind,
       targetAmountMinor:
-        input.targetAmount === undefined ? undefined : toMinor(input.targetAmount, currency),
+        input.targetAmount === undefined ? undefined : toMinorIn(input.targetAmount, currency),
       targetDate: input.targetDate,
       priority: input.priority,
       notes: input.notes,
