@@ -34,9 +34,7 @@ export function EmptyState({
       </span>
       <div className="flex max-w-sm flex-col gap-1">
         <p className="font-heading text-base font-semibold tracking-tight">{title}</p>
-        {description && (
-          <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
-        )}
+        {description && <p className="text-sm/relaxed text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>

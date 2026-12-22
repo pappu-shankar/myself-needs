@@ -40,7 +40,7 @@ export function MuscleMapCard({
         {VIEWS.map((v) => (
           <label
             key={v.key}
-            className="cursor-pointer rounded-full border px-3 py-1 text-sm hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:checked]:hover:bg-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50"
+            className="cursor-pointer rounded-full border px-3 py-1 text-sm hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-checked:hover:bg-primary has-focus-visible:ring-2 has-focus-visible:ring-ring/50"
           >
             <input
               type="radio"

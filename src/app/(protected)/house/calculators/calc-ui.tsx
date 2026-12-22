@@ -67,7 +67,7 @@ export function Result({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-xl font-semibold break-words tabular-nums">{value}</p>
+      <p className="text-xl font-semibold wrap-break-word tabular-nums">{value}</p>
     </div>
   );
 }

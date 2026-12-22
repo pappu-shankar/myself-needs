@@ -79,7 +79,7 @@ export function QuickCapturePanel({
         title="Quick add"
         finalFocus={() => returnFocusTo ?? true}
         className={cn(
-          "px-4 md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-[calc(100%-2rem)] md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border md:p-6",
+          "px-4 md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-[calc(100%-2rem)] md:max-w-lg md:-translate-1/2 md:rounded-2xl md:border md:p-6",
           "md:data-open:slide-in-from-bottom-0 md:data-closed:slide-out-to-bottom-0",
         )}
       >

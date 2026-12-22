@@ -52,7 +52,7 @@ export function Collapsible({ summary, items }: { summary: string; items: string
   return (
     <details className="text-sm">
       <summary className="cursor-pointer font-medium">{summary}</summary>
-      <ul className="mt-2 max-h-60 list-disc space-y-1 overflow-auto pl-5 break-words text-muted-foreground">
+      <ul className="mt-2 max-h-60 list-disc space-y-1 overflow-auto pl-5 wrap-break-word text-muted-foreground">
         {items.map((w, i) => (
           <li key={i}>{w}</li>
         ))}

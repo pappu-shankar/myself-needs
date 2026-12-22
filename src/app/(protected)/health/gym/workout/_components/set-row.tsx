@@ -180,7 +180,7 @@ function SetRow({
   return (
     <li
       className={cn(
-        "rounded-lg px-1 py-1 transition-colors",
+        "rounded-lg p-1 transition-colors",
         set.completed ? "bg-primary/10" : "bg-transparent",
       )}
     >
@@ -252,7 +252,7 @@ function SetRow({
         />
       </div>
       {showMeta && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 pl-[2.125rem] text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 pl-8.5 text-xs text-muted-foreground">
           {set.kind !== "working" && (
             <Badge variant={KIND_BADGE[set.kind] ?? "outline"}>{SET_KIND_LABELS[set.kind]}</Badge>
           )}

@@ -117,7 +117,7 @@ export function MemberList({
         >
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-              <span className="break-words">{member.displayName ?? member.username}</span>
+              <span className="wrap-break-word">{member.displayName ?? member.username}</span>
               {member.isMe && <Badge variant="secondary">You</Badge>}
               {(!canManage || member.isMe) && (
                 <Badge variant="outline">{ROLE_LABELS[member.role]}</Badge>
