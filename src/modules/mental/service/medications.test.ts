@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it } from "vitest";
-import { setupTestDb, teardownTestDb } from "@/test/db";
+import { countQueries, setupTestDb, teardownTestDb } from "@/test/db";
 import {
   createMedication,
   getActiveMedicationsCount,
@@ -70,5 +70,36 @@ describe("mental service", () => {
     createMedication({ name: "Ended", startDate: "2026-01-01", endDate: "2026-06-01" });
 
     expect(getActiveMedicationsCount("2026-08-24")).toBe(1);
+  });
+
+  it("counts each medication's doses for the right day, with no dose as zero", () => {
+    const a = createMedication({ name: "Alpha", startDate: "2026-01-01" });
+    const b = createMedication({ name: "Beta", startDate: "2026-01-01" });
+    createMedication({ name: "Gamma", startDate: "2026-01-01" });
+    logMedicationDose(a.id, "2026-08-24");
+    logMedicationDose(a.id, "2026-08-24");
+    logMedicationDose(b.id, "2026-08-24");
+    logMedicationDose(b.id, "2026-08-23");
+
+    expect(getTodaysMedications("2026-08-24").map((m) => [m.name, m.dosesLoggedToday])).toEqual([
+      ["Alpha", 2],
+      ["Beta", 1],
+      ["Gamma", 0],
+    ]);
+  });
+
+  it("reads today's doses in a fixed number of queries however many medications are active", () => {
+    const first = createMedication({ name: "Med 0", startDate: "2026-01-01" });
+    logMedicationDose(first.id, "2026-08-24");
+    const few = countQueries(() => getTodaysMedications("2026-08-24"));
+
+    for (let i = 1; i < 12; i++) {
+      const m = createMedication({ name: `Med ${i}`, startDate: "2026-01-01" });
+      logMedicationDose(m.id, "2026-08-24");
+    }
+    const many = countQueries(() => getTodaysMedications("2026-08-24"));
+
+    expect(many).toBe(few);
+    expect(many).toBeLessThanOrEqual(2);
   });
 });
