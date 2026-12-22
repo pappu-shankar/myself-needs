@@ -1,4 +1,4 @@
-import { addDays, daysBetween, todayIso } from "@/lib/dates";
+import { addDays, todayIso } from "@/lib/dates";
 import type { Muscle, MeasurementSite } from "../../gym-types";
 import type {
   ExerciseSession,
@@ -80,7 +80,6 @@ const STREAK_LOOKBACK_DAYS = 730;
 /** ACWR needs 28 days of chronic history before the window it reports on. */
 const LOAD_SERIES_DAYS = 42;
 
-// ---------------------------------------------------------------------------
 // Shared helpers
 
 export function setRecordOf(set: {
@@ -146,7 +145,6 @@ function recordsForLoad(today: string): WorkoutRecord[] {
   return getWorkoutRecords({ from: addDays(today, -(LOAD_SERIES_DAYS + 28)), to: today });
 }
 
-// ---------------------------------------------------------------------------
 // Readiness
 
 export interface ReadinessOverview extends ReadinessResult {
@@ -190,7 +188,6 @@ export function getReadiness(
   };
 }
 
-// ---------------------------------------------------------------------------
 // Muscles
 
 export interface MuscleMapData {
@@ -223,7 +220,6 @@ export function getMuscleMap(
   return { load, levels: muscleLevels(load), ...rankMuscles(load) };
 }
 
-// ---------------------------------------------------------------------------
 // Stats page
 
 export const STATS_RANGES = ["week", "month", "quarter", "year", "all"] as const;
@@ -275,7 +271,6 @@ export function getGymStats(range: StatsRange = "month", today: string = todayIs
 }
 export type GymStats = ReturnType<typeof getGymStats>;
 
-// ---------------------------------------------------------------------------
 // Personal records
 
 export interface RecentRecord extends PersonalRecord {
@@ -328,7 +323,6 @@ export function getRecentRecords(
   return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
-// ---------------------------------------------------------------------------
 // Exercise detail
 
 export function getExerciseOverview(
@@ -370,7 +364,6 @@ export function getExerciseOverview(
 }
 export type ExerciseOverview = ReturnType<typeof getExerciseOverview>;
 
-// ---------------------------------------------------------------------------
 // Finish summary
 
 export interface WorkoutSummaryEntry {
@@ -441,7 +434,6 @@ export function getWorkoutSummary(workoutId: number) {
 }
 export type WorkoutSummary = ReturnType<typeof getWorkoutSummary>;
 
-// ---------------------------------------------------------------------------
 // Body page
 
 const COMPOSITION_SITES = ["neck", "waist", "hips", "body_fat_pct"] as const;
@@ -564,12 +556,6 @@ export function getBodyOverview(today: string = todayIso()) {
 }
 export type BodyOverview = ReturnType<typeof getBodyOverview>;
 
-/** Whole days since a date, for "last trained 9 days ago". */
-export function daysAgo(date: string, today: string = todayIso()): number {
-  return daysBetween(date, today);
-}
-
-// ---------------------------------------------------------------------------
 // Training max suggestion
 
 /** Sessions looked at for a TM suggestion — recent strength, not a peak from years ago. */

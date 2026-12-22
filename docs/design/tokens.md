@@ -28,7 +28,9 @@ One high-quality sans-serif (Inter or Geist) via `next/font` (self-hosted, no ex
 | Radius | controls `lg`, menu items `md`, cards and menus `xl`, dialogs and sheets `2xl` | No bare `rounded` |
 | Elevation | `shadow-xs` cards, `sm` active segment, `md` menus, `lg` modals | |
 | Layers | `z-sticky` 10, `z-sidebar` 20, `z-header` 30, `z-overlay` 40, `z-modal` 50, `z-popover` 60, `z-toast` 70 | No numeric z-index |
-| Motion | 120ms hover, 150–200ms menus and dialogs, 300ms sheet enter; `ease-standard/enter/exit` | Reduced motion turns it off |
+| Motion | 120ms hover; menus 150 in, 100 out; dialogs 200 in, 150 out; sheets 300 in, 200 out; `ease-standard/enter/exit` | Reduced motion turns it off |
+| Surfaces | `background` canvas, `card` content; the sidebar is dark ink in both themes (`data-surface="ink"`) | Shell controls take their colours from the surface they sit on |
+| Hover menus | Open after 100ms of rest, close after 300ms (`sidebar-flyout.tsx`) | Base UI keeps them open while the pointer travels; nothing is hover-only |
 | Widths | `max-w-page` 80rem, `max-w-form` 32rem | |
 | Fixed bars | `--tab-bar`, `--nav-width` | Offset fixed and sticky bars with these |
 

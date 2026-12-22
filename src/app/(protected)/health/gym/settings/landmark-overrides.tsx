@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
+import { useTransition } from "react";
 import {
   clearLandmarkOverrideAction,
   setLandmarkOverrideAction,
@@ -10,6 +10,7 @@ import type { VolumeLandmark } from "@/modules/health/contracts";
 import { MUSCLES, MUSCLE_LABELS, type Muscle } from "@/modules/health/contracts";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const FIELDS = [
   ["mev", "MEV"],
@@ -29,7 +30,10 @@ function LandmarkRow({
   value: VolumeLandmark;
   overridden: boolean;
 }) {
-  const [state, formAction, isPending] = useActionState(setLandmarkOverrideAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(
+    setLandmarkOverrideAction,
+    initialState,
+  );
   const [resetting, startReset] = useTransition();
   const label = MUSCLE_LABELS[muscle];
 

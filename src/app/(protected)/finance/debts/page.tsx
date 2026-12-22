@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
-import { getAccounts, getDebtTermsByAccount } from "@/modules/finance";
+import {
+  getAccounts,
+  getDebtTermsByAccount,
+  getEmergencyFundMonths,
+  getNetWorthByScope,
+  getWealthTree,
+} from "@/modules/finance";
 import { getCreditUtilization } from "@/modules/finance/contracts";
 import { Money } from "../_components/money";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
+import { fmt, Folded } from "../_components/overview-format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -32,6 +40,15 @@ export default async function DebtsPage() {
     (a) => a.type === "credit_card" || a.type === "revolving_credit",
   );
   const loans = accounts.filter((a) => a.type === "loan");
+  const nw = getNetWorthByScope();
+  const tree = getWealthTree(nw.scopes.total.components, nw.asOf, nw.baseCurrency);
+  const cash = getEmergencyFundMonths().liquidAssets;
+  const against = [
+    { label: "Owed", value: fmt(Math.abs(tree.liabilities?.valueMinor ?? 0), tree.currency) },
+    ...(cash.complete
+      ? [{ label: "Cash on hand", value: fmt(cash.baseMinor, cash.baseCurrency) }]
+      : []),
+  ];
 
   /**
    * A utilization figure is only produced when the balance and the limit are in
@@ -83,13 +100,19 @@ export default async function DebtsPage() {
   });
 
   return (
-    <>
-      <PageHeader
-        title="Debts"
-        description="Credit cards and loans — filtered from your accounts."
-      />
-
-      <Card className="mb-6">
+    <DetailPage
+      title="Debts"
+      description="Credit cards and loans — filtered from your accounts."
+      aside={
+        <FactsCard
+          title="Against what you own"
+          rows={against}
+          href="/finance/accounts"
+          link="Accounts"
+        />
+      }
+    >
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Credit cards</CardTitle>
         </CardHeader>
@@ -114,8 +137,8 @@ export default async function DebtsPage() {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead className="text-right">Balance owed</TableHead>
-                    <TableHead className="text-right">Credit limit</TableHead>
-                    <TableHead className="text-right">Utilization</TableHead>
+                    <TableHead className="hidden text-right md:table-cell">Credit limit</TableHead>
+                    <TableHead className="hidden text-right md:table-cell">Utilization</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -125,11 +148,27 @@ export default async function DebtsPage() {
                     const utilization = utilizationOf(c.currency, owed, c.id);
                     return (
                       <TableRow key={c.id}>
-                        <TableCell>{c.name}</TableCell>
+                        <TableCell>
+                          {c.name}
+                          <Folded>
+                            <span>
+                              Limit{" "}
+                              {limitMinor === null ? (
+                                "not set"
+                              ) : (
+                                <Money
+                                  minor={limitMinor}
+                                  currency={terms.get(c.id)?.limitCurrency ?? c.currency}
+                                />
+                              )}
+                            </span>
+                            {utilization !== null && <span>{utilization.toFixed(0)}% used</span>}
+                          </Folded>
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">
                           <Money minor={owed} currency={c.currency} />
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">
+                        <TableCell className="hidden text-right tabular-nums md:table-cell">
                           {limitMinor === null ? (
                             <span className="text-muted-foreground">Not set</span>
                           ) : (
@@ -140,7 +179,7 @@ export default async function DebtsPage() {
                           )}
                         </TableCell>
                         <TableCell
-                          className={`text-right tabular-nums ${
+                          className={`hidden text-right tabular-nums md:table-cell ${
                             utilization !== null && utilization > 100 ? "text-destructive" : ""
                           }`}
                         >
@@ -174,7 +213,7 @@ export default async function DebtsPage() {
         </CardContent>
       </Card>
 
-      <Card className="mb-6">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base font-medium">Loans</CardTitle>
         </CardHeader>
@@ -198,9 +237,9 @@ export default async function DebtsPage() {
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead className="text-right">Outstanding</TableHead>
-                  <TableHead className="text-right">Original amount</TableHead>
-                  <TableHead className="text-right">Payoff progress</TableHead>
-                  <TableHead className="text-right">EMI</TableHead>
+                  <TableHead className="hidden text-right md:table-cell">Original amount</TableHead>
+                  <TableHead className="hidden text-right md:table-cell">Payoff progress</TableHead>
+                  <TableHead className="hidden text-right md:table-cell">EMI</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -216,25 +255,35 @@ export default async function DebtsPage() {
                       : null;
                   return (
                     <TableRow key={l.id}>
-                      <TableCell>{l.name}</TableCell>
+                      <TableCell>
+                        {l.name}
+                        <Folded>
+                          {t?.emiMinor != null && (
+                            <span>
+                              EMI <Money minor={t.emiMinor} currency={l.currency} />
+                            </span>
+                          )}
+                          {progress !== null && <span>{progress.toFixed(0)}% paid off</span>}
+                        </Folded>
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">
                         <Money minor={outstanding} currency={l.currency} />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="hidden text-right tabular-nums md:table-cell">
                         {t?.originalAmountMinor == null ? (
                           <span className="text-muted-foreground">Not set</span>
                         ) : (
                           <Money minor={t.originalAmountMinor} currency={l.currency} />
                         )}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="hidden text-right tabular-nums md:table-cell">
                         {progress === null ? (
                           <span className="text-muted-foreground">—</span>
                         ) : (
                           `${progress.toFixed(0)}%`
                         )}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      <TableCell className="hidden text-right tabular-nums md:table-cell">
                         {t?.emiMinor == null ? (
                           <span className="text-muted-foreground">Not set</span>
                         ) : (
@@ -251,6 +300,6 @@ export default async function DebtsPage() {
       </Card>
 
       {amortizableLoans.length > 0 && <LoanAmortization loans={amortizableLoans} />}
-    </>
+    </DetailPage>
   );
 }

@@ -30,3 +30,21 @@ export {
   WALL_STYLES,
   WINDOW_STYLES,
 } from "./types";
+
+// Stateless calculators (docs/prd/house.md "Calculators"): pure maths, no database.
+export {
+  AREA_UNITS,
+  bighaToSqft,
+  convertArea,
+  formatNumber,
+  parseNumber,
+  type AreaUnitId,
+} from "./service/area";
+export { computeTiles, TILE_PRESETS, toFeet, type LengthUnit } from "./service/tiles";
+export { computePaint } from "./service/paint";
+export {
+  CONCRETE_GRADES,
+  computeConcrete,
+  type ConcreteGradeId,
+  type ThicknessUnit,
+} from "./service/concrete";

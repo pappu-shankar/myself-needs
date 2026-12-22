@@ -13,7 +13,7 @@ import {
   type SessionPlan,
 } from "@/modules/health";
 import type { ExerciseSession } from "@/modules/health/contracts";
-import { PageHeader } from "@/components/ui/page-header";
+import { FormPage } from "@/components/patterns/page-templates";
 import { condenseHistory } from "./_lib/history";
 import { SessionPreview, type PreviewPlan } from "./session-preview";
 import { StartWorkoutForm } from "./start-workout-form";
@@ -79,9 +79,8 @@ export default async function WorkoutPage() {
       : "Nothing planned today — pick a routine or start an empty workout.";
 
   return (
-    <>
-      <PageHeader title="Workout" description={description} />
-      {planProblem && <p className="mb-4 text-sm text-muted-foreground">{planProblem}</p>}
+    <FormPage title="Workout" description={description}>
+      {planProblem && <p className="text-sm text-muted-foreground">{planProblem}</p>}
       <StartWorkoutForm
         routines={routines}
         plannedRoutineId={preview ? planned.routineId : null}
@@ -92,6 +91,6 @@ export default async function WorkoutPage() {
           preview ? <SessionPreview plan={preview} weightUnit={settings.weightUnit} /> : null
         }
       />
-    </>
+    </FormPage>
   );
 }

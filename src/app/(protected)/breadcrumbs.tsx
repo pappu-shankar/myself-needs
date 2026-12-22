@@ -22,8 +22,8 @@ import { FINANCE_SEGMENT_LABELS } from "@/config/finance-nav";
  * (`holdings`, `deductions`, a calculator) are listed here.
  */
 const SEGMENT_LABELS: Record<string, string> = {
-  dashboard: "Dashboard",
-  finance: "Finance",
+  dashboard: "Today",
+  finance: "Money",
   health: "Health",
   mental: "Mental",
   plans: "Plans",
@@ -44,6 +44,16 @@ const SEGMENT_LABELS: Record<string, string> = {
   irr: "IRR calculator",
   inflation: "Inflation calculator",
   emi: "EMI calculator",
+  "step-up-sip": "Step-up SIP calculator",
+  swp: "SWP calculator",
+  fd: "FD calculator",
+  rd: "RD calculator",
+  ppf: "PPF calculator",
+  gst: "GST calculator",
+  area: "Land area converter",
+  tiles: "Tiles calculator",
+  paint: "Paint calculator",
+  concrete: "Concrete calculator",
 
   gym: "Gym",
   workout: "Workout",
@@ -95,17 +105,28 @@ function labelFor(segment: string, parent: string | undefined, inFinance: boolea
   );
 }
 
+/** Path segments that group pages but are not a page themselves; the crumb opens the group's home instead of a 404. */
+export const GROUP_HOMES: Record<string, string> = {
+  "/finance/wealth": "/finance/investments",
+  "/fashion/photo-editor": "/fashion",
+};
+
+function crumbHref(path: string): string {
+  return GROUP_HOMES[path] ?? path;
+}
+
 /** Derives the trail from the URL itself rather than per-page props, so every route under `(protected)` gets one automatically — see the shared layout. */
 export function Breadcrumbs() {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
 
-  if (segments.length === 0) return null;
+  // A top-level page is its own heading; a trail starts to help one level down.
+  if (segments.length <= 1) return null;
 
   const inFinance = segments[0] === "finance";
   const crumbs = segments.map((segment, i) => ({
     label: labelFor(segment, segments[i - 1], inFinance),
-    href: "/" + segments.slice(0, i + 1).join("/"),
+    href: crumbHref("/" + segments.slice(0, i + 1).join("/")),
   }));
 
   return (

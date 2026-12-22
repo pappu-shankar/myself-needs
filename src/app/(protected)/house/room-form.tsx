@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { addRoomAction, updateRoomAction } from "@/modules/house/actions/rooms";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -11,10 +11,12 @@ import {
   type MaterialFinish,
 } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState<{ id: number }> = {};
 
@@ -61,7 +63,7 @@ export function RoomForm({
   onSuccess?: () => void;
 }) {
   const action = room ? updateRoomAction : addRoomAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — later `room` prop changes (e.g. a revalidation
   // landing while this dialog is mid-close after saving) must not reach back
   // into these already-initialized uncontrolled inputs' `defaultValue`.
@@ -70,7 +72,7 @@ export function RoomForm({
   useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="floorId" value={floorId} />
       <FormField label="Name" htmlFor="roomName">
@@ -158,7 +160,7 @@ export function RoomForm({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField label="Notes" htmlFor="roomNotes" hint="Optional" className="sm:col-span-4">
+      <FormField label="Notes" htmlFor="roomNotes" hint="Optional" className="sm:col-span-2">
         <Input type="text" name="notes" id="roomNotes" defaultValue={initial?.notes ?? undefined} />
       </FormField>
       <FormFieldAction label={room ? "Save changes" : "Add room"}>
@@ -166,11 +168,7 @@ export function RoomForm({
           {isPending ? "Saving…" : room ? "Save changes" : "Add room"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-4">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
     </form>
   );
 }

@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { MoreHorizontalIcon, PencilIcon, ArchiveIcon } from "lucide-react";
+import { ArchiveIcon, MoreHorizontalIcon, PencilIcon } from "lucide-react";
 import { retireGoalAction } from "@/modules/finance/actions/domain/goals";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
+import { runRecordAction } from "@/components/patterns/record-actions";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,59 +15,63 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { EditGoalDialog } from "./add-goal-dialog";
-import type { GoalFormData } from "./goal-form";
+import { GoalForm, type GoalFormData } from "./goal-form";
 
-interface GoalRowActionsProps {
-  goal: GoalFormData;
+export function AddGoal() {
+  return (
+    <AddRecordDialog
+      label="Add goal"
+      title="Add goal"
+      description="Set a financial target with a deadline and priority."
+    >
+      {(close) => <GoalForm onSuccess={close} />}
+    </AddRecordDialog>
+  );
 }
 
-async function submitAction(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  action: (prev: any, fd: FormData) => Promise<any>,
-  data: Record<string, string>,
-) {
-  const fd = new FormData();
-  for (const [k, v] of Object.entries(data)) fd.append(k, v);
-  const result = await action({}, fd);
-  if (result && typeof result === "object" && "error" in result && result.error) {
-    throw new Error(result.error as string);
-  }
-}
-
-export function GoalRowActions({ goal }: GoalRowActionsProps) {
-  const [confirmRetire, setConfirmRetire] = useState(false);
+/**
+ * A goal is retired, not deleted or archived by hand: the service deletes it
+ * when nothing refers to it and archives it otherwise, so there is one action.
+ * (`RecordActions` assumes separate archive and delete, which does not fit.)
+ */
+export function GoalActions({ goal }: { goal: GoalFormData }) {
+  const [open, setOpen] = useState<"edit" | "retire" | null>(null);
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
-          <MoreHorizontalIcon className="size-4" />
-          <span className="sr-only">Actions</span>
+          <MoreHorizontalIcon />
+          <span className="sr-only">Actions for {goal.name}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <EditGoalDialog goal={goal}>
-            <DropdownMenuItem>
-              <PencilIcon className="size-4" />
-              Edit
-            </DropdownMenuItem>
-          </EditGoalDialog>
+          <DropdownMenuItem onClick={() => setOpen("edit")}>
+            <PencilIcon />
+            Edit
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={() => setConfirmRetire(true)}>
-            <ArchiveIcon className="size-4" />
+          <DropdownMenuItem variant="destructive" onClick={() => setOpen("retire")}>
+            <ArchiveIcon />
             Retire
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <Dialog open={open === "edit"} onOpenChange={(next) => setOpen(next ? "edit" : null)}>
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>Edit goal</DialogTitle>
+          </DialogHeader>
+          <GoalForm goal={goal} onSuccess={() => setOpen(null)} />
+        </DialogContent>
+      </Dialog>
       <ConfirmDialog
-        open={confirmRetire}
-        onOpenChange={setConfirmRetire}
+        open={open === "retire"}
+        onOpenChange={(next) => setOpen(next ? "retire" : null)}
         title="Retire goal"
         description={`Retire "${goal.name}"? If holdings or recurring rules are linked, it will be archived rather than deleted.`}
         confirmLabel="Retire"
-        onConfirm={() => submitAction(retireGoalAction, { id: String(goal.id) })}
+        onConfirm={() => runRecordAction(retireGoalAction, goal.id)}
       />
     </>
   );

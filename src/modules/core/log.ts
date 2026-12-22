@@ -12,22 +12,6 @@ export function logError(scope: string, err: unknown): void {
   }
 }
 
-export type AuditEvent =
-  | "vault.created"
-  | "vault.unlock.failed"
-  | "vault.unlock.throttled"
-  | "vault.unlocked"
-  | "vault.locked"
-  | "vault.recovery.verified"
-  | "vault.recovery.failed"
-  | "vault.recovery.reset"
-  | "vault.recovery.reset.failed";
-
-/** Audit events contain only lifecycle metadata, never credentials or records. */
-export function logAudit(event: AuditEvent): void {
-  console.info(JSON.stringify({ at: new Date().toISOString(), event }));
-}
-
 /** Drizzle's query errors embed the bound parameters (the user's data) in their
  * message, so for those only the SQL and the underlying driver error are kept. */
 function hasQueryParams(error: Error): error is Error & { query: string } {

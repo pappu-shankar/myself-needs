@@ -17,10 +17,6 @@ export function listStairsForProjects(projectIds: number[]) {
     .all();
 }
 
-export function getStairByIdRow(id: number) {
-  return getDb().select().from(stairs).where(eq(stairs.id, id)).get();
-}
-
 export function insertStair(entry: NewStair) {
   return getDb().insert(stairs).values(entry).returning().get();
 }

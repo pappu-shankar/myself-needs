@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
+import { requireUser } from "@/modules/core/session/guard";
 import { getPhotos } from "@/modules/fashion";
-import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState } from "@/components/ui/empty-state";
 import { buttonVariants } from "@/components/ui/button";
-import { UploadForm } from "./upload-form";
+import { ListPage } from "@/components/patterns/page-templates";
+import { NoRecords } from "@/components/patterns/list-empty";
+import { UploadPhoto } from "./upload-form";
 import { PhotoList } from "./photo-list";
 
 export const metadata: Metadata = {
@@ -17,29 +17,26 @@ export default async function FashionPage() {
   const photos = getPhotos();
 
   return (
-    <>
-      <PageHeader
-        title="Fashion"
-        description="Upload a photo to see your physique summary and dress your character from your wardrobe."
-        actions={
+    <ListPage
+      title="Fashion"
+      actions={
+        <div className="flex flex-wrap gap-2">
           <Link href="/fashion/wardrobe" className={buttonVariants({ variant: "outline" })}>
             Wardrobe
           </Link>
-        }
-      />
-
+          <UploadPhoto />
+        </div>
+      }
+    >
       {photos.length === 0 ? (
-        <EmptyState
+        <NoRecords
           title="No photos yet"
           description="Upload a full-body photo to get started."
-          action={<UploadForm />}
+          action={<UploadPhoto />}
         />
       ) : (
-        <>
-          <UploadForm />
-          <PhotoList photos={photos} />
-        </>
+        <PhotoList photos={photos} />
       )}
-    </>
+    </ListPage>
   );
 }

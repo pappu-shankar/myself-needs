@@ -5,6 +5,7 @@ import { searchHealth } from "@/modules/health";
 import { searchMental } from "@/modules/mental";
 import { searchPlans } from "@/modules/plans";
 import { searchHouse } from "@/modules/house";
+import { searchFashion } from "@/modules/fashion";
 import type { SearchResult } from "@/types/search";
 import { withUser } from "@/modules/core/session/guard";
 
@@ -19,6 +20,7 @@ export async function searchAction(query: string): Promise<SearchResult[]> {
       ...searchMental(query),
       ...searchPlans(query),
       ...searchHouse(query),
+      ...searchFashion(query),
     ];
   });
 }

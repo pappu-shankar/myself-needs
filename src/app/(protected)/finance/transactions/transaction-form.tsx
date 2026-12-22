@@ -1,16 +1,19 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { todayIso } from "@/lib/dates";
 import {
   addTransactionAction,
   type AddTransactionState,
 } from "@/modules/finance/actions/domain/transactions";
 import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/contracts";
+import { useActionSuccess } from "@/lib/use-action-success";
+import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AddTransactionState = {};
 
@@ -21,17 +24,13 @@ interface TransactionFormProps {
 }
 
 export function TransactionForm({ accounts, categories, onSuccess }: TransactionFormProps) {
-  const [state, formAction, isPending] = useActionState(addTransactionAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(addTransactionAction, initialState);
   const [type, setType] = useState<TransactionType>("expense");
 
-  const wasPending = useRef(false);
-  useEffect(() => {
-    if (wasPending.current && !isPending && !state.error) onSuccess?.();
-    wasPending.current = isPending;
-  }, [isPending, state.error, onSuccess]);
+  useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-4">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       <FormField label="Type" htmlFor="transactionType">
         <NativeSelect
           id="transactionType"
@@ -91,17 +90,14 @@ export function TransactionForm({ accounts, categories, onSuccess }: Transaction
         <Input type="text" name="note" />
       </FormField>
 
-      <FormFieldAction label="Add transaction">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Adding…" : "Add transaction"}
-        </Button>
-      </FormFieldAction>
-
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-4">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
+      <Button
+        type="submit"
+        loading={isPending}
+        className="self-end sm:col-span-2 sm:justify-self-end"
+      >
+        Add transaction
+      </Button>
     </form>
   );
 }

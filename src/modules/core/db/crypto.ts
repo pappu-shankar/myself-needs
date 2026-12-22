@@ -29,9 +29,7 @@ import { CredentialError, VaultStateError } from "@/modules/core/errors";
 const KEYRING_VERSION = 1;
 type KeyringSlot = "passphrase" | "recovery";
 
-// ---------------------------------------------------------------------------
 // KDF parameters
-// ---------------------------------------------------------------------------
 
 export interface KdfParams {
   N: number;
@@ -113,9 +111,7 @@ export function __setKdfParamsForTests(params: KdfParams | null): void {
   dummyKeyring = undefined;
 }
 
-// ---------------------------------------------------------------------------
 // KDF concurrency limit
-// ---------------------------------------------------------------------------
 
 /** Thrown when too many password derivations are already running or queued.
  * Message is safe to show. */
@@ -169,9 +165,7 @@ function deriveKek(secret: string, salt: Buffer, params: KdfParams): Promise<Buf
   return withKdfSlot(() => rawScrypt(secret, salt, params));
 }
 
-// ---------------------------------------------------------------------------
 // Keyring file
-// ---------------------------------------------------------------------------
 
 const hex = z.string().regex(/^[0-9a-f]+$/);
 const b64 = z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/);
@@ -312,9 +306,7 @@ function replaceKeyringFile(dir: string, keyring: Keyring): void {
   renameSync(tmpPath, vaultKeyringPath(dir));
 }
 
-// ---------------------------------------------------------------------------
 // Vault lifecycle
-// ---------------------------------------------------------------------------
 
 export type VaultStatus = "uninitialized" | "ready" | "missing-database" | "missing-keyring";
 
@@ -437,9 +429,7 @@ export async function rotateRecoveryKey(dir: string, password: string): Promise<
   return recoveryKey;
 }
 
-// ---------------------------------------------------------------------------
 // Dummy unwrap (no username enumeration)
-// ---------------------------------------------------------------------------
 
 let dummyKeyring: Promise<Keyring> | undefined;
 
@@ -478,9 +468,7 @@ export async function dummyUnwrap(password: string): Promise<void> {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Identity key pair storage (see sealing.ts)
-// ---------------------------------------------------------------------------
 
 export function readKeyringIdentity(dir: string): KeyringIdentity | null {
   return readKeyring(dir).identity ?? null;
@@ -492,9 +480,7 @@ export function writeKeyringIdentity(dir: string, identity: KeyringIdentity): vo
   replaceKeyringFile(dir, { ...readKeyring(dir), identity: parsed });
 }
 
-// ---------------------------------------------------------------------------
 // Session secret
-// ---------------------------------------------------------------------------
 
 /** Generated once on first run and reused — not derived from any password, since
  * it protects the session cookie, not a database file. Created exclusively with

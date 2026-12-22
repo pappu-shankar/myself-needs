@@ -9,6 +9,7 @@ import {
   duplicateRoutineAction,
   restoreRoutineAction,
 } from "@/modules/health/actions/gym/routines";
+import { useNotify } from "@/components/shell/notices";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,6 +34,27 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
   const router = useRouter();
   const { pending, error, run } = useRunAction();
   const [confirming, setConfirming] = useState(false);
+  const notify = useNotify();
+
+  /** Archiving is reversible, so it happens at once and offers Undo. */
+  function archive() {
+    run(
+      () => archiveRoutineAction({ id }),
+      () =>
+        notify({
+          message: `Archived ${name}`,
+          undo: async () => {
+            const result = await restoreRoutineAction({ id });
+            if (!result.ok) {
+              notify({
+                message: `Couldn't undo: ${result.error ?? "something went wrong."}`,
+                tone: "error",
+              });
+            }
+          },
+        }),
+    );
+  }
 
   return (
     <div className="flex flex-col gap-1">
@@ -62,7 +84,7 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
             size="sm"
             disabled={pending}
             aria-label={`Archive ${name}`}
-            onClick={() => run(() => archiveRoutineAction({ id }))}
+            onClick={archive}
           >
             <Archive aria-hidden="true" /> Archive
           </Button>

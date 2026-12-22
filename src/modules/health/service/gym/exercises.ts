@@ -233,17 +233,17 @@ export function updateCustomExercise(id: number, input: CustomExerciseInput): Ex
   if (!current.isCustom) {
     throw new DomainError("Built-in exercises can't be edited — add your own notes instead.");
   }
-  return updateExerciseRow(id, toRowValues(input, id))!;
+  return updateExerciseRow(id, toRowValues(input, id));
 }
 
 export function updateExerciseNotes(id: number, notes: string | null): Exercise {
   exists(id);
-  return updateExerciseRow(id, { notes: cleanNotes(notes) })!;
+  return updateExerciseRow(id, { notes: cleanNotes(notes) });
 }
 
 export function setExerciseFavorite(id: number, favorite: boolean): Exercise {
   exists(id);
-  return updateExerciseRow(id, { isFavorite: favorite })!;
+  return updateExerciseRow(id, { isFavorite: favorite });
 }
 
 export type RemoveExerciseOutcome = "archived" | "deleted";
@@ -273,5 +273,5 @@ export function restoreCustomExercise(id: number): Exercise {
       `Another exercise is already called "${duplicate.name}" — rename one first.`,
     );
   }
-  return updateExerciseRow(id, { archivedAt: null })!;
+  return updateExerciseRow(id, { archivedAt: null });
 }

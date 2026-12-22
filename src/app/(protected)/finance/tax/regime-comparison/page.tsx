@@ -3,7 +3,8 @@ import { requireUser } from "@/modules/core/session/guard";
 import { currentFiscalYear, getRegimeComparison } from "@/modules/finance";
 import { STATUTORY_CURRENCY } from "@/modules/finance";
 import { Money } from "../../_components/money";
-import { PageHeader } from "@/components/ui/page-header";
+import { ListPage } from "@/components/patterns/page-templates";
+import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FiscalYearPicker } from "../fiscal-year-picker";
 import { PolicyNote } from "../policy-note";
@@ -23,12 +24,10 @@ export default async function RegimeComparisonPage({
   const regime = getRegimeComparison(fy);
 
   return (
-    <>
-      <PageHeader
-        title="Regime comparison"
-        description={`Old vs. new regime, estimated for FY ${fy.label} from that FY's income and deductions.`}
-      />
-
+    <ListPage
+      title="Regime comparison"
+      description={`Old vs. new regime, estimated for FY ${fy.label} from that FY's income and deductions.`}
+    >
       <FiscalYearPicker
         basePath="/finance/tax/regime-comparison"
         years={fiscalYearOptions(fy)}
@@ -38,10 +37,10 @@ export default async function RegimeComparisonPage({
       <PolicyNote fiscalYear={fy.label} policyFiscalYear={regime.policyFiscalYear} />
 
       {!regime.complete && (
-        <p role="alert" className="mb-4 text-sm text-destructive">
+        <Alert variant="error">
           This comparison is incomplete: some income or deduction currencies had no exchange rate to
           INR, so both tax figures are computed on only what converted.
-        </p>
+        </Alert>
       )}
 
       <Card>
@@ -73,6 +72,6 @@ export default async function RegimeComparisonPage({
           </div>
         </CardContent>
       </Card>
-    </>
+    </ListPage>
   );
 }

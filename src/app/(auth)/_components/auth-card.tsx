@@ -22,8 +22,9 @@ export function AuthCard({
   children?: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-4 py-8">
-      <Card className={cn("w-full", wide ? "max-w-md" : "max-w-sm")}>
+    <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <p className="text-sm font-medium text-muted-foreground">Personal Life OS</p>
+      <Card className={cn("w-full shadow-none", wide ? "max-w-md" : "max-w-sm")}>
         <CardHeader>
           <CardTitle>
             <h1 className="text-xl">{title}</h1>

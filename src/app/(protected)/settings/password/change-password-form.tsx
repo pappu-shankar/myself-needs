@@ -1,17 +1,18 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useRef } from "react";
 import { changePasswordAction } from "@/modules/core/auth/account-actions";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { PassphraseInput } from "@/components/ui/passphrase-input";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
 export function ChangePasswordForm() {
-  const [state, formAction, isPending] = useActionState(changePasswordAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(changePasswordAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   useActionSuccess(state, () => formRef.current?.reset());
 

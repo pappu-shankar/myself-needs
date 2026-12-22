@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
 import { getAccounts, listPossibleImportDuplicates } from "@/modules/finance";
-import { PageHeader } from "@/components/ui/page-header";
+import { FormPage } from "@/components/patterns/page-templates";
 import { StatementImport } from "./statement-import";
 import { PossibleDuplicates } from "./possible-duplicates";
 
@@ -15,11 +15,7 @@ export default async function ImportPage() {
   const duplicates = listPossibleImportDuplicates();
 
   return (
-    <>
-      <PageHeader
-        title="Import statement"
-        description="Upload a CSV bank statement. The file is parsed in your browser — nothing leaves your device until you review and confirm."
-      />
+    <FormPage title="Import statement">
       <StatementImport
         accounts={accounts.map((a) => ({
           id: a.id,
@@ -32,6 +28,6 @@ export default async function ImportPage() {
         rows={duplicates}
         accountNames={new Map(accounts.map((a) => [a.id, a.name]))}
       />
-    </>
+    </FormPage>
   );
 }

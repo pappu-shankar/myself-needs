@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 /**
  * FY switcher as plain links (`?fy=2025-26`) — works without client JS and
@@ -18,21 +17,18 @@ export function FiscalYearPicker({
   current: string;
 }) {
   return (
-    <nav aria-label="Financial year" className="mb-4 flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <span className="text-sm text-muted-foreground">Financial year:</span>
-      {years.map((fy) => (
-        <Button
-          key={fy}
-          size="sm"
-          variant={fy === selected ? "default" : "outline"}
-          nativeButton={false}
-          aria-current={fy === selected ? "page" : undefined}
-          render={<Link href={`${basePath}?fy=${fy}`} />}
-        >
-          FY {fy}
-          {fy === current ? " (current)" : ""}
-        </Button>
-      ))}
-    </nav>
+      <SegmentedControl
+        label="Financial year"
+        className="max-w-full flex-wrap"
+        value={selected}
+        options={years.map((fy) => ({
+          value: fy,
+          label: `FY ${fy}${fy === current ? " (current)" : ""}`,
+          href: `${basePath}?fy=${fy}`,
+        }))}
+      />
+    </div>
   );
 }

@@ -83,7 +83,7 @@ export function setTrainingMax(input: TrainingMaxInput) {
 
   const existing = findTrainingMaxRow(exerciseId, effectiveFrom);
   return existing
-    ? updateTrainingMaxRow(existing.id, { trainingMaxKg, note })!
+    ? updateTrainingMaxRow(existing.id, { trainingMaxKg, note })
     : insertTrainingMax({ exerciseId, trainingMaxKg, effectiveFrom, note });
 }
 

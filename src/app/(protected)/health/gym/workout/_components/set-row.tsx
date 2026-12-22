@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Calculator, Check, Ellipsis, Trash2 } from "lucide-react";
+import { useId } from "react";
+import { Check } from "lucide-react";
 import type { WorkoutDetailEntry, WorkoutSet } from "@/modules/health";
 import {
-  SET_KINDS,
   SET_KIND_LABELS,
   type EffortScale,
   type ExerciseMode,
@@ -12,30 +11,14 @@ import {
   type WeightUnit,
 } from "@/modules/health/contracts";
 import type { ExerciseSession, SetRecord } from "@/modules/health/contracts";
-import { formatWeight } from "@/modules/health/contracts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { SetOptionsMenu } from "./set-options-menu";
 import { cn } from "@/lib/utils";
-import {
-  effortOn,
-  effortOptions,
-  fieldsFor,
-  requiredField,
-  type FieldSpec,
-  type SetField,
-} from "../_lib/set-input";
+import { effortOn, effortOptions, fieldsFor, type FieldSpec } from "../_lib/set-input";
+import { plateWeight } from "../_lib/set-edit";
+import { useSetRow } from "../_hooks/use-set-row";
 import { formatSetBrief, previousSetFor } from "../_lib/history";
 import { setLabels, speedAndPace } from "../_lib/format";
 import type { ActionResult, CompleteExtras, SetValues } from "../_hooks/use-workout-sets";
@@ -59,8 +42,6 @@ const KIND_BADGE: Partial<Record<SetKind, "secondary" | "outline" | "default">> 
   drop: "outline",
   failure: "outline",
 };
-
-type Edits = Partial<Record<SetField, string>>;
 
 export interface SetHandlers {
   onSave: (setId: number, values: SetValues) => Promise<ActionResult>;
@@ -169,92 +150,18 @@ function SetRow({
   onDelete,
   onPlates,
 }: SetRowProps) {
-  const [edits, setEdits] = useState<Edits>({});
-  const [fieldErrors, setFieldErrors] = useState<Edits>({});
   const errorId = useId();
+  const { textOf, fieldErrors, change, commit, complete, saveEffort } = useSetRow({
+    set,
+    fields,
+    mode,
+    effortScale,
+    previous,
+    onSave,
+    onComplete,
+  });
 
-  const textOf = (spec: FieldSpec) => edits[spec.field] ?? spec.format(set[spec.field]);
-
-  /** Drops an edit once saved — unless the user has typed something newer since. */
-  function dropEdits(saved: Edits) {
-    setEdits((prev) => {
-      const next = { ...prev };
-      for (const [field, text] of Object.entries(saved) as [SetField, string][]) {
-        if (next[field] === text) delete next[field];
-      }
-      return next;
-    });
-  }
-
-  function commit(spec: FieldSpec) {
-    const text = edits[spec.field];
-    if (text === undefined) return;
-    const parsed = spec.parse(text);
-    if (!parsed.ok) {
-      setFieldErrors((prev) => ({ ...prev, [spec.field]: parsed.error }));
-      return;
-    }
-    // Weights compare as shown: retyping "220.5" lb must not nudge a stored 100 kg.
-    const unchanged =
-      spec.field === "weightKg"
-        ? spec.format(parsed.value) === spec.format(set.weightKg)
-        : parsed.value === set[spec.field];
-    if (unchanged) {
-      dropEdits({ [spec.field]: text });
-      return;
-    }
-    void onSave(set.id, { [spec.field]: parsed.value }).then((result) => {
-      if (result.ok) dropEdits({ [spec.field]: text });
-    });
-  }
-
-  function complete() {
-    const values: SetValues = {};
-    const problems: Edits = {};
-    for (const spec of fields) {
-      const text = edits[spec.field];
-      // Untouched fields send the stored value as is (a round trip through the
-      // display unit would shift it by a few grams).
-      if (text === undefined) {
-        values[spec.field] = set[spec.field] ?? previous?.[spec.field] ?? null;
-        continue;
-      }
-      const parsed = spec.parse(text);
-      if (!parsed.ok) {
-        problems[spec.field] = parsed.error;
-        continue;
-      }
-      values[spec.field] = parsed.value ?? previous?.[spec.field] ?? null;
-    }
-    const required = requiredField(mode);
-    const hasAmount = values[required] != null || (mode === "cardio" && values.distanceKm != null);
-    if (!problems[required] && !hasAmount) {
-      problems[required] =
-        mode === "reps" ? "Enter the reps you did first." : "Enter how long it took first.";
-    }
-    setFieldErrors(problems);
-    if (Object.keys(problems).length > 0) return;
-    const sent = { ...edits };
-    void onComplete(set, values).then((result) => {
-      if (result.ok) dropEdits(sent);
-    });
-  }
-
-  function saveEffort(raw: string) {
-    const value = raw === "" ? null : Number(raw);
-    if (effortScale === "none") return;
-    void onSave(
-      set.id,
-      effortScale === "rir" ? { rir: value, rpe: null } : { rpe: value, rir: null },
-    );
-  }
-
-  const weightSpec = fields.find((spec) => spec.field === "weightKg");
-  const typedWeight = weightSpec ? weightSpec.parse(textOf(weightSpec)) : null;
-  const currentWeight =
-    typedWeight?.ok && typedWeight.value !== null
-      ? typedWeight.value
-      : (previous?.weightKg ?? null);
+  const currentWeight = plateWeight(fields, textOf, previous);
   const canPlate =
     Boolean(onPlates) && !isBodyweight && currentWeight !== null && currentWeight > 0;
 
@@ -300,13 +207,7 @@ function SetRow({
             value={textOf(spec)}
             placeholder={previous ? spec.format(previous[spec.field]) : undefined}
             onFocus={(e) => e.currentTarget.select()}
-            onChange={(e) => {
-              const text = e.target.value;
-              setEdits((prev) => ({ ...prev, [spec.field]: text }));
-              if (fieldErrors[spec.field]) {
-                setFieldErrors((prev) => ({ ...prev, [spec.field]: undefined }));
-              }
-            }}
+            onChange={(e) => change(spec, e.target.value)}
             onBlur={() => commit(spec)}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
@@ -340,50 +241,15 @@ function SetRow({
         >
           <Check className="size-5" aria-hidden="true" />
         </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-10"
-                aria-label={`${name} options`}
-              />
-            }
-          >
-            <Ellipsis aria-hidden="true" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            {canPlate && (
-              <>
-                <DropdownMenuItem onClick={() => onPlates?.(currentWeight!)}>
-                  <Calculator aria-hidden="true" />
-                  Plates for {formatWeight(currentWeight!, weightUnit)}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-              </>
-            )}
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Set type</DropdownMenuLabel>
-              <DropdownMenuRadioGroup
-                value={set.kind}
-                onValueChange={(kind) => void onSave(set.id, { kind: kind as SetKind })}
-              >
-                {SET_KINDS.map((kind) => (
-                  <DropdownMenuRadioItem key={kind} value={kind}>
-                    {SET_KIND_LABELS[kind]}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={() => onDelete(set.id)}>
-              <Trash2 aria-hidden="true" />
-              Delete set
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <SetOptionsMenu
+          name={name}
+          kind={set.kind}
+          plateWeightKg={canPlate ? currentWeight : null}
+          weightUnit={weightUnit}
+          onPlates={onPlates}
+          onKind={(kind) => void onSave(set.id, { kind })}
+          onDelete={() => onDelete(set.id)}
+        />
       </div>
       {showMeta && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 pl-[2.125rem] text-xs text-muted-foreground">

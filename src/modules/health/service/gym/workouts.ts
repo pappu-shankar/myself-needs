@@ -51,7 +51,6 @@ import {
 
 export type Workout = GymWorkout;
 export type WorkoutSet = GymWorkoutSet;
-export type WorkoutEntryRow = GymWorkoutEntry;
 export type WorkoutListRow = WorkoutSummaryRow;
 
 export interface WorkoutDetailExercise {
@@ -92,7 +91,6 @@ export interface WorkoutDetail extends Workout {
   entries: WorkoutDetailEntry[];
 }
 
-// ---------------------------------------------------------------------------
 // Validation
 
 const LOCAL_DATE_TIME = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
@@ -192,7 +190,6 @@ function setPatch(values: SetValues): Partial<NewGymWorkoutSet> {
   return patch;
 }
 
-// ---------------------------------------------------------------------------
 // Reads
 
 function requireWorkout(id: number): Workout {
@@ -307,7 +304,6 @@ export function listWorkoutDates(from: string, to: string): string[] {
   return listFinishedWorkoutDates(from, to);
 }
 
-// ---------------------------------------------------------------------------
 // Creating
 
 export interface NewWorkoutEntryInput {
@@ -395,7 +391,6 @@ export function createWorkout(input: NewWorkoutInput): WorkoutDetail {
   return toDetail(created);
 }
 
-// ---------------------------------------------------------------------------
 // Entries
 
 export interface AddEntryOptions {
@@ -467,10 +462,9 @@ export function updateWorkoutEntry(entryId: number, patch: EntryPatch): GymWorko
   if (patch.restSec !== undefined) values.restSec = patch.restSec;
   if (patch.supersetGroup !== undefined) values.supersetGroup = patch.supersetGroup;
   if (Object.keys(values).length === 0) return requireEntry(entryId);
-  return updateEntryRow(entryId, values)!;
+  return updateEntryRow(entryId, values);
 }
 
-// ---------------------------------------------------------------------------
 // Sets
 
 /** A new set pre-filled from the entry's last one (values, not its completion or effort). */
@@ -493,7 +487,7 @@ export function updateSet(setId: number, values: SetValues): WorkoutSet {
   validateSetValues(values);
   const patch = setPatch(values);
   if (Object.keys(patch).length === 0) return set;
-  return updateSetRow(setId, patch)!;
+  return updateSetRow(setId, patch);
 }
 
 export interface CompleteSetValues extends SetValues {
@@ -518,7 +512,7 @@ export function completeSet(setId: number, values: CompleteSetValues = {}): Work
       ...(values.romScore !== undefined ? { romScore: values.romScore } : {}),
       completed: true,
       completedAt: nowLocalDateTime(),
-    })!;
+    });
     if (done.weightKg !== null && done.weightKg > 0) fillEmptyWeightsAfter(done, done.weightKg);
     return done;
   });
@@ -526,7 +520,7 @@ export function completeSet(setId: number, values: CompleteSetValues = {}): Work
 
 export function uncompleteSet(setId: number): WorkoutSet {
   requireSet(setId);
-  return updateSetRow(setId, { completed: false, completedAt: null })!;
+  return updateSetRow(setId, { completed: false, completedAt: null });
 }
 
 export function deleteSet(setId: number): void {
@@ -534,7 +528,6 @@ export function deleteSet(setId: number): void {
   deleteSetRow(setId);
 }
 
-// ---------------------------------------------------------------------------
 // Finishing and history edits
 
 export interface FinishWorkoutInput {
@@ -563,7 +556,7 @@ export function finishWorkout(id: number, input: FinishWorkoutInput = {}): Worko
     finishedAt,
     ...(input.sessionRpe !== undefined ? { sessionRpe: input.sessionRpe } : {}),
     ...(input.notes !== undefined ? { notes: cleanNotes(input.notes) } : {}),
-  })!;
+  });
 }
 
 /** Throws away the session in progress. Finished workouts are deleted from history instead. */
@@ -613,5 +606,5 @@ export function updateWorkoutMeta(id: number, patch: WorkoutMetaPatch): Workout 
     if (workout.finishedAt) values.finishedAt = shiftDateTime(workout.finishedAt, days);
   }
   if (Object.keys(values).length === 0) return workout;
-  return updateWorkoutRow(id, values)!;
+  return updateWorkoutRow(id, values);
 }

@@ -1,6 +1,4 @@
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 export interface TransferPair {
   /** Index of the debit candidate. */
@@ -13,9 +11,7 @@ export interface TransferPair {
   reason: string;
 }
 
-// ---------------------------------------------------------------------------
 // Transfer keywords and helpers
-// ---------------------------------------------------------------------------
 
 const TRANSFER_KEYWORDS = [
   "neft",
@@ -49,9 +45,7 @@ function hasTransferKeyword(text: string): boolean {
   return TRANSFER_KEYWORDS.some((kw) => lower.includes(kw));
 }
 
-// ---------------------------------------------------------------------------
 // Detection
-// ---------------------------------------------------------------------------
 
 /**
  * Detects potential internal transfers within a set of import candidates from
@@ -78,7 +72,6 @@ export function detectTransferPairs(
   const pairs: TransferPair[] = [];
   const used = new Set<number>();
 
-  // Separate into debits (negative) and credits (positive)
   const debits: number[] = [];
   const credits: number[] = [];
   for (let i = 0; i < candidates.length; i++) {
@@ -86,7 +79,6 @@ export function detectTransferPairs(
     else if (candidates[i].signedAmountMinor > 0) credits.push(i);
   }
 
-  // Score each potential pairing and collect the best
   interface ScoredPair {
     debitIndex: number;
     creditIndex: number;
@@ -104,17 +96,13 @@ export function detectTransferPairs(
       const credit = candidates[ci];
       const creditAbs = Math.abs(credit.signedAmountMinor);
 
-      // Must have the same absolute amount
       if (debitAbs !== creditAbs) continue;
 
-      // Must be within 1 day
       if (!withinOneDay(debit.date, credit.date)) continue;
 
-      // Score the match
       let score = 0.4; // base: same amount + same/adjacent day
       const reasons: string[] = ["Same amount, same/adjacent date"];
 
-      // Check for matching reference numbers
       const creditRefs = extractRefs(credit.description);
       const sharedRef = debitRefs.some((r) => creditRefs.includes(r));
       if (sharedRef) {
@@ -122,7 +110,6 @@ export function detectTransferPairs(
         reasons.push("matching reference number");
       }
 
-      // Check for transfer keywords in either description
       const debitHasKeyword = hasTransferKeyword(debit.description);
       const creditHasKeyword = hasTransferKeyword(credit.description);
       if (debitHasKeyword || creditHasKeyword) {

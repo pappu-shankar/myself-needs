@@ -88,9 +88,16 @@ export function PlateCalculator({
                 <div
                   key={i}
                   className="flex shrink-0 items-center justify-center rounded-sm text-[9px] leading-none font-medium text-white tabular-nums"
-                  style={{ height: `${s.heightPct}%`, width: s.widthPx, background: s.color }}
+                  style={{
+                    height: `${s.heightPct}%`,
+                    width: s.widthPx,
+                    background: s.color,
+                  }}
                 >
-                  <span className="[writing-mode:vertical-rl]">{s.size}</span>
+                  {/* A dark chip behind the number keeps it readable on every plate colour. */}
+                  <span className="rounded-[2px] bg-black/60 py-0.5 text-white [writing-mode:vertical-rl]">
+                    {s.size}
+                  </span>
                 </div>
               ))}
             </div>

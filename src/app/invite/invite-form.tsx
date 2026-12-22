@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { acceptInviteAction } from "@/modules/core/auth/actions";
 import type { AuthFormState } from "@/modules/core/auth/types";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { FormError } from "@/app/(auth)/_components/form-error";
 import { NewPasswordFields } from "@/app/(auth)/_components/new-password-fields";
 import { RecoveryKeyReveal } from "@/app/(auth)/_components/recovery-key-reveal";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: AuthFormState = {};
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -41,7 +42,7 @@ function formatExpiry(ms: number): string {
  * and sees their recovery key once.
  */
 export function InviteForm({ pendingReveal = false }: { pendingReveal?: boolean }) {
-  const [state, formAction, pending] = useActionState(acceptInviteAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(acceptInviteAction, initialState);
   const hash = useSyncExternalStore(
     subscribeToHash,
     () => window.location.hash,

@@ -56,9 +56,7 @@ function idleMs(): number {
   return getConfig().idleLockMinutes * 60_000;
 }
 
-// ---------------------------------------------------------------------------
 // Pool bookkeeping
-// ---------------------------------------------------------------------------
 
 /** Called when a vault closes for any reason, so sessions can mark themselves
  * locked. Returns an unsubscribe function. */
@@ -116,9 +114,7 @@ function evictForRoom(): void {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Opening a vault
-// ---------------------------------------------------------------------------
 
 /**
  * Opens (or creates) the vault's encrypted database with its DEK, applies any
@@ -277,9 +273,7 @@ function applyMigrations(connection: Database.Database, dir: string, dbPath: str
   }
 }
 
-// ---------------------------------------------------------------------------
 // Public pool API
-// ---------------------------------------------------------------------------
 
 export function isVaultOpen(ref: VaultRef): boolean {
   return pool.vaults.has(vaultKey(ref));

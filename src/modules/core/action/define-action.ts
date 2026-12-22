@@ -72,7 +72,7 @@ function validationFailure(
   )?.[0];
   return {
     error: formErrors[0] ?? firstFieldError ?? "Please check the form and try again.",
-    fieldErrors: fieldErrors as FieldErrors,
+    fieldErrors,
     values,
   };
 }

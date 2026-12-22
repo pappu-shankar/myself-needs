@@ -12,6 +12,8 @@ import {
   markCashFlowVoided,
   updateHolding,
   deleteHoldingCascade,
+  archiveHolding,
+  holdingHasHistory,
   setCashFlowSupersededBy,
   type NewCashFlow,
   type NewHolding,
@@ -70,9 +72,29 @@ export function editHolding(
   return updateHolding(id, dbUpdates);
 }
 
+/**
+ * Deletes a holding, and **refuses** once it has cash flows or valuations: that
+ * ledger is the record of what happened to the money and cannot be rebuilt.
+ * Archiving hides the holding without losing it.
+ */
 export function deleteHoldingById(id: number) {
   if (!getHoldingById(id)) throw new DomainError("Holding not found");
+  if (holdingHasHistory(id)) {
+    throw new DomainError(
+      "This holding has cash flows or valuations recorded, so it can't be deleted. Archive it instead.",
+    );
+  }
   return deleteHoldingCascade(id);
+}
+
+export function archiveHoldingById(id: number) {
+  if (!getHoldingById(id)) throw new DomainError("Holding not found");
+  return archiveHolding(id, new Date().toISOString());
+}
+
+export function unarchiveHoldingById(id: number) {
+  if (!getHoldingById(id)) throw new DomainError("Holding not found");
+  return archiveHolding(id, null);
 }
 
 export function getHolding(id: number) {
@@ -101,9 +123,7 @@ export function getValuationsForHolding(holdingId: number) {
   return listValuationsForHolding(holdingId);
 }
 
-// ---------------------------------------------------------------------------
 // Recording cash flows from user input
-// ---------------------------------------------------------------------------
 
 /** Flow types that put money into the holding — stored negative. Everything else is money received — stored positive. */
 const MONEY_IN_FLOWS = new Set<CashFlowType>(["contribution"]);
@@ -178,9 +198,7 @@ export function recordCashFlow(input: CashFlowInputFromUser) {
   });
 }
 
-// ---------------------------------------------------------------------------
 // Valuation
-// ---------------------------------------------------------------------------
 
 function formatUnits(unitsScaled: number) {
   return fromUnitsScaled(unitsScaled).toLocaleString("en-IN", { maximumFractionDigits: 4 });
@@ -607,8 +625,11 @@ function withValueAndXirr<T extends ValuableHolding>(holdings: T[], ledger: Hold
   });
 }
 
-export function getHoldingsWithValue(ledger: HoldingLedger = loadHoldingLedger()) {
-  return withValueAndXirr(listHoldings(), ledger);
+export function getHoldingsWithValue(
+  ledger: HoldingLedger = loadHoldingLedger(),
+  scope: LifecycleScope = {},
+) {
+  return withValueAndXirr(listHoldings(scope), ledger);
 }
 
 /** For a goal's detail composition at the app layer — see docs/prd/finance/goal-linked-investments.md. */
@@ -696,9 +717,7 @@ export function getHoldingCurrency(holdingId: number): Currency {
   return holding.currency;
 }
 
-// ---------------------------------------------------------------------------
 // Void and correct a cash flow (decision 17: ledger rows are immutable)
-// ---------------------------------------------------------------------------
 
 /**
  * Without a stated reason a reversed flow is just a gap in a return series

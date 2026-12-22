@@ -8,13 +8,4 @@ export const DEFAULT_UNITS: Record<HealthMetricType, string> = {
   custom: "",
 };
 
-export const SEVERITY_LEVELS = ["mild", "moderate", "severe"] as const;
-export type SeverityLevel = (typeof SEVERITY_LEVELS)[number];
-
-export interface HealthMetricSummary {
-  label: string;
-  value: number | null;
-  date: string;
-}
-
 export * from "./gym-types";

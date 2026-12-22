@@ -22,10 +22,6 @@ export function listFloorsForProjects(projectIds: number[]) {
     .all();
 }
 
-export function getFloorByIdRow(id: number) {
-  return getDb().select().from(floors).where(eq(floors.id, id)).get();
-}
-
 export function insertFloor(entry: NewFloor) {
   return getDb().insert(floors).values(entry).returning().get();
 }

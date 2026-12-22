@@ -104,3 +104,54 @@ export function normalizeRect(x1: number, y1: number, x2: number, y2: number): R
 export function snapToGrid(value: number, gridSize = 0.1): number {
   return Math.round(value / gridSize) * gridSize;
 }
+
+export interface PlanRoomRect {
+  id: number;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+}
+
+/** The last room (in list order) whose rect contains the point — matches how overlapping rects would visually stack, back-to-front. */
+export function findRoomAt<T extends PlanRoomRect>(
+  rooms: T[],
+  x: number,
+  y: number,
+): T | undefined {
+  return [...rooms]
+    .reverse()
+    .find((r) => x >= r.x && x <= r.x + r.width && y >= r.z && y <= r.z + r.depth);
+}
+
+/**
+ * Where an item of `size`, dropped with its centre at plan point (x, y), sits
+ * in its room: room-relative and clamped so its box stays inside the room.
+ */
+export function placeInRoom(
+  room: PlanRoomRect,
+  size: { width: number; depth: number },
+  x: number,
+  y: number,
+): { x: number; z: number } {
+  return {
+    x: Math.min(Math.max(x - room.x - size.width / 2, 0), Math.max(room.width - size.width, 0)),
+    z: Math.min(Math.max(y - room.z - size.depth / 2, 0), Math.max(room.depth - size.depth, 0)),
+  };
+}
+
+/** A room moved by (dx, dy) or, for a resize, grown by it (never below `minSize`). */
+export function applyRoomDrag<T extends PlanRoomRect>(
+  room: T,
+  kind: "move" | "resize",
+  dx: number,
+  dy: number,
+  minSize: number,
+): T {
+  if (kind === "move") return { ...room, x: room.x + dx, z: room.z + dy };
+  return {
+    ...room,
+    width: Math.max(room.width + dx, minSize),
+    depth: Math.max(room.depth + dy, minSize),
+  };
+}

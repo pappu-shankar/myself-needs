@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { addOpeningAction, updateOpeningAction } from "@/modules/house/actions/openings";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -15,9 +15,11 @@ import {
   type WindowStyle,
 } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
@@ -72,7 +74,7 @@ export function OpeningForm({
   onSuccess?: () => void;
 }) {
   const action = opening ? updateOpeningAction : addOpeningAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(opening);
   const [type, setType] = useState<OpeningType>(initial?.type ?? "door");
@@ -83,7 +85,7 @@ export function OpeningForm({
   useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="roomId" value={roomId} />
       <FormField label="Wall" htmlFor="openingWall">
@@ -168,7 +170,7 @@ export function OpeningForm({
           className="tabular-nums"
         />
       </FormField>
-      <FormField label="Notes" htmlFor="openingNotes" hint="Optional" className="sm:col-span-3">
+      <FormField label="Notes" htmlFor="openingNotes" hint="Optional" className="sm:col-span-2">
         <Input
           type="text"
           name="notes"
@@ -181,11 +183,7 @@ export function OpeningForm({
           {isPending ? "Saving…" : opening ? "Save changes" : "Add opening"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
     </form>
   );
 }

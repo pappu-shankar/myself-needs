@@ -49,8 +49,12 @@ export function measurementRows(
 export function formatChange(delta: number | null): string {
   if (delta === null) return "—";
   if (delta === 0) return "0";
-  const abs = Math.abs(delta).toLocaleString(undefined, { maximumFractionDigits: 1 });
-  return `${delta > 0 ? "+" : "−"}${abs}`;
+  return `${delta > 0 ? "+" : "−"}${formatMagnitude(delta)}`;
+}
+
+/** The size of a change without its sign, for GainLoss ("1.2"). */
+export function formatMagnitude(delta: number): string {
+  return Math.abs(delta).toLocaleString(undefined, { maximumFractionDigits: 1 });
 }
 
 /** "−0.4 kg/week" (or "−0.9 lb/week") for the fitted weight trend, given in kg. */

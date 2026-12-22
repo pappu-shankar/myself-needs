@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Laptop } from "lucide-react";
 import {
@@ -10,6 +10,7 @@ import {
 import type { ActionState } from "@/modules/core/action/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface DeviceRow {
   sid: string;
@@ -25,7 +26,7 @@ export interface DeviceRow {
 const initialState: ActionState = {};
 
 function SignOutDeviceButton({ sid, current }: { sid: string; current: boolean }) {
-  const [state, formAction, isPending] = useActionState(signOutDeviceAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(signOutDeviceAction, initialState);
   return (
     <form action={formAction} className="flex flex-col items-start gap-1 sm:items-end">
       <input type="hidden" name="sid" value={sid} />

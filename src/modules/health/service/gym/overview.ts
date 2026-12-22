@@ -54,7 +54,6 @@ export function getGymOverview(today: string = todayIso()) {
     bodyweight: getLatestBodyweight(),
   };
 }
-export type GymOverview = ReturnType<typeof getGymOverview>;
 
 /** The dashboard's small gym tile — deliberately cheap (no prescriptions, insights or analytics). */
 export function getGymDashboardSummary(today: string = todayIso()) {

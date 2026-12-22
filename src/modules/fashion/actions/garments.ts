@@ -1,11 +1,8 @@
 "use server";
 
 import { defineFormAction } from "@/modules/core/action/define-action";
-import type { ActionState } from "@/modules/core/action/types";
 import { createGarment, deleteGarment } from "../service/garments";
 import { deleteGarmentSchema, uploadGarmentSchema } from "../validation/garments";
-
-export type UploadGarmentState = ActionState<{ garmentId: number }>;
 
 /**
  * Unlike uploadPhotoAction, this doesn't need a follow-up action for the
@@ -28,8 +25,6 @@ export const uploadGarmentAction = defineFormAction(uploadGarmentSchema, async (
   });
   return { garmentId: created.id };
 });
-
-export type DeleteGarmentState = ActionState;
 
 export const deleteGarmentAction = defineFormAction(deleteGarmentSchema, ({ id }) => {
   deleteGarment(id);

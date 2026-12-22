@@ -20,7 +20,6 @@ export function parseAmount(value: string, currencyHint?: string): number | null
   let v = value.trim();
   if (!v || v === "-" || v === "--") return null;
 
-  // Detect DR/CR suffix before stripping
   let sign = 1;
   const drCrMatch = /\s*(DR|CR|Dr|Cr|dr|cr)\s*\.?\s*$/i.exec(v);
   if (drCrMatch) {
@@ -30,22 +29,18 @@ export function parseAmount(value: string, currencyHint?: string): number | null
     v = v.slice(0, drCrMatch.index).trim();
   }
 
-  // Strip currency symbols
   v = v.replace(CURRENCY_SYMBOLS, "").trim();
 
-  // Detect parenthesized negatives: (1,234.56)
   const parenMatch = /^\((.+)\)$/.exec(v);
   if (parenMatch) {
     sign = -1;
     v = parenMatch[1].trim();
   }
 
-  // Detect leading negative
   if (v.startsWith("-")) {
     sign = -sign; // flip: if already -1 from DR, double negative = positive (unlikely but safe)
     v = v.slice(1).trim();
   }
-  // Detect trailing negative
   if (v.endsWith("-")) {
     sign = -sign;
     v = v.slice(0, -1).trim();
@@ -53,7 +48,6 @@ export function parseAmount(value: string, currencyHint?: string): number | null
 
   if (!v) return null;
 
-  // Determine decimal separator
   const decSep = detectDecimalSeparatorSingle(v, currencyHint);
   let major: number;
 

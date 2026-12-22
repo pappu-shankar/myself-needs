@@ -5,10 +5,10 @@ import { requireUser } from "@/modules/core/session/guard";
 import { buildSessionPlan, getGymSettings, getRoutine, type RoutineDetail } from "@/modules/health";
 import { DomainError } from "@/modules/core/errors";
 import { muscleLevels, muscleLoad, musclesOf } from "@/modules/health/contracts";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
+import { NoRecords } from "@/components/patterns/list-empty";
 import { BodyMap } from "../../_components/body-map";
 import { RoutineActions } from "../routine-actions";
 import { SessionPreview, type PreviewEntry } from "../session-preview";
@@ -73,23 +73,20 @@ export default async function RoutineEditorPage({
   }
 
   return (
-    <>
-      <PageHeader
-        title={routine.name}
-        description="Edit the routine, reorder exercises and preview the next session."
-        actions={
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {archived && <Badge variant="secondary">Archived</Badge>}
-            <Link
-              href="/health/gym/routines"
-              className="text-sm text-primary underline-offset-4 hover:underline"
-            >
-              All routines
-            </Link>
-          </div>
-        }
-      />
-
+    <DetailPage
+      title={routine.name}
+      actions={
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {archived && <Badge variant="secondary">Archived</Badge>}
+          <Link
+            href="/health/gym/routines"
+            className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline md:min-h-0"
+          >
+            All routines
+          </Link>
+        </div>
+      }
+    >
       <div className="flex flex-col gap-8">
         <section aria-labelledby="details-heading">
           <h2 id="details-heading" className="mb-3 text-lg font-medium">
@@ -120,7 +117,7 @@ export default async function RoutineEditorPage({
             <AddExerciseButton routineId={routine.id} />
           </div>
           {routine.entries.length === 0 ? (
-            <EmptyState
+            <NoRecords
               title="No exercises yet"
               description="Add an exercise to build this routine."
             />
@@ -165,6 +162,6 @@ export default async function RoutineEditorPage({
           )}
         </section>
       </div>
-    </>
+    </DetailPage>
   );
 }

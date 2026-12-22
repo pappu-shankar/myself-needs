@@ -1,7 +1,10 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { setupTestDb, teardownTestDb } from "@/test/db";
 import {
+  archiveHoldingById,
   createCashFlow,
+  deleteHoldingById,
+  unarchiveHoldingById,
   createHolding,
   createValuation,
   getCashFlowsForHolding,
@@ -313,6 +316,43 @@ describe("investments service", () => {
         currentValueMinor: 0,
         closed: true,
       });
+    });
+  });
+
+  describe("deleting and archiving a holding", () => {
+    it("deletes a holding that has no history", () => {
+      const empty = createHolding({ type: "equity", name: "Empty" });
+      deleteHoldingById(empty.id);
+      expect(getHolding(empty.id)).toBeNull();
+    });
+
+    it("refuses to delete a holding with cash flows and keeps its ledger", () => {
+      const fund = createHolding({ type: "fd", name: "FD", rateBps: toRateBps(7) });
+      recordCashFlow({
+        holdingId: fund.id,
+        date: "2025-01-01",
+        flowType: "contribution",
+        amountMinor: 100000,
+      });
+      expect(() => deleteHoldingById(fund.id)).toThrow(/Archive it instead/);
+      expect(getHolding(fund.id)).not.toBeNull();
+      expect(getCashFlowsForHolding(fund.id)).toHaveLength(1);
+    });
+
+    it("refuses to delete a holding with only a valuation", () => {
+      const gold = createHolding({ type: "gold", name: "Gold" });
+      createValuation({ holdingId: gold.id, date: "2025-01-01", priceScaled: toPriceScaled(5000) });
+      expect(() => deleteHoldingById(gold.id)).toThrow(/Archive it instead/);
+    });
+
+    it("archives out of the default list and restores it", () => {
+      const fund = createHolding({ type: "mutual_fund_domestic", name: "Fund" });
+      archiveHoldingById(fund.id);
+      expect(getHoldingsWithValue().map((h) => h.id)).not.toContain(fund.id);
+      const all = getHoldingsWithValue(undefined, { includeArchived: true });
+      expect(all.find((h) => h.id === fund.id)?.archivedAt).toBeTruthy();
+      unarchiveHoldingById(fund.id);
+      expect(getHoldingsWithValue().map((h) => h.id)).toContain(fund.id);
     });
   });
 

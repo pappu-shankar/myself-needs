@@ -21,11 +21,6 @@ export interface SessionData {
 export const SECURE_COOKIE_NAME = "__Host-myself-needs-session";
 export const PLAIN_COOKIE_NAME = "myself-needs-session";
 
-/** `__Host-` requires `secure`, `path=/` and no domain — only usable over HTTPS. */
-export function sessionCookieName(): string {
-  return getConfig().secureCookies ? SECURE_COOKIE_NAME : PLAIN_COOKIE_NAME;
-}
-
 function sessionOptions(): SessionOptions {
   const secure = getConfig().secureCookies;
   return {

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   computePlanFootprint,
   computeOpeningSegment,
+  applyRoomDrag,
+  findRoomAt,
   normalizeRect,
+  placeInRoom,
   snapToGrid,
 } from "./plan-2d-geometry";
 
@@ -80,5 +83,51 @@ describe("snapToGrid", () => {
   it("supports a custom grid size", () => {
     expect(snapToGrid(1.24, 0.5)).toBeCloseTo(1.0);
     expect(snapToGrid(1.26, 0.5)).toBeCloseTo(1.5);
+  });
+});
+
+describe("findRoomAt", () => {
+  const rooms = [
+    { id: 1, x: 0, z: 0, width: 4, depth: 4 },
+    { id: 2, x: 2, z: 2, width: 4, depth: 4 },
+  ];
+
+  it("prefers the later room where two overlap", () => {
+    expect(findRoomAt(rooms, 3, 3)?.id).toBe(2);
+    expect(findRoomAt(rooms, 1, 1)?.id).toBe(1);
+  });
+
+  it("returns undefined outside every room", () => {
+    expect(findRoomAt(rooms, 10, 10)).toBeUndefined();
+  });
+});
+
+describe("placeInRoom", () => {
+  const room = { id: 1, x: 1, z: 1, width: 4, depth: 3 };
+
+  it("centres the item on the drop point", () => {
+    expect(placeInRoom(room, { width: 1, depth: 1 }, 3, 2.5)).toEqual({ x: 1.5, z: 1 });
+  });
+
+  it("keeps the item inside the room", () => {
+    expect(placeInRoom(room, { width: 1, depth: 1 }, 0, 0)).toEqual({ x: 0, z: 0 });
+    expect(placeInRoom(room, { width: 1, depth: 1 }, 9, 9)).toEqual({ x: 3, z: 2 });
+  });
+
+  it("pins an item larger than the room to its origin", () => {
+    expect(placeInRoom(room, { width: 9, depth: 9 }, 3, 2)).toEqual({ x: 0, z: 0 });
+  });
+});
+
+describe("applyRoomDrag", () => {
+  const room = { id: 1, x: 1, z: 1, width: 4, depth: 3 };
+
+  it("moves a room", () => {
+    expect(applyRoomDrag(room, "move", 1, -1, 0.3)).toMatchObject({ x: 2, z: 0, width: 4 });
+  });
+
+  it("resizes a room but not below the minimum", () => {
+    expect(applyRoomDrag(room, "resize", 1, 1, 0.3)).toMatchObject({ width: 5, depth: 4 });
+    expect(applyRoomDrag(room, "resize", -9, -9, 0.3)).toMatchObject({ width: 0.3, depth: 0.3 });
   });
 });

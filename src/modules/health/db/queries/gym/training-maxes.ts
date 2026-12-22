@@ -4,7 +4,6 @@ import { getDb } from "@/modules/core/db/client";
 import { gymExercises } from "../../schema/gym/exercises";
 import { gymTrainingMaxes } from "../../schema/gym/training-maxes";
 
-export type GymTrainingMaxRow = typeof gymTrainingMaxes.$inferSelect;
 export type NewGymTrainingMaxRow = typeof gymTrainingMaxes.$inferInsert;
 
 const withExercise = {

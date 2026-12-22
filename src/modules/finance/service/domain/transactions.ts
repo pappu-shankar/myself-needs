@@ -134,9 +134,7 @@ export function createTransaction(entry: NewTransaction) {
   return insertTransaction(normalizeTransaction(entry));
 }
 
-// ---------------------------------------------------------------------------
 // Void and correct (decision 17: ledger rows are immutable)
-// ---------------------------------------------------------------------------
 
 /**
  * A void with no stated reason is how a correction trail becomes useless: the

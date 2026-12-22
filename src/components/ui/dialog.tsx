@@ -35,7 +35,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-overlay bg-scrim duration-200 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-overlay bg-scrim supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:duration-200 data-open:ease-enter data-open:fade-in-0 data-closed:animate-out data-closed:duration-150 data-closed:ease-exit data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -60,7 +60,7 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // A bottom sheet on phones, a centred box from `sm` up. Both scroll.
-          "fixed inset-x-0 bottom-0 z-modal grid max-h-[calc(100dvh-2rem)] w-full gap-4 overflow-y-auto rounded-t-2xl border bg-popover p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-sm text-popover-foreground shadow-lg duration-200 outline-none sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-4 sm:data-open:slide-in-from-bottom-0 sm:data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-4 sm:data-closed:slide-out-to-bottom-0 sm:data-closed:zoom-out-95",
+          "fixed inset-x-0 bottom-0 z-modal grid max-h-[calc(100dvh-2rem)] w-full gap-4 overflow-y-auto rounded-t-2xl border bg-popover p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-sm text-popover-foreground shadow-lg outline-none sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 data-open:animate-in data-open:ease-enter data-open:fade-in-0 data-open:slide-in-from-bottom-4 max-sm:data-open:duration-300 sm:data-open:duration-200 sm:data-open:slide-in-from-bottom-0 sm:data-open:zoom-in-95 data-closed:animate-out data-closed:ease-exit data-closed:fade-out-0 data-closed:slide-out-to-bottom-4 max-sm:data-closed:duration-200 sm:data-closed:duration-150 sm:data-closed:slide-out-to-bottom-0 sm:data-closed:zoom-out-95",
           DIALOG_SIZES[size],
           className,
         )}

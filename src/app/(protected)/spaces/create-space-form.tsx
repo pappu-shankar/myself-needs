@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { createSpaceAction } from "@/modules/core/spaces/actions";
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
@@ -10,12 +9,13 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { ModuleCheckboxes } from "./module-checkboxes";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState<{ id: string }> = {};
 
 export function CreateSpaceForm({ modules }: { modules: readonly SpaceModule[] }) {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState(createSpaceAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(createSpaceAction, initialState);
   useActionSuccess(state, (data) => {
     if (data) router.push(`/spaces/${data.id}`);
   });

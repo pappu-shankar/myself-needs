@@ -1,4 +1,4 @@
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../helpers/auth";
 import { setField, openAndSubmit, expectText } from "../helpers/forms";
 
@@ -44,7 +44,7 @@ test.describe.serial("finance accounts", () => {
 
   test("all created accounts are visible", async ({ page }) => {
     await page.goto("/finance/accounts");
-    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("heading", { name: "Accounts", level: 1 })).toBeVisible();
     for (const a of accounts) await expectText(page, a.name);
   });
 });

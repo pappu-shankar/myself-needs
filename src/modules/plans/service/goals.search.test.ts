@@ -30,11 +30,11 @@ describe("searchPlans", () => {
     expect(searchPlans("   ")).toEqual([]);
   });
 
-  it("caps results at 5", () => {
-    for (let i = 0; i < 7; i++) {
+  it("caps results at 8", () => {
+    for (let i = 0; i < 10; i++) {
       createGoal({ name: `Matching goal ${i}`, type: "other", priority: "important" });
     }
 
-    expect(searchPlans("Matching")).toHaveLength(5);
+    expect(searchPlans("Matching")).toHaveLength(8);
   });
 });

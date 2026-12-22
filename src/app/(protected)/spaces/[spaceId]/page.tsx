@@ -7,7 +7,7 @@ import { listSpaceMembers } from "@/modules/core/spaces/spaces-service";
 import { requireUser } from "@/modules/core/session/guard";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { formatWhen } from "../../settings/format-when";
 import { OpenSpaceButton } from "../open-space-button";
 import { moduleList, ROLE_DESCRIPTIONS, ROLE_LABELS } from "../space-labels";
@@ -45,13 +45,32 @@ export default async function SpaceDetailPage({
   }));
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <PageHeader
-        title={space.name}
-        description={`Shared: ${moduleList(space.modules)}. ${ROLE_DESCRIPTIONS[space.role]}.`}
-        actions={<OpenSpaceButton spaceId={space.id} name={space.name} active={space.active} />}
-      />
-      <p className="-mt-4 text-sm text-muted-foreground">
+    <DetailPage
+      title={space.name}
+      description={`Shared: ${moduleList(space.modules)}. ${ROLE_DESCRIPTIONS[space.role]}.`}
+      actions={<OpenSpaceButton spaceId={space.id} name={space.name} active={space.active} />}
+      aside={
+        <>
+          <Card className="border border-destructive/40">
+            <CardHeader>
+              <CardTitle>
+                <h2>Danger zone</h2>
+              </CardTitle>
+              <CardDescription>
+                {isOwner
+                  ? "Leaving keeps the space for everyone else (make sure another owner remains). Deleting removes the space and all its records for every member, permanently."
+                  : `Leaving removes your access to ${space.name}; your role is ${ROLE_LABELS[space.role].toLowerCase()}.`}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <LeaveSpaceButton spaceId={space.id} name={space.name} />
+              {isOwner && <DeleteSpaceForm spaceId={space.id} name={space.name} />}
+            </CardContent>
+          </Card>
+        </>
+      }
+    >
+      <p className="text-sm text-muted-foreground">
         <Link href="/spaces" className="text-primary underline-offset-4 hover:underline">
           All spaces
         </Link>
@@ -83,7 +102,6 @@ export default async function SpaceDetailPage({
           />
         </CardContent>
       </Card>
-
       {isOwner && (
         <>
           <Card>
@@ -132,23 +150,6 @@ export default async function SpaceDetailPage({
           </Card>
         </>
       )}
-
-      <Card className="border border-destructive/40">
-        <CardHeader>
-          <CardTitle>
-            <h2>Danger zone</h2>
-          </CardTitle>
-          <CardDescription>
-            {isOwner
-              ? "Leaving keeps the space for everyone else (make sure another owner remains). Deleting removes the space and all its records for every member, permanently."
-              : `Leaving removes your access to ${space.name}; your role is ${ROLE_LABELS[space.role].toLowerCase()}.`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <LeaveSpaceButton spaceId={space.id} name={space.name} />
-          {isOwner && <DeleteSpaceForm spaceId={space.id} name={space.name} />}
-        </CardContent>
-      </Card>
-    </div>
+    </DetailPage>
   );
 }

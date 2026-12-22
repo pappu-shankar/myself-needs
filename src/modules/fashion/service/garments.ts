@@ -33,10 +33,6 @@ export function getGarments() {
   return listGarments();
 }
 
-export function getGarment(id: number) {
-  return getGarmentByIdRow(id) ?? null;
-}
-
 export interface UploadedGarmentInput {
   /** Already background-removed PNG bytes (see client/background-removal.ts)
    * — garments are always stored as PNG, since representing the removed

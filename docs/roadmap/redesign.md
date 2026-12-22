@@ -7,9 +7,9 @@
 | 2 | One module layout and public entry points | Done; some health and finance schemas still sit in `actions/` |
 | 3 | One action style, queries in `db/`, bounded query counts | Done; no new pagination was needed beyond what pages already had |
 | 4 | Design system, responsive shell, page patterns; categories as reference | Done; awaiting review of the reference page |
-| 5 | Move every page to the patterns | Not started |
-| 6 | Quick capture, optimistic toggles, search, undo, calendar, transfers on import | Not started |
-| 7 | Project skills, rules docs, docs checks | Not started |
+| 5 | Move every page to the patterns | Done: 58 routes pass the layout and accessibility checks at ten widths; lists with search, filters and sort in the URL; loading states; phone layouts; the largest files split. `app/` files over 400 lines: none |
+| 6 | Quick capture, instant dose and goal updates, archive with Undo, search across every record, calendar, import transfers and saved mappings | Done |
+| 7 | Project skills, rules, working notes, docs checked by `pnpm verify` | Done |
 
 Carried into Phase 5:
 

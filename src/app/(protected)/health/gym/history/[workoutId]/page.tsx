@@ -8,6 +8,7 @@ import { getGymSettings, getWorkoutSummary, type WorkoutSummary } from "@/module
 import type { Muscle } from "@/modules/health/contracts";
 import { formatWeight, roundTo } from "@/modules/health/contracts";
 import { toScale } from "@/modules/health/contracts";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BodyMap, MuscleChips } from "../../_components/body-map";
@@ -76,39 +77,33 @@ export default async function WorkoutSummaryPage({
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <Link
-          href="/health/gym/history"
-          className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          History
-        </Link>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight">{workout.name}</h1>
-            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-              <time dateTime={workout.date}>{formatLongDate(workout.date)}</time>
-              {start && ` · ${start}${end ? `–${end}` : ""}`}
-            </p>
-          </div>
-          <WorkoutActions
-            workout={{
-              id: workout.id,
-              name: workout.name,
-              date: workout.date,
-              notes: workout.notes,
-              sessionRpe: workout.sessionRpe,
-            }}
-          />
-        </div>
-      </div>
+    <DetailPage
+      title={workout.name}
+      description={`${formatLongDate(workout.date)}${start ? ` · ${start}${end ? `–${end}` : ""}` : ""}`}
+      actions={
+        <WorkoutActions
+          workout={{
+            id: workout.id,
+            name: workout.name,
+            date: workout.date,
+            notes: workout.notes,
+            sessionRpe: workout.sessionRpe,
+          }}
+        />
+      }
+    >
+      <Link
+        href="/health/gym/history"
+        className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground md:min-h-0"
+      >
+        <ChevronLeft className="size-4" aria-hidden="true" />
+        History
+      </Link>
 
       {!workout.finishedAt && (
         <Link
           href="/health/gym/workout"
-          className="flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium hover:bg-primary/15"
+          className="flex min-h-11 items-center gap-2 rounded-lg bg-primary/10 px-4 py-3 text-sm font-medium hover:bg-primary/15"
         >
           <Play className="size-4" aria-hidden="true" />
           This workout is still in progress — open the logger
@@ -230,6 +225,6 @@ export default async function WorkoutSummaryPage({
         effortScale={settings.effortScale}
         weightUnit={settings.weightUnit}
       />
-    </div>
+    </DetailPage>
   );
 }

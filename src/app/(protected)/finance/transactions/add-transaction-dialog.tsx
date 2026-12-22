@@ -1,16 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
 import { TransactionForm } from "./transaction-form";
 
 interface AddTransactionDialogProps {
@@ -19,8 +10,6 @@ interface AddTransactionDialogProps {
 }
 
 export function AddTransactionDialog({ accounts, categories }: AddTransactionDialogProps) {
-  const [open, setOpen] = useState(false);
-
   if (accounts.length === 0) {
     return (
       <Link
@@ -33,21 +22,12 @@ export function AddTransactionDialog({ accounts, categories }: AddTransactionDia
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>Add transaction</DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Add transaction</DialogTitle>
-          <DialogDescription>
-            Income, expenses, and transfers across your accounts.
-          </DialogDescription>
-        </DialogHeader>
-        <TransactionForm
-          accounts={accounts}
-          categories={categories}
-          onSuccess={() => setOpen(false)}
-        />
-      </DialogContent>
-    </Dialog>
+    <AddRecordDialog
+      label="Add transaction"
+      title="Add transaction"
+      description="Income, expenses, and transfers across your accounts."
+    >
+      {(close) => <TransactionForm accounts={accounts} categories={categories} onSuccess={close} />}
+    </AddRecordDialog>
   );
 }

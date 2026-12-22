@@ -1,16 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import { toMinor } from "@/lib/format";
+import { formatPercent, toMinor } from "@/lib/format";
 import { addYears, todayIso } from "@/lib/dates";
 import { computeXirr } from "@/modules/finance/contracts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-
-function formatPercent(rate: number | null) {
-  return rate === null ? "—" : `${(rate * 100).toFixed(2)}%`;
-}
 
 interface Row {
   id: string;
@@ -101,7 +97,7 @@ export function XirrCalculator() {
         </div>
         <div>
           <p className="text-sm text-muted-foreground">XIRR</p>
-          <p className="text-xl font-semibold tabular-nums">{formatPercent(xirr)}</p>
+          <p className="text-xl font-semibold tabular-nums">{formatPercent(xirr, 2)}</p>
         </div>
       </CardContent>
     </Card>

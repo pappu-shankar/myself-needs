@@ -1,11 +1,8 @@
 "use server";
 
 import { defineFormAction } from "@/modules/core/action/define-action";
-import type { ActionState } from "@/modules/core/action/types";
 import { createPhysique } from "../service/physiques";
 import { savePhysiqueSchema } from "../validation/physiques";
-
-export type SavePhysiqueState = ActionState;
 
 /** Same lazy-patch pattern as updateSkinToneAction: the physique summary
  * is computed client-side right after pose/segmentation analysis

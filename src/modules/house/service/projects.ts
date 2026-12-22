@@ -1,5 +1,4 @@
 import {
-  getProjectByIdRow,
   insertProject,
   listProjects,
   updateProjectRow,
@@ -9,10 +8,6 @@ import { requireUpdated } from "./guards";
 
 export function getProjects() {
   return listProjects();
-}
-
-export function getProject(id: number) {
-  return getProjectByIdRow(id) ?? null;
 }
 
 export function createProject(entry: NewProject) {

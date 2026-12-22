@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { addFurnitureAction, updateFurnitureAction } from "@/modules/house/actions/furniture";
 import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
@@ -11,10 +11,12 @@ import {
   type MaterialFinish,
 } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState<{ id: number }> = {};
 
@@ -61,14 +63,14 @@ export function FurnitureForm({
   onSuccess?: () => void;
 }) {
   const action = furniture ? updateFurnitureAction : addFurnitureAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(furniture);
 
   useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="roomId" value={roomId} />
       <FormField label="Name" htmlFor="furnitureName">
@@ -181,11 +183,7 @@ export function FurnitureForm({
           {isPending ? "Saving…" : furniture ? "Save changes" : "Add furniture"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-3">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
     </form>
   );
 }

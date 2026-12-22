@@ -16,7 +16,6 @@ export interface NewEntryTree {
   sets: Array<Omit<NewGymWorkoutSet, "workoutExerciseId" | "position">>;
 }
 
-// ---------------------------------------------------------------------------
 // Workouts
 
 /** The unfinished workout, if any (the service keeps it to one). */
@@ -79,7 +78,6 @@ export function countCompletedSets(workoutId: number): number {
   );
 }
 
-// ---------------------------------------------------------------------------
 // Entries
 
 /** A workout's entries in order, each with the exercise facts a session screen shows. */
@@ -171,7 +169,6 @@ export function setEntryPositions(orderedIds: readonly number[]): void {
   });
 }
 
-// ---------------------------------------------------------------------------
 // Sets
 
 export function listSetsForEntries(entryIds: readonly number[]): GymWorkoutSet[] {
@@ -250,7 +247,6 @@ export function deleteSetRow(id: number): void {
   getDb().delete(gymWorkoutSets).where(eq(gymWorkoutSets.id, id)).run();
 }
 
-// ---------------------------------------------------------------------------
 // Listing
 
 export interface WorkoutRange {

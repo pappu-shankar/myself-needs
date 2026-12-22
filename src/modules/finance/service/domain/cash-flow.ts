@@ -7,7 +7,7 @@ import {
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 import { getAccountsTotalByCurrency, listAccounts } from "../../db/queries/domain/accounts";
-import { aggregateToBase, mergeByCurrency, type MoneyAggregate } from "../utility/aggregate";
+import { aggregateToBase, type MoneyAggregate } from "../utility/aggregate";
 import { addDays, todayIso } from "@/lib/dates";
 import type { Currency } from "../../db/schema/currency";
 
@@ -251,18 +251,4 @@ function liquidBalanceChange(startDate: string, endDate: string, basis: Basis): 
     basis,
   );
   return closing.baseMinor - opening.baseMinor;
-}
-
-/** Operating, investing and financing merged, for a one-line period total. */
-export function getPeriodNetByCurrency(startDate: string, endDate: string): Map<Currency, number> {
-  const sides = [
-    operatingTotals(startDate, endDate),
-    investingTotals(startDate, endDate),
-    financingTotals(startDate, endDate),
-  ];
-  const inflow = mergeByCurrency(...sides.map((s) => s.inflow));
-  const outflow = mergeByCurrency(...sides.map((s) => s.outflow));
-  const net = new Map(inflow);
-  for (const [currency, minor] of outflow) net.set(currency, (net.get(currency) ?? 0) - minor);
-  return net;
 }

@@ -14,7 +14,7 @@ function makeDays(): HeatmapDay[] {
       date,
       minutes: trained ? 65 : 0,
       sessions: trained ? 1 : 0,
-      level: (trained ? 3 : 0) as 0 | 3,
+      level: trained ? 3 : 0,
     };
   });
 }

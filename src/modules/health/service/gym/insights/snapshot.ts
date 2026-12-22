@@ -126,7 +126,6 @@ export function buildGymSnapshot(today: string = todayIso()): GymSnapshot {
   const dates = listWorkoutDates(addDays(today, -27), today);
   const weekStart = weekStartOf(today);
 
-  // Progression: stalls (routine exercises) and e1RM plateaus.
   const recent = trainedExercises(records, addDays(today, -28));
   const plans = plansByExercise(settings.weightUnit);
   const histories = getRecentSessionsByExercise([...recent.keys()], 30);
@@ -159,7 +158,6 @@ export function buildGymSnapshot(today: string = todayIso()): GymSnapshot {
     }
   }
 
-  // Muscles and volume.
   const neglectFrom = addDays(today, -NEGLECT_WINDOW_DAYS);
   const lastTrained = lastTrainedByMuscle(records.filter((r) => r.date >= neglectFrom));
   const neglected = MUSCLES.flatMap((muscle) => {
@@ -169,13 +167,11 @@ export function buildGymSnapshot(today: string = todayIso()): GymSnapshot {
   const monthSets = hardSetsByMuscle(records, addDays(today, -27), today);
   const landmarks = landmarksWith(getLandmarkOverrides());
 
-  // Plan adherence.
   const planned = getPlannedRoutineForDate(today);
   const yesterday = addDays(today, -1);
   const plannedYesterday = getPlannedRoutineForDate(yesterday);
   const loggedOn = (date: string) => dates.includes(date);
 
-  // Weight.
   const weights = getBodyweightSeries(addDays(today, -60));
   const trend = weightTrend(
     weights.map((p) => ({ date: p.date, value: p.weightKg })),

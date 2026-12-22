@@ -18,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useNotify } from "@/components/shell/notices";
 import type { ActionState } from "@/modules/core/action/types";
 
 type RecordAction = (previous: ActionState<void>, formData: FormData) => Promise<ActionState<void>>;
@@ -34,32 +35,66 @@ export async function runRecordAction(action: RecordAction, id: number | string)
  * Edit, archive or restore, and delete for one row. The dialogs live outside
  * the menu, so closing the menu never closes them and nothing interactive is
  * nested inside a menu item.
+ *
+ * Archiving and restoring need no confirmation because they are reversible:
+ * archiving shows an "Archived <name>" notice with Undo. Delete keeps its
+ * confirmation. Leave out `archiveAction`/`unarchiveAction` for a record that
+ * can only be deleted, or `deleteAction` for one that can only be archived.
  */
 export function RecordActions({
   id,
   name,
   noun,
-  archived,
+  archived = false,
   editForm,
   archiveAction,
   unarchiveAction,
   deleteAction,
-  archiveHint,
 }: {
   id: number;
   name: string;
   /** Lower case, e.g. "category". */
   noun: string;
-  archived: boolean;
+  archived?: boolean;
   editForm?: (close: () => void) => React.ReactNode;
-  archiveAction: RecordAction;
-  unarchiveAction: RecordAction;
-  deleteAction: RecordAction;
-  archiveHint: string;
+  archiveAction?: RecordAction;
+  unarchiveAction?: RecordAction;
+  deleteAction?: RecordAction;
 }) {
-  const [open, setOpen] = React.useState<"edit" | "archive" | "delete" | null>(null);
+  const [open, setOpen] = React.useState<"edit" | "delete" | null>(null);
+  const notify = useNotify();
   const close = () => setOpen(null);
-  const verb = archived ? "Unarchive" : "Archive";
+
+  const canToggle = archived ? Boolean(unarchiveAction) : Boolean(archiveAction);
+  const toggle = archived ? unarchiveAction : archiveAction;
+
+  async function undoArchive() {
+    try {
+      await runRecordAction(unarchiveAction!, id);
+    } catch (error) {
+      notify({
+        message: `Couldn't undo: ${error instanceof Error ? error.message : "something went wrong."}`,
+        tone: "error",
+      });
+    }
+  }
+
+  async function toggleArchive() {
+    if (!toggle) return;
+    try {
+      await runRecordAction(toggle, id);
+    } catch (error) {
+      notify({
+        message: `Couldn't ${archived ? "unarchive" : "archive"} ${name}: ${
+          error instanceof Error ? error.message : "something went wrong."
+        }`,
+        tone: "error",
+      });
+      return;
+    }
+    if (archived) notify({ message: `Unarchived ${name}`, tone: "success" });
+    else notify({ message: `Archived ${name}`, undo: unarchiveAction ? undoArchive : undefined });
+  }
 
   return (
     <>
@@ -75,15 +110,19 @@ export function RecordActions({
               Edit
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={() => setOpen("archive")}>
-            {archived ? <ArchiveRestoreIcon /> : <ArchiveIcon />}
-            {verb}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={() => setOpen("delete")}>
-            <Trash2Icon />
-            Delete
-          </DropdownMenuItem>
+          {canToggle && (
+            <DropdownMenuItem onClick={toggleArchive}>
+              {archived ? <ArchiveRestoreIcon /> : <ArchiveIcon />}
+              {archived ? "Unarchive" : "Archive"}
+            </DropdownMenuItem>
+          )}
+          {deleteAction && (editForm || canToggle) && <DropdownMenuSeparator />}
+          {deleteAction && (
+            <DropdownMenuItem variant="destructive" onClick={() => setOpen("delete")}>
+              <Trash2Icon />
+              Delete
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -97,23 +136,20 @@ export function RecordActions({
           </DialogContent>
         </Dialog>
       )}
-      <ConfirmDialog
-        open={open === "archive"}
-        onOpenChange={(next) => setOpen(next ? "archive" : null)}
-        title={`${verb} ${noun}`}
-        description={archived ? `Restore "${name}" to the active list?` : archiveHint}
-        confirmLabel={verb}
-        variant="default"
-        onConfirm={() => runRecordAction(archived ? unarchiveAction : archiveAction, id)}
-      />
-      <ConfirmDialog
-        open={open === "delete"}
-        onOpenChange={(next) => setOpen(next ? "delete" : null)}
-        title={`Delete ${noun}`}
-        description={`Permanently delete "${name}"? This cannot be undone, and is only possible while nothing refers to it. Otherwise, archive it.`}
-        confirmLabel="Delete"
-        onConfirm={() => runRecordAction(deleteAction, id)}
-      />
+      {deleteAction && (
+        <ConfirmDialog
+          open={open === "delete"}
+          onOpenChange={(next) => setOpen(next ? "delete" : null)}
+          title={`Delete ${noun}`}
+          description={`Permanently delete "${name}"? This cannot be undone${
+            archiveAction
+              ? ", and is only possible while nothing refers to it. Otherwise, archive it"
+              : ""
+          }.`}
+          confirmLabel="Delete"
+          onConfirm={() => runRecordAction(deleteAction, id)}
+        />
+      )}
     </>
   );
 }

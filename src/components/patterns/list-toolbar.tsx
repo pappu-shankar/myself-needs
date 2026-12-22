@@ -49,18 +49,19 @@ export function ListToolbar<TStatus extends string, TSort extends string>({
           aria-label={searchLabel}
           placeholder={searchLabel}
           defaultValue={state.query}
-          className="min-w-0 flex-1 md:w-56"
+          // Its own row on a phone, so the placeholder reads in full.
+          className="min-w-0 basis-full md:w-56 md:flex-none md:basis-auto"
         />
         <NativeSelect
           key={state.sort}
           name="sort"
           aria-label="Sort by"
           defaultValue={state.sort}
-          className="w-auto"
+          className="min-w-0 flex-1 md:w-auto md:flex-none"
         >
           {spec.sorts.map((sort) => (
             <option key={sort} value={sort}>
-              {sortLabels[sort]}
+              Sort: {sortLabels[sort]}
             </option>
           ))}
         </NativeSelect>

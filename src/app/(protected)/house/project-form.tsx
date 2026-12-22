@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 // Import directly from actions/, not the module's index.ts barrel — see
 // docs/architecture/system-design.md.
 import { addProjectAction, updateProjectAction } from "@/modules/house/actions/projects";
@@ -8,9 +8,11 @@ import type { ActionState } from "@/modules/core/action/types";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { ROOF_TYPES, type RoofType } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
+import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField, FormFieldAction } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: ActionState = {};
 
@@ -36,7 +38,7 @@ export function ProjectForm({
   onSuccess?: () => void;
 }) {
   const action = project ? updateProjectAction : addProjectAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
+  const [state, formAction, isPending] = useSafeActionState(action, initialState);
   // Captured once on mount — see room-form.tsx for why.
   const [initial] = useState(project);
   const [roofType, setRoofType] = useState<RoofType>(initial?.roofType ?? "gabled");
@@ -88,11 +90,7 @@ export function ProjectForm({
           {isPending ? "Saving…" : project ? "Save changes" : "Add project"}
         </Button>
       </FormFieldAction>
-      {state.error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-2">
-          {state.error}
-        </p>
-      )}
+      <FormNotice error={state.error} className="sm:col-span-2" />
     </form>
   );
 }

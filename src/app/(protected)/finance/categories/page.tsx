@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/modules/core/session/guard";
-import { getCategories } from "@/modules/finance";
+import {
+  getBudgetsForMonth,
+  getCategories,
+  getCategoriesByType,
+  getIncomeExpenseReport,
+} from "@/modules/finance";
+import { todayIso } from "@/lib/dates";
 import type { SearchParams } from "@/lib/list-params";
 import { listHref, parseListParams } from "@/lib/list-params";
 import { Badge } from "@/components/ui/badge";
@@ -13,9 +19,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ListPage } from "@/components/patterns/page-templates";
+import { DetailPage } from "@/components/patterns/page-templates";
 import { ListToolbar } from "@/components/patterns/list-toolbar";
 import { NoMatches, NoRecords } from "@/components/patterns/list-empty";
+import { FactsCard } from "@/components/ui/side-cards";
+import { fmt } from "../_components/overview-format";
 import { AddCategory, CategoryActions } from "./category-row-actions";
 import { filterCategories, SPEC } from "./list";
 
@@ -24,6 +32,33 @@ export const metadata: Metadata = {
 };
 
 const PATH = "/finance/categories";
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+function thisMonthFacts() {
+  const report = getIncomeExpenseReport({ months: 1 });
+  const budgeted = new Set(getBudgetsForMonth().map((b) => b.categoryId));
+  const unbudgeted = getCategoriesByType("expense").filter((c) => !budgeted.has(c.id)).length;
+  const largest = report.categoryBreakdown[0]?.categoryName;
+  return [
+    { label: "Spent", value: fmt(report.totalExpense.baseMinor, report.baseCurrency) },
+    ...(largest ? [{ label: "Largest", value: largest }] : []),
+    { label: "Without a budget", value: String(unbudgeted) },
+  ];
+}
 
 export default async function CategoriesPage({
   searchParams,
@@ -34,12 +69,21 @@ export default async function CategoriesPage({
   const state = parseListParams(await searchParams, SPEC);
   const all = getCategories({ includeArchived: true });
   const shown = filterCategories(all, state);
+  const monthName = MONTHS[Number(todayIso().slice(5, 7)) - 1];
 
   return (
-    <ListPage
+    <DetailPage
       title="Categories"
-      description="Income and expense categories used to classify transactions."
-      actions={<AddCategory />}
+      aside={
+        <FactsCard
+          title={monthName}
+          rows={thisMonthFacts()}
+          href="/finance/budgets"
+          link="Budgets"
+        />
+      }
+      // The empty state offers the same button, so show it once.
+      actions={all.length > 0 ? <AddCategory /> : undefined}
     >
       {all.length === 0 ? (
         <NoRecords
@@ -109,6 +153,6 @@ export default async function CategoriesPage({
           )}
         </>
       )}
-    </ListPage>
+    </DetailPage>
   );
 }

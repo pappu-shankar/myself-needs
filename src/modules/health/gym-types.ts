@@ -88,7 +88,6 @@ export const PROGRAM_KIND_LABELS: Record<ProgramKind, string> = {
 };
 
 export const PROGRAM_STATUSES = ["active", "completed", "archived"] as const;
-export type ProgramStatus = (typeof PROGRAM_STATUSES)[number];
 
 export const MEASUREMENT_SITES = [
   "neck",
@@ -229,7 +228,6 @@ export const IMPORT_SOURCE_LABELS: Record<ImportSource, string> = {
 };
 
 export const WORKOUT_SOURCES = ["app", "import"] as const;
-export type WorkoutSource = (typeof WORKOUT_SOURCES)[number];
 
 /** How a set's reps were counted. */
 export const TRACKED_BY = ["manual", "camera"] as const;

@@ -1,5 +1,6 @@
 import {
   LayoutDashboard,
+  CalendarDays,
   Wallet,
   HeartPulse,
   Brain,
@@ -21,10 +22,11 @@ import type { SpaceModule } from "@/modules/core/auth/spaces-store";
  * Settings) always show.
  */
 export const navItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Today", icon: LayoutDashboard },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays },
   {
     href: "/finance",
-    label: "Finance",
+    label: "Money",
     icon: Wallet,
     module: "finance",
     // Derived, so the sidebar and finance's own section nav cannot disagree.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/page-header";
+import { FormPage } from "@/components/patterns/page-templates";
 import { requireUser } from "@/modules/core/session/guard";
 import { getAccounts } from "@/modules/finance";
 import { todayIso } from "@/lib/dates";
@@ -18,20 +18,18 @@ export default async function ImportHoldingsPage() {
   );
 
   return (
-    <>
-      <PageHeader
-        title="Import broker holdings"
-        description="Review a dated portfolio snapshot before adding or refreshing holdings."
-        actions={
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/finance/investments/holdings" />}
-          >
-            Back to holdings
-          </Button>
-        }
-      />
+    <FormPage
+      title="Import broker holdings"
+      actions={
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href="/finance/investments/holdings" />}
+        >
+          Back to holdings
+        </Button>
+      }
+    >
       {accounts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Create an INR investment account before importing broker holdings.
@@ -39,6 +37,6 @@ export default async function ImportHoldingsPage() {
       ) : (
         <BrokerHoldingsImport accounts={accounts} initialDate={todayIso()} />
       )}
-    </>
+    </FormPage>
   );
 }

@@ -40,3 +40,13 @@ export function numberCopies(rows: RowIdentity[], taken: RowIdentity[] = []): nu
   taken.forEach(next);
   return rows.map(next);
 }
+
+/**
+ * A transfer shows on both accounts' statements, worded differently by each
+ * bank ("NEFT to Savings" out, "NEFT from Current" in), so its description and
+ * reference cannot identify it. A transfer leg is matched on the day and the
+ * signed amount from this account's point of view alone.
+ */
+export function transferLegKey(row: Pick<RowIdentity, "date" | "signedAmountMinor">): string {
+  return JSON.stringify([row.date, row.signedAmountMinor]);
+}

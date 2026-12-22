@@ -26,7 +26,14 @@ export default defineConfig({
   webServer: {
     // The data directory is disposable and rebuilt on every run. Never point
     // this at data/ or data-dev/.
-    command: `rm -rf ${DATA_DIR} && pnpm exec next dev -H 127.0.0.1 -p 3055`,
+    //
+    // The suite runs against a production build, like the deployed app: it
+    // starts in seconds, uses a fraction of the memory of `next dev` (which was
+    // killed mid-run on a busy machine) and never recompiles a page under a
+    // test. `E2E_DEV=1` runs `next dev` instead, for debugging.
+    command: process.env.E2E_DEV
+      ? `rm -rf ${DATA_DIR} && pnpm exec next dev -H 127.0.0.1 -p 3055`
+      : `rm -rf ${DATA_DIR} && pnpm exec next build && pnpm exec next start -H 127.0.0.1 -p 3055`,
     env: {
       APP_DATA_DIR: DATA_DIR,
       NEXT_DIST_DIR: ".next-verify",
@@ -35,6 +42,7 @@ export default defineConfig({
     port: 3055,
     // A reused server would hold data these credentials were not created for.
     reuseExistingServer: false,
-    timeout: 120_000,
+    // A production build comes first.
+    timeout: 300_000,
   },
 });

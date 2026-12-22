@@ -11,9 +11,7 @@ import { UNITS_SCALE } from "../utility/units";
 import { divRound, toSafeNumber } from "../utility/integer-math";
 import { daysBetween } from "@/lib/dates";
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 export interface XirrResult {
   rate: number | null;
@@ -73,9 +71,7 @@ export interface WealthTree {
   liabilities: CategoryNode | null;
 }
 
-// ---------------------------------------------------------------------------
 // Cash-flow input
-// ---------------------------------------------------------------------------
 
 export interface ComponentCashFlow {
   holdingId: number;
@@ -87,9 +83,7 @@ export interface ComponentCashFlow {
 
 export type CashFlowsByHolding = ReadonlyMap<number, readonly ComponentCashFlow[]>;
 
-// ---------------------------------------------------------------------------
 // Internal helpers
-// ---------------------------------------------------------------------------
 
 const NO_XIRR: XirrResult = { rate: null, reason: null };
 
@@ -177,9 +171,7 @@ function mergeFlows(holdingIds: number[], flowsByHolding: CashFlowsByHolding): C
   return all;
 }
 
-// ---------------------------------------------------------------------------
 // Position building
-// ---------------------------------------------------------------------------
 
 function buildPosition(
   c: NetWorthComponent,
@@ -231,9 +223,7 @@ function buildPosition(
   };
 }
 
-// ---------------------------------------------------------------------------
 // Tree building
-// ---------------------------------------------------------------------------
 
 export function buildWealthTree(
   components: readonly NetWorthComponent[],

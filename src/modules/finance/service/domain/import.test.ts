@@ -11,9 +11,7 @@ import type { CommitCandidateInput } from "./import";
 beforeEach(setupTestDb);
 afterEach(teardownTestDb);
 
-// ---------------------------------------------------------------------------
 // Helpers
-// ---------------------------------------------------------------------------
 
 function seedAccount() {
   return createAccount({ name: "HDFC Checking", type: "checking", currency: "INR" });
@@ -42,9 +40,7 @@ function makeCandidate(overrides: Partial<CommitCandidateInput> = {}): CommitCan
   };
 }
 
-// ---------------------------------------------------------------------------
 // createImportBatch
-// ---------------------------------------------------------------------------
 
 describe("createImportBatch", () => {
   it("creates a batch with status 'pending' and returns an id", () => {
@@ -87,9 +83,7 @@ describe("createImportBatch", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // commitImportBatch
-// ---------------------------------------------------------------------------
 
 describe("commitImportBatch", () => {
   it("commits candidates as transactions with correct provenance", () => {
@@ -325,9 +319,7 @@ describe("commitImportBatch", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // findDuplicateRows
-// ---------------------------------------------------------------------------
 
 describe("findDuplicateRows", () => {
   function commit(accountId: number, candidate: CommitCandidateInput) {
@@ -376,9 +368,7 @@ describe("findDuplicateRows", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // suggestCategory
-// ---------------------------------------------------------------------------
 
 describe("suggestCategory", () => {
   it("returns null when no mappings exist", () => {
@@ -414,10 +404,8 @@ describe("suggestCategory", () => {
     const category = seedExpenseCategory("Food");
     upsertCategoryMapping("swiggy", category.id);
 
-    // Exact match ignores sign filter (it returns the category directly)
     const exact = suggestCategory("swiggy", "credit");
-    // Exact match returns regardless of sign — that's the implementation
-    expect(exact).not.toBeNull();
+    expect(exact).toBeNull();
 
     // Partial match respects sign filter
     const partial = suggestCategory("upi swiggy foods pvt ltd", "credit");
@@ -433,9 +421,7 @@ describe("suggestCategory", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
 // suggestCategories (batch)
-// ---------------------------------------------------------------------------
 
 describe("suggestCategories", () => {
   it("returns an empty map for empty input", () => {
@@ -467,6 +453,19 @@ describe("suggestCategories", () => {
 
     // Index 2: no match
     expect(result.get(2)).toBeNull();
+  });
+
+  it("suggests nothing when an exact match has the wrong category type", () => {
+    const category = seedExpenseCategory("Food");
+    upsertCategoryMapping("swiggy", category.id);
+
+    const result = suggestCategories([
+      { normalizedDescription: "swiggy", sign: "debit" },
+      { normalizedDescription: "swiggy", sign: "credit" },
+    ]);
+
+    expect(result.get(0)?.categoryId).toBe(category.id);
+    expect(result.get(1)).toBeNull();
   });
 
   it("handles empty descriptions in the batch", () => {

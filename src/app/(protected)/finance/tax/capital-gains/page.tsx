@@ -3,7 +3,12 @@ import { requireUser } from "@/modules/core/session/guard";
 import { currentFiscalYear, getCapitalGainsEstimate } from "@/modules/finance";
 import { STATUTORY_CURRENCY } from "@/modules/finance";
 import { Money } from "../../_components/money";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailPage } from "@/components/patterns/page-templates";
+import { FactsCard } from "@/components/ui/side-cards";
+import { Alert } from "@/components/ui/alert";
+import { GainLoss } from "@/components/ui/gain-loss";
+import { formatMoney } from "@/lib/format";
+import { Folded } from "../../_components/overview-format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -32,12 +37,38 @@ export default async function CapitalGainsPage({
   const capitalGains = getCapitalGainsEstimate(fy);
 
   return (
-    <>
-      <PageHeader
-        title="Capital gains"
-        description={`FIFO-matched capital gains estimate for redemptions in FY ${fy.label} (${fy.start} to ${fy.end}).`}
-      />
-
+    <DetailPage
+      title="Capital gains"
+      description={`FIFO-matched capital gains estimate for redemptions in FY ${fy.label} (${fy.start} to ${fy.end}).`}
+      aside={
+        <FactsCard
+          title="This year"
+          href="/finance/tax"
+          link="Tax"
+          rows={[
+            {
+              label: "Short term",
+              value: (
+                <Money
+                  minor={capitalGains.stcgEquityMinor + capitalGains.stcgOtherMinor}
+                  currency={STATUTORY_CURRENCY}
+                />
+              ),
+              hint: `FY ${fy.label}`,
+            },
+            {
+              label: "Long term",
+              value: (
+                <Money
+                  minor={capitalGains.ltcgEquityMinor + capitalGains.ltcgOtherMinor}
+                  currency={STATUTORY_CURRENCY}
+                />
+              ),
+            },
+          ]}
+        />
+      }
+    >
       <FiscalYearPicker
         basePath="/finance/tax/capital-gains"
         years={fiscalYearOptions(fy)}
@@ -61,10 +92,7 @@ export default async function CapitalGainsPage({
         </CardHeader>
         <CardContent>
           {capitalGains.unconverted.length > 0 && (
-            <div
-              role="alert"
-              className="mb-4 rounded-md border border-destructive p-3 text-sm text-destructive"
-            >
+            <Alert variant="error" className="mb-4">
               <p className="font-medium">
                 This estimate is short: {capitalGains.unconverted.length} cash flow
                 {capitalGains.unconverted.length === 1 ? " was" : "s were"} left out because no
@@ -78,16 +106,13 @@ export default async function CapitalGainsPage({
                   </li>
                 ))}
               </ul>
-            </div>
+            </Alert>
           )}
           {/* A disposal the FIFO matcher could not account for is a different
               gap from an unconvertible one, and needs a different fix from the
               user — recording the units, or the purchase that is missing. */}
           {capitalGains.unmatched.length > 0 && (
-            <div
-              role="alert"
-              className="mb-4 rounded-md border border-destructive p-3 text-sm text-destructive"
-            >
+            <Alert variant="error" className="mb-4">
               <p className="font-medium">
                 This estimate is short: {capitalGains.unmatched.length} disposal
                 {capitalGains.unmatched.length === 1 ? "" : "s"} could not be matched to a cost
@@ -106,7 +131,7 @@ export default async function CapitalGainsPage({
                   </li>
                 ))}
               </ul>
-            </div>
+            </Alert>
           )}
           {capitalGains.netLossMinor > 0 && (
             <p className="mb-4 text-sm text-muted-foreground">
@@ -176,22 +201,35 @@ export default async function CapitalGainsPage({
                 <TableRow>
                   <TableHead>Holding</TableHead>
                   <TableHead>Redeemed</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Term</TableHead>
+                  <TableHead className="hidden md:table-cell">Category</TableHead>
+                  <TableHead className="hidden md:table-cell">Term</TableHead>
                   <TableHead className="text-right">Gain</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {capitalGains.events.map((e, i) => (
                   <TableRow key={`${e.holdingId}-${e.redemptionDate}-${i}`}>
-                    <TableCell>{e.holdingName}</TableCell>
+                    <TableCell>
+                      {e.holdingName}
+                      <Folded>
+                        <span className="capitalize">{e.category}</span>
+                        <span>{e.isLongTerm ? "Long-term" : "Short-term"}</span>
+                      </Folded>
+                    </TableCell>
                     <TableCell className="tabular-nums">{e.redemptionDate}</TableCell>
-                    <TableCell className="text-muted-foreground capitalize">{e.category}</TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="hidden text-muted-foreground capitalize md:table-cell">
+                      {e.category}
+                    </TableCell>
+                    <TableCell className="hidden text-muted-foreground md:table-cell">
                       {e.isLongTerm ? "Long-term" : "Short-term"}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      <Money minor={e.gainMinor} currency={STATUTORY_CURRENCY} />
+                      <GainLoss value={e.gainMinor}>
+                        {formatMoney({
+                          minor: Math.abs(e.gainMinor),
+                          currency: STATUTORY_CURRENCY,
+                        })}
+                      </GainLoss>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -200,6 +238,6 @@ export default async function CapitalGainsPage({
           )}
         </CardContent>
       </Card>
-    </>
+    </DetailPage>
   );
 }

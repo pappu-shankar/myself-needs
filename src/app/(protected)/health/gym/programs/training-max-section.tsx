@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import {
   deleteTrainingMaxAction,
   setTrainingMaxAction,
@@ -19,6 +19,7 @@ import { ExercisePicker } from "../_components/exercise-picker";
 import { suggestTrainingMaxAction } from "@/modules/health/actions/gym/exercise-search";
 import { ConfirmDeleteButton } from "./confirm-delete-button";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface LiftOption {
   id: number;
@@ -43,7 +44,7 @@ function TrainingMaxForm({
   today: string;
   weightUnit: WeightUnit;
 }) {
-  const [state, formAction, pending] = useActionState(setTrainingMaxAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(setTrainingMaxAction, initialState);
   const [extras, setExtras] = useState<LiftOption[]>([]);
   const [selected, setSelected] = useState<string>(lifts[0] ? String(lifts[0].id) : "");
   const [weightText, setWeightText] = useState("");
@@ -95,6 +96,7 @@ function TrainingMaxForm({
           error={err("trainingMaxKg")}
         >
           <Input
+            id="tm-kg"
             type="number"
             required
             min="0"

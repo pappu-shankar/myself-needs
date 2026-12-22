@@ -1,4 +1,4 @@
-import { formatMoney, formatMoneyAmount } from "@/lib/format";
+import { formatMoney, formatMoneyAmount, formatPercent } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { MoneyAggregate } from "@/modules/finance";
@@ -45,17 +45,13 @@ export function ConfidenceBadge({ confidence }: { confidence: ConfidenceLevel })
   );
 }
 
-function percent(share: number): string {
-  return `${Math.round(share * 100)}%`;
-}
-
 /** "71% verified, 29% estimated" — by share of value, not by row count, so one
  * large estimated holding is not averaged away by fifty small verified ones. */
 export function confidenceMixLabel(aggregate: MoneyAggregate): string | null {
   const mix = aggregate.confidenceMix.filter((m) => m.share > 0);
   if (mix.length <= 1) return null;
   return mix
-    .map((m) => `${percent(m.share)} ${CONFIDENCE_LABEL[m.confidence].toLowerCase()}`)
+    .map((m) => `${formatPercent(m.share, 0)} ${CONFIDENCE_LABEL[m.confidence].toLowerCase()}`)
     .join(", ");
 }
 

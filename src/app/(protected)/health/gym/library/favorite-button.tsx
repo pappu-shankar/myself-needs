@@ -37,7 +37,7 @@ export function FavoriteButton({
     >
       <Star
         aria-hidden="true"
-        className={cn(isFavorite ? "fill-current text-amber-500" : "text-muted-foreground")}
+        className={cn(isFavorite ? "fill-current text-warning" : "text-muted-foreground")}
       />
     </Button>
   );

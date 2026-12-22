@@ -153,9 +153,7 @@ export function ensureSpaceOpen(userId: string, spaceId: string): SpaceRole | nu
   return resolved.role;
 }
 
-// ---------------------------------------------------------------------------
 // Queries
-// ---------------------------------------------------------------------------
 
 export function listMySpaces(userId: string): SpaceSummary[] {
   return store.listSpacesForUser(userId).map(({ space, role }) => ({
@@ -176,9 +174,7 @@ export function listSpaceMembers(actor: Actor, spaceId: string): SpaceMember[] {
   return store.listMembers(spaceId);
 }
 
-// ---------------------------------------------------------------------------
 // Lifecycle
-// ---------------------------------------------------------------------------
 
 export function createSpace(actor: Actor, name: string, modules: readonly string[]): Space {
   const id = randomUUID();
@@ -308,9 +304,7 @@ export function setSpaceModules(
   return store.setSpaceModules(spaceId, modules);
 }
 
-// ---------------------------------------------------------------------------
 // Re-keying
-// ---------------------------------------------------------------------------
 
 /** A key for the space held by `preferredUserId`, else by anyone online. */
 function anyHeldKey(spaceId: string, preferredUserId?: string): string | null {
@@ -369,9 +363,7 @@ export function rekeySpace(spaceId: string, currentDek: string): string {
   return fresh;
 }
 
-// ---------------------------------------------------------------------------
 // Account deletion support
-// ---------------------------------------------------------------------------
 
 /**
  * Removes a user from every space before their account is deleted. Spaces they

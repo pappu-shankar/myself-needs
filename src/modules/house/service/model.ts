@@ -214,20 +214,20 @@ export function buildHouseModel({
         .map((r) => ({
           id: r.id,
           name: r.name,
-          type: r.type as RoomType,
+          type: r.type,
           x: r.x,
           z: r.z,
           width: r.width,
           depth: r.depth,
           wallHeight: r.wallHeight ?? f.floorHeight,
           color: r.color,
-          material: r.material as MaterialFinish | null,
+          material: r.material,
           openings: openingRows
             .filter((o) => o.roomId === r.id)
             .map((o) => ({
               id: o.id,
-              wall: o.wall as WallSide,
-              type: o.type as OpeningType,
+              wall: o.wall,
+              type: o.type,
               style: o.style as DoorStyle | WindowStyle | null,
               offset: o.offset,
               width: o.width,
@@ -238,8 +238,8 @@ export function buildHouseModel({
             .filter((w) => w.roomId === r.id)
             .map((w) => ({
               id: w.id,
-              wall: w.wall as WallSide,
-              style: w.style as WallStyleValue,
+              wall: w.wall,
+              style: w.style,
               railingHeight: w.railingHeight,
               color: w.color,
             })),
@@ -248,7 +248,7 @@ export function buildHouseModel({
             .map((fu) => ({
               id: fu.id,
               name: fu.name,
-              category: fu.category as FurnitureCategory,
+              category: fu.category,
               x: fu.x,
               z: fu.z,
               width: fu.width,
@@ -256,14 +256,14 @@ export function buildHouseModel({
               height: fu.height,
               rotationDegrees: fu.rotationDegrees,
               color: fu.color,
-              material: fu.material as MaterialFinish | null,
+              material: fu.material,
             })),
           lightFixtures: lightFixtureRows
             .filter((lf) => lf.roomId === r.id)
             .map((lf) => ({
               id: lf.id,
               name: lf.name,
-              type: lf.type as LightFixtureType,
+              type: lf.type,
               x: lf.x,
               z: lf.z,
               height: lf.height,
@@ -276,7 +276,7 @@ export function buildHouseModel({
         .map((fx) => ({
           id: fx.id,
           name: fx.name,
-          category: fx.category as FixtureCategory,
+          category: fx.category,
           x: fx.x,
           z: fx.z,
         })),
@@ -300,7 +300,7 @@ export function buildHouseModel({
     width: s.width,
     run: s.run,
     rotationDegrees: s.rotationDegrees,
-    railingSide: s.railingSide as StairRailingSide,
+    railingSide: s.railingSide,
     railingHeight: s.railingHeight,
     fromY: offsets.get(s.fromFloorId) ?? 0,
     toY: offsets.get(s.toFloorId) ?? 0,
@@ -310,7 +310,7 @@ export function buildHouseModel({
     project: {
       id: project.id,
       name: project.name,
-      roofType: project.roofType as RoofType,
+      roofType: project.roofType,
       roofPitchDegrees: project.roofPitchDegrees,
     },
     floors,

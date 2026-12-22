@@ -4,31 +4,19 @@ import { useState } from "react";
 import { deleteGarmentAction } from "@/modules/fashion/actions/garments";
 import type { getGarments } from "@/modules/fashion";
 import { Button } from "@/components/ui/button";
-import { FormNotice } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { runRecordAction } from "@/components/patterns/record-actions";
 
 type Garment = ReturnType<typeof getGarments>[number];
 
 const CATEGORY_LABELS: Record<Garment["category"], string> = { shirt: "Shirt", pants: "Pants" };
 
 export function GarmentGrid({ garments }: { garments: Garment[] }) {
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleDelete(id: number) {
-    setDeletingId(id);
-    setError(null);
-    const formData = new FormData();
-    formData.set("id", String(id));
-    const result = await deleteGarmentAction({}, formData);
-    setError(result.error ?? null);
-    setDeletingId(null);
-  }
+  const [confirming, setConfirming] = useState<Garment | null>(null);
 
   return (
     <>
-      <FormNotice error={error} className="mt-4" />
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
         {garments.map((garment) => (
           <div key={garment.id} className="overflow-hidden rounded-lg border border-border">
             {/* eslint-disable-next-line @next/next/no-img-element -- served from a
@@ -50,15 +38,26 @@ export function GarmentGrid({ garments }: { garments: Garment[] }) {
                 type="button"
                 variant="ghost"
                 size="sm"
-                disabled={deletingId === garment.id}
-                onClick={() => handleDelete(garment.id)}
+                onClick={() => setConfirming(garment)}
               >
-                {deletingId === garment.id ? "…" : "Delete"}
+                Delete
               </Button>
             </div>
           </div>
         ))}
       </div>
+      <ConfirmDialog
+        open={confirming !== null}
+        onOpenChange={(next) => {
+          if (!next) setConfirming(null);
+        }}
+        title="Delete garment"
+        description="Permanently delete this garment? This cannot be undone."
+        confirmLabel="Delete"
+        onConfirm={() =>
+          confirming ? runRecordAction(deleteGarmentAction, confirming.id) : undefined
+        }
+      />
     </>
   );
 }

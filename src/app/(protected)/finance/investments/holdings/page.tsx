@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { requireUser } from "@/modules/core/session/guard";
 import Link from "next/link";
+import { requireUser } from "@/modules/core/session/guard";
 import {
   getAccounts,
   getSchemeTemplates,
@@ -8,90 +8,104 @@ import {
   getHoldingHistories,
 } from "@/modules/finance";
 import { getGoals } from "@/modules/plans";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Button } from "@/components/ui/button";
-import { AddHoldingDialog } from "./add-holding-dialog";
+import type { SearchParams } from "@/lib/list-params";
+import { listHref, parseListParams } from "@/lib/list-params";
+import { buttonVariants } from "@/components/ui/button";
+import { ListPage } from "@/components/patterns/page-templates";
+import { ListToolbar } from "@/components/patterns/list-toolbar";
+import { NoMatches, NoRecords } from "@/components/patterns/list-empty";
+import { AddHolding } from "./holding-actions";
 import { HoldingDetail } from "./holding-detail";
 import { HoldingsTable } from "./holdings-table";
+import { filterHoldings, SPEC } from "./list";
 
 export const metadata: Metadata = {
   title: "Holdings — Investments — Personal Life OS",
 };
 
-export default async function HoldingsPage() {
+const PATH = "/finance/investments/holdings";
+
+export default async function HoldingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   await requireUser();
+  const state = parseListParams(await searchParams, SPEC);
   const accounts = getAccounts();
   const schemeTemplates = getSchemeTemplates();
-  const holdings = getHoldingsWithValue();
+  const allHoldings = getHoldingsWithValue(undefined, { includeArchived: true });
+  const holdings = allHoldings.filter((h) => !h.archivedAt);
   // Cross-module composition at the app layer, not a finance→plans import —
   // see docs/prd/finance/goal-linked-investments.md.
   const goals = getGoals();
   const goalNameById = new Map(goals.map((g) => [g.id, g.name]));
+  const shown = filterHoldings(allHoldings, state);
 
   const { cashFlowsByHolding, valuationsByHolding } = getHoldingHistories(
     holdings.map((h) => h.id),
   );
 
-  return (
-    <>
-      <PageHeader
-        title="Holdings"
-        description="Add holdings, record cash flows and valuations, refresh mutual fund NAVs."
-        actions={
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/finance/investments" />}
-          >
-            Back to Investments
-          </Button>
-        }
-      />
+  const add = <AddHolding accounts={accounts} schemeTemplates={schemeTemplates} goals={goals} />;
 
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-lg font-medium">All holdings</h2>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/finance/investments/holdings/import" />}
+  return (
+    <ListPage
+      title="Holdings"
+      actions={
+        <>
+          <Link
+            href="/finance/investments/holdings/import"
+            className={buttonVariants({ variant: "outline" })}
           >
             Import broker file
-          </Button>
-          <AddHoldingDialog accounts={accounts} schemeTemplates={schemeTemplates} goals={goals} />
-        </div>
-      </div>
-
-      {holdings.length === 0 ? (
-        <EmptyState
+          </Link>
+          {add}
+        </>
+      }
+    >
+      {allHoldings.length === 0 ? (
+        <NoRecords
           title="No holdings yet"
           description="Add your first holding to get started."
-          className="mb-6"
+          action={add}
         />
       ) : (
-        <Card className="mb-6">
-          <CardContent>
+        <>
+          <ListToolbar
+            path={PATH}
+            spec={SPEC}
+            state={state}
+            statusLabels={{
+              active: "Active",
+              open: "Open",
+              closed: "Closed",
+              archived: "Archived",
+            }}
+            sortLabels={{ name: "Name", value: "Value", xirr: "XIRR" }}
+            searchLabel="Search holdings"
+          />
+          {shown.length === 0 ? (
+            <NoMatches
+              clearHref={listHref(PATH, state, SPEC, { query: "", status: SPEC.statuses[0] })}
+            />
+          ) : (
             <HoldingsTable
-              holdings={holdings}
+              holdings={shown}
               goalNameById={goalNameById}
               accounts={accounts}
               schemeTemplates={schemeTemplates}
               goals={goals}
             />
-          </CardContent>
-        </Card>
+          )}
+        </>
       )}
 
-      <div className="mb-6">
-        <HoldingDetail
-          key={holdings[0]?.id ?? "none"}
-          holdings={holdings}
-          cashFlowsByHolding={cashFlowsByHolding}
-          valuationsByHolding={valuationsByHolding}
-        />
-      </div>
-    </>
+      <HoldingDetail
+        key={holdings[0]?.id ?? "none"}
+        holdings={holdings}
+        cashFlowsByHolding={cashFlowsByHolding}
+        valuationsByHolding={valuationsByHolding}
+      />
+    </ListPage>
   );
 }

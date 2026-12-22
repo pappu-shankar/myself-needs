@@ -125,9 +125,7 @@ export function getHealthStats(now: number = Date.now()): HealthStats {
   };
 }
 
-// ---------------------------------------------------------------------------
 // Recent security events
-// ---------------------------------------------------------------------------
 
 /** Server-wide events an admin should see. `login.new_device` is included for
  * admin accounts only (a stolen admin login is the one that matters most). */
@@ -196,9 +194,7 @@ export function listRecentSecurityEventsForAdmin(limit = 50): AdminSecurityEvent
     });
 }
 
-// ---------------------------------------------------------------------------
 // Vault storage & migrations
-// ---------------------------------------------------------------------------
 
 const VAULT_DIR_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

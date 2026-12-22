@@ -1,6 +1,6 @@
 # Plans (Needs/Goals) — PRD
 
-**Related:** [../../PRD.md](../../PRD.md) · [finance/goal-linked-investments.md](./finance/goal-linked-investments.md) · [../roadmap/phase-3-other-modules.md](../roadmap/phase-3-other-modules.md)
+**Related:** [../../PRD.md](../../PRD.md) · [finance/goals.md](./finance/goals.md) · [../roadmap/phase-3-other-modules.md](../roadmap/phase-3-other-modules.md)
 
 **Status:** Deepened past the Phase 1 skeleton — scope confirmed with the user.
 
@@ -15,7 +15,7 @@
 
 ## Cross-module note
 
-`finance` links investments/recurring rules to a goal via a plain `linked_goal_id` (see [finance/goal-linked-investments.md](./finance/goal-linked-investments.md)) — `plans` itself never imports from `finance`; the goals page composes both at the `app/` layer.
+`finance` links investments/recurring rules to a goal via a plain `linked_goal_id` (see [finance/goals.md](./finance/goals.md)) — `plans` itself never imports from `finance`; the goals page composes both at the `app/` layer.
 
 ## Deferred
 

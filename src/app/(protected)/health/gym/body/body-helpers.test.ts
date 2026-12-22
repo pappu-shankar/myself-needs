@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatChange,
+  formatMagnitude,
   formatTrend,
   goalDirection,
   measurementRows,
@@ -82,5 +83,13 @@ describe("withGoalDirection", () => {
     expect(rows.map((r) => r.direction)).toEqual(["first", "toward"]);
     expect(rows[1].change).toBe(-0.5);
     expect(rows[1].display).toBe(89.5);
+  });
+});
+
+describe("formatMagnitude", () => {
+  it("drops the sign and keeps one decimal at most", () => {
+    expect(formatMagnitude(-1.25)).toBe("1.3");
+    expect(formatMagnitude(0.5)).toBe("0.5");
+    expect(formatMagnitude(3)).toBe("3");
   });
 });

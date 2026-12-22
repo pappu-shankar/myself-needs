@@ -72,13 +72,13 @@ describe("health search service", () => {
     expect(searchHealth("   ")).toEqual([]);
   });
 
-  it("caps results at 5 per table", () => {
-    for (let i = 0; i < 7; i++) {
+  it("caps results at 8 per table", () => {
+    for (let i = 0; i < 10; i++) {
       createMedication({ name: `Vitamin ${i}`, startDate: "2026-01-01" });
     }
 
     const results = searchHealth("vitamin");
 
-    expect(results).toHaveLength(5);
+    expect(results).toHaveLength(8);
   });
 });

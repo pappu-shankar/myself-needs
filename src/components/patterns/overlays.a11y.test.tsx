@@ -80,7 +80,6 @@ describe("overlays and small controls", () => {
           archiveAction={noop}
           unarchiveAction={noop}
           deleteAction={noop}
-          archiveHint="Archive?"
         />
       </main>,
     );

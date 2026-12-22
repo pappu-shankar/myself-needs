@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { acknowledgeRecoveryKeyAction } from "@/modules/core/auth/actions";
+import { Choice } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -77,18 +78,14 @@ export function RecoveryKeyReveal({ recoveryKey }: { recoveryKey?: string }) {
         onSubmit={() => setContinuing(true)}
         className="flex flex-col gap-5"
       >
-        <div className="flex items-start gap-2">
-          <input
-            type="checkbox"
-            id="recoveryKeyAcknowledged"
-            className="mt-0.5 size-4 shrink-0"
-            checked={acknowledged}
-            onChange={(e) => setAcknowledged(e.target.checked)}
-          />
-          <label htmlFor="recoveryKeyAcknowledged" className="text-sm font-medium">
-            I&apos;ve saved this recovery key somewhere safe
-          </label>
-        </div>
+        <Choice
+          id="recoveryKeyAcknowledged"
+          checked={acknowledged}
+          onChange={(e) => setAcknowledged(e.target.checked)}
+          label={
+            <span className="font-medium">I&apos;ve saved this recovery key somewhere safe</span>
+          }
+        />
 
         <Button type="submit" variant="default" disabled={!acknowledged || continuing}>
           {continuing ? "Continuing…" : "Continue to dashboard"}

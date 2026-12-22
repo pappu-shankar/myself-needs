@@ -28,5 +28,3 @@ export async function openAndSubmit(page: Page, addButton: RegExp, fill: () => P
 export async function expectText(page: Page, text: string | RegExp) {
   await expect(page.getByRole("main").getByText(text).first()).toBeVisible({ timeout: 10_000 });
 }
-
-export const uniq = (p: string) => `${p} ${Date.now().toString().slice(-6)}`;

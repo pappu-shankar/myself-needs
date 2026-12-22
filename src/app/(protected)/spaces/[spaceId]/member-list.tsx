@@ -1,24 +1,16 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { removeMemberAction, setMemberRoleAction } from "@/modules/core/spaces/actions";
 import type { SpaceRole } from "@/modules/core/auth/spaces-store";
 import type { ActionState } from "@/modules/core/action/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ROLE_LABELS } from "../space-labels";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface MemberRow {
   userId: string;
@@ -33,7 +25,7 @@ const ROLES: SpaceRole[] = ["owner", "editor", "viewer"];
 const initialState: ActionState = {};
 
 function RoleForm({ spaceId, member }: { spaceId: string; member: MemberRow }) {
-  const [state, formAction, isPending] = useActionState(setMemberRoleAction, initialState);
+  const [state, formAction, isPending] = useSafeActionState(setMemberRoleAction, initialState);
   const selectId = `role-${member.userId}`;
   return (
     <form action={formAction} className="flex flex-col gap-1">
@@ -79,57 +71,29 @@ function RemoveMemberButton({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
   const name = member.displayName ?? member.username;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" variant="destructive" />}>
+    <>
+      <Button size="sm" variant="destructive" onClick={() => setOpen(true)}>
         Remove<span className="sr-only"> {name}</span>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            Remove {name} from {spaceName}?
-          </DialogTitle>
-          <DialogDescription>
-            They lose access straight away. The space is then re-keyed: a new encryption key is made
-            and sealed for the remaining members only, so a copy of the old key won&apos;t open it
-            any more. Records they added stay in the space.
-          </DialogDescription>
-        </DialogHeader>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={isPending}
-            onClick={() =>
-              startTransition(async () => {
-                const formData = new FormData();
-                formData.set("spaceId", spaceId);
-                formData.set("userId", member.userId);
-                const result = await removeMemberAction({}, formData);
-                if (result.error) {
-                  setError(result.error);
-                  return;
-                }
-                setOpen(false);
-                router.refresh();
-              })
-            }
-          >
-            {isPending ? "Removing…" : "Remove"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Remove ${name} from ${spaceName}?`}
+        description="They lose access straight away. The space is then re-keyed: a new encryption key is made and sealed for the remaining members only, so a copy of the old key won't open it any more. Records they added stay in the space."
+        confirmLabel="Remove"
+        onConfirm={async () => {
+          const formData = new FormData();
+          formData.set("spaceId", spaceId);
+          formData.set("userId", member.userId);
+          const result = await removeMemberAction({}, formData);
+          if (result.error) throw new Error(result.error);
+          router.refresh();
+        }}
+      />
+    </>
   );
 }
 

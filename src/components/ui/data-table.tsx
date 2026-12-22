@@ -124,8 +124,11 @@ export function DataTable<TData extends RowData>({
   const tableElement = (
     <div
       ref={scrollRef}
+      // Focusable so the keyboard can scroll it (axe: scrollable-region-focusable).
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
       className={cn(
-        "relative w-full overflow-auto rounded-xl border bg-card shadow-xs",
+        "relative w-full focus-ring overflow-auto rounded-xl border bg-card shadow-xs",
         footer ? undefined : className,
       )}
       style={{ maxHeight: ROW_HEIGHT_PX * MAX_VISIBLE_ROWS }}

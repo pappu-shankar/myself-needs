@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
 import { deleteMyAccountAction } from "@/modules/core/auth/account-actions";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { PassphraseInput } from "@/components/ui/passphrase-input";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export function DeleteAccountForm({ username }: { username: string }) {
-  const [state, formAction, isPending] = useActionState(deleteMyAccountAction, {});
+  const [state, formAction, isPending] = useSafeActionState(deleteMyAccountAction, {});
 
   return (
     <form action={formAction} className="flex flex-col gap-4">

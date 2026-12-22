@@ -1,4 +1,5 @@
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
+import { Choice, ChoiceGroup } from "@/components/ui/checkbox";
 import { MODULE_LABELS } from "./space-labels";
 
 /** One `modules` checkbox per space module, as a labelled fieldset. */
@@ -14,26 +15,19 @@ export function ModuleCheckboxes({
   idPrefix: string;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {modules.map((module) => {
-          const id = `${idPrefix}-${module}`;
-          return (
-            <label key={module} htmlFor={id} className="flex items-center gap-2 text-sm">
-              <input
-                id={id}
-                type="checkbox"
-                name="modules"
-                value={module}
-                defaultChecked={defaultChecked.includes(module)}
-                className="size-4 accent-primary"
-              />
-              {MODULE_LABELS[module]}
-            </label>
-          );
-        })}
+    <ChoiceGroup legend={legend}>
+      <div className="grid grid-cols-2 gap-x-2 sm:grid-cols-3">
+        {modules.map((module) => (
+          <Choice
+            key={module}
+            id={`${idPrefix}-${module}`}
+            name="modules"
+            value={module}
+            defaultChecked={defaultChecked.includes(module)}
+            label={MODULE_LABELS[module]}
+          />
+        ))}
       </div>
-    </fieldset>
+    </ChoiceGroup>
   );
 }

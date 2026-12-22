@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   createProgramAction,
   type CreateProgramState,
@@ -8,9 +8,11 @@ import {
 import { PROGRAM_KINDS, PROGRAM_KIND_LABELS, type ProgramKind } from "@/modules/health/contracts";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const initialState: CreateProgramState = {};
 
@@ -23,7 +25,7 @@ const KIND_HELP: Record<ProgramKind, string> = {
 
 export function ProgramForm({ today, hasActive }: { today: string; hasActive: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, formAction, pending] = useActionState(createProgramAction, initialState);
+  const [state, formAction, pending] = useSafeActionState(createProgramAction, initialState);
   const [kind, setKind] = useState<ProgramKind>("block");
   useActionSuccess(state, () => formRef.current?.reset());
   const err = (name: string) => state.fieldErrors?.[name]?.[0];
@@ -87,10 +89,12 @@ export function ProgramForm({ today, hasActive }: { today: string; hasActive: bo
           </FormField>
         )}
         {kind === "block" && (
-          <label className="flex items-center gap-2 self-center text-sm sm:pt-5">
-            <input type="checkbox" name="deloadFinalWeek" defaultChecked className="size-4" />
-            Deload in the final week
-          </label>
+          <Choice
+            name="deloadFinalWeek"
+            defaultChecked
+            label="Deload in the final week"
+            className="self-center sm:pt-5"
+          />
         )}
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">

@@ -1,6 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
 import { addCategoryAction, editCategoryAction } from "@/modules/finance/actions/domain/categories";
 import type { ActionState } from "@/modules/core/action/types";
 import type { CategoryType } from "@/modules/finance/contracts";
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface CategoryFormData {
   id: number;
@@ -26,7 +26,7 @@ export function CategoryForm({
 }) {
   const isEdit = !!category;
   const initialState: ActionState = {};
-  const [state, formAction, isPending] = useActionState(
+  const [state, formAction, isPending] = useSafeActionState(
     isEdit ? editCategoryAction : addCategoryAction,
     initialState,
   );

@@ -7,17 +7,12 @@ import type { Stake } from "../../../service/utility/ownership";
 
 export type NewEntity = typeof entities.$inferInsert;
 export type NewEntityStake = typeof entityStakes.$inferInsert;
-export type EntityRow = typeof entities.$inferSelect;
 
 export function listEntities(scope: LifecycleScope = {}) {
   const query = getDb().select().from(entities);
   return (scope.includeArchived ? query : query.where(unarchived(entities.archivedAt)))
     .orderBy(asc(entities.id))
     .all();
-}
-
-export function getEntityById(id: number) {
-  return getDb().select().from(entities).where(eq(entities.id, id)).get();
 }
 
 /** The `Self` entity, seeded by migration 0027. Every pre-existing account and

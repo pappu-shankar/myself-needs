@@ -61,7 +61,7 @@ const HEAVY_BODY_PARTS: ReadonlySet<string> = new Set<BodyPart>([
 /** Default load step when the routine entry doesn't set one: 5 kg (10 lb) for big
  * lower-body/back lifts, 2.5 kg (5 lb) for everything else — the "lift-specific increment"
  * linear programs live on. Pound steps are whole pounds, converted to kg for storage. */
-export function defaultIncrementKg(bodyPart: BodyPart | string, unit: WeightUnit = "kg"): number {
+export function defaultIncrementKg(bodyPart: string, unit: WeightUnit = "kg"): number {
   const heavy = HEAVY_BODY_PARTS.has(bodyPart.toLowerCase().trim());
   if (unit === "lb") return lbToKg(heavy ? 10 : 5);
   return heavy ? 5 : 2.5;
