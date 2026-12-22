@@ -1,6 +1,6 @@
-import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { parseBrokerHoldingsRows, readBrokerHoldingsWorkbook } from "./broker-holdings-xlsx";
+import { buildTestWorkbook, testRow } from "./xlsx-test-workbook";
 
 const SNAPSHOT_DATE = "2026-10-11";
 
@@ -81,11 +81,8 @@ describe("broker holdings XLSX parser", () => {
     ]);
   });
 
-  it("reads workbook bytes and selects a supported worksheet", async () => {
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Nexus Statement");
-    for (let i = 0; i < 11; i++) worksheet.addRow([]);
-    worksheet.addRow([
+  it("reads workbook bytes and selects the first supported worksheet", async () => {
+    const headers = [
       "SYMBOL",
       "ISIN",
       "UNITS/QTY",
@@ -94,13 +91,90 @@ describe("broker holdings XLSX parser", () => {
       "MARKET PRICE",
       "INVESTED AMT",
       "MARKET VALUE",
-    ]);
-    worksheet.addRow(["EXAMPLE", "INE002A01018", 3, 1, 200, 220, 600, 660]);
-    const buffer = await workbook.xlsx.writeBuffer();
+    ];
+    const workbook = buildTestWorkbook({
+      sheets: [
+        {
+          name: "Summary",
+          sheetData: testRow(1, ["Date", "Description", "Amount"]) + testRow(2, ["x", "y", 1]),
+        },
+        {
+          name: "Nexus Statement",
+          // Rows 1-11 are absent from the file; the header sits on sheet row 12.
+          sheetData:
+            testRow(12, headers) +
+            testRow(13, ["EXAMPLE", "INE002A01018", 3, 1, 200, 220, 600, 660]) +
+            testRow(14, ["SPARSE", "INE009A01021", 2, null, null, 100, null, 200]),
+        },
+      ],
+    });
 
-    expect(
-      await readBrokerHoldingsWorkbook(new Uint8Array(buffer).buffer, SNAPSHOT_DATE),
-    ).toHaveLength(1);
+    expect(await readBrokerHoldingsWorkbook(workbook.slice().buffer, SNAPSHOT_DATE)).toEqual([
+      {
+        isin: "INE002A01018",
+        name: "EXAMPLE",
+        units: 3,
+        price: 220,
+        date: SNAPSHOT_DATE,
+        reportedValue: 660,
+      },
+      {
+        isin: "INE009A01021",
+        name: "SPARSE",
+        units: 2,
+        price: 100,
+        date: SNAPSHOT_DATE,
+        reportedValue: 200,
+      },
+    ]);
+  });
+
+  it("reports sheet row numbers and reads date-formatted value dates", async () => {
+    const headers = ["ISIN", "Scrip Name", "Current Qty", "Value Date", "Rate", "Valuation"];
+    const workbook = buildTestWorkbook({
+      styles: '<cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14"/></cellXfs>',
+      sheets: [
+        {
+          name: "Holdings",
+          sheetData:
+            testRow(3, headers) +
+            testRow(4, ["INE002A01018", "Example Limited", 2.5, null, 240, 600]).replace(
+              "</row>",
+              '<c r="D4" s="1"><v>46305</v></c></row>',
+            ) +
+            testRow(6, ["BADISIN", "Broken", 1, null, 10, 10]),
+        },
+      ],
+    });
+
+    await expect(
+      readBrokerHoldingsWorkbook(workbook.slice().buffer, SNAPSHOT_DATE),
+    ).rejects.toThrow(/^Row 6: expected a valid 12-character ISIN/);
+
+    const valid = buildTestWorkbook({
+      styles: '<cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14"/></cellXfs>',
+      sheets: [
+        {
+          name: "Holdings",
+          sheetData:
+            testRow(3, headers) +
+            testRow(4, ["INE002A01018", "Example Limited", 2.5, null, 240, 600]).replace(
+              "</row>",
+              '<c r="D4" s="1"><v>46305</v></c></row>',
+            ),
+        },
+      ],
+    });
+    expect(await readBrokerHoldingsWorkbook(valid.slice().buffer, SNAPSHOT_DATE)).toEqual([
+      {
+        isin: "INE002A01018",
+        name: "Example Limited",
+        units: 2.5,
+        price: 240,
+        date: "2026-10-10",
+        reportedValue: 600,
+      },
+    ]);
   });
 
   it("rejects invalid quantities and duplicate ISINs instead of silently mis-importing", () => {
