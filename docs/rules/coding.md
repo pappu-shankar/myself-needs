@@ -20,6 +20,10 @@ Checked by tools: module boundaries, action wrappers, session guards, dates, mon
 - **A new rule that can be checked is a test or a lint rule, not a sentence here.**
 - **Errors are for people.** Services throw `DomainError` with a message a user can act on; anything else is logged without row data and shown generically.
 
+## Commits
+
+- **Commit each change as it is finished**, not at the end of a session. One concern per commit; a commit that stages more than 60 files gets a warning from the pre-commit hook (`.husky/pre-commit`), which never blocks it. Merges are exempt.
+
 ## Dependencies
 
 - Add one only when it removes real work. Run `pnpm audit --prod` after any change; an advisory for something the app reaches blocks the change.
