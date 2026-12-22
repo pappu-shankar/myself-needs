@@ -31,6 +31,17 @@ describe("logError", () => {
 
   const logFile = () => path.join(dir, "logs", "errors.log");
 
+  it("writes no file during next build, but still counts", () => {
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    try {
+      logError("build", new Error("prerender noise"));
+      expect(existsSync(logFile())).toBe(false);
+      expect(getErrorStats().count).toBe(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("appends one scrubbed line per error and counts them", () => {
     logError("a", new Error("boom\nsecond line"));
     logError("b", "plain string");

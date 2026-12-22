@@ -1,4 +1,7 @@
 import "@testing-library/jest-dom/vitest";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import * as axeMatchers from "vitest-axe/matchers";
 import { afterEach, expect, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
@@ -30,6 +33,14 @@ vi.mock("vitest-axe", async (importOriginal) => {
       serialize(original.configureAxe(options)),
   };
 });
+
+/**
+ * Fail-safe: a test that reaches the data directory without setting its own
+ * gets a throwaway one, never the real `data/` (which holds users' vaults).
+ */
+if (!process.env.APP_DATA_DIR) {
+  process.env.APP_DATA_DIR = mkdtempSync(path.join(tmpdir(), "plos-test-data-"));
+}
 
 expect.extend(axeMatchers);
 afterEach(cleanup);

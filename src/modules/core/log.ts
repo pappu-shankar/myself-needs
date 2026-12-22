@@ -21,8 +21,17 @@ export function resetErrorStatsForTests(): void {
   stats.lastAt = null;
 }
 
+/**
+ * The file is for a running server. `next build` has no request and no
+ * configured data directory of its own, so it must never write one.
+ */
+function fileLoggingEnabled(): boolean {
+  return process.env.NEXT_PHASE !== "phase-production-build";
+}
+
 /** Appends one line, rotating to `errors.log.1` past ~1 MB. Never throws. */
 function appendToErrorLog(line: string): void {
+  if (!fileLoggingEnabled()) return;
   try {
     const dir = path.join(getDataDir(), "logs");
     mkdirSync(dir, { recursive: true, mode: 0o700 });
