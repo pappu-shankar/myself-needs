@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { TransactionRow } from "@/modules/finance";
 import { EmptyState } from "@/components/ui/empty-state";
-import { addDays, parseIsoDate, todayIso } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { GainLoss } from "@/components/ui/gain-loss";
@@ -11,6 +10,7 @@ import { GainLoss } from "@/components/ui/gain-loss";
 import { formatMoney } from "@/lib/format";
 import { ProvenanceBadge } from "../_components/money";
 import { TransactionRowActions } from "./transaction-row-actions";
+import { groupByWeek } from "./week-groups";
 
 type AccountOption = { id: number; name: string };
 type CategoryOption = { id: number; name: string; type: string };
@@ -27,27 +27,6 @@ function Amount({ transaction: t }: { transaction: TransactionRow }) {
   }
   if (t.type === "transfer") return <span>{money}</span>;
   return <GainLoss value={t.type === "income" ? t.amountMinor : -t.amountMinor}>{money}</GainLoss>;
-}
-
-/** Monday-based weeks, newest first, in the order the rows arrive. */
-function byWeek(transactions: TransactionRow[]) {
-  const thisWeek = startOfWeek(todayIso());
-  const groups = new Map<string, TransactionRow[]>();
-  for (const t of transactions) {
-    const week = startOfWeek(t.date);
-    const label =
-      week === thisWeek
-        ? "This week"
-        : week === addDays(thisWeek, -7)
-          ? "Last week"
-          : `Week of ${week}`;
-    groups.set(label, [...(groups.get(label) ?? []), t]);
-  }
-  return [...groups];
-}
-
-function startOfWeek(iso: string) {
-  return addDays(iso, -((parseIsoDate(iso).getDay() + 6) % 7));
 }
 
 /**
@@ -69,7 +48,7 @@ function Ledger({
 }) {
   return (
     <Card className="gap-0 py-0">
-      {byWeek(transactions).map(([week, rows]) => (
+      {groupByWeek(transactions).map(([week, rows]) => (
         <section key={week}>
           <h2 className="border-b bg-muted px-4 py-2 text-xs font-medium text-muted-foreground">
             {week}
