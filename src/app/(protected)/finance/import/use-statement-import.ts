@@ -6,21 +6,22 @@ import { numberCopies, parseStatement } from "@/modules/finance/contracts";
 import {
   createImportBatchAction,
   commitImportChunkAction,
-  suggestCategoriesAction,
   saveColumnMappingAction,
   findDuplicateRowsAction,
 } from "@/modules/finance/actions/domain/import";
 import { formatNumber } from "@/lib/format";
-import { loadSavedMapping, loadTransferSuggestions } from "./statement-lookups";
+import {
+  loadCategorySuggestions,
+  loadSavedMapping,
+  loadTransferSuggestions,
+} from "./statement-lookups";
 import {
   CHUNK,
   PREVIEW_CHUNK,
-  SUGGEST_CHUNK,
   isUntouchedModelGuess,
   toStatementRow,
   type AccountOption,
   type CandidateRow,
-  type CategorySuggestion,
   type CommitTotals,
   type Step,
   batchFileName,
@@ -144,24 +145,8 @@ export function useStatementImport(accounts: AccountOption[]) {
 
   async function fetchCategorySuggestions(rows: CandidateRow[]) {
     try {
-      const items = rows.map((r) => ({
-        normalizedDescription: r.normalizedDescription,
-        sign: (r.signedAmountMinor < 0 ? "debit" : "credit") as "debit" | "credit",
-      }));
-      // The action takes at most SUGGEST_CHUNK items; a longer statement is
-      // asked in pieces, re-keyed to the row's index in the whole statement.
-      const suggestions: Record<string, CategorySuggestion | null> = {};
-      for (let start = 0; start < items.length; start += SUGGEST_CHUNK) {
-        const res = await suggestCategoriesAction({
-          items: items.slice(start, start + SUGGEST_CHUNK),
-        });
-        if (!res.ok || !res.data) return;
-        for (const [key, value] of Object.entries(
-          res.data as Record<string, CategorySuggestion | null>,
-        )) {
-          suggestions[String(start + Number(key))] = value;
-        }
-      }
+      const suggestions = await loadCategorySuggestions(rows);
+      if (!suggestions) return;
       setCandidates((prev) =>
         prev.map((c, i) => {
           const suggestion = suggestions[String(i)] ?? null;

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as React from "react";
+import type * as Lookups from "./statement-lookups";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
 const actions = vi.hoisted(() => ({
@@ -11,7 +12,9 @@ const actions = vi.hoisted(() => ({
 }));
 
 vi.mock("@/modules/finance/actions/domain/import", () => actions);
-vi.mock("./statement-lookups", () => ({
+vi.mock("./statement-lookups", async (importOriginal) => ({
+  // The real chunked suggestion request, over the mocked action above.
+  ...(await importOriginal<typeof Lookups>()),
   loadSavedMapping: vi.fn(async () => null),
   loadTransferSuggestions: vi.fn(async () => new Map()),
 }));
