@@ -17,6 +17,7 @@ import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { MAX_PHOTO_UPLOAD_BYTES, PHOTO_TOO_LARGE_MESSAGE } from "@/lib/upload-limits";
 import { callAction } from "@/lib/call-action";
+import { useIdempotencyKey } from "@/lib/idempotency-key";
 
 const CATEGORY_LABELS: Record<GarmentCategory, string> = { shirt: "Shirt", pants: "Pants" };
 
@@ -25,6 +26,8 @@ export function GarmentUploadForm({ onSuccess }: { onSuccess?: () => void }) {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Picking the same photo again after a lost response mustn't add it twice.
+  const idempotency = useIdempotencyKey();
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -65,8 +68,10 @@ export function GarmentUploadForm({ onSuccess }: { onSuccess?: () => void }) {
       formData.set("representativeColorLabA", String(lab.a));
       formData.set("representativeColorLabB", String(lab.b));
       formData.set("representativeColorHex", hex);
+      idempotency.stamp(formData);
 
       const result = await callAction(() => uploadGarmentAction({}, formData));
+      idempotency.settle(result);
       if (result.error) setError(result.error);
       else onSuccess?.();
     } catch (err) {

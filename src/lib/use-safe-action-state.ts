@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { isConnectionError, UNREACHABLE_MESSAGE } from "./call-action";
 import { announceSignedOut } from "./signed-out";
+import { useIdempotencyKey } from "./idempotency-key";
 
 export { isConnectionError, UNREACHABLE_MESSAGE };
 
@@ -18,6 +19,8 @@ function keepTypedValues(): void {
  * in the form's own state, with the typed values left in place, instead of the
  * error screen replacing the page. A save made after the session ended does
  * the same and offers a sign-in in a new tab, so the form can be resubmitted.
+ * Every FormData submission carries the form's idempotency key, so a retry of
+ * an `idempotent` create action can't save twice.
  * Anything else, redirects included, is rethrown untouched.
  */
 export function useSafeActionState<
@@ -27,9 +30,12 @@ export function useSafeActionState<
   action: (state: Awaited<State>, payload: Payload) => State | Promise<State>,
   initialState: Awaited<State>,
 ) {
+  const idempotency = useIdempotencyKey();
   return useActionState<State, Payload>(async (previous, payload) => {
+    if (payload instanceof FormData) idempotency.stamp(payload);
     try {
       const result = await action(previous, payload);
+      idempotency.settle(result);
       if (announceSignedOut(result)) keepTypedValues();
       return result;
     } catch (error) {

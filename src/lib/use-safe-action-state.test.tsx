@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NoticesProvider } from "@/components/shell/notices";
 import { FormNotice } from "@/components/ui/alert";
-import { SIGNED_OUT_MESSAGE } from "@/modules/core/action/types";
+import { IDEMPOTENCY_FIELD, SIGNED_OUT_MESSAGE } from "@/modules/core/action/types";
 import { useSafeActionState } from "./use-safe-action-state";
 
 type State = { ok?: boolean; error?: string; kind?: "signedOut" };
@@ -58,5 +58,28 @@ describe("useSafeActionState", () => {
     expect(notice).toHaveAttribute("href", expected);
     expect(input.value).toBe("Run a 10k");
     window.history.replaceState(null, "", "/");
+  });
+
+  it("sends one key per opened form: the same on a retry, a new one after a save", async () => {
+    const keys: (string | null)[] = [];
+    const results: State[] = [{ error: "Couldn't reach" }, { ok: true }, { ok: true }];
+    render(
+      <Form
+        action={async (_state, data) => {
+          keys.push(data.get(IDEMPOTENCY_FIELD) as string | null);
+          return results[keys.length - 1];
+        }}
+      />,
+    );
+    submit("a");
+    await screen.findByRole("alert");
+    submit("a");
+    await screen.findByText("Saved");
+    submit("b");
+    await vi.waitFor(() => expect(keys).toHaveLength(3));
+
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
   });
 });

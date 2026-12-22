@@ -4,7 +4,7 @@
 
 - A small banner on every signed-in page says the device is offline (`src/components/shell/offline-banner.tsx`). A page already open keeps working for reading and for the calculators, which compute on the device.
 - Opening a page while offline shows `public/offline.html` instead of the browser's error screen.
-- A save that fails because the connection dropped keeps the page and the typed input; see the dropped-connection work in [findings.md](../process/findings.md) (F-22 to F-24 are what is still open).
+- A save that fails because the connection dropped keeps the page and the typed input. Forms use `useSafeActionState`; buttons and other client code use `useRunAction` or `callAction` (`src/test/action-calls.test.ts` checks it). Create forms declared `idempotent` don't save twice when a retry follows a save whose response was lost, and a save made after the session ended offers a sign-in in a new tab instead of leaving the page. See [system-design.md](./system-design.md#server-actions-and-pages-the-enforced-conventions).
 
 ## What the service worker stores
 

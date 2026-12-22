@@ -8,10 +8,14 @@ import type { RequestScope } from "@/modules/core/db/vault-types";
 import { logError } from "@/modules/core/log";
 import { getUserForAction } from "@/modules/core/session/guard";
 import {
+  ALREADY_SAVED_MESSAGE,
+  IDEMPOTENCY_FIELD,
   SIGNED_OUT_MESSAGE,
+  STILL_SAVING_MESSAGE,
   type ActionState,
   type FieldErrors,
 } from "@/modules/core/action/types";
+import { claimReplay, completeReplay, hashSubmission, releaseReplay } from "./replay-store";
 
 interface ActionOptions {
   /** Echo submitted text values back on failure (default true). Turn off for
@@ -26,6 +30,16 @@ interface ActionOptions {
    * settings), so it is allowed for a space's viewers. Default false: every
    * other action is refused while the session is looking at a space as a viewer. */
   readOnly?: boolean;
+  /** A create form (F-23): a retry carrying the same idempotency key gets the
+   * first result back instead of saving a second record. Only for
+   * `defineFormAction`; a submission without a key runs as usual. */
+  idempotent?: boolean;
+}
+
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9-]{16,64}$/;
+
+function isInternalField(key: string): boolean {
+  return key.startsWith("$ACTION") || key === IDEMPOTENCY_FIELD;
 }
 
 export const VIEWER_READ_ONLY_MESSAGE =
@@ -40,7 +54,7 @@ export const VIEWER_READ_ONLY_MESSAGE =
 export function formDataToObject(formData: FormData): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const key of new Set(formData.keys())) {
-    if (key.startsWith("$ACTION")) continue;
+    if (isInternalField(key)) continue;
     const values = formData
       .getAll(key)
       .map((value) =>
@@ -178,8 +192,61 @@ export function defineFormAction<TSchema extends z.ZodType, TResult = void>(
     const values = options.echoValues === false ? undefined : echoTextValues(raw);
     const { scope, denied } = await authorize(options);
     if (denied) return { ...denied, values };
-    return runWithScope(scope, () => run(schema, handler, raw, values, options, scope));
+    const key = options.idempotent ? formData.get(IDEMPOTENCY_FIELD) : null;
+    if (typeof key !== "string" || !IDEMPOTENCY_KEY.test(key)) {
+      return runWithScope(scope, () => run(schema, handler, raw, values, options, scope));
+    }
+    return runWithScope(scope, () =>
+      runOnce(key, hashSubmission(formData, isInternalField), scope, values, options, () =>
+        run(schema, handler, raw, values, options, scope),
+      ),
+    );
   };
+}
+
+/**
+ * Runs `work` once per idempotency key in the current vault. The key is
+ * claimed before the handler runs (an upload can take long enough for a retry
+ * to overlap), completed on success and released on any failure, so only a
+ * save that went through is ever replayed.
+ */
+async function runOnce<T>(
+  key: string,
+  requestHash: string,
+  scope: RequestScope,
+  values: Record<string, string> | undefined,
+  options: ActionOptions,
+  work: () => Promise<ActionState<T>>,
+): Promise<ActionState<T>> {
+  let claim: ReturnType<typeof claimReplay>;
+  try {
+    claim = claimReplay(key, scope.userId, requestHash);
+  } catch (err) {
+    // The replay record is a safeguard, not the save: without it (a vault
+    // whose migration failed, say) the form still saves, as before F-23.
+    logError(`${options.name ?? "action"}:replay`, err);
+    return work();
+  }
+  if (claim.kind === "replay" || claim.kind === "changed") {
+    // The first response, and the refresh that would show the saved record, never arrived.
+    if (options.revalidate !== false) revalidatePath("/", "layout");
+    if (claim.kind === "replay") return claim.result as ActionState<T>;
+    return { error: ALREADY_SAVED_MESSAGE, kind: "alreadySaved", values };
+  }
+  if (claim.kind === "running") return { error: STILL_SAVING_MESSAGE, values };
+  let result: ActionState<T> | undefined;
+  try {
+    result = await work();
+    return result;
+  } finally {
+    try {
+      if (result?.ok) completeReplay(key, result);
+      else releaseReplay(key);
+    } catch (err) {
+      // The save itself stands; only a retry's replay is lost.
+      logError(`${options.name ?? "action"}:replay`, err);
+    }
+  }
 }
 
 /**

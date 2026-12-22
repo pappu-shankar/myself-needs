@@ -4,6 +4,20 @@ import type { DomainErrorCode } from "@/modules/core/errors";
 export const SIGNED_OUT_MESSAGE =
   "You were signed out. Sign in again to save — your page stays open.";
 
+/**
+ * The hidden field `useSafeActionState` adds to every form submission: one
+ * random key per opened form, kept across retries and replaced after a save.
+ * An action declared `idempotent` uses it to answer a retry with the first
+ * result instead of saving twice.
+ */
+export const IDEMPOTENCY_FIELD = "__idempotencyKey";
+
+export const ALREADY_SAVED_MESSAGE =
+  "This was already saved, with the values first sent. Check it before adding another — saving again now adds a new one.";
+
+export const STILL_SAVING_MESSAGE =
+  "That save is still being processed. Wait a moment, then check whether it was saved.";
+
 export type FieldErrors = Partial<Record<string, string[]>>;
 
 /**
@@ -22,8 +36,10 @@ export interface ActionState<T = undefined> {
   /** Set when a business rule refused; see `DomainError`. */
   code?: DomainErrorCode;
   /** `signedOut`: the session had ended, so nothing ran. `error` is
-   * `SIGNED_OUT_MESSAGE`; the client hooks offer a way to sign in again. */
-  kind?: "signedOut";
+   * `SIGNED_OUT_MESSAGE`; the client hooks offer a way to sign in again.
+   * `alreadySaved`: a retry of an idempotent form with edited values; the
+   * first values were kept (`ALREADY_SAVED_MESSAGE`). */
+  kind?: "signedOut" | "alreadySaved";
   fieldErrors?: FieldErrors;
   values?: Record<string, string>;
   data?: T;
