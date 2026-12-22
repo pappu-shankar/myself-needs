@@ -50,8 +50,10 @@ next-env.d.ts
 
 # vendored MediaPipe models/wasm for the fashion module (see
 # scripts/fetch-fashion-models.sh) — large binaries, fetched locally rather
-# than committed, same reasoning as /data/ above.
-/public/models/
+# than committed, same reasoning as /data/ above. MODEL.md (provenance and
+# checksums) is committed.
+/public/models/*
+!/public/models/MODEL.md
 
 *storybook.log
 storybook-static

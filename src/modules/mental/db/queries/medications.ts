@@ -1,5 +1,5 @@
 import { containsText, SEARCH_RESULT_LIMIT } from "@/lib/search-like";
-import { and, eq, or, isNull, gte, lte, desc, sql } from "drizzle-orm";
+import { and, eq, or, isNull, gte, lte, desc, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { medications, medicationLogs } from "../schema";
 
@@ -37,15 +37,25 @@ export function insertMedicationLog(entry: NewMedicationLog) {
   return getDb().insert(medicationLogs).values(entry).returning().get();
 }
 
-/** How many doses were logged for this medication on this date — a simple adherence signal, not matched against a parsed frequency. */
-export function countLogsForMedicationOnDate(medicationId: number, date: string): number {
-  return (
-    getDb()
-      .select({ value: sql<number>`COUNT(*)` })
-      .from(medicationLogs)
-      .where(and(eq(medicationLogs.medicationId, medicationId), eq(medicationLogs.date, date)))
-      .get()?.value ?? 0
-  );
+/**
+ * How many doses were logged on this date for each of these medications, in one
+ * query — a simple adherence signal, not matched against a parsed frequency.
+ * Medications with no dose that day are absent from the map.
+ */
+export function countLogsByMedicationOnDate(
+  medicationIds: readonly number[],
+  date: string,
+): Map<number, number> {
+  if (medicationIds.length === 0) return new Map();
+  const rows = getDb()
+    .select({ medicationId: medicationLogs.medicationId, value: sql<number>`COUNT(*)` })
+    .from(medicationLogs)
+    .where(
+      and(inArray(medicationLogs.medicationId, [...medicationIds]), eq(medicationLogs.date, date)),
+    )
+    .groupBy(medicationLogs.medicationId)
+    .all();
+  return new Map(rows.map((row) => [row.medicationId, row.value]));
 }
 
 export function listRecentLogsForMedication(medicationId: number, limit = 14) {
