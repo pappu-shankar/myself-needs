@@ -66,3 +66,22 @@ describe("goal progress", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("20 percent"));
   });
 });
+
+describe("financial goal", () => {
+  it("shows its target in its own currency before anything is linked", () => {
+    render(
+      <NoticesProvider>
+        <table>
+          <tbody>
+            <GoalRow
+              goal={{ ...goal, type: "financial", currency: "USD", targetAmountMinor: 150050 }}
+              linkedHoldings={[]}
+            />
+          </tbody>
+        </table>
+      </NoticesProvider>,
+    );
+
+    expect(screen.getByText("Target $1,500.50 · No linked holdings")).toBeTruthy();
+  });
+});

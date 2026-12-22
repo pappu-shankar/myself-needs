@@ -107,7 +107,7 @@ export function GoalRow({ goal, linkedHoldings }: { goal: Goal; linkedHoldings: 
 
   return (
     <TableRow>
-      <TableCell>
+      <TableCell className="whitespace-normal md:whitespace-nowrap">
         <span className="font-medium">{goal.name}</span>
         {/* On a phone priority, target date and note fold under the name. */}
         <span className="block text-xs text-muted-foreground md:hidden">
@@ -122,14 +122,16 @@ export function GoalRow({ goal, linkedHoldings }: { goal: Goal; linkedHoldings: 
         {PRIORITY_LABELS[goal.priority]}
       </TableCell>
       <TableCell className="hidden tabular-nums md:table-cell">{goal.targetDate ?? "—"}</TableCell>
-      <TableCell>
+      <TableCell className="whitespace-normal md:whitespace-nowrap">
         {goal.type === "financial" ? (
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               {financialPercent !== null && <ProgressBar percent={financialPercent} />}
               <span className="text-sm tabular-nums">
                 {linkedHoldings.length === 0
-                  ? "No linked holdings"
+                  ? targetMinor
+                    ? `Target ${formatMoney({ minor: targetMinor, currency: goal.currency })} · No linked holdings`
+                    : "No linked holdings"
                   : `${formatMoney({ minor: linkedValueMinor, currency: goal.currency })}${
                       targetMinor
                         ? ` / ${formatMoney({ minor: targetMinor, currency: goal.currency })}`

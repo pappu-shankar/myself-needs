@@ -15,6 +15,7 @@ import {
 import { LIGHT_FIXTURE_TYPES, type LightFixtureType } from "@/modules/house/contracts";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { ColorSwatchPicker } from "@/components/ui/color-swatch-picker";
 import { NativeSelect } from "@/components/ui/native-select";
 
 const TYPE_LABELS: Record<LightFixtureType, string> = {
@@ -85,13 +86,16 @@ export function LightFixtureForm({
         hint="From the room's origin corner"
       />
       <div />
-      <FormField label="Color" htmlFor="lightFixtureColor" hint="Optional — hex, e.g. #fff4d6">
-        <Input
-          type="text"
+      <FormField
+        label="Color"
+        htmlFor="lightFixtureColor"
+        hint="Optional"
+        error={state.fieldErrors?.color?.[0]}
+      >
+        <ColorSwatchPicker
           name="color"
           id="lightFixtureColor"
           defaultValue={initial?.color ?? undefined}
-          placeholder="#fff4d6"
         />
       </FormField>
       <NumberField

@@ -119,3 +119,7 @@ export type { ConfidenceLevel } from "./db/schema/provenance";
 export { listPossibleImportDuplicates } from "./service/domain/import";
 
 export { STATUTORY_CURRENCY } from "./service/config/tax";
+
+/** The vault's base currency and the supported codes, for forms outside finance. */
+export { getBaseCurrency } from "./db/queries/config/settings";
+export { CURRENCIES } from "./db/schema/currency";
