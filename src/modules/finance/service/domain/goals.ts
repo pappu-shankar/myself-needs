@@ -11,6 +11,7 @@ import {
   updateGoal,
   type NewGoal,
 } from "../../db/queries/domain/goals";
+import type { LifecycleScope } from "../../db/queries/lifecycle";
 import { listHoldings } from "../../db/queries/domain/investments";
 import { loadHoldingLedger, type HoldingLedger } from "./ledger";
 import { listFxRatesAsOf } from "../../db/queries/config/fx-rates";
@@ -50,8 +51,8 @@ export function createGoal(entry: NewGoal) {
   return insertGoal(entry);
 }
 
-export function getGoals() {
-  return listGoals();
+export function getGoals(scope: LifecycleScope = {}) {
+  return listGoals(scope);
 }
 
 export function getGoal(id: number) {
@@ -70,17 +71,29 @@ export function editGoal(id: number, patch: Partial<Omit<NewGoal, "id">>) {
 }
 
 /**
- * Archive rather than delete whenever anything still references the goal.
- *
- * A holding or a recurring rule points at it by foreign key, and the history of
- * what a contribution was *for* is the part worth keeping — deleting the goal
- * would either break the reference or silently detach the record of intent.
+ * A goal that is done with is archived, which keeps it and can be undone.
+ * Deleting is only for a goal nothing refers to: a holding or a recurring rule
+ * points at it by foreign key, and the history of what a contribution was *for*
+ * is the part worth keeping.
  */
-export function retireGoal(id: number) {
+export function archiveGoalById(id: number) {
   if (!getGoalById(id)) throw new DomainError("Goal not found.");
-  if (goalHasReferences(id)) return archiveGoal(id, todayIso());
+  return archiveGoal(id, todayIso());
+}
+
+export function unarchiveGoalById(id: number) {
+  if (!getGoalById(id)) throw new DomainError("Goal not found.");
+  return archiveGoal(id, null);
+}
+
+export function deleteGoalById(id: number) {
+  if (!getGoalById(id)) throw new DomainError("Goal not found.");
+  if (goalHasReferences(id)) {
+    throw new DomainError(
+      "Holdings or recurring rules are linked to this goal, so it can't be deleted. Archive it instead.",
+    );
+  }
   deleteGoal(id);
-  return null;
 }
 
 export interface GoalProgress {

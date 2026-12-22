@@ -14,10 +14,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DetailPage } from "@/components/patterns/page-templates";
-import { NoRecords } from "@/components/patterns/list-empty";
+import { NoMatches, NoRecords } from "@/components/patterns/list-empty";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import type { SearchParams } from "@/lib/list-params";
 import { FactsCard } from "@/components/ui/side-cards";
 import { fmt } from "../_components/overview-format";
 import { AddGoal, GoalActions } from "./goal-row-actions";
+import { filterGoals, parseGoalStatus, STATUSES, type GoalStatus } from "./list";
 
 export const metadata: Metadata = {
   title: "Goals — Personal Life OS",
@@ -55,9 +58,22 @@ function putAsideRows() {
   return rows;
 }
 
-export default async function GoalsPage() {
+const PATH = "/finance/goals";
+
+const STATUS_LABEL: Record<GoalStatus, string> = {
+  active: "Active",
+  archived: "Archived",
+  all: "All",
+};
+
+const statusHref = (status: GoalStatus) =>
+  status === "active" ? PATH : `${PATH}?status=${status}`;
+
+export default async function GoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireUser();
-  const goals = getGoals();
+  const status = parseGoalStatus((await searchParams).status);
+  const all = getGoals({ includeArchived: true });
+  const goals = filterGoals(all, status);
   const aside = putAsideRows();
 
   return (
@@ -74,15 +90,25 @@ export default async function GoalsPage() {
         ) : undefined
       }
       // The empty state offers the same button, so show it once.
-      actions={goals.length > 0 ? <AddGoal /> : undefined}
+      actions={all.length > 0 ? <AddGoal /> : undefined}
     >
-      {goals.length === 0 ? (
+      {all.length > 0 && (
+        <SegmentedControl
+          label="Filter by status"
+          className="self-start"
+          value={status}
+          options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s], href: statusHref(s) }))}
+        />
+      )}
+      {all.length === 0 ? (
         <NoRecords
           title="No goals yet"
           description="Add your first financial goal to start tracking progress."
           icon={Target}
           action={<AddGoal />}
         />
+      ) : goals.length === 0 ? (
+        <NoMatches clearHref={PATH} />
       ) : (
         <Card className="py-0">
           <Table>
@@ -116,6 +142,11 @@ export default async function GoalsPage() {
                   <TableRow key={g.id}>
                     <TableCell>
                       <span className="font-medium">{g.name}</span>
+                      {g.archivedAt && (
+                        <Badge variant="outline" className="ml-2">
+                          Archived
+                        </Badge>
+                      )}
                       {/* On a phone everything but progress folds under the name. */}
                       <span className="block text-xs text-muted-foreground tabular-nums md:hidden">
                         {priority} · {funded} of {target}
@@ -160,6 +191,7 @@ export default async function GoalsPage() {
                           targetDate: g.targetDate,
                           priority: g.priority,
                           notes: g.notes,
+                          archivedAt: g.archivedAt,
                         }}
                       />
                     </TableCell>
