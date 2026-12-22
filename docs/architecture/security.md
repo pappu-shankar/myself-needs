@@ -179,3 +179,8 @@ A pre-multi-user install (`data/app.db` + `data/keyring.json`) is claimed by its
 | Encrypt fashion images and avatars | Not implemented |
 | Backup/disaster recovery | Manual: back up the whole data volume (see [../deploy.md](../deploy.md)) |
 | Dependency scanning | `pnpm audit`, manual |
+
+## Accepted risks
+
+- **`style-src 'unsafe-inline'` stays in the CSP.** Tailwind/Radix UI, charts, the 3D canvas and popover positioning set inline `style` attributes (positioning, CSS variables), which a nonce cannot cover. What limits the impact: `script-src` is nonce-based with `strict-dynamic` and no `unsafe-inline` (`wasm-unsafe-eval` only for MediaPipe), so injected markup cannot run script; `connect-src 'self'`, `form-action 'self'`, `base-uri 'self'`, `object-src 'none'` and `frame-ancestors 'none'` stop injected content from sending data elsewhere or framing the app; React escapes user content by default. The residual risk is CSS-only tricks (UI redress, attribute-selector probing), which needs an HTML-injection bug to begin with.
+- **Error log on disk.** `<data>/logs/errors.log` (1 MB cap plus one rotated `errors.log.1`, mode `0600`) holds the same scrubbed lines as the terminal log: error names, messages and stacks only, never inputs or row data. Errors are never sent to a third-party service. `/healthz` and the admin overview show only a count.

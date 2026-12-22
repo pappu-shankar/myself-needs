@@ -1,11 +1,53 @@
+import { appendFileSync, mkdirSync, renameSync, statSync } from "node:fs";
+import path from "node:path";
+import { getDataDir } from "@/modules/core/env/paths";
+
 /**
  * Server-side logging. Only error names, messages and stacks are written — never
  * action inputs, query parameters or row data, since those hold the user's
- * personal records. Output goes to the terminal running the app, nowhere else.
+ * personal records. Output goes to the terminal running the app and to a local,
+ * size-capped file (`<data>/logs/errors.log`); it is never sent anywhere.
  */
+const MAX_LOG_BYTES = 1_000_000;
+const stats = { count: 0, lastAt: null as string | null };
+
+/** Errors logged since the process started, and when the last one happened. No messages. */
+export function getErrorStats(): { count: number; lastAt: string | null } {
+  return { ...stats };
+}
+
+export function resetErrorStatsForTests(): void {
+  stats.count = 0;
+  stats.lastAt = null;
+}
+
+/** Appends one line, rotating to `errors.log.1` past ~1 MB. Never throws. */
+function appendToErrorLog(line: string): void {
+  try {
+    const dir = path.join(getDataDir(), "logs");
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const file = path.join(dir, "errors.log");
+    let size = 0;
+    try {
+      size = statSync(file).size;
+    } catch {
+      // no file yet
+    }
+    if (size + line.length > MAX_LOG_BYTES) renameSync(file, `${file}.1`);
+    appendFileSync(file, line + "\n", { mode: 0o600 });
+  } catch {
+    // Logging must never break the request that failed.
+  }
+}
+
 export function logError(scope: string, err: unknown): void {
   const error = err instanceof Error ? err : new Error(String(err));
-  console.error(`[${new Date().toISOString()}] [${scope}] ${describe(error)}`);
+  const at = new Date().toISOString();
+  const line = `[${at}] [${scope}] ${describe(error)}`.replace(/\r?\n/g, " ⏎ ");
+  stats.count += 1;
+  stats.lastAt = at;
+  console.error(`[${at}] [${scope}] ${describe(error)}`);
+  appendToErrorLog(line);
   const root = rootCause(error);
   if (process.env.NODE_ENV !== "production" && root.stack && !hasQueryParams(root)) {
     console.error(root.stack);
