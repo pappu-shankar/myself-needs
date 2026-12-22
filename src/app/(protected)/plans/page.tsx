@@ -3,7 +3,7 @@ import { requireUser } from "@/modules/core/session/guard";
 import { getGoals } from "@/modules/plans";
 // Cross-module composition at the app layer, not a plans→finance import —
 // see docs/prd/finance/goal-linked-investments.md.
-import { getHoldingsByGoalId } from "@/modules/finance";
+import { CURRENCIES, getBaseCurrency, getHoldingsByGoalId } from "@/modules/finance";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DetailPage } from "@/components/patterns/page-templates";
@@ -25,12 +25,13 @@ export default async function PlansPage() {
       ? Math.round(tracked.reduce((sum, g) => sum + (g.progressPercent ?? 0), 0) / tracked.length)
       : null;
   const mustHave = goals.filter((g) => g.priority === "must_have").length;
+  const addGoal = <AddGoal baseCurrency={getBaseCurrency()} currencies={CURRENCIES} />;
 
   return (
     <DetailPage
       title="Plans"
       // The empty state offers the same button, so show it once.
-      actions={goals.length > 0 ? <AddGoal /> : undefined}
+      actions={goals.length > 0 ? addGoal : undefined}
       aside={
         goals.length > 0 ? (
           <FactsCard
@@ -56,7 +57,7 @@ export default async function PlansPage() {
         <NoRecords
           title="No goals yet"
           description="Add your first goal to start tracking."
-          action={<AddGoal />}
+          action={addGoal}
         />
       ) : (
         <Card className="py-0">

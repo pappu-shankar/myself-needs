@@ -129,7 +129,9 @@ export function GoalRow({ goal, linkedHoldings }: { goal: Goal; linkedHoldings: 
               {financialPercent !== null && <ProgressBar percent={financialPercent} />}
               <span className="text-sm tabular-nums">
                 {linkedHoldings.length === 0
-                  ? "No linked holdings"
+                  ? targetMinor
+                    ? `Target ${formatMoney({ minor: targetMinor, currency: goal.currency })} · No linked holdings`
+                    : "No linked holdings"
                   : `${formatMoney({ minor: linkedValueMinor, currency: goal.currency })}${
                       targetMinor
                         ? ` / ${formatMoney({ minor: targetMinor, currency: goal.currency })}`
