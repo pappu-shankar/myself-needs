@@ -79,7 +79,8 @@ export function WeeklySummaryCard({ lines }: { lines: WeeklySummaryLine[] }) {
     <TitledCard title="This week" note="Last 7 days, including today">
       {lines.length === 0 ? (
         <p className="text-muted-foreground">
-          Nothing to sum up yet. Log spending, a workout or a dose and it will show here.
+          Nothing to sum up for the last 7 days. Workouts and doses show here once logged, and
+          spending after four weeks of history.
         </p>
       ) : (
         <ul className="divide-y">

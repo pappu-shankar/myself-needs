@@ -36,10 +36,10 @@ export function lastSevenDates(today: string): string[] {
 export function dosesPerDay(frequency: string | null): number | null {
   const text = (frequency ?? "").trim().toLowerCase().replace(/\s+/g, " ");
   const match =
-    /^(once|twice|thrice|three times|1x|2x|3x)?(?: (?:a|per) day| daily)?$|^(daily|every day)$/.exec(
+    /^(?:(once|twice|thrice|three times|1x|2x|3x) (?:a day|per day|daily)|daily|every day)$/.exec(
       text,
     );
-  if (!text || !match) return null;
+  if (!match) return null;
   const count = match[1];
   if (count === "twice" || count === "2x") return 2;
   if (count === "thrice" || count === "three times" || count === "3x") return 3;

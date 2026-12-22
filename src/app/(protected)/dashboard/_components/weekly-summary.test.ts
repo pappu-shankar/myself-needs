@@ -29,12 +29,21 @@ function spend(current: number | null, ...previous: (number | null)[]) {
 describe("week windows", () => {
   const original = process.env.TZ;
   afterAll(() => {
-    process.env.TZ = original;
+    if (original === undefined) delete process.env.TZ;
+    else process.env.TZ = original;
   });
 
-  describe.each(["Asia/Kolkata", "America/New_York", "Pacific/Auckland"])("in %s", (zone) => {
+  describe.each([
+    ["Asia/Kolkata", -330],
+    ["America/New_York", 300],
+    ["Pacific/Auckland", -780],
+  ])("in %s", (zone, offset) => {
     beforeAll(() => {
       process.env.TZ = zone;
+    });
+
+    it("really runs in that zone", () => {
+      expect(new Date(2026, 0, 1).getTimezoneOffset()).toBe(offset);
     });
 
     it("counts seven days including today, across a year end", () => {
@@ -134,7 +143,17 @@ describe("medication doses", () => {
     expect(dosesPerDay("Once  daily")).toBe(1);
     expect(dosesPerDay("twice a day")).toBe(2);
     expect(dosesPerDay("3x daily")).toBe(3);
-    for (const other of [null, "", "weekly", "as needed", "4 times daily", "twice weekly"]) {
+    for (const other of [
+      null,
+      "",
+      "once",
+      "twice",
+      "1x",
+      "weekly",
+      "as needed",
+      "4 times daily",
+      "twice weekly",
+    ]) {
       expect(dosesPerDay(other)).toBeNull();
     }
   });
