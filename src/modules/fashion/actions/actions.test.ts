@@ -77,10 +77,10 @@ describe("fashion actions", () => {
     expect(await errorFor(upload(size, new File(["x"], "a.gif", { type: "image/gif" })))).toBe(
       "Photo must be a JPEG, PNG, or WebP image",
     );
-    const huge = new File([new Uint8Array(15 * 1024 * 1024 + 1)], "big.jpg", {
+    const huge = new File([new Uint8Array(9 * 1024 * 1024 + 1)], "big.jpg", {
       type: "image/jpeg",
     });
-    expect(await errorFor(upload(size, huge))).toBe("Photo must be under 15 MB");
+    expect(await errorFor(upload(size, huge))).toBe("Photo must be under 9 MB");
     expect(await errorFor(upload({ widthPx: "", heightPx: "" }, jpeg))).toBe(
       "Missing photo dimensions",
     );

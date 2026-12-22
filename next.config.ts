@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SERVER_ACTION_BODY_LIMIT_BYTES } from "./src/lib/upload-limits";
 
 // Read at BUILD time (Server Actions' allowedOrigins is baked into the build), so
 // APP_PUBLIC_ORIGIN must be set when `next build` runs — see docs/deploy.md.
@@ -24,9 +25,9 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       // Fashion photo/garment uploads go through Server Actions; the 1MB default
-      // rejects ordinary phone photos. Clients downscale before uploading, so this
-      // is headroom, not an invitation to send originals.
-      bodySizeLimit: "10mb",
+      // rejects ordinary phone photos. Upload forms check their own, smaller limit
+      // from the same file first (src/lib/upload-limits.ts).
+      bodySizeLimit: SERVER_ACTION_BODY_LIMIT_BYTES,
       ...(publicHost ? { allowedOrigins: [publicHost] } : {}),
     },
   },
