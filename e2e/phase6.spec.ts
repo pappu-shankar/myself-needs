@@ -41,7 +41,7 @@ test.describe.serial("phase 6 features", () => {
   test("quick capture logs an expense from any screen", async ({ page }) => {
     await page.goto("/dashboard");
     const panel = await openQuickAdd(page);
-    await expect(panel.getByRole("tab", { name: "Expense" })).toBeVisible();
+    await expect(panel.getByRole("tab", { name: "Money" })).toBeVisible();
 
     await panel.getByLabel(/^Amount/).fill("450");
     await panel
@@ -97,7 +97,8 @@ test.describe.serial("phase 6 features", () => {
 
   test("archiving offers Undo, and Undo brings the record back", async ({ page }) => {
     await page.goto("/finance/categories");
-    const row = page.getByRole("main").getByText(category, { exact: true });
+    // The list itself: the figures beside it can name the same category.
+    const row = page.getByRole("main").getByRole("table").getByText(category, { exact: true });
     await expect(row).toBeVisible();
 
     await page.getByRole("button", { name: `Actions for ${category}` }).click();

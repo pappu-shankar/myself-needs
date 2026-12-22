@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { TransactionRow } from "@/modules/finance";
+import { QuickAddButton } from "@/components/patterns/quick-add-coverage";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -192,7 +193,9 @@ export function TransactionsTable({
           >
             Clear filter
           </Link>
-        ) : undefined
+        ) : (
+          <QuickAddButton kind="transaction" />
+        )
       }
     />
   );
