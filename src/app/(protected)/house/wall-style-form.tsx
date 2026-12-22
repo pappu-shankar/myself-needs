@@ -96,7 +96,7 @@ export function WallStyleForm({
         />
       )}
       {style === "painted" && (
-        <FormField label="Color" htmlFor="wallStyleColor">
+        <FormField label="Color" htmlFor="wallStyleColor" error={state.fieldErrors?.color?.[0]}>
           <ColorSwatchPicker
             name="color"
             id="wallStyleColor"

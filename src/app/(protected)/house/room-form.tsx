@@ -98,7 +98,12 @@ export function RoomForm({
         defaultValue={initial?.wallHeight}
         hint="Optional — overrides the floor's default"
       />
-      <FormField label="Color" htmlFor="roomColor" hint="Optional">
+      <FormField
+        label="Color"
+        htmlFor="roomColor"
+        hint="Optional"
+        error={state.fieldErrors?.color?.[0]}
+      >
         <ColorSwatchPicker name="color" id="roomColor" defaultValue={initial?.color ?? undefined} />
       </FormField>
       <MaterialField

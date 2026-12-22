@@ -7,7 +7,7 @@ import {
   type DragEvent as ReactDragEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { addRoomAction, updateRoomAction } from "@/modules/house/actions/rooms";
+import { addRoomAction, setRoomGeometryAction } from "@/modules/house/actions/rooms";
 import { addFurnitureAction } from "@/modules/house/actions/furniture";
 import type { FurnitureCategory } from "@/modules/house/contracts";
 import { Button } from "@/components/ui/button";
@@ -195,17 +195,14 @@ export function FloorPlan2D({
       finished.dy,
       MIN_ROOM_SIZE,
     );
+    const { x, z, width, depth } = finished.room;
     report(
-      await updateRoomAction(
-        {},
-        roomFormData(floorId, {
-          ...finished.room,
-          x: finished.kind === "move" ? snapToGrid(next.x) : finished.room.x,
-          z: finished.kind === "move" ? snapToGrid(next.z) : finished.room.z,
-          width: finished.kind === "resize" ? snapToGrid(next.width) : finished.room.width,
-          depth: finished.kind === "resize" ? snapToGrid(next.depth) : finished.room.depth,
-        }),
-      ),
+      await setRoomGeometryAction({
+        id: finished.room.id,
+        ...(finished.kind === "move"
+          ? { x: snapToGrid(next.x), z: snapToGrid(next.z), width, depth }
+          : { x, z, width: snapToGrid(next.width), depth: snapToGrid(next.depth) }),
+      }),
     );
   }
 
