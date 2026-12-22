@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { addRoutineEntryAction } from "@/modules/health/actions/gym/routines";
 import { Button } from "@/components/ui/button";
 import { ExercisePicker } from "../../_components/exercise-picker";
-import { useRunAction } from "../use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
 
 export function AddExerciseButton({ routineId }: { routineId: number }) {
   const [open, setOpen] = useState(false);

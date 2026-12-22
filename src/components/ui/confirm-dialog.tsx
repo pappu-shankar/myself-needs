@@ -12,6 +12,7 @@ import {
   SCRIM_CLASSES,
 } from "@/components/ui/overlay-classes";
 import { cn } from "@/lib/utils";
+import { isConnectionError, UNREACHABLE_MESSAGE } from "@/lib/call-action";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -22,7 +23,17 @@ interface ConfirmDialogProps {
   /** Wording for the safe choice, e.g. "Keep it" when the action discards something. */
   cancelLabel?: string;
   variant?: "destructive" | "default";
-  onConfirm: () => void | Promise<void>;
+  /** Throw, or resolve with `{ error }` (an action's result), to keep the
+   * dialog open with that message. A dropped connection is caught here. */
+  onConfirm: () => unknown;
+}
+
+function refusalOf(result: unknown): string | null {
+  if (result && typeof result === "object" && "error" in result) {
+    const { error } = result as { error?: unknown };
+    if (typeof error === "string" && error) return error;
+  }
+  return null;
 }
 
 export function ConfirmDialog({
@@ -43,10 +54,17 @@ export function ConfirmDialog({
     setError(null);
     startTransition(async () => {
       try {
-        await onConfirm();
-        onOpenChange(false);
+        const refusal = refusalOf(await onConfirm());
+        if (refusal) setError(refusal);
+        else onOpenChange(false);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Something went wrong.");
+        setError(
+          isConnectionError(e)
+            ? UNREACHABLE_MESSAGE
+            : e instanceof Error
+              ? e.message
+              : "Something went wrong.",
+        );
       }
     });
   }

@@ -20,14 +20,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useNotify } from "@/components/shell/notices";
 import type { ActionState } from "@/modules/core/action/types";
+import { callAction } from "@/lib/call-action";
 
 type RecordAction = (previous: ActionState<void>, formData: FormData) => Promise<ActionState<void>>;
 
-/** Calls a form action for one record id; a refusal is thrown for the dialog to show. */
+/** Calls a form action for one record id; a refusal (or a lost connection) is
+ * thrown as a message for the dialog or notice to show. */
 export async function runRecordAction(action: RecordAction, id: number | string): Promise<void> {
   const formData = new FormData();
   formData.set("id", String(id));
-  const result = await action({}, formData);
+  const result = await callAction(() => action({}, formData));
   if (result.error) throw new Error(result.error);
 }
 

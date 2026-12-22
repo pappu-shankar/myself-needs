@@ -26,6 +26,7 @@ import { FinishDialog } from "./_components/finish-dialog";
 import { ConfirmDialog } from "./_components/confirm-dialog";
 import { PlateDialog } from "./_components/plate-dialog";
 import { CameraDialog } from "./_components/camera-dialog";
+import { callAction } from "@/lib/call-action";
 
 interface WorkoutLoggerProps {
   workout: WorkoutDetail;
@@ -83,12 +84,10 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
   function addExercise(exerciseId: number, name: string) {
     setNotice(null);
     startAdding(async () => {
-      try {
-        const result = await addWorkoutEntryAction({ workoutId: workout.id, exerciseId });
-        if (!result.ok) setNotice(result.error ?? `Couldn't add ${name}.`);
-      } catch {
-        setNotice("Couldn't reach the app — the exercise wasn't added. Try again.");
-      }
+      const result = await callAction(() =>
+        addWorkoutEntryAction({ workoutId: workout.id, exerciseId }),
+      );
+      if (!result.ok) setNotice(result.error ?? `Couldn't add ${name}.`);
     });
   }
 
@@ -100,12 +99,8 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
   function addWarmups(entry: WorkoutDetailEntry) {
     setNotice(null);
     startAdding(async () => {
-      try {
-        const result = await addWarmupSetsAction({ entryId: entry.id });
-        if (!result.ok) setNotice(result.error ?? "Couldn't add warm-up sets.");
-      } catch {
-        setNotice("Couldn't reach the app — no warm-ups were added. Try again.");
-      }
+      const result = await callAction(() => addWarmupSetsAction({ entryId: entry.id }));
+      if (!result.ok) setNotice(result.error ?? "Couldn't add warm-up sets.");
     });
   }
 
@@ -131,7 +126,7 @@ export function WorkoutLogger({ workout, histories, settings }: WorkoutLoggerPro
   }
 
   async function discard(): Promise<string | null> {
-    const result = await discardWorkoutAction({ workoutId: workout.id });
+    const result = await callAction(() => discardWorkoutAction({ workoutId: workout.id }));
     if (!result.ok) return result.error ?? "The workout couldn't be discarded.";
     setRest(null);
     router.refresh();

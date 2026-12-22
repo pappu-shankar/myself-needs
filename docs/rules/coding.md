@@ -32,3 +32,4 @@ Checked by tools: module boundaries, action wrappers, session guards, dates, mon
 ## Forms and a lost connection
 
 - Use `useSafeActionState` (`src/lib/use-safe-action-state.ts`), not React's `useActionState`; `src/test/architecture.test.ts` checks it.
+- A button or other client code reaches a Server Action through `useRunAction` (`src/lib/use-run-action.ts`), `callAction` (`src/lib/call-action.ts`, for awaited sequences such as imports and undo), `useOptimisticAction`, or a `ConfirmDialog`'s `onConfirm`. Each turns a dropped connection into a message instead of the error screen. `src/test/action-calls.test.ts` refuses a direct call; its allowlist names the files still waiting.

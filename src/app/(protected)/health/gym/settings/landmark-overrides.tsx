@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import {
   clearLandmarkOverrideAction,
   setLandmarkOverrideAction,
@@ -11,6 +10,7 @@ import { MUSCLES, MUSCLE_LABELS, type Muscle } from "@/modules/health/contracts"
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
+import { useRunAction } from "@/lib/use-run-action";
 
 const FIELDS = [
   ["mev", "MEV"],
@@ -34,7 +34,7 @@ function LandmarkRow({
     setLandmarkOverrideAction,
     initialState,
   );
-  const [resetting, startReset] = useTransition();
+  const reset = useRunAction();
   const label = MUSCLE_LABELS[muscle];
 
   return (
@@ -71,15 +71,15 @@ function LandmarkRow({
             type="button"
             size="sm"
             variant="ghost"
-            disabled={resetting}
-            onClick={() => startReset(() => void clearLandmarkOverrideAction({ muscle }))}
+            disabled={reset.pending}
+            onClick={() => reset.run(() => clearLandmarkOverrideAction({ muscle }))}
           >
             Reset
           </Button>
         )}
-        {state.error && (
+        {(state.error || reset.error) && (
           <p role="alert" className="w-full text-sm text-destructive">
-            {state.error}
+            {state.error || reset.error}
           </p>
         )}
       </form>

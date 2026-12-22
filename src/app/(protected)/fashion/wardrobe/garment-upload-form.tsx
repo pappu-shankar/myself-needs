@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { MAX_PHOTO_UPLOAD_BYTES, PHOTO_TOO_LARGE_MESSAGE } from "@/lib/upload-limits";
+import { callAction } from "@/lib/call-action";
 
 const CATEGORY_LABELS: Record<GarmentCategory, string> = { shirt: "Shirt", pants: "Pants" };
 
@@ -65,7 +66,7 @@ export function GarmentUploadForm({ onSuccess }: { onSuccess?: () => void }) {
       formData.set("representativeColorLabB", String(lab.b));
       formData.set("representativeColorHex", hex);
 
-      const result = await uploadGarmentAction({}, formData);
+      const result = await callAction(() => uploadGarmentAction({}, formData));
       if (result.error) setError(result.error);
       else onSuccess?.();
     } catch (err) {

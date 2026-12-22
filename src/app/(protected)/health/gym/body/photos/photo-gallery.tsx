@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { photoDate } from "./photo-helpers";
+import { callAction } from "@/lib/call-action";
 
 export type GalleryPhoto = Pick<
   ProgressPhoto,
@@ -46,10 +47,12 @@ function NoteEditor({ photo, onDone }: { photo: GalleryPhoto; onDone: () => void
         e.preventDefault();
         setError(null);
         startTransition(async () => {
-          const result = await updateProgressPhotoNoteAction({
-            id: photo.id,
-            note: note.trim() || null,
-          });
+          const result = await callAction(() =>
+            updateProgressPhotoNoteAction({
+              id: photo.id,
+              note: note.trim() || null,
+            }),
+          );
           if (!result.ok) {
             setError(result.error ?? "Couldn't save the note.");
             return;
@@ -109,7 +112,7 @@ function DeletePhoto({ photo }: { photo: GalleryPhoto }) {
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                const result = await deleteProgressPhotoAction({ id: photo.id });
+                const result = await callAction(() => deleteProgressPhotoAction({ id: photo.id }));
                 if (!result.ok) {
                   setError(result.error ?? "Couldn't delete the photo.");
                   return;

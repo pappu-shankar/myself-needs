@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronsUpDown, Plus, Settings2, UserRound, Users } from "lucide-react";
 import { switchVaultAction } from "@/modules/core/spaces/actions";
+import { callAction } from "@/lib/call-action";
 import type { SpaceModule, SpaceRole } from "@/modules/core/auth/spaces-store";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -59,8 +60,8 @@ export function SpaceSwitcher({
     const target = spaces.find((s) => s.id === next) ?? null;
     setError(null);
     startTransition(async () => {
-      const result = await switchVaultAction(
-        target ? { kind: "space", id: target.id } : { kind: "user" },
+      const result = await callAction(() =>
+        switchVaultAction(target ? { kind: "space", id: target.id } : { kind: "user" }),
       );
       if (result.error) {
         setError(result.error);

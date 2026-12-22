@@ -1,14 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { isConnectionError, UNREACHABLE_MESSAGE } from "./call-action";
 
-export const UNREACHABLE_MESSAGE =
-  "Couldn't reach the app. Check the connection, then check whether this was saved before trying again.";
-
-/** `fetch` rejects with a TypeError when the request or its response is lost. */
-export function isConnectionError(error: unknown): boolean {
-  return error instanceof TypeError;
-}
+export { isConnectionError, UNREACHABLE_MESSAGE };
 
 /** React resets a form once its action returns. Cancel that one reset. */
 function keepTypedValues(): void {

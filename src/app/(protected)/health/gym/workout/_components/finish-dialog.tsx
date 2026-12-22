@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { setRest } from "../_hooks/rest-timer-store";
 import { Textarea } from "@/components/ui/textarea";
+import { callAction } from "@/lib/call-action";
 
 const EFFORT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
@@ -49,12 +50,7 @@ export function FinishDialog({
     // One transition for the save and the navigation: the summary replaces
     // the logger in a single commit, with no flash of the start screen.
     startTransition(async () => {
-      let result: Awaited<ReturnType<typeof finishWorkoutAction>>;
-      try {
-        result = await finishWorkoutAction({}, formData);
-      } catch {
-        result = { error: "Couldn't reach the app — the workout is still open. Try again." };
-      }
+      const result = await callAction(() => finishWorkoutAction({}, formData));
       if (result.ok && result.data) {
         setRest(null);
         router.push(`/health/gym/history/${result.data.id}`);
