@@ -1,7 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { zAmount, zCheckbox, zId, zIsoDate, zOptionalText, zPercent, zText } from "./validation";
+import { isHexColor } from "./hex-color";
+import {
+  zAmount,
+  zCheckbox,
+  zHexColor,
+  zId,
+  zIsoDate,
+  zOptionalText,
+  zPercent,
+  zText,
+} from "./validation";
 
 describe("shared validators", () => {
   it("zId rejects the 0 that Number(null) produces", () => {
@@ -40,5 +50,24 @@ describe("shared validators", () => {
     const schema = z.object({ active: zCheckbox });
     expect(schema.parse({ active: "on" }).active).toBe(true);
     expect(schema.parse({}).active).toBe(false);
+  });
+
+  it("zHexColor accepts #rrggbb in either case and names the format", () => {
+    expect(zHexColor().safeParse("#D4a373").success).toBe(true);
+    for (const bad of ["d4a373", "#d4a37", "#d4a3733", "#gggggg", "red", 7]) {
+      expect(zHexColor().safeParse(bad).success).toBe(false);
+    }
+    expect(zHexColor().safeParse("#fff").error?.issues[0]?.message).toBe(
+      "Pick a colour in #rrggbb format",
+    );
+    expect(zHexColor("Use a hex colour").safeParse(undefined).error?.issues[0]?.message).toBe(
+      "Use a hex colour",
+    );
+  });
+
+  it("isHexColor matches zHexColor without Zod", () => {
+    expect(isHexColor("#0A5C60")).toBe(true);
+    expect(isHexColor("#0a5c6")).toBe(false);
+    expect(isHexColor(null)).toBe(false);
   });
 });

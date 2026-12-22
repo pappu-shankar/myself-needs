@@ -34,9 +34,7 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-gain: var(--gain);
-  --color-gain-soft: var(--gain-soft);
   --color-loss: var(--loss);
-  --color-loss-soft: var(--loss-soft);
   --color-border-strong: var(--border-strong);
   --color-destructive-soft: var(--destructive-soft);
   --color-scrim: var(--scrim);
@@ -88,8 +86,6 @@
   --success-soft: #e2f1e7;
   --warning-soft: #fbefd7;
   --info-soft: #e5eefa;
-  --gain-soft: var(--success-soft);
-  --loss-soft: var(--destructive-soft);
   --destructive-soft: #fdeae7;
   --border-strong: #7c8985;
   --scrim: oklch(0 0 0 / 40%);
@@ -304,9 +300,6 @@
 @utility z-sticky {
   z-index: 10;
 }
-@utility z-sidebar {
-  z-index: 20;
-}
 @utility z-header {
   z-index: 30;
 }
@@ -340,9 +333,6 @@
 }
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
-}
-@utility pt-safe {
-  padding-top: env(safe-area-inset-top);
 }
 
 /* Honour the OS "reduce motion" setting everywhere: dialog/tooltip zooms, skeleton

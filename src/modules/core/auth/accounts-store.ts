@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { AccountRole } from "@/modules/core/db/vault-types";
+import { HEX_COLOR_PATTERN } from "@/lib/hex-color";
 import { DomainError } from "@/modules/core/errors";
 import { getRegistryDb, transaction } from "./accounts-db";
 import { backoffMs } from "./throttle";
@@ -58,7 +59,6 @@ function toAccount(row: AccountRow): Account {
 }
 
 const DISPLAY_NAME_MAX = 60;
-const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 
 export interface CreateAccountInput {
   username: string;
@@ -176,7 +176,7 @@ export function updateProfile(id: string, update: ProfileUpdate): Account | null
     values.push(cleanDisplayName(update.displayName));
   }
   if (update.color !== undefined) {
-    if (update.color !== null && !COLOR_PATTERN.test(update.color)) {
+    if (update.color !== null && !HEX_COLOR_PATTERN.test(update.color)) {
       throw new DomainError("Pick a colour in #rrggbb format.");
     }
     sets.push("color = ?");

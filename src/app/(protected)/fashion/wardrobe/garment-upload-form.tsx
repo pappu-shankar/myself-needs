@@ -15,6 +15,7 @@ import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { MAX_PHOTO_UPLOAD_BYTES, PHOTO_TOO_LARGE_MESSAGE } from "@/lib/upload-limits";
 
 const CATEGORY_LABELS: Record<GarmentCategory, string> = { shirt: "Shirt", pants: "Pants" };
 
@@ -52,6 +53,9 @@ export function GarmentUploadForm({ onSuccess }: { onSuccess?: () => void }) {
       ctx.putImageData(new ImageData(cleaned, canvas.width, canvas.height), 0, 0);
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("Couldn't process this photo");
+      // The cleaned PNG is what is sent; over the server's body limit it would
+      // be refused before the action could say why.
+      if (blob.size > MAX_PHOTO_UPLOAD_BYTES) throw new Error(PHOTO_TOO_LARGE_MESSAGE);
 
       const formData = new FormData();
       formData.set("photo", blob, file.name);

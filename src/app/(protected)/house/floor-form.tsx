@@ -1,16 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import {
+  RecordForm,
+  RecordFormFooter,
+  NumberField,
+  useRecordForm,
+} from "./_components/record-form";
 import { addFloorAction, updateFloorAction } from "@/modules/house/actions/floors";
-import type { ActionState } from "@/modules/core/action/types";
-import { useActionSuccess } from "@/lib/use-action-success";
-import { Button } from "@/components/ui/button";
-import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
-import { useSafeActionState } from "@/lib/use-safe-action-state";
-
-const initialState: ActionState = {};
+import { FormField } from "@/components/ui/form-field";
 
 export interface FloorFormValues {
   id: number;
@@ -28,17 +26,18 @@ export function FloorForm({
   floor?: FloorFormValues;
   onSuccess?: () => void;
 }) {
-  const action = floor ? updateFloorAction : addFloorAction;
-  const [state, formAction, isPending] = useSafeActionState(action, initialState);
-  // Captured once on mount — see room-form.tsx for why.
-  const [initial] = useState(floor);
-
-  useActionSuccess(state, () => onSuccess?.());
+  const { initial, state, formAction, isPending, editing } = useRecordForm(
+    floor,
+    { add: addFloorAction, update: updateFloorAction },
+    onSuccess,
+  );
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-      {initial && <input type="hidden" name="id" value={initial.id} />}
-      <input type="hidden" name="projectId" value={projectId} />
+    <RecordForm
+      action={formAction}
+      id={initial?.id}
+      parent={{ name: "projectId", value: projectId }}
+    >
       <FormField label="Name" htmlFor="floorName">
         <Input
           type="text"
@@ -49,37 +48,28 @@ export function FloorForm({
           required
         />
       </FormField>
-      <FormField
+      <NumberField
         label="Level"
-        htmlFor="floorLevel"
+        id="floorLevel"
+        name="level"
+        defaultValue={initial?.level ?? 0}
         hint="0 = ground, negative = basement, positive = upper"
-      >
-        <Input
-          type="number"
-          name="level"
-          id="floorLevel"
-          defaultValue={initial?.level ?? 0}
-          className="tabular-nums"
-          required
-        />
-      </FormField>
-      <FormField label="Wall height (m)" htmlFor="floorHeight">
-        <Input
-          type="number"
-          step="any"
-          name="floorHeight"
-          id="floorHeight"
-          defaultValue={initial?.floorHeight ?? 3}
-          className="tabular-nums"
-          required
-        />
-      </FormField>
-      <FormFieldAction label={floor ? "Save changes" : "Add floor"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : floor ? "Save changes" : "Add floor"}
-        </Button>
-      </FormFieldAction>
-      <FormNotice error={state.error} className="sm:col-span-2" />
-    </form>
+        required
+        integer
+      />
+      <NumberField
+        label="Wall height (m)"
+        id="floorHeight"
+        name="floorHeight"
+        defaultValue={initial?.floorHeight ?? 3}
+        required
+      />
+      <RecordFormFooter
+        editing={editing}
+        addLabel="Add floor"
+        isPending={isPending}
+        error={state.error}
+      />
+    </RecordForm>
   );
 }

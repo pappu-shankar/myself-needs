@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { isHexColor } from "@/lib/hex-color";
 import { loginAction } from "@/modules/core/auth/actions";
 import type { AuthFormState } from "@/modules/core/auth/types";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,7 @@ function textOn(hex: string): string {
 }
 
 function ProfileInitial({ name, color }: { name: string; color: string | null }) {
-  const valid = color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : null;
+  const valid = isHexColor(color) ? color : null;
   return (
     <span
       aria-hidden="true"
