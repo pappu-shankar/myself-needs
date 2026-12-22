@@ -1,0 +1,1 @@
+CREATE INDEX `health_metrics_type_date_idx` ON `health_metrics` (`type`,`date`);

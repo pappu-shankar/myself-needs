@@ -267,6 +267,13 @@
       "when": 1791800000000,
       "tag": "0037_insights_settings_thresholds",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1797973045271,
+      "tag": "0038_health_metrics_type_date_idx",
+      "breakpoints": true
     }
   ]
 }
