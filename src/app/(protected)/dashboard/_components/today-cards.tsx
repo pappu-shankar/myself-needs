@@ -1,16 +1,26 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Meter } from "@/components/ui/meter";
 import type { TodayItem, todayLists } from "./today-data";
+import type { WeeklySummaryLine } from "./weekly-summary";
 
 function TitledCard({
   title,
+  note,
   href,
   link,
   children,
 }: {
   title: string;
+  note?: string;
   href?: string;
   link?: string;
   children: React.ReactNode;
@@ -21,6 +31,7 @@ function TitledCard({
         <CardTitle>
           <h2>{title}</h2>
         </CardTitle>
+        {note && <CardDescription>{note}</CardDescription>}
         {href && (
           <CardAction>
             <Link href={href} className="text-sm text-primary hover:underline">
@@ -58,6 +69,26 @@ export function NeedsYou({ items, more }: { items: TodayItem[]; more: number }) 
         <Link href="/finance/recurring" className="mt-3 block text-sm text-primary hover:underline">
           {more} more not logged
         </Link>
+      )}
+    </TitledCard>
+  );
+}
+
+export function WeeklySummaryCard({ lines }: { lines: WeeklySummaryLine[] }) {
+  return (
+    <TitledCard title="This week" note="Last 7 days, including today">
+      {lines.length === 0 ? (
+        <p className="text-muted-foreground">
+          Nothing to sum up yet. Log spending, a workout or a dose and it will show here.
+        </p>
+      ) : (
+        <ul className="divide-y">
+          {lines.map((line) => (
+            <li key={line.key} className="py-3 first:pt-0 last:pb-0">
+              {line.text}
+            </li>
+          ))}
+        </ul>
       )}
     </TitledCard>
   );

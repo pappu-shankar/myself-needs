@@ -117,3 +117,6 @@ export type { ConfidenceLevel } from "./db/schema/provenance";
 export { listPossibleImportDuplicates } from "./service/domain/import";
 
 export { STATUTORY_CURRENCY } from "./service/config/tax";
+
+/** Seven-day figures for the Today page's summary. */
+export { getExpenseTotalsByWindow, getGoalContributions } from "./service/domain/weekly-digest";
