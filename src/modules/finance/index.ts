@@ -70,6 +70,8 @@ export {
   type CashFlowStatement,
 } from "./service/domain/cash-flow";
 export { getFinanceOverview } from "./service/domain/overview";
+/** Computed on the server from the vault's own history; nothing leaves it. */
+export { getUnusualSpending, type UnusualSpendingFlag } from "./service/domain/ml/unusual-spending";
 export { getTimelineItems } from "./service/domain/timeline";
 export { getHoldingHistories } from "./service/domain/ledger";
 export { sharePercent, savingsRateOf, attributionHeadline } from "./service/utility/overview";

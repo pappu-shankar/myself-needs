@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { transferProblem, type AccountOption, type CandidateRow } from "./statement-types";
+import { SuggestedCategory } from "./statement-review-suggestion";
 
 export function StatItem({ label, value }: { label: string; value: string }) {
   return (
@@ -253,9 +254,14 @@ function CandidateTableRow({
           )}
         </span>
         {/* On a phone the date, type and category fold under the description. */}
-        <span className="block text-xs text-muted-foreground capitalize md:hidden">
+        <span className="block text-xs whitespace-normal text-muted-foreground capitalize md:hidden">
           {candidate.date} · {typeLabel}
-          {suggestion && ` · ${suggestion.categoryName}`}
+          {suggestion && (
+            <>
+              {" · "}
+              <SuggestedCategory suggestion={suggestion} />
+            </>
+          )}
         </span>
         {!candidate.isDuplicate && otherAccounts.length > 0 && (
           <div className="mt-2 flex max-w-xs flex-col gap-2 whitespace-normal">
@@ -324,12 +330,8 @@ function CandidateTableRow({
       <TableCell className="hidden capitalize md:table-cell">{typeLabel}</TableCell>
       <TableCell className="hidden md:table-cell">
         {suggestion ? (
-          <span className="text-xs text-muted-foreground">
-            {suggestion.categoryName}
-            <span className="sr-only">
-              {" "}
-              ({Math.round(suggestion.confidence * 100)}% confidence)
-            </span>
+          <span className="text-xs">
+            <SuggestedCategory suggestion={suggestion} />
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">—</span>
