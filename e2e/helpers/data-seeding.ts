@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { openDialog } from "./forms";
 
 /** Waits for a success toast/status, or for the dialog to close. */
 async function waitForSuccess(page: Page) {
@@ -21,7 +22,7 @@ export async function createAccount(
   opts: { name: string; type: string; openingBalance?: number; currency?: string },
 ) {
   await page.goto("/finance/accounts");
-  await page.getByRole("button", { name: /add account/i }).first().click();
+  await openDialog(page, /add account/i);
   await page.getByLabel(/name/i).first().fill(opts.name);
   await page
     .getByLabel(/type/i)

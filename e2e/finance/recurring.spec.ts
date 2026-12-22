@@ -20,7 +20,6 @@ test.describe.serial("finance recurring", () => {
     test(`creates ${freq} recurring transaction`, async ({ page }) => {
       const desc = `E2E ${freq} ${RUN}`;
       await page.goto("/finance/recurring");
-      await page.waitForLoadState("networkidle");
       await openAndSubmit(page, /add recurring rule|add recurring|new recurring/i, async () => {
         const dialog = page.getByRole("dialog");
         await setField(page, /amount/i, amount);

@@ -16,7 +16,6 @@ const accounts = [
 
 async function create(page: Page, a: (typeof accounts)[number]) {
   await page.goto("/finance/accounts");
-  await page.waitForLoadState("networkidle");
   await openAndSubmit(page, /add account|new account/i, async () => {
     await setField(page, /name/i, a.name);
     await setField(page, /^type|account type/i, a.type);
@@ -37,7 +36,6 @@ test.describe.serial("finance accounts", () => {
     test(`creates a ${a.type} account`, async ({ page }) => {
       await create(page, a);
       await page.goto("/finance/accounts");
-      await page.waitForLoadState("networkidle");
       await expectText(page, a.name);
     });
   }

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { loginAsAdmin } from "../helpers/auth";
+import { expectPage } from "../helpers/forms";
 
 async function fillAll(page: Page, values: [RegExp, string][]) {
   for (const [label, v] of values) {
@@ -62,7 +63,7 @@ test.describe("finance calculators", () => {
 
   test("index lists calculators", async ({ page }) => {
     await page.goto("/finance/calculators");
-    await page.waitForLoadState("networkidle");
+    await expectPage(page, "Calculators");
     for (const c of calcs) {
       await expect(page.locator(`a[href$="/calculators/${c.slug}"]`).first()).toBeVisible();
     }
@@ -71,8 +72,7 @@ test.describe("finance calculators", () => {
   for (const c of calcs) {
     test(`${c.slug} calculator renders a result`, async ({ page }) => {
       await page.goto(`/finance/calculators/${c.slug}`);
-      await page.waitForLoadState("networkidle");
-      await expect(page.getByRole("heading").first()).toBeVisible();
+      await expectPage(page);
       await fillAll(page, c.values);
       await expect(page.getByText(/[\d,]{3,}|%/).first()).toBeVisible();
     });
