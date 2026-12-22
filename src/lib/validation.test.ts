@@ -6,7 +6,6 @@ import {
   amountDecimalsError,
   zAmount,
   zAmountAnyCurrency,
-  zAmountIn,
   zPositiveAmountAnyCurrency,
   zCheckbox,
   zHexColor,
@@ -51,16 +50,6 @@ describe("shared validators", () => {
     expect(amountDecimalsError(1234.567, "INR")).toBe("INR amounts use at most 2 decimal places");
     expect(amountDecimalsError(1.234, "KWD")).toBeNull();
     expect(amountDecimalsError(1.2345, "KWD")).toBe("KWD amounts use at most 3 decimal places");
-  });
-
-  it("zAmountIn validates against a known currency", () => {
-    expect(zAmountIn("KWD").safeParse("12.345").data).toBe(12.345);
-    expect(zAmountIn("INR").safeParse("12.345").success).toBe(false);
-    expect(zAmountIn("JPY").safeParse("12").data).toBe(12);
-    expect(zAmountIn("JPY").safeParse("12.5").error?.issues[0].message).toBe(
-      "JPY amounts are whole numbers",
-    );
-    expect(zAmountIn("INR").safeParse("abc").success).toBe(false);
   });
 
   it("zAmountAnyCurrency lets a three-decimal amount through for the action to check", () => {

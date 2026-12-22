@@ -48,14 +48,6 @@ export function amountDecimalsError(amount: number, currency: string): string | 
     : `${currency} amounts use at most ${decimals} decimal place${decimals === 1 ? "" : "s"}`;
 }
 
-/** Money in a currency known when the schema is built: finite, in its own decimals. */
-export function zAmountIn(currency: string) {
-  return zNumber.superRefine((n, ctx) => {
-    const message = amountDecimalsError(n, currency);
-    if (message) ctx.addIssue({ code: "custom", message });
-  });
-}
-
 /** Money in rupees: finite, at most two decimal places. */
 export const zAmount = zNumber.refine(
   (n) => hasAtMostDecimals(n, 2),
