@@ -52,7 +52,7 @@ export const addTransactionAction = defineFormAction(
   (input) => {
     createTransaction(toNewTransaction(input));
   },
-  { name: "finance:add-transaction" },
+  { name: "finance:add-transaction", idempotent: true },
 );
 
 /**

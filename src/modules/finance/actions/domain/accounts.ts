@@ -53,7 +53,7 @@ export const addAccountAction = defineFormAction(
       creditTerms,
     });
   },
-  { name: "finance:add-account" },
+  { name: "finance:add-account", idempotent: true },
 );
 
 /**

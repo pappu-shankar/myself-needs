@@ -43,7 +43,7 @@ export const addRecurringRuleAction = defineFormAction(
       linkedGoalId: input.linkedGoalId ?? null,
     });
   },
-  { name: "finance:add-recurring-rule" },
+  { name: "finance:add-recurring-rule", idempotent: true },
 );
 
 /**

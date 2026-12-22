@@ -28,7 +28,7 @@ export const addGoalAction = defineFormAction(
       notes: input.notes ?? null,
     });
   },
-  { name: "finance:add-goal" },
+  { name: "finance:add-goal", idempotent: true },
 );
 
 export const editGoalAction = defineFormAction(

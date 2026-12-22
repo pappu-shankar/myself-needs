@@ -69,7 +69,7 @@ export const addHoldingAction = defineFormAction(
       linkedGoalId: input.linkedGoalId ?? null,
     });
   },
-  { name: "finance:add-holding" },
+  { name: "finance:add-holding", idempotent: true },
 );
 
 export const editHoldingAction = defineFormAction(
@@ -144,7 +144,7 @@ export const addCashFlowAction = defineFormAction(
   (input) => {
     recordCashFlow(toCashFlowInput(input));
   },
-  { name: "finance:add-investment-cash-flow" },
+  { name: "finance:add-investment-cash-flow", idempotent: true },
 );
 
 /**
@@ -190,7 +190,7 @@ export const addValuationAction = defineFormAction(
       asOf: input.date,
     });
   },
-  { name: "finance:add-valuation" },
+  { name: "finance:add-valuation", idempotent: true },
 );
 
 export const refreshNavAction = defineFormAction(

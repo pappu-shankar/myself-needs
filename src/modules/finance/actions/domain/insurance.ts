@@ -43,7 +43,7 @@ export const addInsurancePolicyAction = defineFormAction(
       recurringRuleId: input.recurringRuleId ?? null,
     });
   },
-  { name: "finance:add-insurance-policy" },
+  { name: "finance:add-insurance-policy", idempotent: true },
 );
 
 /**

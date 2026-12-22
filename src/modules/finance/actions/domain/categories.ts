@@ -19,7 +19,7 @@ export const addCategoryAction = defineFormAction(
       parentCategoryId: input.parentCategoryId ?? null,
     });
   },
-  { name: "finance:add-category" },
+  { name: "finance:add-category", idempotent: true },
 );
 
 /**

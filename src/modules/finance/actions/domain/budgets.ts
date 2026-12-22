@@ -24,5 +24,5 @@ export const addBudgetAction = defineFormAction(
       monthlyLimitMinor: toMinorIn(input.monthlyLimit, currency),
     });
   },
-  { name: "finance:add-budget" },
+  { name: "finance:add-budget", idempotent: true },
 );
