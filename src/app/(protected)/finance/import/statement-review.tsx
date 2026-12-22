@@ -246,7 +246,9 @@ function CandidateTableRow({
       <TableCell className="hidden whitespace-nowrap tabular-nums md:table-cell">
         {candidate.date}
       </TableCell>
-      <TableCell className="max-w-xs">
+      {/* w-full + max-w-0 lets the cell shrink to the phone's width so the
+          description truncates instead of pushing the table sideways. */}
+      <TableCell className="w-full max-w-0 md:w-auto md:max-w-xs">
         <span className="block truncate">
           {candidate.description}
           {candidate.isDuplicate && (

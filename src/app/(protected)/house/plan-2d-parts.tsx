@@ -20,7 +20,7 @@ export function DimensionLine({
     <g
       className="pointer-events-none text-muted-foreground"
       stroke="currentColor"
-      strokeWidth={0.02}
+      strokeWidth={1}
       vectorEffect="non-scaling-stroke"
     >
       <line x1={x1} y1={y1} x2={x2} y2={y2} />

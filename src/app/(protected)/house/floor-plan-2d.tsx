@@ -22,7 +22,8 @@ const OPENING_COLORS: Record<string, string> = { door: "#8d5a3b", window: "#7fd8
  * A top-down 2D CAD-style plan of one floor — SVG, in meters directly (the
  * `viewBox` is in plan units, so no pixel/meter scale factor to track).
  * `vectorEffect="non-scaling-stroke"` keeps stroke widths visually constant
- * regardless of a room's size. Supports drawing a brand-new room by
+ * regardless of a room's size — so `strokeWidth` and `strokeDasharray` are in
+ * screen pixels, not meters (a meter-sized 0.05 would draw a twentieth of a pixel). Supports drawing a brand-new room by
  * click-dragging empty canvas, moving/resizing an existing room by dragging its
  * body/corner handle, and placing furniture dragged from the catalog above (see
  * `usePlanEdits`).
@@ -115,7 +116,7 @@ export function FloorPlan2D({
                   fill={r.color ?? "#d4d4d8"}
                   fillOpacity={0.35}
                   stroke="currentColor"
-                  strokeWidth={0.05}
+                  strokeWidth={1.5}
                   vectorEffect="non-scaling-stroke"
                   className="cursor-move text-foreground"
                   onPointerDown={(e) => startRoomDrag(e, "move", room)}
@@ -154,7 +155,7 @@ export function FloorPlan2D({
                       x2={seg.x2}
                       y2={seg.y2}
                       stroke={OPENING_COLORS[opening.type] ?? "#999"}
-                      strokeWidth={0.08}
+                      strokeWidth={3}
                       vectorEffect="non-scaling-stroke"
                       className="pointer-events-none"
                     />
@@ -177,7 +178,7 @@ export function FloorPlan2D({
                       fill={item.color ?? "#71717a"}
                       fillOpacity={0.6}
                       stroke="currentColor"
-                      strokeWidth={0.02}
+                      strokeWidth={1}
                       vectorEffect="non-scaling-stroke"
                       className="text-foreground"
                     />
@@ -201,8 +202,8 @@ export function FloorPlan2D({
               {...drawing}
               fill="none"
               stroke="currentColor"
-              strokeDasharray="0.1 0.1"
-              strokeWidth={0.04}
+              strokeDasharray="6 4"
+              strokeWidth={1.5}
               vectorEffect="non-scaling-stroke"
               className="pointer-events-none text-foreground"
             />
