@@ -23,6 +23,10 @@ const eslintConfig = defineConfig([
     // This repo's one-off verification server build dir (AGENTS.md) — same
     // reason as .next/** above, just a different distDir.
     ".next-verify/**",
+    ".next-verify-*/**",
+    // Agent worktrees and local tooling state: full copies of the repo, not
+    // this checkout's source.
+    ".claude/**",
     // Vendored, gitignored MediaPipe WASM/model assets for the fashion
     // module (scripts/fetch-fashion-models.sh) — generated third-party
     // binaries/bundles, not source we own or want linted.
