@@ -4,7 +4,8 @@ import { listMySessions } from "@/modules/core/auth/queries";
 import { requireUser } from "@/modules/core/session/guard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { TipCard } from "@/components/ui/side-cards";
+import { Columns } from "@/components/patterns/page-templates";
+import { FactsCard, TipCard } from "@/components/ui/side-cards";
 import { formatWhen } from "../format-when";
 import { DeviceList, type DeviceRow } from "./device-list";
 
@@ -28,8 +29,31 @@ export default async function DevicesSettingsPage() {
     live: s.live,
   }));
 
+  const live = sessions.filter((s) => s.live);
+  const current = sessions.find((s) => s.current);
+
   return (
-    <div className="space-y-6">
+    <Columns
+      aside={
+        <>
+          <FactsCard
+            title="Sessions"
+            rows={[
+              { label: "Signed in now", value: live.length },
+              { label: "Signed out or ended", value: sessions.length - live.length },
+              ...(current
+                ? [{ label: "This session began", value: formatWhen(current.createdAt) }]
+                : []),
+            ]}
+            href="/settings/security"
+            link="Activity"
+          />
+          <TipCard title="Staying signed in">
+            You are signed out after a while without activity. The server admin sets how long.
+          </TipCard>
+        </>
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle>Devices</CardTitle>
@@ -57,10 +81,6 @@ export default async function DevicesSettingsPage() {
           </form>
         </CardContent>
       </Card>
-
-      <TipCard title="Staying signed in">
-        You are signed out after a while without activity. The server admin sets how long.
-      </TipCard>
-    </div>
+    </Columns>
   );
 }

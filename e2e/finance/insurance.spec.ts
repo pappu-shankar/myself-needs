@@ -19,7 +19,6 @@ test.describe.serial("finance insurance", () => {
   for (const p of policies) {
     test(`creates ${p.type} policy`, async ({ page }) => {
       await page.goto("/finance/insurance");
-      await page.waitForLoadState("networkidle");
       await openAndSubmit(page, /add insurance policy|add policy/i, async () => {
         await setField(page, /^type$/i, p.type);
         await setField(page, /^provider/i, p.provider);
@@ -30,7 +29,6 @@ test.describe.serial("finance insurance", () => {
         await setField(page, /^renewal date/i, "2027-01-15");
       });
       await page.goto("/finance/insurance");
-      await page.waitForLoadState("networkidle");
       await expectText(page, p.name);
     });
   }

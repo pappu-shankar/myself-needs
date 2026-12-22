@@ -1,6 +1,6 @@
 "use server";
 
-import { getAccounts, getCategoriesByType } from "@/modules/finance";
+import { getAccounts, getCategories } from "@/modules/finance";
 import { DEFAULT_UNITS, HEALTH_METRIC_TYPES } from "@/modules/health";
 import { getGoals } from "@/modules/plans";
 import { withUser } from "@/modules/core/session/guard";
@@ -25,7 +25,7 @@ export async function quickCaptureOptionsAction(tabs: QuickTab[]): Promise<Quick
       ? getAccounts().map((a) => ({ id: a.id, name: a.name, currency: a.currency }))
       : [],
     categories: wanted.has("expense")
-      ? getCategoriesByType("expense").map((c) => ({ id: c.id, name: c.name }))
+      ? getCategories().map((c) => ({ id: c.id, name: c.name, type: c.type }))
       : [],
     // Financial goals' progress is derived from investments, so only the
     // hand-tracked ones can be updated here.

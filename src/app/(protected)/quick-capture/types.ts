@@ -12,7 +12,7 @@ export const TAB_MODULE: Record<QuickTab, SpaceModule> = {
 };
 
 export const TAB_LABEL: Record<QuickTab, string> = {
-  expense: "Expense",
+  expense: "Money",
   metric: "Weight",
   checkin: "Check-in",
   goal: "Goal",
@@ -26,7 +26,7 @@ export function visibleTabs(enabledModules: readonly SpaceModule[] | null): Quic
 
 export interface QuickCaptureOptions {
   accounts: { id: number; name: string; currency: string }[];
-  categories: { id: number; name: string }[];
+  categories: { id: number; name: string; type: "income" | "expense" }[];
   goals: { id: number; name: string; progressPercent: number }[];
   metricTypes: { value: string; label: string; unit: string }[];
 }

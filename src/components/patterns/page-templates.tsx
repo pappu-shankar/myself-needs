@@ -25,6 +25,25 @@ export function ListPage({
   );
 }
 
+/**
+ * Two thirds main, one third context. Stacks on phones, main first. For a page
+ * whose header lives in a layout; other pages use `DetailPage`.
+ */
+export function Columns({
+  aside,
+  children,
+}: {
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("grid grid-cols-1 items-start gap-6", aside && "lg:grid-cols-3")}>
+      <div className={cn("flex min-w-0 flex-col gap-6", aside && "lg:col-span-2")}>{children}</div>
+      {aside && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}
+    </div>
+  );
+}
+
 /** Two thirds main, one third context. Stacks on phones, main first. */
 export function DetailPage({
   aside,
@@ -34,12 +53,7 @@ export function DetailPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader {...header} className="pb-0" />
-      <div className={cn("grid grid-cols-1 items-start gap-6", aside && "lg:grid-cols-3")}>
-        <div className={cn("flex min-w-0 flex-col gap-6", aside && "lg:col-span-2")}>
-          {children}
-        </div>
-        {aside && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}
-      </div>
+      <Columns aside={aside}>{children}</Columns>
     </div>
   );
 }
@@ -52,10 +66,14 @@ export function DetailPage({
  */
 export const FormPage = DetailPage;
 
-/** One narrow column of cards. */
-export function SettingsPage({ children, ...header }: HeaderProps & { children: React.ReactNode }) {
+/** One narrow column of cards, or full width when its content brings `Columns`. */
+export function SettingsPage({
+  children,
+  wide = false,
+  ...header
+}: HeaderProps & { children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className={cn("flex flex-col gap-6", !wide && "max-w-2xl")}>
       <PageHeader {...header} className="pb-0" />
       {children}
     </div>
