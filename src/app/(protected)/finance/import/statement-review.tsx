@@ -254,7 +254,7 @@ function CandidateTableRow({
           )}
         </span>
         {/* On a phone the date, type and category fold under the description. */}
-        <span className="block text-xs text-muted-foreground capitalize md:hidden">
+        <span className="block text-xs whitespace-normal text-muted-foreground capitalize md:hidden">
           {candidate.date} · {typeLabel}
           {suggestion && (
             <>
