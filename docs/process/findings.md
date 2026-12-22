@@ -47,3 +47,19 @@ security, P1 wrong behaviour, P2 quality.
 | F-40 | P3 | open | Nothing uses the `z-sidebar` and `pt-safe` utilities or the `gain-soft` and `loss-soft` tokens (`app/globals.css`), yet the z-index lint message still recommends `z-sidebar`. |
 | F-41 | P3 | open | Numbers are formatted with a mix of `en-IN`, `en-US` and the default locale; `finance/import/statement-review.tsx` builds its own formatter for every row, and it and several finance forms convert money by 100 instead of `toMinor`, which is right only while every supported currency has two decimals. |
 | F-42 | P3 | open | Copied blocks worth sharing: the form fields across `app/(protected)/house/*-form.tsx`, entry mapping in `health/service/gym/import.ts`, the setup in `allocation-dimensions.ts`, hex colour patterns across validation files, and the `FormPage` alias of `DetailPage` (a documented template name). |
+| F-43 | P2 | open | Backups are a manual `tar` command in `docs/deploy.md`: nothing schedules them, nothing tests a restore, and `accounts.db` metadata and avatars are not covered by per-user keys. |
+| F-44 | P2 | open | No automated dependency updates (no Dependabot or Renovate config). |
+| F-45 | P3 | open | The CSP allows `style-src 'unsafe-inline'` (`src/proxy.ts`); needed by Tailwind and Radix, but not recorded as an accepted risk. |
+| F-46 | P2 | open | Oversized files: `finance/service/domain/investments.ts` (816 lines), `health/client/pose/movements.ts` (787), `finance/service/domain/tax.ts` (638), and `health/service/gym/workouts.ts`, `import.ts`, `analytics.ts` (about 600 each). |
+| F-47 | P3 | open | 88 lint suppressions across 51 files in `eslint-suppressions.json`, 16 `eslint-disable` comments and 16 `any`/`as unknown as` casts in non-test code, with no check that the count only falls. |
+| F-48 | P2 | open | Coverage thresholds are low (statements 62, branches 51, functions 57, lines 63) and nothing ratchets them up. |
+| F-49 | P2 | open | UI tests are flaky under load: one `pnpm verify` run failed 6 tests ("Axe is already running", 5 s timeouts in `photo-gallery` and `set-options-menu`) and the next passed unchanged. |
+| F-50 | P2 | open | Errors go only to the terminal (`core/log.ts`); there is no local error record or count an admin can see. |
+| F-51 | P3 | open | e2e lint warnings: tests with no assertions, conditionals in tests, one skipped test. |
+| F-52 | P2 | open | No performance budget: no bundle-size or route-size check in CI, with three.js and MediaPipe in the app and only three lazy-loaded imports. |
+| F-53 | P3 | open | Upload limits disagree: fashion photos allow 15 MB (`fashion/validation/photos.ts`), the Server Action body limit is 10 MB (`next.config.ts`), gym photos 3 MB; a 10–15 MB photo gets a generic error if client downscaling fails. |
+| F-54 | P2 | open | Work lands in very large batches: three session-log entries in a row say "nothing committed", and the last branch held 140+ uncommitted files. |
+| F-55 | P2 | open | The rep counter has no accuracy check on labelled movement data (count error per movement); its tests cover the logic only. |
+| F-56 | P3 | open | `docs/architecture/ai-agents.md` says pre-commit runs affected tests; it only lints, formats and typechecks (tests run at pre-push). |
+| F-57 | P3 | open | The pose model in `public/models/` has no recorded version, licence or checksum, so a model swap is not caught by any test. |
+| F-58 | P3 | open | Idea, not a defect: on-device features (local categorisation model on top of payee rules, unusual-spending flags, a weekly summary); any cloud model call must be opt-in. |
