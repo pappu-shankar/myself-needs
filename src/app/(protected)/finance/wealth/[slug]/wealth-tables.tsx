@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import type { CategoryNode, InstrumentNode, PlatformNode, PositionNode } from "@/modules/finance";
+import { formatUnits } from "@/modules/finance/contracts";
 import { Card } from "@/components/ui/card";
 import {
   Table,
@@ -17,13 +18,6 @@ function Change({ minor, currency }: { minor: number | null; currency: string })
 
 function Money({ minor, currency }: { minor: number | null; currency: string }) {
   return <>{minor === null ? "—" : fmt(minor, currency)}</>;
-}
-
-/** Units are stored scaled by 1e6. */
-function formatUnits(unitsScaled: number): string {
-  const units = unitsScaled / 1_000_000;
-  if (Number.isInteger(units)) return units.toLocaleString("en-IN");
-  return units.toLocaleString("en-IN", { maximumFractionDigits: 4 });
 }
 
 interface Figures {

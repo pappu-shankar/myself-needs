@@ -1,5 +1,6 @@
 import { formatMoney, formatMoneyAmount, formatPercent } from "@/lib/format";
-import { Badge } from "@/components/ui/badge";
+import { Badge, badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { MoneyAggregate } from "@/modules/finance";
 import type { ConfidenceLevel } from "@/modules/finance";
@@ -93,7 +94,7 @@ export function MoneyFigure({
         <TooltipTrigger
           render={
             <span
-              className="underline decoration-muted-foreground decoration-dotted underline-offset-4"
+              className="rounded-sm underline decoration-muted-foreground decoration-dotted underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               tabIndex={0}
             />
           }
@@ -182,11 +183,20 @@ export function ProvenanceBadge({
     confidence === "estimated" || confidence === "unknown" ? "outline" : "secondary";
   const label = SOURCE_LABEL[source] ?? source;
   const tip = `${METHOD_LABEL[method] ?? method} · ${CONFIDENCE_LABEL[confidence as ConfidenceLevel] ?? confidence}`;
+  // A real button, so keyboard users can tab to it and focus opens the tooltip;
+  // the name carries the detail because the tooltip is not announced.
   return (
     <Tooltip>
       <TooltipTrigger
         render={
-          <Badge variant={variant} className="ml-1 cursor-default align-middle text-[10px]" />
+          <button
+            type="button"
+            aria-label={`${label}: ${tip}`}
+            className={cn(
+              badgeVariants({ variant }),
+              "ml-1 cursor-default align-middle text-[10px] outline-none",
+            )}
+          />
         }
       >
         {label}

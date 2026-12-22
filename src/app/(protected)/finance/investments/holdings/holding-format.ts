@@ -1,4 +1,5 @@
-import { fromUnitsScaled, PRICE_SCALE, UNIT_PRICED_TYPES } from "@/modules/finance/contracts";
+import { PRICE_SCALE, UNIT_PRICED_TYPES } from "@/modules/finance/contracts";
+import { formatNumber } from "@/lib/format";
 import type { CashFlowType, InvestmentType } from "@/modules/finance/contracts";
 import type {
   getCashFlowsForHolding,
@@ -10,21 +11,12 @@ export type Holding = ReturnType<typeof getHoldingsWithValue>[number];
 export type CashFlow = ReturnType<typeof getCashFlowsForHolding>[number];
 export type Valuation = ReturnType<typeof getValuationsForHolding>[number];
 
-/** Units are stored scaled by UNITS_SCALE (1e6); four decimals is what a
- * mutual-fund statement shows. */
-export function formatUnits(unitsScaled: number) {
-  return fromUnitsScaled(unitsScaled).toLocaleString("en-IN", { maximumFractionDigits: 4 });
-}
-
 /** A price is scaled by PRICE_SCALE (1e6) independently of its currency's
  * exponent — a NAV is quoted to four decimals even in a 2-decimal currency —
  * so it is not a money amount and does not go through `formatMoney`. */
 export function formatPrice(priceScaled: number, currency: string) {
   const major = priceScaled / PRICE_SCALE;
-  return `${major.toLocaleString(currency === "INR" ? "en-IN" : "en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  })} ${currency}`;
+  return `${formatNumber(major, { currency, minimumFractionDigits: 2, maximumFractionDigits: 6 })} ${currency}`;
 }
 
 /** Flows that buy or sell units — units are required for these on unit-priced holdings. */

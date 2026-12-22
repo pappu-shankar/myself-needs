@@ -84,11 +84,11 @@ export function formatMoney(
 export function formatMoneyAmount(money: Money, options: { locale?: string } = {}): string {
   const locale = localeFor(money.currency, options.locale);
   const exponent = exponentOf(money.currency, locale);
-  const major = money.minor / 10 ** exponent;
-  return new Intl.NumberFormat(locale, {
+  return formatNumber(money.minor / 10 ** exponent, {
     minimumFractionDigits: exponent,
     maximumFractionDigits: exponent,
-  }).format(major === 0 ? 0 : major);
+    locale,
+  });
 }
 
 /**
@@ -112,4 +112,35 @@ export function toMinor(major: number, currency: string): number {
 export function toMajor(minor: number, currency: string): number {
   const exponent = exponentOf(currency, localeFor(currency));
   return minor / 10 ** exponent;
+}
+
+/** Plain numbers (counts, units, axis ticks) with no currency to pick a locale from. */
+const NUMBER_LOCALE = "en-IN";
+const numberFormatters = new Map<string, Intl.NumberFormat>();
+
+/**
+ * A plain number — a count, a unit quantity, an axis tick, a price quoted
+ * outside `formatMoney`'s exponent. Pass `currency` when the number is an
+ * amount in that currency, so it groups digits the way that currency's readers
+ * expect (`en-IN` lakhs for INR, thousands for USD). Formatters are cached, so
+ * this is safe to call per table row.
+ */
+export function formatNumber(
+  value: number,
+  options: {
+    minimumFractionDigits?: number;
+    maximumFractionDigits?: number;
+    currency?: string;
+    locale?: string;
+  } = {},
+): string {
+  const locale = options.locale ?? (options.currency ? localeFor(options.currency) : NUMBER_LOCALE);
+  const { minimumFractionDigits, maximumFractionDigits } = options;
+  const key = `${locale}:${minimumFractionDigits ?? ""}:${maximumFractionDigits ?? ""}`;
+  let formatter = numberFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { minimumFractionDigits, maximumFractionDigits });
+    numberFormatters.set(key, formatter);
+  }
+  return formatter.format(value === 0 ? 0 : value);
 }

@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartCard } from "@/components/ui/chart-card";
-import { formatMoney, toMajor, toMinor } from "@/lib/format";
+import { formatMoney, formatNumber, toMajor, toMinor } from "@/lib/format";
 import type { getIncomeExpenseReport } from "@/modules/finance";
 
 type CategoryEntry = ReturnType<typeof getIncomeExpenseReport>["categoryBreakdown"][number];
@@ -81,7 +81,9 @@ export function CategoryBreakdownChart({
             <CartesianGrid stroke="var(--border)" horizontal={false} />
             <XAxis
               type="number"
-              tickFormatter={(v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+              tickFormatter={(v: number) =>
+                formatNumber(v, { currency: baseCurrency, maximumFractionDigits: 0 })
+              }
               tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}

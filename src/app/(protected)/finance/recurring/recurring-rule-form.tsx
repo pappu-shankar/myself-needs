@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { toMajor } from "@/lib/format";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface RecurringRuleFormData {
@@ -137,7 +138,7 @@ export function RecurringRuleForm({
           name="amount"
           id="recurringAmount"
           required
-          defaultValue={rule ? rule.amountMinor / 100 : undefined}
+          defaultValue={rule ? toMajor(rule.amountMinor, rule.currency) : undefined}
           className="tabular-nums"
         />
       </FormField>

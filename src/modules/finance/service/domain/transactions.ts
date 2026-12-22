@@ -35,7 +35,11 @@ function assertIsoDate(value: unknown): asserts value is string {
  * denominations. A caller may still state it, and a disagreement is an error
  * rather than a silent overwrite.
  */
-function normalizeTransaction(entry: NewTransaction): NewTransaction {
+function normalizeTransaction(
+  entry: NewTransaction,
+  /** A correction may keep the original's category even after it was archived. */
+  keepCategoryId: number | null = null,
+): NewTransaction {
   if (!Number.isInteger(entry.amountMinor) || entry.amountMinor <= 0) {
     throw new DomainError("Transaction amount must be greater than zero.");
   }
@@ -109,6 +113,11 @@ function normalizeTransaction(entry: NewTransaction): NewTransaction {
   if (!category) throw new DomainError("The selected category no longer exists.");
   if (category.type !== entry.type) {
     throw new DomainError("The category does not match the transaction type.");
+  }
+  if (category.archivedAt != null && category.id !== keepCategoryId) {
+    throw new DomainError(
+      `The category "${category.name}" is archived. Choose another, or unarchive it first.`,
+    );
   }
   return normalized;
 }
@@ -201,10 +210,12 @@ export interface TransactionCorrection {
  * Corrects a transaction: voids the original and inserts `replacement`, with
  * the voided row pointing forward at the new one.
  *
- * The replacement goes through `createTransaction`, so a correction cannot
+ * The replacement goes through the same checks as a create, so a correction cannot
  * slip past a rule a create would have caught (a category of the wrong type, a
  * transfer to the same account, a cross-currency transfer missing its second
- * leg). Both halves run in one DB transaction: a voided row with no
+ * leg). The one exception: it may keep the original's category after that
+ * category was archived, so fixing an old amount does not force a re-file.
+ * Both halves run in one DB transaction: a voided row with no
  * replacement, or a replacement nothing points at, would each read as a
  * different history than what happened.
  */
@@ -247,7 +258,7 @@ export function correctTransaction(
   return getDb().transaction(() => {
     const voided = markTransactionVoided(id, todayIso(), stated);
     if (!voided) throw new DomainError("That transaction has already been reversed.");
-    const created = createTransaction(replacement);
+    const created = insertTransaction(normalizeTransaction(replacement, original.categoryId));
     const linked = setTransactionSupersededBy(id, created.id);
     if (!linked) throw new DomainError("That transaction has already been corrected.");
     return { voided: linked, replacement: created };

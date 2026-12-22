@@ -1,9 +1,9 @@
 import { beforeEach, afterEach, describe, it, expect } from "vitest";
 import { setupTestDb, teardownTestDb } from "@/test/db";
 import { createAccount } from "./accounts";
-import { createCategory } from "./categories";
+import { archiveCategoryById, createCategory } from "./categories";
 import { createImportBatch, commitImportBatch, findDuplicateRows } from "./import";
-import { suggestCategory, suggestCategories } from "./categorize";
+import { suggestCategories } from "./categorize";
 import { upsertCategoryMapping } from "../../db/queries/domain/import";
 import { getImportBatchById } from "../../db/queries/domain/import";
 import type { CommitCandidateInput } from "./import";
@@ -285,6 +285,33 @@ describe("commitImportBatch", () => {
     expect(result.errors[0].message).toMatch(/zero/i);
   });
 
+  it("rejects a row filed under an archived category with an error the user can act on", () => {
+    const account = seedAccount();
+    const food = seedExpenseCategory("Food");
+    archiveCategoryById(food.id);
+    const { id: batchId } = createImportBatch({
+      accountId: account.id,
+      fileName: "test.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 1,
+    });
+
+    const result = commitImportBatch({
+      importBatchId: batchId,
+      accountId: account.id,
+      candidates: [makeCandidate({ categoryId: food.id })],
+    });
+
+    expect(result.committed).toBe(0);
+    expect(result.errors).toEqual([
+      { rowIndex: 0, message: expect.stringMatching(/"Food" is archived/) },
+    ]);
+  });
+
   it("throws when the batch does not exist", () => {
     const account = seedAccount();
     expect(() =>
@@ -368,59 +395,6 @@ describe("findDuplicateRows", () => {
   });
 });
 
-// suggestCategory
-
-describe("suggestCategory", () => {
-  it("returns null when no mappings exist", () => {
-    const result = suggestCategory("swiggy order", "debit");
-    expect(result).toBeNull();
-  });
-
-  it("returns the mapped category on exact match", () => {
-    const category = seedExpenseCategory("Food");
-    upsertCategoryMapping("swiggy", category.id);
-
-    const result = suggestCategory("swiggy", "debit");
-    expect(result).not.toBeNull();
-    expect(result!.categoryId).toBe(category.id);
-    expect(result!.categoryName).toBe("Food");
-    expect(result!.confidence).toBe(1.0);
-    expect(result!.source).toBe("history");
-  });
-
-  it("returns a partial match when the mapped payee is a substring of the description", () => {
-    const category = seedExpenseCategory("Food");
-    upsertCategoryMapping("swiggy", category.id);
-
-    const result = suggestCategory("upi swiggy foods pvt ltd", "debit");
-    expect(result).not.toBeNull();
-    expect(result!.categoryId).toBe(category.id);
-    expect(result!.confidence).toBe(0.7);
-    expect(result!.source).toBe("history");
-  });
-
-  it("returns null when the transaction sign does not match the category type", () => {
-    // Map "swiggy" to an expense category, but query as credit (income)
-    const category = seedExpenseCategory("Food");
-    upsertCategoryMapping("swiggy", category.id);
-
-    const exact = suggestCategory("swiggy", "credit");
-    expect(exact).toBeNull();
-
-    // Partial match respects sign filter
-    const partial = suggestCategory("upi swiggy foods pvt ltd", "credit");
-    expect(partial).toBeNull();
-  });
-
-  it("returns null for empty descriptions", () => {
-    const result = suggestCategory("", "debit");
-    expect(result).toBeNull();
-
-    const whitespace = suggestCategory("   ", "debit");
-    expect(whitespace).toBeNull();
-  });
-});
-
 // suggestCategories (batch)
 
 describe("suggestCategories", () => {
@@ -468,8 +442,71 @@ describe("suggestCategories", () => {
     expect(result.get(1)).toBeNull();
   });
 
-  it("handles empty descriptions in the batch", () => {
-    const result = suggestCategories([{ normalizedDescription: "", sign: "debit" }]);
+  it("handles empty and whitespace-only descriptions in the batch", () => {
+    const result = suggestCategories([
+      { normalizedDescription: "", sign: "debit" },
+      { normalizedDescription: "   ", sign: "debit" },
+    ]);
     expect(result.get(0)).toBeNull();
+    expect(result.get(1)).toBeNull();
+  });
+
+  it("returns nothing when no mappings exist", () => {
+    seedExpenseCategory("Food");
+    const result = suggestCategories([{ normalizedDescription: "swiggy order", sign: "debit" }]);
+    expect(result.get(0)).toBeNull();
+  });
+
+  it("matches an exact payee to the category of the right type for debits and credits", () => {
+    const food = seedExpenseCategory("Food");
+    const refunds = seedIncomeCategory("Refunds");
+    upsertCategoryMapping("swiggy", food.id);
+    upsertCategoryMapping("swiggy refund", refunds.id);
+
+    const result = suggestCategories([
+      { normalizedDescription: "swiggy", sign: "debit" },
+      { normalizedDescription: "swiggy", sign: "credit" },
+      { normalizedDescription: "swiggy refund", sign: "credit" },
+      { normalizedDescription: "swiggy refund", sign: "debit" },
+    ]);
+
+    expect(result.get(0)).toEqual({
+      categoryId: food.id,
+      categoryName: "Food",
+      categoryType: "expense",
+      confidence: 1.0,
+      source: "history",
+    });
+    expect(result.get(1)).toBeNull();
+    expect(result.get(2)).toMatchObject({ categoryId: refunds.id, confidence: 1.0 });
+    // An income payee on a debit suggests nothing rather than the wrong type.
+    expect(result.get(3)).toBeNull();
+  });
+
+  it("respects the sign on a partial match too", () => {
+    const food = seedExpenseCategory("Food");
+    upsertCategoryMapping("swiggy", food.id);
+
+    const result = suggestCategories([
+      { normalizedDescription: "upi swiggy foods pvt ltd", sign: "debit" },
+      { normalizedDescription: "upi swiggy foods pvt ltd", sign: "credit" },
+    ]);
+
+    expect(result.get(0)).toMatchObject({ categoryId: food.id, confidence: 0.7 });
+    expect(result.get(1)).toBeNull();
+  });
+
+  it("never suggests an archived category", () => {
+    const food = seedExpenseCategory("Food");
+    upsertCategoryMapping("swiggy", food.id);
+    archiveCategoryById(food.id);
+
+    const result = suggestCategories([
+      { normalizedDescription: "swiggy", sign: "debit" },
+      { normalizedDescription: "upi swiggy foods pvt ltd", sign: "debit" },
+    ]);
+
+    expect(result.get(0)).toBeNull();
+    expect(result.get(1)).toBeNull();
   });
 });

@@ -14,6 +14,7 @@ import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { toMajor } from "@/lib/format";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 export interface InsurancePolicyFormData {
@@ -83,7 +84,11 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
           name="sumAssured"
           id="sumAssured"
           className="tabular-nums"
-          defaultValue={policy?.sumAssuredMinor != null ? policy.sumAssuredMinor / 100 : undefined}
+          defaultValue={
+            policy?.sumAssuredMinor != null
+              ? toMajor(policy.sumAssuredMinor, policy.currency)
+              : undefined
+          }
         />
       </FormField>
       <FormField label="Premium amount" htmlFor="premiumAmount" required>
@@ -94,7 +99,7 @@ export function InsuranceForm({ recurringRules, onSuccess, policy }: InsuranceFo
           id="premiumAmount"
           required
           className="tabular-nums"
-          defaultValue={policy ? policy.premiumAmountMinor / 100 : undefined}
+          defaultValue={policy ? toMajor(policy.premiumAmountMinor, policy.currency) : undefined}
         />
       </FormField>
       <FormField label="Premium frequency" htmlFor="premiumFrequency">

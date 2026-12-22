@@ -50,4 +50,10 @@ export type {
   InvestmentType,
   TransactionType,
 } from "./types";
-export { PRICE_SCALE, fromRateBps, fromUnitsScaled, toRateBps } from "./service/utility/units";
+export {
+  PRICE_SCALE,
+  formatUnits,
+  fromRateBps,
+  fromUnitsScaled,
+  toRateBps,
+} from "./service/utility/units";

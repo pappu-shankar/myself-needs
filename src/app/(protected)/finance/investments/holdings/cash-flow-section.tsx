@@ -29,7 +29,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ProvenanceBadge } from "../../_components/money";
 import { CashFlowRowActions } from "./cash-flow-row-actions";
-import { flowTypeLabel, formatUnits, UNIT_FLOWS, type CashFlow } from "./holding-format";
+import { formatUnits } from "@/modules/finance/contracts";
+import { flowTypeLabel, UNIT_FLOWS, type CashFlow } from "./holding-format";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const cashFlowInitial: AddCashFlowState = {};

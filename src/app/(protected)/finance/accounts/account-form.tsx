@@ -11,6 +11,7 @@ import { Choice } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { toMajor } from "@/lib/format";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const LABELS: Record<AccountType, string> = {
@@ -81,7 +82,9 @@ export function AccountForm({ onSuccess, account }: AccountFormProps) {
           type="number"
           step="any"
           name="openingBalance"
-          defaultValue={account ? Math.abs(account.openingBalanceMinor) / 100 : 0}
+          defaultValue={
+            account ? toMajor(Math.abs(account.openingBalanceMinor), account.currency) : 0
+          }
           className="tabular-nums"
         />
       </FormField>

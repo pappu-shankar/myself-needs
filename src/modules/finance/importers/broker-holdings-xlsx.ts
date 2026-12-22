@@ -1,5 +1,5 @@
-import ExcelJS from "exceljs";
 import { normalizeHeader } from "@/lib/csv";
+import { readXlsxSheets } from "./xlsx-reader";
 
 export interface BrokerHoldingCandidate {
   isin: string;
@@ -14,37 +14,12 @@ const HEADER_SEARCH_ROWS = 30;
 const MAX_HOLDINGS = 2_000;
 const ISIN_PATTERN = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
 
-function cellValue(value: unknown): unknown {
-  if (value instanceof Date) return value;
-  if (typeof value !== "object" || value === null) return value;
-
-  if ("result" in value) return value.result;
-  if ("text" in value && typeof value.text === "string") return value.text;
-  if (
-    "richText" in value &&
-    Array.isArray(value.richText) &&
-    value.richText.every(
-      (part): part is { text: string } =>
-        typeof part === "object" &&
-        part !== null &&
-        "text" in part &&
-        typeof part.text === "string",
-    )
-  ) {
-    return value.richText.map((part) => part.text).join("");
-  }
-
-  return value;
-}
-
-function textValue(value: unknown): string {
-  const cell = cellValue(value);
+function textValue(cell: unknown): string {
   if (typeof cell === "string" || typeof cell === "number") return String(cell).trim();
   return "";
 }
 
-function numberValue(value: unknown): number | null {
-  const cell = cellValue(value);
+function numberValue(cell: unknown): number | null {
   if (typeof cell === "number") return Number.isFinite(cell) ? cell : null;
   if (typeof cell !== "string") return null;
 
@@ -66,8 +41,7 @@ function validIsoDate(year: number, month: number, day: number): string | null {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-function dateValue(value: unknown): string | null {
-  const cell = cellValue(value);
+function dateValue(cell: unknown): string | null {
   if (cell instanceof Date && !Number.isNaN(cell.getTime())) {
     return validIsoDate(cell.getUTCFullYear(), cell.getUTCMonth() + 1, cell.getUTCDate());
   }
@@ -203,15 +177,8 @@ export async function readBrokerHoldingsWorkbook(
   data: ArrayBuffer,
   fallbackDate: string,
 ): Promise<BrokerHoldingCandidate[]> {
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(data);
-
-  for (const worksheet of workbook.worksheets) {
-    const rows: unknown[][] = [];
-    worksheet.eachRow({ includeEmpty: true }, (row) => {
-      rows[row.number - 1] = Array.isArray(row.values) ? row.values.slice(1) : [];
-    });
-
+  // Sheets are tried in workbook order; the first that looks like a holdings export wins.
+  for (const { rows } of readXlsxSheets(data)) {
     try {
       return parseBrokerHoldingsRows(rows, fallbackDate);
     } catch (error) {

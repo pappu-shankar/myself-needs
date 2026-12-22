@@ -12,6 +12,7 @@ import {
   updateRecurringRule,
   type NewRecurringRule,
 } from "../../db/queries/domain/recurring";
+import { getCategoryByIdRow } from "../../db/queries/domain/categories";
 import type { LifecycleScope } from "../../db/queries/lifecycle";
 import type { RecurringFrequency } from "../../types";
 import type { Currency } from "../../db/schema/currency";
@@ -245,6 +246,14 @@ export function confirmRecurringOccurrence(input: ConfirmRecurringInput) {
   );
   if (!isDue) {
     throw new DomainError("This period is not due, or has already been logged.");
+  }
+  // The confirm form cannot change the category, so say how to fix the rule
+  // rather than letting the create's generic "choose another" through.
+  const category = rule.categoryId == null ? undefined : getCategoryByIdRow(rule.categoryId);
+  if (category?.archivedAt != null) {
+    throw new DomainError(
+      `This rule's category "${category.name}" is archived. Edit the rule to pick another, or unarchive the category.`,
+    );
   }
 
   try {
