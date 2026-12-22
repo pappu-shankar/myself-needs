@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { setRest } from "./_hooks/rest-timer-store";
 import { parseWeight } from "./_lib/set-input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { callAction } from "@/lib/call-action";
 
 interface StartWorkoutFormProps {
   routines: Array<{ id: number; name: string }>;
@@ -68,12 +69,7 @@ export function StartWorkoutForm({
     }
     setState({});
     startTransition(async () => {
-      let result: StartWorkoutState;
-      try {
-        result = await startWorkoutAction({}, formData);
-      } catch {
-        result = { error: "Couldn't reach the app — the workout wasn't started. Try again." };
-      }
+      const result: StartWorkoutState = await callAction(() => startWorkoutAction({}, formData));
       if (result.ok) {
         setRest(null);
         router.refresh();

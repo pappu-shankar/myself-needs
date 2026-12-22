@@ -27,5 +27,5 @@ export const addMetricAction = defineFormAction(
       note: note ?? null,
     });
   },
-  { name: "health:add-metric" },
+  { name: "health:add-metric", idempotent: true },
 );

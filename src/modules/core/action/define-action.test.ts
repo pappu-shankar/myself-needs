@@ -16,15 +16,15 @@ function makeScope(overrides: Partial<RequestScope> = {}): RequestScope {
   };
 }
 
-const requireUnlocked = vi.fn(async () => makeScope());
-const requireAdminForAction = vi.fn(async () => makeScope({ role: "admin" }));
+const getUser = vi.fn<() => Promise<RequestScope | null>>(async () => makeScope());
 const revalidatePath = vi.fn();
+const redirect = vi.fn((to: string) => {
+  throw new Error(`NEXT_REDIRECT ${to}`);
+});
 
-vi.mock("@/modules/core/session/guard", () => ({
-  requireUserForAction: requireUnlocked,
-  requireAdminForAction,
-}));
+vi.mock("@/modules/core/session/guard", () => ({ getUserForAction: getUser }));
 vi.mock("next/cache", () => ({ revalidatePath }));
+vi.mock("next/navigation", () => ({ redirect, unstable_rethrow: () => {} }));
 
 const {
   defineAction,
@@ -33,6 +33,7 @@ const {
   formDataToObject,
   VIEWER_READ_ONLY_MESSAGE,
 } = await import("./define-action");
+const { SIGNED_OUT_MESSAGE } = await import("./types");
 const { DomainError } = await import("@/modules/core/errors");
 const { currentScope } = await import("@/modules/core/db/request-scope");
 
@@ -43,10 +44,10 @@ function form(entries: [string, string | Blob][]): FormData {
 }
 
 beforeEach(() => {
-  requireUnlocked.mockClear();
-  requireUnlocked.mockImplementation(async () => makeScope());
-  requireAdminForAction.mockClear();
+  getUser.mockClear();
+  getUser.mockImplementation(async () => makeScope());
   revalidatePath.mockClear();
+  redirect.mockClear();
 });
 
 describe("formDataToObject", () => {
@@ -71,13 +72,20 @@ const schema = z.object({
 });
 
 describe("defineFormAction", () => {
-  it("requires an unlocked vault before doing anything", async () => {
+  it("says the session ended, keeps the typed values and runs nothing, without redirecting", async () => {
     const handler = vi.fn();
-    requireUnlocked.mockRejectedValueOnce(new Error("NEXT_REDIRECT"));
+    getUser.mockResolvedValueOnce(null);
     const action = defineFormAction(schema, handler);
 
-    await expect(action({}, form([["name", "x"]]))).rejects.toThrow("NEXT_REDIRECT");
+    expect(await action({}, form([["name", "x"]]))).toEqual({
+      error: SIGNED_OUT_MESSAGE,
+      kind: "signedOut",
+      values: { name: "x" },
+    });
     expect(handler).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+    // A refresh would re-render the page, whose session check would then redirect.
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("returns every field error plus the submitted values when validation fails", async () => {
@@ -197,7 +205,18 @@ describe("defineAction", () => {
 
     expect(await action({ id: 21 })).toEqual({ ok: true, data: 42 });
     expect((await action({ id: -1 })).fieldErrors?.id).toBeDefined();
-    expect(requireUnlocked).toHaveBeenCalledTimes(2);
+    expect(getUser).toHaveBeenCalledTimes(2);
+  });
+
+  it("says the session ended instead of redirecting", async () => {
+    getUser.mockResolvedValueOnce(null);
+    const handler = vi.fn();
+    expect(await defineAction(z.object({}), handler)({})).toEqual({
+      error: SIGNED_OUT_MESSAGE,
+      kind: "signedOut",
+    });
+    expect(handler).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
   });
 });
 
@@ -218,9 +237,7 @@ describe("request scope and space roles", () => {
   });
 
   it("refuses writes from a space viewer without running the handler", async () => {
-    requireUnlocked.mockImplementation(async () =>
-      makeScope({ vault: space, spaceRole: "viewer" }),
-    );
+    getUser.mockImplementation(async () => makeScope({ vault: space, spaceRole: "viewer" }));
     const handler = vi.fn();
     const formAction = defineFormAction(schema, handler);
     const state = await formAction(
@@ -237,22 +254,19 @@ describe("request scope and space roles", () => {
   });
 
   it("lets viewers run read-only actions and editors write", async () => {
-    requireUnlocked.mockImplementation(async () =>
-      makeScope({ vault: space, spaceRole: "viewer" }),
-    );
+    getUser.mockImplementation(async () => makeScope({ vault: space, spaceRole: "viewer" }));
     expect(await defineAction(z.object({}), () => 1, { readOnly: true })({})).toEqual({
       ok: true,
       data: 1,
     });
-    requireUnlocked.mockImplementation(async () =>
-      makeScope({ vault: space, spaceRole: "editor" }),
-    );
+    getUser.mockImplementation(async () => makeScope({ vault: space, spaceRole: "editor" }));
     expect(await defineAction(z.object({}), () => 2)({})).toEqual({ ok: true, data: 2 });
   });
 });
 
 describe("defineAdminAction", () => {
   it("requires an admin and runs with no vault scope", async () => {
+    getUser.mockResolvedValueOnce(makeScope({ role: "admin" }));
     let seen: RequestScope | undefined = makeScope();
     let actor: RequestScope | undefined;
     const action = defineAdminAction(z.object({ id: z.string() }), (_input, scope) => {
@@ -261,18 +275,19 @@ describe("defineAdminAction", () => {
       return "done";
     });
     expect(await action({}, form([["id", "x"]]))).toEqual({ ok: true, data: "done" });
-    expect(requireAdminForAction).toHaveBeenCalledOnce();
-    expect(requireUnlocked).not.toHaveBeenCalled();
+    expect(getUser).toHaveBeenCalledOnce();
     expect(seen).toBeUndefined();
     expect(actor?.role).toBe("admin");
   });
 
-  it("stops at the admin guard", async () => {
-    requireAdminForAction.mockRejectedValueOnce(new Error("NEXT_REDIRECT"));
+  it("sends a signed-in non-admin to the dashboard, and says a lost session ended", async () => {
     const handler = vi.fn();
+    getUser.mockResolvedValueOnce(makeScope());
     await expect(defineAdminAction(z.object({}), handler)({}, form([]))).rejects.toThrow(
-      "NEXT_REDIRECT",
+      "NEXT_REDIRECT /dashboard",
     );
+    getUser.mockResolvedValueOnce(null);
+    expect((await defineAdminAction(z.object({}), handler)({}, form([]))).kind).toBe("signedOut");
     expect(handler).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import { dismissGymInsightAction } from "@/modules/health/actions/gym/insights";
 import type { GymInsight } from "@/modules/health";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { callAction } from "@/lib/call-action";
 
 const SEVERITY = {
   critical: { label: "Important", variant: "destructive" },
@@ -53,7 +54,7 @@ function InsightItem({ insight }: { insight: GymInsight }) {
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            const result = await dismissGymInsightAction({ id: insight.id });
+            const result = await callAction(() => dismissGymInsightAction({ id: insight.id }));
             if (result.error) setError(result.error);
           })
         }

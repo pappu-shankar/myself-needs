@@ -19,7 +19,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useRunAction } from "./use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
+import { callAction } from "@/lib/call-action";
 
 interface RoutineActionsProps {
   id: number;
@@ -44,7 +45,7 @@ export function RoutineActions({ id, name, archived, afterDelete }: RoutineActio
         notify({
           message: `Archived ${name}`,
           undo: async () => {
-            const result = await restoreRoutineAction({ id });
+            const result = await callAction(() => restoreRoutineAction({ id }));
             if (!result.ok) {
               notify({
                 message: `Couldn't undo: ${result.error ?? "something went wrong."}`,

@@ -1,14 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import { isConnectionError, UNREACHABLE_MESSAGE } from "./call-action";
+import { announceSignedOut } from "./signed-out";
+import { useIdempotencyKey } from "./idempotency-key";
 
-export const UNREACHABLE_MESSAGE =
-  "Couldn't reach the app. Check the connection, then check whether this was saved before trying again.";
-
-/** `fetch` rejects with a TypeError when the request or its response is lost. */
-export function isConnectionError(error: unknown): boolean {
-  return error instanceof TypeError;
-}
+export { isConnectionError, UNREACHABLE_MESSAGE };
 
 /** React resets a form once its action returns. Cancel that one reset. */
 function keepTypedValues(): void {
@@ -20,16 +17,27 @@ function keepTypedValues(): void {
 /**
  * `useActionState` for Server Actions. A dropped connection becomes an `error`
  * in the form's own state, with the typed values left in place, instead of the
- * error screen replacing the page. Anything else, redirects included, is
- * rethrown untouched.
+ * error screen replacing the page. A save made after the session ended does
+ * the same and offers a sign-in in a new tab, so the form can be resubmitted.
+ * Every FormData submission carries the form's idempotency key, so a retry of
+ * an `idempotent` create action can't save twice.
+ * Anything else, redirects included, is rethrown untouched.
  */
-export function useSafeActionState<State extends { ok?: boolean; error?: string }, Payload>(
+export function useSafeActionState<
+  State extends { ok?: boolean; error?: string; kind?: string },
+  Payload,
+>(
   action: (state: Awaited<State>, payload: Payload) => State | Promise<State>,
   initialState: Awaited<State>,
 ) {
+  const idempotency = useIdempotencyKey();
   return useActionState<State, Payload>(async (previous, payload) => {
+    if (payload instanceof FormData) idempotency.stamp(payload);
     try {
-      return await action(previous, payload);
+      const result = await action(previous, payload);
+      idempotency.settle(result);
+      if (announceSignedOut(result)) keepTypedValues();
+      return result;
     } catch (error) {
       if (!isConnectionError(error)) throw error;
       keepTypedValues();

@@ -41,6 +41,7 @@ import { AXIS_LINE, AXIS_TICK, PointTooltip, shortDate, yAxisLabel } from "../st
 import { formatChange, formatMagnitude, measurementRows, type SeriesPoint } from "./body-helpers";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
+import { callAction } from "@/lib/call-action";
 
 interface MeasurementsSectionProps {
   series: Array<{ site: MeasurementSite; points: SeriesPoint[] }>;
@@ -129,7 +130,7 @@ export function MeasurementsSection({ series, today }: MeasurementsSectionProps)
   function remove(id: number) {
     setError(null);
     startTransition(async () => {
-      const result = await deleteMeasurementAction({ id });
+      const result = await callAction(() => deleteMeasurementAction({ id }));
       if (!result.ok) setError(result.error ?? "Could not delete that entry.");
     });
   }

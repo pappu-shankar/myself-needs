@@ -3,6 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { useNotify } from "@/components/shell/notices";
 import type { ActionState } from "@/modules/core/action/types";
+import { announceSignedOut } from "./signed-out";
 
 /**
  * An instant update. `perform(input)` shows the change at once, calls the
@@ -26,6 +27,7 @@ export function useOptimisticAction<TState, TInput>(
       addOptimistic(input);
       try {
         const result = await run(input);
+        if (announceSignedOut(result)) return;
         if (result.error) notify({ message: result.error, tone: "error" });
       } catch {
         notify({

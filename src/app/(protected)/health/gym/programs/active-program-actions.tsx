@@ -2,7 +2,7 @@
 
 import { endProgramAction } from "@/modules/health/actions/gym/programs";
 import { Button } from "@/components/ui/button";
-import { useRunAction } from "../routines/use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
 
 /** Ends the running program as completed, or archives it. */
 export function ActiveProgramActions({ id, name }: { id: number; name: string }) {

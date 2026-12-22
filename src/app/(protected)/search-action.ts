@@ -9,18 +9,22 @@ import { searchFashion } from "@/modules/fashion";
 import type { SearchResult } from "@/types/search";
 import { withUser } from "@/modules/core/session/guard";
 
-/** Read-only, so space viewers may search too. */
+/** Read-only, so space viewers may search too. Signed out, it finds nothing
+ * rather than sending the page to /login. */
 export async function searchAction(query: string): Promise<SearchResult[]> {
-  return await withUser(() => {
-    if (!query.trim()) return [];
+  return await withUser(
+    () => {
+      if (!query.trim()) return [];
 
-    return [
-      ...searchFinance(query),
-      ...searchHealth(query),
-      ...searchMental(query),
-      ...searchPlans(query),
-      ...searchHouse(query),
-      ...searchFashion(query),
-    ];
-  });
+      return [
+        ...searchFinance(query),
+        ...searchHealth(query),
+        ...searchMental(query),
+        ...searchPlans(query),
+        ...searchHouse(query),
+        ...searchFashion(query),
+      ];
+    },
+    { signedOut: () => [] },
+  );
 }
