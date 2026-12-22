@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HEX_COLOR_PATTERN } from "./hex-color";
 
 /**
  * Shared Zod building blocks for Server Action inputs. FormData arrives as
@@ -55,3 +56,8 @@ export const zCheckbox = z
   .union([z.literal("on"), z.literal("true"), z.boolean()])
   .optional()
   .transform((value) => value === "on" || value === "true" || value === true);
+
+/** A `#rrggbb` colour, either case. */
+export function zHexColor(message = "Pick a colour in #rrggbb format") {
+  return z.string({ error: message }).regex(HEX_COLOR_PATTERN, message);
+}

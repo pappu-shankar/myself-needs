@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import {
+  RecordForm,
+  RecordFormFooter,
+  NumberField,
+  PositionFields,
+  NotesField,
+  useRecordForm,
+} from "./_components/record-form";
 import { addStairAction, updateStairAction } from "@/modules/house/actions/stairs";
-import type { ActionState } from "@/modules/core/action/types";
-import { useActionSuccess } from "@/lib/use-action-success";
 import { STAIR_RAILING_SIDES, type StairRailingSide } from "@/modules/house/contracts";
-import { Button } from "@/components/ui/button";
-import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import type { FloorFormValues } from "./floor-form";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useSafeActionState } from "@/lib/use-safe-action-state";
-
-const initialState: ActionState = {};
 
 const RAILING_SIDE_LABELS: Record<StairRailingSide, string> = {
   none: "None",
@@ -48,17 +48,18 @@ export function StairForm({
   stair?: StairFormValues;
   onSuccess?: () => void;
 }) {
-  const action = stair ? updateStairAction : addStairAction;
-  const [state, formAction, isPending] = useSafeActionState(action, initialState);
-  // Captured once on mount — see room-form.tsx for why.
-  const [initial] = useState(stair);
-
-  useActionSuccess(state, () => onSuccess?.());
+  const { initial, state, formAction, isPending, editing } = useRecordForm(
+    stair,
+    { add: addStairAction, update: updateStairAction },
+    onSuccess,
+  );
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-      {initial && <input type="hidden" name="id" value={initial.id} />}
-      <input type="hidden" name="projectId" value={projectId} />
+    <RecordForm
+      action={formAction}
+      id={initial?.id}
+      parent={{ name: "projectId", value: projectId }}
+    >
       <FormField label="Name" htmlFor="stairName" className="sm:col-span-2">
         <Input
           type="text"
@@ -95,58 +96,34 @@ export function StairForm({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField label="Rotation (degrees)" htmlFor="stairRotation" hint="0 = runs along +x">
-        <Input
-          type="number"
-          step="any"
-          name="rotationDegrees"
-          id="stairRotation"
-          defaultValue={initial?.rotationDegrees ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Position X (m)" htmlFor="stairX" hint="Flight's starting corner">
-        <Input
-          type="number"
-          step="any"
-          name="x"
-          id="stairX"
-          defaultValue={initial?.x ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Position Z (m)" htmlFor="stairZ" hint="Flight's starting corner">
-        <Input
-          type="number"
-          step="any"
-          name="z"
-          id="stairZ"
-          defaultValue={initial?.z ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Width (m)" htmlFor="stairWidth">
-        <Input
-          type="number"
-          step="any"
-          name="width"
-          id="stairWidth"
-          defaultValue={initial?.width}
-          className="tabular-nums"
-          required
-        />
-      </FormField>
-      <FormField label="Run (m)" htmlFor="stairRun" hint="Horizontal length of this flight">
-        <Input
-          type="number"
-          step="any"
-          name="run"
-          id="stairRun"
-          defaultValue={initial?.run}
-          className="tabular-nums"
-          required
-        />
-      </FormField>
+      <NumberField
+        label="Rotation (degrees)"
+        id="stairRotation"
+        name="rotationDegrees"
+        defaultValue={initial?.rotationDegrees ?? 0}
+        hint="0 = runs along +x"
+      />
+      <PositionFields
+        idPrefix="stair"
+        x={initial?.x}
+        z={initial?.z}
+        hint="Flight's starting corner"
+      />
+      <NumberField
+        label="Width (m)"
+        id="stairWidth"
+        name="width"
+        defaultValue={initial?.width}
+        required
+      />
+      <NumberField
+        label="Run (m)"
+        id="stairRun"
+        name="run"
+        defaultValue={initial?.run}
+        hint="Horizontal length of this flight"
+        required
+      />
       <FormField label="Railing" htmlFor="stairRailingSide">
         <NativeSelect
           name="railingSide"
@@ -160,34 +137,20 @@ export function StairForm({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField
+      <NumberField
         label="Railing height (m)"
-        htmlFor="stairRailingHeight"
+        id="stairRailingHeight"
+        name="railingHeight"
+        defaultValue={initial?.railingHeight}
         hint="Optional — default ~0.9m"
-      >
-        <Input
-          type="number"
-          step="any"
-          name="railingHeight"
-          id="stairRailingHeight"
-          defaultValue={initial?.railingHeight ?? undefined}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Notes" htmlFor="stairNotes" hint="Optional" className="sm:col-span-2">
-        <Input
-          type="text"
-          name="notes"
-          id="stairNotes"
-          defaultValue={initial?.notes ?? undefined}
-        />
-      </FormField>
-      <FormFieldAction label={stair ? "Save changes" : "Add stair"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : stair ? "Save changes" : "Add stair"}
-        </Button>
-      </FormFieldAction>
-      <FormNotice error={state.error} className="sm:col-span-2" />
-    </form>
+      />
+      <NotesField id="stairNotes" defaultValue={initial?.notes} />
+      <RecordFormFooter
+        editing={editing}
+        addLabel="Add stair"
+        isPending={isPending}
+        error={state.error}
+      />
+    </RecordForm>
   );
 }

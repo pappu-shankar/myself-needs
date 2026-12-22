@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import {
+  RecordForm,
+  RecordFormFooter,
+  NumberField,
+  NotesField,
+  useRecordForm,
+} from "./_components/record-form";
 import { addOpeningAction, updateOpeningAction } from "@/modules/house/actions/openings";
-import type { ActionState } from "@/modules/core/action/types";
-import { useActionSuccess } from "@/lib/use-action-success";
 import {
   WALL_SIDES,
   OPENING_TYPES,
@@ -14,14 +19,8 @@ import {
   type DoorStyle,
   type WindowStyle,
 } from "@/modules/house/contracts";
-import { Button } from "@/components/ui/button";
-import { FormNotice } from "@/components/ui/alert";
-import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useSafeActionState } from "@/lib/use-safe-action-state";
-
-const initialState: ActionState = {};
 
 const WALL_LABELS: Record<WallSide, string> = {
   north: "North",
@@ -73,21 +72,18 @@ export function OpeningForm({
   opening?: OpeningFormValues;
   onSuccess?: () => void;
 }) {
-  const action = opening ? updateOpeningAction : addOpeningAction;
-  const [state, formAction, isPending] = useSafeActionState(action, initialState);
-  // Captured once on mount — see room-form.tsx for why.
-  const [initial] = useState(opening);
+  const { initial, state, formAction, isPending, editing } = useRecordForm(
+    opening,
+    { add: addOpeningAction, update: updateOpeningAction },
+    onSuccess,
+  );
   const [type, setType] = useState<OpeningType>(initial?.type ?? "door");
   const styleOptions = type === "door" ? DOOR_STYLES : WINDOW_STYLES;
   const styleLabels: Record<string, string> =
     type === "door" ? DOOR_STYLE_LABELS : WINDOW_STYLE_LABELS;
 
-  useActionSuccess(state, () => onSuccess?.());
-
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-      {initial && <input type="hidden" name="id" value={initial.id} />}
-      <input type="hidden" name="roomId" value={roomId} />
+    <RecordForm action={formAction} id={initial?.id} parent={{ name: "roomId", value: roomId }}>
       <FormField label="Wall" htmlFor="openingWall">
         <NativeSelect name="wall" id="openingWall" defaultValue={initial?.wall ?? "north"}>
           {WALL_SIDES.map((w) => (
@@ -129,61 +125,41 @@ export function OpeningForm({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField label="Offset (m)" htmlFor="openingOffset" hint="From the wall's start corner">
-        <Input
-          type="number"
-          step="any"
-          name="offset"
-          id="openingOffset"
-          defaultValue={initial?.offset ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Width (m)" htmlFor="openingWidth">
-        <Input
-          type="number"
-          step="any"
-          name="width"
-          id="openingWidth"
-          defaultValue={initial?.width}
-          className="tabular-nums"
-          required
-        />
-      </FormField>
-      <FormField label="Height (m)" htmlFor="openingHeight" hint="Optional">
-        <Input
-          type="number"
-          step="any"
-          name="height"
-          id="openingHeight"
-          defaultValue={initial?.height ?? undefined}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Sill height (m)" htmlFor="openingSillHeight" hint="Optional — windows only">
-        <Input
-          type="number"
-          step="any"
-          name="sillHeight"
-          id="openingSillHeight"
-          defaultValue={initial?.sillHeight ?? undefined}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Notes" htmlFor="openingNotes" hint="Optional" className="sm:col-span-2">
-        <Input
-          type="text"
-          name="notes"
-          id="openingNotes"
-          defaultValue={initial?.notes ?? undefined}
-        />
-      </FormField>
-      <FormFieldAction label={opening ? "Save changes" : "Add opening"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : opening ? "Save changes" : "Add opening"}
-        </Button>
-      </FormFieldAction>
-      <FormNotice error={state.error} className="sm:col-span-2" />
-    </form>
+      <NumberField
+        label="Offset (m)"
+        id="openingOffset"
+        name="offset"
+        defaultValue={initial?.offset ?? 0}
+        hint="From the wall's start corner"
+      />
+      <NumberField
+        label="Width (m)"
+        id="openingWidth"
+        name="width"
+        defaultValue={initial?.width}
+        required
+      />
+      <NumberField
+        label="Height (m)"
+        id="openingHeight"
+        name="height"
+        defaultValue={initial?.height}
+        hint="Optional"
+      />
+      <NumberField
+        label="Sill height (m)"
+        id="openingSillHeight"
+        name="sillHeight"
+        defaultValue={initial?.sillHeight}
+        hint="Optional — windows only"
+      />
+      <NotesField id="openingNotes" defaultValue={initial?.notes} />
+      <RecordFormFooter
+        editing={editing}
+        addLabel="Add opening"
+        isPending={isPending}
+        error={state.error}
+      />
+    </RecordForm>
   );
 }

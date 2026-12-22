@@ -44,7 +44,12 @@ export function DetailPage({
   );
 }
 
-/** A long form: same two-column shape, with a SaveBar as its last child. */
+/**
+ * A long form. Deliberately the same shape as `DetailPage` (the form in the main
+ * column, help in `aside`), with a `SaveBar` as its last child when the form runs
+ * past a screen. Kept as its own name because the page recipe in
+ * docs/design/components.md picks templates by what the page is for.
+ */
 export const FormPage = DetailPage;
 
 /** One narrow column of cards. */

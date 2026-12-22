@@ -59,7 +59,7 @@ Persistent sidebar/topbar nav across the 4 modules + dashboard. Every module pag
 
 ## Page recipe
 
-1. **Template.** Browse a collection: `ListPage`. One record and its context: `DetailPage`. A long form: `FormPage`. Preferences: `SettingsPage`. A summary of many things: `DashboardPage`. Look at `app/(protected)/finance/categories/` first.
+1. **Template.** Browse a collection: `ListPage`. One record and its context: `DetailPage`. A long form: `FormPage` (`DetailPage`'s shape under the name of its purpose, ending in a `SaveBar` when it runs past a screen). Preferences: `SettingsPage`. A summary of many things: `DashboardPage`. Look at `app/(protected)/finance/categories/` first.
 2. **Toolbar.** Add `ListToolbar` with `parseListParams` only when the list can grow without limit or has several useful filters. A short fixed list gets `ListPage` and the two empty states (`NoRecords`, `NoMatches`).
 3. **Loading.** Every route that reads data has a `loading.tsx` using the skeleton that matches its template.
 4. **Add, edit, archive, delete.** `AddRecordDialog` and `RecordActions`. A record that has history can only be archived, never deleted.
