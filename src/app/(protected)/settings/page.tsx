@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getMyProfile } from "@/modules/core/auth/queries";
+import { getMyProfile, listMySpaces } from "@/modules/core/auth/queries";
 import { requireUser } from "@/modules/core/session/guard";
+import { Columns } from "@/components/patterns/page-templates";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FactsCard, TipCard } from "@/components/ui/side-cards";
 import { AvatarUploader } from "./avatar-uploader";
 import { formatWhen } from "./format-when";
 import { ProfileForm } from "./profile-form";
@@ -18,8 +20,40 @@ export default async function ProfileSettingsPage() {
   const profile = getMyProfile(scope);
   if (!profile) redirect("/login");
 
+  const spaces = listMySpaces(scope).length;
+
   return (
-    <div className="space-y-6">
+    <Columns
+      aside={
+        <>
+          <FactsCard
+            title="Account"
+            rows={[
+              { label: "Username", value: profile.username },
+              {
+                label: "Role",
+                value: (
+                  <Badge variant={profile.role === "admin" ? "default" : "secondary"}>
+                    {profile.role === "admin" ? "Admin" : "Member"}
+                  </Badge>
+                ),
+              },
+              { label: "Member since", value: formatWhen(profile.createdAt) },
+              ...(profile.lastLoginAt
+                ? [{ label: "Last sign-in", value: formatWhen(profile.lastLoginAt) }]
+                : []),
+              { label: "Shared spaces", value: spaces },
+            ]}
+            href="/spaces"
+            link="Spaces"
+          />
+          <TipCard title="Your username">
+            Usernames can&apos;t be changed. Your display name can, and it is what people in shared
+            spaces see.
+          </TipCard>
+        </>
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
@@ -29,34 +63,6 @@ export default async function ProfileSettingsPage() {
           <ThemeToggle />
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Account</CardTitle>
-          <CardDescription>
-            Signed in as <span className="font-medium text-foreground">{profile.username}</span>.
-            Usernames can&apos;t be changed.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">Role</dt>
-            <dd>
-              <Badge variant={profile.role === "admin" ? "default" : "secondary"}>
-                {profile.role === "admin" ? "Admin" : "Member"}
-              </Badge>
-            </dd>
-            <dt className="text-muted-foreground">Member since</dt>
-            <dd>{formatWhen(profile.createdAt)}</dd>
-            {profile.lastLoginAt && (
-              <>
-                <dt className="text-muted-foreground">Last sign-in</dt>
-                <dd>{formatWhen(profile.lastLoginAt)}</dd>
-              </>
-            )}
-          </dl>
-        </CardContent>
-      </Card>
-
       <Card>
         <CardHeader>
           <CardTitle>Picture</CardTitle>
@@ -85,6 +91,6 @@ export default async function ProfileSettingsPage() {
           <ProfileForm displayName={profile.displayName} color={profile.color} />
         </CardContent>
       </Card>
-    </div>
+    </Columns>
   );
 }
