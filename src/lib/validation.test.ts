@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { isHexColor } from "./hex-color";
 import {
+  amountDecimalsError,
   zAmount,
+  zAmountAnyCurrency,
+  zPositiveAmountAnyCurrency,
   zCheckbox,
   zHexColor,
   zId,
@@ -33,6 +36,27 @@ describe("shared validators", () => {
     expect(zAmount.safeParse("1.234").success).toBe(false);
     expect(zAmount.safeParse("Infinity").success).toBe(false);
     expect(zAmount.safeParse("abc").success).toBe(false);
+  });
+
+  it("zAmount still takes two decimals for large amounts", () => {
+    expect(zAmount.safeParse("12345678901.23").success).toBe(true);
+    expect(zAmount.safeParse("12345678901.234").success).toBe(false);
+  });
+
+  it("amountDecimalsError follows the currency's own decimals", () => {
+    expect(amountDecimalsError(1500, "JPY")).toBeNull();
+    expect(amountDecimalsError(1500.5, "JPY")).toBe("JPY amounts are whole numbers");
+    expect(amountDecimalsError(1234.56, "INR")).toBeNull();
+    expect(amountDecimalsError(1234.567, "INR")).toBe("INR amounts use at most 2 decimal places");
+    expect(amountDecimalsError(1.234, "KWD")).toBeNull();
+    expect(amountDecimalsError(1.2345, "KWD")).toBe("KWD amounts use at most 3 decimal places");
+  });
+
+  it("zAmountAnyCurrency lets a three-decimal amount through for the action to check", () => {
+    expect(zAmountAnyCurrency.safeParse("1.234").data).toBe(1.234);
+    expect(zAmountAnyCurrency.safeParse("1.2345").success).toBe(false);
+    expect(zPositiveAmountAnyCurrency.safeParse("0").success).toBe(false);
+    expect(zPositiveAmountAnyCurrency.safeParse("0.005").success).toBe(true);
   });
 
   it("zPercent is bounded", () => {

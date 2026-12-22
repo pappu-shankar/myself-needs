@@ -1,9 +1,16 @@
 "use server";
 
 import { defineFormAction } from "@/modules/core/action/define-action";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import { DomainError } from "@/modules/core/errors";
-import { createGoal, editGoal, getGoal, retireGoal } from "../../service/domain/goals";
+import {
+  archiveGoalById,
+  createGoal,
+  deleteGoalById,
+  editGoal,
+  getGoal,
+  unarchiveGoalById,
+} from "../../service/domain/goals";
 import { addGoalSchema, editGoalSchema, goalIdSchema } from "../../validation/goals";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 
@@ -14,7 +21,7 @@ export const addGoalAction = defineFormAction(
     createGoal({
       name: input.name,
       kind: input.kind ?? "other",
-      targetAmountMinor: toMinor(input.targetAmount, currency),
+      targetAmountMinor: toMinorIn(input.targetAmount, currency),
       currency,
       targetDate: input.targetDate ?? null,
       priority: input.priority ?? "important",
@@ -35,7 +42,7 @@ export const editGoalAction = defineFormAction(
       name: input.name,
       kind: input.kind,
       targetAmountMinor:
-        input.targetAmount === undefined ? undefined : toMinor(input.targetAmount, currency),
+        input.targetAmount === undefined ? undefined : toMinorIn(input.targetAmount, currency),
       targetDate: input.targetDate,
       priority: input.priority,
       notes: input.notes,
@@ -44,10 +51,27 @@ export const editGoalAction = defineFormAction(
   { name: "finance:edit-goal" },
 );
 
-export const retireGoalAction = defineFormAction(
+export const archiveGoalAction = defineFormAction(
   goalIdSchema,
   (input) => {
-    retireGoal(input.id);
+    archiveGoalById(input.id);
   },
-  { name: "finance:retire-goal" },
+  { name: "finance:archive-goal" },
+);
+
+export const unarchiveGoalAction = defineFormAction(
+  goalIdSchema,
+  (input) => {
+    unarchiveGoalById(input.id);
+  },
+  { name: "finance:unarchive-goal" },
+);
+
+/** Refused when holdings or recurring rules point at the goal; the message says to archive it. */
+export const deleteGoalAction = defineFormAction(
+  goalIdSchema,
+  (input) => {
+    deleteGoalById(input.id);
+  },
+  { name: "finance:delete-goal" },
 );
