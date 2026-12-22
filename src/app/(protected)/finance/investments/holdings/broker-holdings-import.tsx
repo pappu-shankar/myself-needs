@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { NativeSelect } from "@/components/ui/native-select";
+import { formatMoney, formatNumber, toMinor } from "@/lib/format";
 
 interface InvestmentAccountOption {
   id: number;
@@ -30,13 +31,10 @@ interface ImportResult {
   skipped: Array<{ isin: string; name: string; reason: string }>;
 }
 
-const countFormat = new Intl.NumberFormat("en-IN");
-const numberFormat = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 6 });
-const moneyFormat = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 2,
-});
+// Broker holdings exports are Indian demat statements, so their prices are rupees.
+const WORKBOOK_CURRENCY = "INR";
+const rupees = (major: number) =>
+  formatMoney({ minor: toMinor(major, WORKBOOK_CURRENCY), currency: WORKBOOK_CURRENCY });
 
 export function BrokerHoldingsImport({
   accounts,
@@ -196,7 +194,7 @@ export function BrokerHoldingsImport({
       {holdings.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Review {countFormat.format(holdings.length)} holdings</CardTitle>
+            <CardTitle>Review {formatNumber(holdings.length)} holdings</CardTitle>
             <CardDescription>
               No data is saved until you confirm. Existing positions are only updated when their
               recorded quantity matches the workbook.
@@ -225,9 +223,9 @@ export function BrokerHoldingsImport({
                         {/* On a phone the other columns fold under the name. */}
                         <span className="mt-1 block text-xs text-muted-foreground md:hidden">
                           <span className="font-mono">{holding.isin}</span> ·{" "}
-                          {holding.price === null ? "no price" : moneyFormat.format(holding.price)}
+                          {holding.price === null ? "no price" : rupees(holding.price)}
                           {holding.reportedValue !== null &&
-                            ` · value ${moneyFormat.format(holding.reportedValue)}`}{" "}
+                            ` · value ${rupees(holding.reportedValue)}`}{" "}
                           · {holding.date}
                         </span>
                       </TableCell>
@@ -235,15 +233,13 @@ export function BrokerHoldingsImport({
                         {holding.isin}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
-                        {numberFormat.format(holding.units)}
+                        {formatNumber(holding.units, { maximumFractionDigits: 6 })}
                       </TableCell>
                       <TableCell className="hidden text-right tabular-nums md:table-cell">
-                        {holding.price === null ? "—" : moneyFormat.format(holding.price)}
+                        {holding.price === null ? "—" : rupees(holding.price)}
                       </TableCell>
                       <TableCell className="hidden text-right tabular-nums md:table-cell">
-                        {holding.reportedValue === null
-                          ? "—"
-                          : moneyFormat.format(holding.reportedValue)}
+                        {holding.reportedValue === null ? "—" : rupees(holding.reportedValue)}
                       </TableCell>
                       <TableCell className="hidden tabular-nums md:table-cell">
                         {holding.date}
@@ -254,7 +250,7 @@ export function BrokerHoldingsImport({
               </Table>
             </div>
             <Button onClick={importHoldings} disabled={!accountId || busy}>
-              {busy ? "Importing…" : `Import ${countFormat.format(holdings.length)} holdings`}
+              {busy ? "Importing…" : `Import ${formatNumber(holdings.length)} holdings`}
             </Button>
           </CardContent>
         </Card>
@@ -267,11 +263,9 @@ export function BrokerHoldingsImport({
           </CardHeader>
           <CardContent className="space-y-3">
             <p role="status" className="text-sm">
-              Created {countFormat.format(result.created)}, refreshed{" "}
-              {countFormat.format(result.updated)}, already up to date{" "}
-              {countFormat.format(result.unchanged)}, skipped{" "}
-              {countFormat.format(result.skipped.length)}; missing prices{" "}
-              {countFormat.format(result.unpriced)}.
+              Created {formatNumber(result.created)}, refreshed {formatNumber(result.updated)},
+              already up to date {formatNumber(result.unchanged)}, skipped{" "}
+              {formatNumber(result.skipped.length)}; missing prices {formatNumber(result.unpriced)}.
             </p>
             {result.unpriced > 0 && (
               <p className="text-sm text-muted-foreground">

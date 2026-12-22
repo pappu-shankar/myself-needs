@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { toMajor } from "@/lib/format";
+import { formatNumber, toMajor } from "@/lib/format";
 import { fromRateBps } from "@/modules/finance/contracts";
 import { STATUTORY_TAX_CURRENCY as STATUTORY_CURRENCY } from "@/modules/finance/contracts";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
@@ -100,10 +100,12 @@ function SlabRow({
   if (!editable) {
     return (
       <TableRow>
-        <TableCell className="tabular-nums">{previousUpto.toLocaleString("en-IN")}</TableCell>
+        <TableCell className="tabular-nums">
+          {formatNumber(previousUpto, { currency: STATUTORY_CURRENCY })}
+        </TableCell>
         <TableCell className="text-right tabular-nums">
           {slab.uptoAmountMinor !== null
-            ? rupees(slab.uptoAmountMinor).toLocaleString("en-IN")
+            ? formatNumber(rupees(slab.uptoAmountMinor), { currency: STATUTORY_CURRENCY })
             : "No limit"}
         </TableCell>
         <TableCell className="text-right tabular-nums">{fromRateBps(slab.rateBps)}%</TableCell>
@@ -114,7 +116,9 @@ function SlabRow({
 
   return (
     <TableRow>
-      <TableCell className="tabular-nums">{previousUpto.toLocaleString("en-IN")}</TableCell>
+      <TableCell className="tabular-nums">
+        {formatNumber(previousUpto, { currency: STATUTORY_CURRENCY })}
+      </TableCell>
       <TableCell className="text-right">
         <UptoInput
           key={`u-${inputKey}`}

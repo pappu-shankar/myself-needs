@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatMoneyAmount } from "./format";
+import { formatMoney, formatMoneyAmount, formatNumber, toMajor, toMinor } from "./format";
 
 describe("formatMoney", () => {
   it("formats rupees with Indian digit grouping", () => {
@@ -49,5 +49,53 @@ describe("formatMoneyAmount", () => {
   it("omits the symbol but keeps the currency's exponent", () => {
     expect(formatMoneyAmount({ minor: 12_345_670, currency: "INR" })).toBe("1,23,456.70");
     expect(formatMoneyAmount({ minor: 12_345, currency: "JPY" })).toBe("12,345");
+  });
+});
+
+describe("toMinor and toMajor", () => {
+  it("use each currency's own exponent rather than assuming two decimals", () => {
+    expect(toMinor(1234.5, "INR")).toBe(123450);
+    expect(toMinor(1234, "JPY")).toBe(1234);
+    expect(toMinor(1.234, "KWD")).toBe(1234);
+    expect(toMajor(123450, "INR")).toBe(1234.5);
+    expect(toMajor(1234, "JPY")).toBe(1234);
+    expect(toMajor(1234, "KWD")).toBe(1.234);
+  });
+
+  it("round a typed float to the nearest minor unit", () => {
+    expect(toMinor(0.1 + 0.2, "USD")).toBe(30);
+    expect(toMinor(19.999, "USD")).toBe(2000);
+  });
+
+  it("round-trip what the user typed", () => {
+    for (const [value, currency] of [
+      [42.07, "INR"],
+      [999, "JPY"],
+      [0.005, "KWD"],
+    ] as const) {
+      expect(toMajor(toMinor(value, currency), currency)).toBe(value);
+    }
+  });
+});
+
+describe("formatNumber", () => {
+  it("groups digits in the app's locale by default and in the currency's locale when given", () => {
+    expect(formatNumber(1234567)).toBe("12,34,567");
+    expect(formatNumber(1234567, { currency: "INR" })).toBe("12,34,567");
+    expect(formatNumber(1234567, { currency: "USD" })).toBe("1,234,567");
+    expect(formatNumber(1234567, { locale: "en-US" })).toBe("1,234,567");
+  });
+
+  it("applies fraction digit limits", () => {
+    expect(formatNumber(2.123456, { maximumFractionDigits: 4 })).toBe("2.1235");
+    expect(formatNumber(2, { maximumFractionDigits: 4 })).toBe("2");
+    expect(formatNumber(1234.5, { maximumFractionDigits: 0 })).toBe("1,235");
+    expect(formatNumber(220, { minimumFractionDigits: 2, maximumFractionDigits: 6 })).toBe(
+      "220.00",
+    );
+  });
+
+  it("prints negative zero as zero", () => {
+    expect(formatNumber(-0)).toBe("0");
   });
 });

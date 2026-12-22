@@ -33,7 +33,7 @@ import { flowsNewestFirst, loadHoldingLedger, type HoldingLedger } from "./ledge
 import { divRound, toSafeNumber } from "../utility/integer-math";
 import { mutualFundNavProvider } from "../utility/price-providers/mutual-fund-nav";
 import { computeXirr, type CashFlowInput } from "../utility/returns";
-import { applyRateBps, fromUnitsScaled, toRateBps, valueOfUnits } from "../utility/units";
+import { applyRateBps, formatUnits, toRateBps, valueOfUnits } from "../utility/units";
 import { daysBetween, todayIso } from "@/lib/dates";
 import { DomainError } from "@/modules/core/errors";
 import { getDb } from "@/modules/core/db/client";
@@ -199,10 +199,6 @@ export function recordCashFlow(input: CashFlowInputFromUser) {
 }
 
 // Valuation
-
-function formatUnits(unitsScaled: number) {
-  return fromUnitsScaled(unitsScaled).toLocaleString("en-IN", { maximumFractionDigits: 4 });
-}
 
 type LedgerFlow = {
   date: string;

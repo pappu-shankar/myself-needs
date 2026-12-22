@@ -10,10 +10,10 @@ import {
   saveColumnMappingAction,
   findDuplicateRowsAction,
 } from "@/modules/finance/actions/domain/import";
+import { formatNumber } from "@/lib/format";
 import { loadSavedMapping, loadTransferSuggestions } from "./statement-lookups";
 import {
   CHUNK,
-  nf,
   PREVIEW_CHUNK,
   toStatementRow,
   type AccountOption,
@@ -29,7 +29,9 @@ import {
 /** The other side's amount, only when the two accounts are in different currencies. */
 function transferCounterpartAmount(row: CandidateRow, accounts: AccountOption[], currency: string) {
   const other = accounts.find((a) => a.id === row.transferToAccountId);
-  return other && other.currency !== currency ? parseTransferAmount(row.transferAmount) : null;
+  return other && other.currency !== currency
+    ? parseTransferAmount(row.transferAmount, other.currency)
+    : null;
 }
 
 /** The wizard's state and steps: pick a file, map columns if needed, review, commit in chunks. */
@@ -329,7 +331,7 @@ export function useStatementImport(accounts: AccountOption[]) {
 
         if (!res.ok || !res.data) {
           setError(
-            `${res.error ?? "Import failed."} Committed ${nf.format(acc.committed)} transactions before it stopped; re-running is safe.`,
+            `${res.error ?? "Import failed."} Committed ${formatNumber(acc.committed)} transactions before it stopped; re-running is safe.`,
           );
           setStep("review");
           setBusy(false);
@@ -346,7 +348,7 @@ export function useStatementImport(accounts: AccountOption[]) {
       setStep("done");
     } catch (err) {
       setError(
-        `${err instanceof Error ? err.message : "Import failed."} Committed ${nf.format(acc.committed)} transactions before it stopped; re-running is safe.`,
+        `${err instanceof Error ? err.message : "Import failed."} Committed ${formatNumber(acc.committed)} transactions before it stopped; re-running is safe.`,
       );
       setStep("review");
     } finally {

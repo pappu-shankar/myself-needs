@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { GainLoss } from "@/components/ui/gain-loss";
+import { formatMoney, formatNumber } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
@@ -16,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { nf, transferProblem, type AccountOption, type CandidateRow } from "./statement-types";
+import { transferProblem, type AccountOption, type CandidateRow } from "./statement-types";
 
 export function StatItem({ label, value }: { label: string; value: string }) {
   return (
@@ -74,7 +75,7 @@ export function ReviewCard({
       <CardHeader>
         <CardTitle>Review transactions</CardTitle>
         <CardDescription>
-          {nf.format(candidates.length)} transactions found
+          {formatNumber(candidates.length)} transactions found
           {parseResult.periodStart && parseResult.periodEnd
             ? ` from ${parseResult.periodStart} to ${parseResult.periodEnd}`
             : ""}
@@ -97,20 +98,20 @@ export function ReviewCard({
         )}
 
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3 text-sm">
-          <StatItem label="Transactions" value={nf.format(candidates.length)} />
+          <StatItem label="Transactions" value={formatNumber(candidates.length)} />
           <StatItem
             label="Debits"
-            value={nf.format(candidates.filter((c) => c.signedAmountMinor < 0).length)}
+            value={formatNumber(candidates.filter((c) => c.signedAmountMinor < 0).length)}
           />
           <StatItem
             label="Credits"
-            value={nf.format(candidates.filter((c) => c.signedAmountMinor > 0).length)}
+            value={formatNumber(candidates.filter((c) => c.signedAmountMinor > 0).length)}
           />
-          {transfers > 0 && <StatItem label="Transfers" value={nf.format(transfers)} />}
+          {transfers > 0 && <StatItem label="Transfers" value={formatNumber(transfers)} />}
           {candidates.some((c) => c.isDuplicate) && (
             <StatItem
               label="Duplicates"
-              value={nf.format(candidates.filter((c) => c.isDuplicate).length)}
+              value={formatNumber(candidates.filter((c) => c.isDuplicate).length)}
             />
           )}
         </dl>
@@ -118,7 +119,7 @@ export function ReviewCard({
         {parseResult.warnings.length > 0 && (
           <details className="text-sm">
             <summary className="cursor-pointer font-medium">
-              {nf.format(parseResult.warnings.length)} warnings
+              {formatNumber(parseResult.warnings.length)} warnings
             </summary>
             <ul className="mt-2 max-h-40 list-disc space-y-1 overflow-auto pl-5 text-muted-foreground">
               {parseResult.warnings.map((w, i) => (
@@ -136,7 +137,7 @@ export function ReviewCard({
             Deselect all
           </Button>
           <span className="ml-auto text-sm text-muted-foreground">
-            {nf.format(selected)} selected
+            {formatNumber(selected)} selected
           </span>
         </div>
 
@@ -175,12 +176,12 @@ export function ReviewCard({
 
         <div className="flex flex-wrap items-center gap-4">
           <Button onClick={onCommit} loading={busy} disabled={selected === 0 || incomplete > 0}>
-            {busy ? "Importing…" : `Import ${nf.format(selected)} transactions`}
+            {busy ? "Importing…" : `Import ${formatNumber(selected)} transactions`}
           </Button>
           <p className="text-sm text-muted-foreground">
             Re-running the same file is safe — duplicates are detected automatically.
             {incomplete > 0 &&
-              ` ${nf.format(incomplete)} transfer${incomplete === 1 ? " needs" : "s need"} an amount in the other account's currency.`}
+              ` ${formatNumber(incomplete)} transfer${incomplete === 1 ? " needs" : "s need"} an amount in the other account's currency.`}
           </p>
         </div>
 
@@ -193,7 +194,7 @@ export function ReviewCard({
               className="h-2 w-full accent-primary"
             />
             <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">
-              Importing {nf.format(progress)} / {nf.format(accepted)}…
+              Importing {formatNumber(progress)} / {formatNumber(accepted)}…
             </p>
           </div>
         )}
@@ -223,13 +224,6 @@ function CandidateTableRow({
   onTransferAnswer: (yes: boolean) => void;
   disabled: boolean;
 }) {
-  const fmt = new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-  });
-
-  const amountMajor = candidate.signedAmountMinor / 100;
   const suggestion = candidate.categorySuggestion;
   const other = otherAccounts.find((a) => a.id === candidate.transferToAccountId);
   const isTransfer = candidate.transferToAccountId != null;
@@ -323,7 +317,9 @@ function CandidateTableRow({
         )}
       </TableCell>
       <TableCell className="text-right whitespace-nowrap">
-        <GainLoss value={candidate.signedAmountMinor}>{fmt.format(Math.abs(amountMajor))}</GainLoss>
+        <GainLoss value={candidate.signedAmountMinor}>
+          {formatMoney({ minor: Math.abs(candidate.signedAmountMinor), currency })}
+        </GainLoss>
       </TableCell>
       <TableCell className="hidden capitalize md:table-cell">{typeLabel}</TableCell>
       <TableCell className="hidden md:table-cell">

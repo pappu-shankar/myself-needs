@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { ChartCard } from "@/components/ui/chart-card";
-import { formatMoney, toMajor, toMinor } from "@/lib/format";
+import { formatMoney, formatNumber, toMajor, toMinor } from "@/lib/format";
 import type { getIncomeExpenseReport } from "@/modules/finance";
 
 type TrendPoint = ReturnType<typeof getIncomeExpenseReport>["trend"][number];
@@ -116,7 +116,9 @@ export function IncomeExpenseChart({
               tickLine={false}
             />
             <YAxis
-              tickFormatter={(v: number) => v.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+              tickFormatter={(v: number) =>
+                formatNumber(v, { currency: baseCurrency, maximumFractionDigits: 0 })
+              }
               tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
