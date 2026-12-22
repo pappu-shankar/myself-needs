@@ -4,7 +4,7 @@ import { useState, type PointerEvent as ReactPointerEvent, type RefObject } from
 import { addRoomAction, setRoomGeometryAction } from "@/modules/house/actions/rooms";
 import { addFurnitureAction } from "@/modules/house/actions/furniture";
 import type { FurnitureCategory } from "@/modules/house/contracts";
-import { useRunAction } from "../health/gym/routines/use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
 import type { RoomFormValues } from "./room-form";
 import type { HouseSelection } from "./selection";
 import {

@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setupTestDb, teardownTestDb } from "@/test/db";
-import { ensureActionReplaysTable } from "@/test/action-replays";
 import {
   claimReplay,
   completeReplay,
@@ -13,7 +12,6 @@ import {
 
 beforeEach(() => {
   setupTestDb();
-  ensureActionReplaysTable();
 });
 afterEach(() => teardownTestDb());
 

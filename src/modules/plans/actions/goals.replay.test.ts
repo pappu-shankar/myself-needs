@@ -12,7 +12,6 @@ import {
   setupMultiUserEnv,
   teardownMultiUserEnv,
 } from "@/test/multi-user";
-import { ensureActionReplaysTable } from "@/test/action-replays";
 import { ALREADY_SAVED_MESSAGE, IDEMPOTENCY_FIELD } from "@/modules/core/action/types";
 import { getGoals } from "../service/goals";
 import { addGoalAction } from "./goals";
@@ -21,7 +20,6 @@ beforeEach(async () => {
   setupMultiUserEnv();
   vi.spyOn(console, "info").mockImplementation(() => undefined);
   await setupAdmin("alice");
-  await asUser("alice", () => ensureActionReplaysTable());
 });
 
 afterEach(() => {
