@@ -13,7 +13,7 @@ export default defineConfig({
       include: ["src/**/*.{ts,tsx}"],
       reporter: ["text-summary"],
       // Floors that only ever rise.
-      thresholds: { statements: 62, branches: 51, functions: 57, lines: 63 },
+      thresholds: { statements: 63, branches: 54, functions: 58, lines: 64 },
     },
   },
   resolve: {
