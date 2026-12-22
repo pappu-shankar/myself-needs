@@ -395,6 +395,53 @@ describe("findDuplicateRows", () => {
   });
 });
 
+describe("commitImportBatch and payee rules", () => {
+  function batchFor(accountId: number) {
+    return createImportBatch({
+      accountId,
+      fileName: "rules.csv",
+      fileType: "csv",
+      institutionId: null,
+      periodStart: null,
+      periodEnd: null,
+      parserUsed: null,
+      totalRows: 1,
+    }).id;
+  }
+
+  it("turns a committed row's category into a payee rule", () => {
+    const account = seedAccount();
+    const food = seedExpenseCategory("Food");
+    commitImportBatch({
+      importBatchId: batchFor(account.id),
+      accountId: account.id,
+      candidates: [makeCandidate({ description: "Swiggy Order", categoryId: food.id })],
+    });
+    const [rule] = suggestCategories([
+      { normalizedDescription: "swiggy order", sign: "debit" },
+    ]).values();
+    expect(rule?.categoryId).toBe(food.id);
+    expect(rule?.confidence).toBe(1.0);
+  });
+
+  it("does not turn an untouched model guess into a rule", () => {
+    const account = seedAccount();
+    const food = seedExpenseCategory("Food");
+    const result = commitImportBatch({
+      importBatchId: batchFor(account.id),
+      accountId: account.id,
+      candidates: [
+        makeCandidate({ description: "Swiggy Order", categoryId: food.id, learnCategory: false }),
+      ],
+    });
+    expect(result.committed).toBe(1);
+    const [rule] = suggestCategories([
+      { normalizedDescription: "swiggy order", sign: "debit" },
+    ]).values();
+    expect(rule?.confidence ?? 0).toBeLessThan(1.0);
+  });
+});
+
 // suggestCategories (batch)
 
 describe("suggestCategories", () => {

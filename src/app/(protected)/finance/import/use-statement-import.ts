@@ -15,6 +15,8 @@ import { loadSavedMapping, loadTransferSuggestions } from "./statement-lookups";
 import {
   CHUNK,
   PREVIEW_CHUNK,
+  SUGGEST_CHUNK,
+  isUntouchedModelGuess,
   toStatementRow,
   type AccountOption,
   type CandidateRow,
@@ -146,20 +148,30 @@ export function useStatementImport(accounts: AccountOption[]) {
         normalizedDescription: r.normalizedDescription,
         sign: (r.signedAmountMinor < 0 ? "debit" : "credit") as "debit" | "credit",
       }));
-      const res = await suggestCategoriesAction({ items });
-      if (res.ok && res.data) {
-        const suggestions = res.data as Record<string, CategorySuggestion | null>;
-        setCandidates((prev) =>
-          prev.map((c, i) => {
-            const suggestion = suggestions[String(i)] ?? null;
-            return {
-              ...c,
-              categorySuggestion: suggestion,
-              categoryId: suggestion?.categoryId ?? c.categoryId,
-            };
-          }),
-        );
+      // The action takes at most SUGGEST_CHUNK items; a longer statement is
+      // asked in pieces, re-keyed to the row's index in the whole statement.
+      const suggestions: Record<string, CategorySuggestion | null> = {};
+      for (let start = 0; start < items.length; start += SUGGEST_CHUNK) {
+        const res = await suggestCategoriesAction({
+          items: items.slice(start, start + SUGGEST_CHUNK),
+        });
+        if (!res.ok || !res.data) return;
+        for (const [key, value] of Object.entries(
+          res.data as Record<string, CategorySuggestion | null>,
+        )) {
+          suggestions[String(start + Number(key))] = value;
+        }
       }
+      setCandidates((prev) =>
+        prev.map((c, i) => {
+          const suggestion = suggestions[String(i)] ?? null;
+          return {
+            ...c,
+            categorySuggestion: suggestion,
+            categoryId: suggestion?.categoryId ?? c.categoryId,
+          };
+        }),
+      );
     } catch {
       // Category suggestions are best-effort
     }
@@ -320,7 +332,13 @@ export function useStatementImport(accounts: AccountOption[]) {
             ...toStatementRow(c),
             occurrenceIndex: copies[i + offset],
             ...(c.transferToAccountId == null
-              ? { type: c.type, categoryId: c.categoryId, toAccountId: null, toAmountMinor: null }
+              ? {
+                  type: c.type,
+                  categoryId: c.categoryId,
+                  learnCategory: !isUntouchedModelGuess(c),
+                  toAccountId: null,
+                  toAmountMinor: null,
+                }
               : {
                   type: "transfer" as const,
                   categoryId: null,

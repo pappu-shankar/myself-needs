@@ -57,4 +57,42 @@ describe("useStatementImport", () => {
     expect(batch.fileName).toHaveLength(500);
     expect(batch.fileName.endsWith(".csv")).toBe(true);
   });
+
+  it("asks for suggestions in chunks so a long statement still gets them", async () => {
+    const rows = Array.from({ length: 600 }, (_, i) => `2026-03-01,Shop ${i},-1.00`).join("\n");
+    const big = new File([`Date,Description,Amount\n${rows}\n`], "long.csv", { type: "text/csv" });
+    actions.suggestCategoriesAction.mockImplementation(async ({ items }: { items: unknown[] }) => ({
+      ok: true,
+      data: Object.fromEntries(
+        items.map((_, i) => [String(i), { categoryId: 3, confidence: 0.9, source: "model" }]),
+      ),
+    }));
+    const { result } = renderHook(() => useStatementImport([account]));
+    await act(() =>
+      result.current.onFile({
+        target: { files: [big] },
+      } as unknown as React.ChangeEvent<HTMLInputElement>),
+    );
+    await waitFor(() => expect(result.current.step).toBe("review"));
+    await waitFor(() =>
+      expect(result.current.candidates.every((c) => c.categorySuggestion != null)).toBe(true),
+    );
+    const sizes = actions.suggestCategoriesAction.mock.calls.map(
+      ([arg]) => (arg as { items: unknown[] }).items.length,
+    );
+    expect(sizes).toEqual([500, 100]);
+  });
+
+  it("marks an untouched model guess so commit does not learn it as a rule", async () => {
+    actions.suggestCategoriesAction.mockResolvedValue({
+      ok: true,
+      data: { "0": { categoryId: 3, confidence: 0.9, source: "model" }, "1": null },
+    });
+    await importFile("guess.csv");
+    const sent = actions.commitImportChunkAction.mock.calls[0][0] as {
+      candidates: { learnCategory?: boolean }[];
+    };
+    expect(sent.candidates[0].learnCategory).toBe(false);
+    expect(sent.candidates[1].learnCategory).toBe(true);
+  });
 });

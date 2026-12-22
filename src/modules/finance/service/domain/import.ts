@@ -25,6 +25,12 @@ export interface CommitCandidateInput extends StatementRow {
   /** User decision from the review UI. */
   type: "income" | "expense" | "transfer";
   categoryId: number | null;
+  /**
+   * Whether this row's category may become a payee rule. False when the
+   * category is still the learned model's guess: a wrong guess saved as a rule
+   * would come back as a certain "rule" next time. Defaults to true.
+   */
+  learnCategory?: boolean;
   /** For transfers: the OTHER account of the movement (never the statement's own). */
   toAccountId: number | null;
   /**
@@ -144,7 +150,12 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
         committed++;
 
         const payee = normalizeDescription(candidate.description);
-        if (candidate.type !== "transfer" && candidate.categoryId != null && payee) {
+        if (
+          candidate.type !== "transfer" &&
+          candidate.categoryId != null &&
+          candidate.learnCategory !== false &&
+          payee
+        ) {
           upsertCategoryMapping(payee, candidate.categoryId);
         }
       } catch (err) {

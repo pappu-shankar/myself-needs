@@ -3,6 +3,8 @@ import { toMinor } from "@/lib/format";
 
 export const CHUNK = 200;
 export const PREVIEW_CHUNK = 500;
+/** `suggestCategoriesAction` accepts at most this many items per call. */
+export const SUGGEST_CHUNK = 500;
 
 export interface AccountOption {
   id: number;
@@ -100,4 +102,17 @@ export function headerSignature(headers: string[]): string {
   let hash = 5381;
   for (let i = 0; i < joined.length; i++) hash = ((hash << 5) + hash + joined.charCodeAt(i)) | 0;
   return `${joined.slice(0, 400)}#${(hash >>> 0).toString(36)}`;
+}
+
+/**
+ * True while a row's category is still exactly the learned model's guess. Such
+ * a row is not saved as a payee rule on commit: a wrong guess would otherwise
+ * return next time as a certain "rule". A category a person chose, or one a
+ * rule supplied, still teaches.
+ */
+export function isUntouchedModelGuess(
+  row: Pick<CandidateRow, "categoryId" | "categorySuggestion">,
+): boolean {
+  const suggestion = row.categorySuggestion;
+  return suggestion?.source === "model" && row.categoryId === suggestion.categoryId;
 }
