@@ -74,6 +74,8 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
   const status = parseGoalStatus((await searchParams).status);
   const all = getGoals({ includeArchived: true });
   const goals = filterGoals(all, status);
+  // The empty states offer the same button, so show it once.
+  const emptyOffersAdd = all.length === 0 || (goals.length === 0 && status === "active");
   const aside = putAsideRows();
 
   return (
@@ -89,8 +91,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
           />
         ) : undefined
       }
-      // The empty state offers the same button, so show it once.
-      actions={all.length > 0 ? <AddGoal /> : undefined}
+      actions={emptyOffersAdd ? undefined : <AddGoal />}
     >
       {all.length > 0 && (
         <SegmentedControl
@@ -104,6 +105,14 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
         <NoRecords
           title="No goals yet"
           description="Add your first financial goal to start tracking progress."
+          icon={Target}
+          action={<AddGoal />}
+        />
+      ) : emptyOffersAdd ? (
+        // Every goal is archived: "clear the filter" would land right here again.
+        <NoRecords
+          title="No active goals"
+          description="Archived goals are under Archived. Add a goal to start tracking again."
           icon={Target}
           action={<AddGoal />}
         />
