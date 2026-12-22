@@ -7,6 +7,7 @@ import {
   listRecentSecurityEventsForAdmin,
   listUsersForAdmin,
 } from "@/modules/core/auth/queries";
+import { getErrorStats } from "@/modules/core/log";
 import { getAppVersionLabel } from "@/modules/core/env/app-version";
 import { Badge } from "@/components/ui/badge";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -37,6 +38,7 @@ export default async function AdminOverviewPage() {
   const disabled = users.filter((u) => u.status === "disabled").length;
   const locked = users.filter((u) => u.lockedUntil).length;
   const version = getAppVersionLabel();
+  const errors = getErrorStats();
   const events = listRecentSecurityEventsForAdmin(25);
   const vaults = getVaultStorageStats();
   const totalBytes = vaults.reduce((sum, v) => sum + v.sizeBytes, 0);
@@ -83,6 +85,11 @@ export default async function AdminOverviewPage() {
           <StatTile label="Uptime" value={formatDuration(stats.uptimeSeconds)} />
           <StatTile label="App version" value={version} />
           <StatTile
+            label="Errors since start"
+            value={warnIfPositive(errors.count)}
+            hint={errors.lastAt ? `Last ${formatWhen(Date.parse(errors.lastAt))}` : "None logged"}
+          />
+          <StatTile
             label="Vault storage"
             value={formatBytes(totalBytes)}
             hint={`${vaults.length} vaults`}
@@ -93,7 +100,8 @@ export default async function AdminOverviewPage() {
           <Link href="/healthz" className="underline underline-offset-4">
             /healthz
           </Link>
-          . It is public and returns only <code>ok</code> and the version.
+          . It is public and returns only <code>ok</code>, the version and an error count. Error
+          details stay in <code>logs/errors.log</code> in the data directory.
         </p>
       </section>
       <section aria-labelledby="security-h" className="flex flex-col gap-3 lg:col-span-2">

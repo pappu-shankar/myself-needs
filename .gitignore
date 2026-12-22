@@ -67,3 +67,5 @@ storybook-static
 
 # Tool caches created when something runs from a subfolder
 **/node_modules/
+
+/backups/
