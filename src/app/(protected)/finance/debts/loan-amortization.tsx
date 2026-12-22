@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { DataTable, type DataTableColumnDef } from "@/components/ui/data-table";
 import { formatMoney, formatMoneyAmount, toMinor } from "@/lib/format";
 import { NativeSelect } from "@/components/ui/native-select";
+import { AmortizationYears } from "./amortization-years";
 
 export interface LoanForAmortization {
   id: number;
@@ -159,12 +160,20 @@ export function LoanAmortization({ loans }: { loans: LoanForAmortization[] }) {
                 {impact.monthsSaved === 1 ? "" : "s"} of tenure.
               </p>
             )}
-            <DataTable
-              columns={columns}
-              data={schedule}
-              emptyTitle="No schedule"
-              emptyDescription="This loan has no outstanding balance."
+            {/* A phone folds the schedule by year; the table needs the width. */}
+            <AmortizationYears
+              rows={schedule}
+              currency={loan?.currency ?? "INR"}
+              className="md:hidden"
             />
+            <div className="hidden md:block">
+              <DataTable
+                columns={columns}
+                data={schedule}
+                emptyTitle="No schedule"
+                emptyDescription="This loan has no outstanding balance."
+              />
+            </div>
           </>
         )}
       </CardContent>
