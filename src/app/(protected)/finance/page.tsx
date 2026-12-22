@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/modules/core/session/guard";
-import { attributionHeadline, getFinanceOverview } from "@/modules/finance";
+import { attributionHeadline, getFinanceOverview, getUnusualSpending } from "@/modules/finance";
 import { buttonVariants } from "@/components/ui/button";
 import { DashboardPage } from "@/components/patterns/page-templates";
 import { GettingStartedChecklist } from "./getting-started-checklist";
@@ -14,6 +14,7 @@ import {
   LiquidityPanel,
 } from "./_components/overview-panels";
 import { StatementTable } from "./_components/overview-statement";
+import { UnusualSpendingCard } from "./_components/unusual-spending-card";
 
 export const metadata: Metadata = {
   title: "Finance — Personal Life OS",
@@ -81,6 +82,7 @@ export default async function FinancePage() {
         />
         <LastMonthPanel attr={attr} cashFlow={overview.cashFlow} currency={cur} />
         <AttentionPanel insights={overview.attention} />
+        <UnusualSpendingCard flags={getUnusualSpending()} />
         {overview.goals.length > 0 && <GoalsPanel goals={overview.goals} />}
       </DashboardPage>
     </>

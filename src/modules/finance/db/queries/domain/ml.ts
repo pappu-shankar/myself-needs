@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { getDb } from "@/modules/core/db/client";
 import { transactions } from "../../schema/domain/transactions";
 import { categories } from "../../schema/domain/categories";
@@ -37,4 +37,47 @@ export function listCategorisedNarrations(limit: number) {
     .orderBy(desc(transactions.date), desc(transactions.id))
     .limit(limit)
     .all() as Array<{ note: string; categoryId: number }>;
+}
+
+const expenseInRange = (startDate: string, endDate: string) =>
+  and(
+    eq(transactions.type, "expense"),
+    isNotNull(transactions.categoryId),
+    gte(transactions.date, startDate),
+    lt(transactions.date, endDate),
+    live(transactions.voidedAt),
+  );
+
+/** Live expense totals per category, currency and `YYYY-MM` in [startDate, endDate). Months with nothing are absent. */
+export function listMonthlyExpenseByCategory(startDate: string, endDate: string) {
+  const month = sql<string>`substr(${transactions.date}, 1, 7)`;
+  return getDb()
+    .select({
+      categoryId: categories.id,
+      categoryName: categories.name,
+      currency: transactions.currency,
+      month,
+      totalMinor: sql<number>`SUM(${transactions.amountMinor})`.mapWith(Number),
+    })
+    .from(transactions)
+    .innerJoin(categories, eq(transactions.categoryId, categories.id))
+    .where(expenseInRange(startDate, endDate))
+    .groupBy(categories.id, transactions.currency, month)
+    .all();
+}
+
+/** Individual live expense amounts in [startDate, endDate), for a per-transaction baseline. */
+export function listExpenseAmounts(startDate: string, endDate: string) {
+  return getDb()
+    .select({
+      id: transactions.id,
+      categoryId: categories.id,
+      currency: transactions.currency,
+      date: transactions.date,
+      amountMinor: transactions.amountMinor,
+    })
+    .from(transactions)
+    .innerJoin(categories, eq(transactions.categoryId, categories.id))
+    .where(expenseInRange(startDate, endDate))
+    .all();
 }
