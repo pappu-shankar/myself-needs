@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { isConnectionError, UNREACHABLE_MESSAGE } from "./call-action";
+import { announceSignedOut } from "./signed-out";
 
 export { isConnectionError, UNREACHABLE_MESSAGE };
 
@@ -15,16 +16,22 @@ function keepTypedValues(): void {
 /**
  * `useActionState` for Server Actions. A dropped connection becomes an `error`
  * in the form's own state, with the typed values left in place, instead of the
- * error screen replacing the page. Anything else, redirects included, is
- * rethrown untouched.
+ * error screen replacing the page. A save made after the session ended does
+ * the same and offers a sign-in in a new tab, so the form can be resubmitted.
+ * Anything else, redirects included, is rethrown untouched.
  */
-export function useSafeActionState<State extends { ok?: boolean; error?: string }, Payload>(
+export function useSafeActionState<
+  State extends { ok?: boolean; error?: string; kind?: string },
+  Payload,
+>(
   action: (state: Awaited<State>, payload: Payload) => State | Promise<State>,
   initialState: Awaited<State>,
 ) {
   return useActionState<State, Payload>(async (previous, payload) => {
     try {
-      return await action(previous, payload);
+      const result = await action(previous, payload);
+      if (announceSignedOut(result)) keepTypedValues();
+      return result;
     } catch (error) {
       if (!isConnectionError(error)) throw error;
       keepTypedValues();

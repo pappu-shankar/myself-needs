@@ -54,13 +54,21 @@ function focusPassword() {
   document.getElementById("password")?.focus();
 }
 
-export function LoginForm({ profiles }: { profiles: LoginProfile[] }) {
+export function LoginForm({
+  profiles,
+  next = null,
+}: {
+  profiles: LoginProfile[];
+  /** A safe same-app path to return to after signing in (checked again by the action). */
+  next?: string | null;
+}) {
   const [state, formAction, pending] = useSafeActionState(loginAction, initialState);
   const [username, setUsername] = useState(state.values?.username ?? "");
   const picker = profiles.length > 0;
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
+      {next && <input type="hidden" name="next" value={next} />}
       <FormError message={state.error} />
 
       {picker ? (

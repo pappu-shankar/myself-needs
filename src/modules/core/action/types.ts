@@ -1,5 +1,9 @@
 import type { DomainErrorCode } from "@/modules/core/errors";
 
+/** Shown when a save ran without a valid session. `FormNotice` adds the link. */
+export const SIGNED_OUT_MESSAGE =
+  "You were signed out. Sign in again to save — your page stays open.";
+
 export type FieldErrors = Partial<Record<string, string[]>>;
 
 /**
@@ -17,6 +21,9 @@ export interface ActionState<T = undefined> {
   error?: string;
   /** Set when a business rule refused; see `DomainError`. */
   code?: DomainErrorCode;
+  /** `signedOut`: the session had ended, so nothing ran. `error` is
+   * `SIGNED_OUT_MESSAGE`; the client hooks offer a way to sign in again. */
+  kind?: "signedOut";
   fieldErrors?: FieldErrors;
   values?: Record<string, string>;
   data?: T;

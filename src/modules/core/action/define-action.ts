@@ -1,13 +1,17 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { unstable_rethrow } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { CredentialError, DomainError, VaultStateError } from "@/modules/core/errors";
 import { runWithScope } from "@/modules/core/db/request-scope";
 import type { RequestScope } from "@/modules/core/db/vault-types";
 import { logError } from "@/modules/core/log";
-import { requireAdminForAction, requireUserForAction } from "@/modules/core/session/guard";
-import type { ActionState, FieldErrors } from "@/modules/core/action/types";
+import { getUserForAction } from "@/modules/core/session/guard";
+import {
+  SIGNED_OUT_MESSAGE,
+  type ActionState,
+  type FieldErrors,
+} from "@/modules/core/action/types";
 
 interface ActionOptions {
   /** Echo submitted text values back on failure (default true). Turn off for
@@ -135,13 +139,19 @@ async function run<TSchema extends z.ZodType, TResult>(
   }
 }
 
-/** Signed-in user, refused (as an ActionState) when a viewer tries to write. */
-async function authorize(
-  options: ActionOptions,
-): Promise<{ scope: RequestScope; denied?: ActionState<never> }> {
-  const scope = await requireUserForAction();
+/** Nothing ran: no revalidation and no cookie write, either of which would
+ * re-render the page and send it to /login, losing the form. */
+const SIGNED_OUT: ActionState<never> = { error: SIGNED_OUT_MESSAGE, kind: "signedOut" };
+
+type Authorized =
+  { scope: RequestScope; denied?: undefined } | { scope?: undefined; denied: ActionState<never> };
+
+/** Signed-in user, refused (as an ActionState) when signed out or when a viewer tries to write. */
+async function authorize(options: ActionOptions): Promise<Authorized> {
+  const scope = await getUserForAction();
+  if (!scope) return { denied: SIGNED_OUT };
   if (scope.spaceRole === "viewer" && !options.readOnly) {
-    return { scope, denied: { error: VIEWER_READ_ONLY_MESSAGE } };
+    return { denied: { error: VIEWER_READ_ONLY_MESSAGE } };
   }
   return { scope };
 }
@@ -203,9 +213,11 @@ export function defineAdminAction<TSchema extends z.ZodType, TResult = void>(
     _prevState: ActionState<Awaited<TResult>>,
     formData: FormData,
   ): Promise<ActionState<Awaited<TResult>>> {
-    const scope = await requireAdminForAction();
     const raw = formDataToObject(formData);
     const values = options.echoValues === false ? undefined : echoTextValues(raw);
+    const scope = await getUserForAction();
+    if (!scope) return { ...SIGNED_OUT, values };
+    if (scope.role !== "admin") redirect("/dashboard");
     return run(schema, handler, raw, values, options, scope);
   };
 }

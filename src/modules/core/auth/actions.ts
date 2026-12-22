@@ -11,6 +11,7 @@
 
 import { redirect } from "next/navigation";
 import { DatabaseOpenError, VaultStateError } from "@/modules/core/errors";
+import { safeNextPath } from "@/lib/safe-next";
 import { logError } from "@/modules/core/log";
 import type { RequestMeta } from "@/modules/core/session/session";
 import { requireUserForAction } from "@/modules/core/session/guard";
@@ -79,7 +80,8 @@ export async function loginAction(
   if (!result.ok) return { error: result.error, values: echo(username) };
   const error = await begin(result.account, result.dekHex, meta, { via: "password" });
   if (error) return { error, values: echo(username) };
-  redirect("/dashboard");
+  // Back to the page that asked for a sign-in (a save made after the session ended).
+  redirect(safeNextPath(field(formData, "next")) ?? "/dashboard");
 }
 
 /** Without `newPassword`: verifies the key only and returns `{ verified: true }`.

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { runRecordAction } from "@/components/patterns/record-actions";
+import { NoticesProvider } from "@/components/shell/notices";
+import { SIGNED_OUT_MESSAGE } from "@/modules/core/action/types";
 import type { ActionState } from "@/modules/core/action/types";
 import { callAction, UNREACHABLE_MESSAGE } from "./call-action";
 import { useRunAction } from "./use-run-action";
@@ -94,5 +97,28 @@ describe("ConfirmDialog", () => {
   it("closes after a success", async () => {
     const onOpenChange = renderDialog(async () => ({ ok: true }));
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+});
+
+describe("runRecordAction", () => {
+  it("throws the unreachable message, not the browser's, when the connection drops", async () => {
+    await expect(
+      runRecordAction(() => Promise.reject(new TypeError("Failed to fetch")), 1),
+    ).rejects.toThrow(UNREACHABLE_MESSAGE);
+  });
+});
+
+describe("a lost session from a button", () => {
+  it("shows one sign-in notice, however many actions report it", async () => {
+    render(
+      <NoticesProvider>
+        <Runner action={async () => ({ error: SIGNED_OUT_MESSAGE, kind: "signedOut" })} />
+      </NoticesProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    const link = await screen.findByRole("link", { name: /^sign in/i });
+    expect(link).toHaveAttribute("target", "_blank");
+    await callAction(async () => ({ error: SIGNED_OUT_MESSAGE, kind: "signedOut" as const }));
+    expect(screen.getAllByRole("link", { name: /^sign in/i })).toHaveLength(1);
   });
 });

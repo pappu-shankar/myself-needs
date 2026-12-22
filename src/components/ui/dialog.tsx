@@ -22,8 +22,31 @@ const DIALOG_SIZES = {
   xl: "sm:max-w-3xl",
 } as const;
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+/**
+ * A press on a notice (its "Sign in" or "Undo") isn't a press outside the
+ * dialog: the notices sit above every modal so they stay usable, and closing
+ * the dialog would throw away the form the notice is about.
+ */
+function Dialog({ onOpenChange, ...props }: DialogPrimitive.Root.Props) {
+  return (
+    <DialogPrimitive.Root
+      data-slot="dialog"
+      onOpenChange={(open, details) => {
+        const target = details.event?.target;
+        if (
+          !open &&
+          details.reason === "outside-press" &&
+          target instanceof Element &&
+          target.closest('[data-slot="notices"]')
+        ) {
+          details.cancel();
+          return;
+        }
+        onOpenChange?.(open, details);
+      }}
+      {...props}
+    />
+  );
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {

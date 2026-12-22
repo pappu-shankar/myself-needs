@@ -13,7 +13,8 @@ interface RunOptions<T> {
 /**
  * Runs a programmatic (non-form) Server Action in a transition and keeps its
  * error for display. A dropped connection becomes that error instead of the
- * error screen replacing the page. Success refreshes the page on its own (the
+ * error screen replacing the page, and a lost session also offers a sign-in in
+ * a new tab. Success refreshes the page on its own (the
  * action wrapper revalidates), so callers only need `onSuccess` for
  * navigation or local state.
  *
