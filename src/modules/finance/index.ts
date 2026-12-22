@@ -123,3 +123,5 @@ export { STATUTORY_CURRENCY } from "./service/config/tax";
 /** The vault's base currency and the supported codes, for forms outside finance. */
 export { getBaseCurrency } from "./db/queries/config/settings";
 export { CURRENCIES } from "./db/schema/currency";
+/** Seven-day figures for the Today page's summary. */
+export { getExpenseTotalsByWindow, getGoalContributions } from "./service/domain/weekly-digest";
