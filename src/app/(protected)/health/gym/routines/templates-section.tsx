@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
-import { useRunAction } from "./use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
 
 /** "Mon, Wed" from weekday numbers (0 = Sunday), Monday first. */
 function dayNames(weekdays: readonly number[]): string {

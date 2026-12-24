@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { SpaceModule } from "@/modules/core/auth/spaces-store";
+import { QuickAddContext } from "@/components/patterns/quick-add-coverage";
 import { QuickCapturePanel } from "./quick-capture-panel";
 import { visibleTabs, type QuickTab } from "./types";
 
@@ -55,7 +56,7 @@ export function QuickCaptureProvider({
 
   return (
     <QuickCaptureContext.Provider value={controls}>
-      {children}
+      <QuickAddContext.Provider value={controls}>{children}</QuickAddContext.Provider>
       {controls && tab && (
         <QuickCapturePanel
           open={isOpen}

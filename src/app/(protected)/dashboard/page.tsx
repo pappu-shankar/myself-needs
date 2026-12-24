@@ -8,7 +8,8 @@ import Link from "next/link";
 import { fmt } from "../finance/_components/overview-format";
 import { NetWorthCard } from "../finance/_components/net-worth-card";
 import { SpendCard } from "../finance/_components/spend-card";
-import { ComingUp, GoalsCard, NeedsYou } from "./_components/today-cards";
+import { ComingUp, GoalsCard, NeedsYou, WeeklySummaryCard } from "./_components/today-cards";
+import { weeklySummary } from "./_components/weekly-data";
 import { todayLists } from "./_components/today-data";
 import { parseIsoDate, todayIso } from "@/lib/dates";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -106,6 +107,7 @@ export default async function DashboardPage() {
     >
       <div className="flex flex-col gap-6">
         <NeedsYou items={needs} more={moreDue} />
+        <WeeklySummaryCard lines={weeklySummary(today)} />
         <NetWorthCard valueMinor={overview.tree.totalValueMinor} currency={overview.baseCurrency} />
         <GoalsCard goals={getGoals()} />
       </div>

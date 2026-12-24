@@ -19,7 +19,7 @@ export const addMedicationAction = defineFormAction(
       notes: input.notes ?? null,
     });
   },
-  { name: "health:add-medication" },
+  { name: "health:add-medication", idempotent: true },
 );
 
 export const logDoseAction = defineFormAction(

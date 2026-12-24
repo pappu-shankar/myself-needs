@@ -114,7 +114,12 @@ export function FurnitureForm({
         defaultValue={initial?.height}
         required
       />
-      <FormField label="Color" htmlFor="furnitureColor" hint="Optional">
+      <FormField
+        label="Color"
+        htmlFor="furnitureColor"
+        hint="Optional"
+        error={state.fieldErrors?.color?.[0]}
+      >
         <ColorSwatchPicker
           name="color"
           id="furnitureColor"

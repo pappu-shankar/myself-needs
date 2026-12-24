@@ -26,7 +26,7 @@ export const createProgramAction = defineFormAction(
       notes: input.notes ?? null,
     }).id,
   }),
-  { name: "health:gym-create-program" },
+  { name: "health:gym-create-program", idempotent: true },
 );
 
 export const endProgramAction = defineAction(

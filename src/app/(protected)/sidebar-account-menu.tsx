@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, ChevronsUpDown, LogOut, MonitorX, Settings, ShieldCheck, Users } from "lucide-react";
@@ -15,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useRunAction } from "@/lib/use-run-action";
+import { useNotify } from "@/components/shell/notices";
 import { displayNameOf, UserAvatar, type AvatarUser } from "./sidebar-avatar";
 
 /** Bell linking to Settings → Security, with the unread alert count. */
@@ -58,8 +59,11 @@ export function AccountMenu({
   compact?: boolean;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const { pending: isPending, run } = useRunAction();
+  const notify = useNotify();
   const name = displayNameOf(user);
+  // Signing out redirects; it only comes back here when it didn't happen.
+  const onError = (message: string) => notify({ message, tone: "error" });
 
   return (
     <DropdownMenu>
@@ -110,13 +114,13 @@ export function AccountMenu({
           )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => startTransition(() => signOutAction())}>
+        <DropdownMenuItem onClick={() => run(() => signOutAction(), undefined, { onError })}>
           <LogOut aria-hidden="true" />
           Sign out
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
-          onClick={() => startTransition(() => signOutEverywhereAction())}
+          onClick={() => run(() => signOutEverywhereAction(), undefined, { onError })}
         >
           <MonitorX aria-hidden="true" />
           Sign out everywhere

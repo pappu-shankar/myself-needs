@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/modules/core/session/guard";
-import { getAccounts, getCategories, getRecurringRules, getDueWorklist } from "@/modules/finance";
-import { getGoals } from "@/modules/plans";
+import {
+  getAccounts,
+  getCategories,
+  getRecurringRules,
+  getDueWorklist,
+  getGoals,
+} from "@/modules/finance";
 import type { SearchParams } from "@/lib/list-params";
 import { listHref, parseListParams } from "@/lib/list-params";
 import { formatMoney } from "@/lib/format";

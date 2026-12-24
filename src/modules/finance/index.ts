@@ -70,6 +70,8 @@ export {
   type CashFlowStatement,
 } from "./service/domain/cash-flow";
 export { getFinanceOverview } from "./service/domain/overview";
+/** Computed on the server from the vault's own history; nothing leaves it. */
+export { getUnusualSpending, type UnusualSpendingFlag } from "./service/domain/ml/unusual-spending";
 export { getTimelineItems } from "./service/domain/timeline";
 export { getHoldingHistories } from "./service/domain/ledger";
 export { sharePercent, savingsRateOf, attributionHeadline } from "./service/utility/overview";
@@ -117,3 +119,9 @@ export type { ConfidenceLevel } from "./db/schema/provenance";
 export { listPossibleImportDuplicates } from "./service/domain/import";
 
 export { STATUTORY_CURRENCY } from "./service/config/tax";
+
+/** The vault's base currency and the supported codes, for forms outside finance. */
+export { getBaseCurrency } from "./db/queries/config/settings";
+export { CURRENCIES } from "./db/schema/currency";
+/** Seven-day figures for the Today page's summary. */
+export { getExpenseTotalsByWindow, getGoalContributions } from "./service/domain/weekly-digest";

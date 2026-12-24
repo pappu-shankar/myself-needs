@@ -32,7 +32,7 @@ function toInput(fields: z.output<z.ZodObject<typeof customExerciseFields>>): Cu
 export const createCustomExerciseAction = defineFormAction(
   createCustomExerciseSchema,
   (input) => ({ id: createCustomExercise(toInput(input)).id }),
-  { name: "health:gym-create-exercise" },
+  { name: "health:gym-create-exercise", idempotent: true },
 );
 
 export const updateCustomExerciseAction = defineFormAction(

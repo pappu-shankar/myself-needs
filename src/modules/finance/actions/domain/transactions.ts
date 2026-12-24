@@ -3,7 +3,7 @@
 import type { z } from "zod";
 import { defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import {
   correctTransaction,
   createTransaction,
@@ -34,13 +34,13 @@ function toNewTransaction(input: z.output<typeof transactionSchema>): NewTransac
     accountId: input.accountId,
     toAccountId,
     categoryId: input.type === "transfer" ? null : (input.categoryId ?? null),
-    amountMinor: toMinor(input.amount, currency),
+    amountMinor: toMinorIn(input.amount, currency),
     currency,
     // Both legs only where they mean something: the service rejects a second
     // leg on a same-currency transfer, since two sides of one movement could
     // then disagree.
     toAmountMinor:
-      crossCurrency && input.toAmount !== undefined ? toMinor(input.toAmount, toCurrency) : null,
+      crossCurrency && input.toAmount !== undefined ? toMinorIn(input.toAmount, toCurrency) : null,
     toCurrency: crossCurrency ? toCurrency : null,
     date: input.date,
     note: input.note ?? null,
@@ -52,7 +52,7 @@ export const addTransactionAction = defineFormAction(
   (input) => {
     createTransaction(toNewTransaction(input));
   },
-  { name: "finance:add-transaction" },
+  { name: "finance:add-transaction", idempotent: true },
 );
 
 /**

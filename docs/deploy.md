@@ -56,7 +56,7 @@ Everything lives in the `appdata` volume (`/app/data`): `accounts.db`, `users/`,
 
 **Setup**
 
-1. Generate a key pair on a machine that is *not* the server: `age-keygen -o backup-key.txt`. It prints the public key (`age1...`). Keep `backup-key.txt` somewhere safe (password manager, offline); without it the backups cannot be read.
+1. Generate a key pair on a machine that is *not* the server: `age-keygen -pq=false -o backup-key.txt`. It prints the public key (`age1...`). Use `-pq=false`: age 1.4 makes a post-quantum key by default, which the `backup` container's age (Alpine's stable 1.1/1.2) cannot use; `backup.sh` refuses such a key with this advice. Keep `backup-key.txt` somewhere safe (password manager, offline); without it the backups cannot be read.
 2. In `.env` set `BACKUP_AGE_RECIPIENT=age1...` (public key only; the server never holds the secret key). Optional: `BACKUP_KEEP`, `BACKUP_INTERVAL_HOURS` (default 24), `BACKUP_HOST_DIR` (default `./backups`).
 3. `docker compose --profile backup up -d backup`. It runs once at start, then every `BACKUP_INTERVAL_HOURS`. The appdata volume is mounted read-only. Copy `BACKUP_HOST_DIR` off the host (rsync, rclone, object storage) so a lost disk does not take the backups with it.
 

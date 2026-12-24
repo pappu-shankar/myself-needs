@@ -14,7 +14,7 @@ import {
   insurancePolicyIdSchema,
   insurancePolicySchema,
 } from "../../validation/insurance";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import { DomainError } from "@/modules/core/errors";
 import { getBaseCurrency } from "../../db/queries/config/settings";
 
@@ -31,8 +31,9 @@ export const addInsurancePolicyAction = defineFormAction(
       name: input.name,
       policyNumber: input.policyNumber ?? null,
       currency,
-      sumAssuredMinor: input.sumAssured === undefined ? null : toMinor(input.sumAssured, currency),
-      premiumAmountMinor: toMinor(input.premiumAmount, currency),
+      sumAssuredMinor:
+        input.sumAssured === undefined ? null : toMinorIn(input.sumAssured, currency),
+      premiumAmountMinor: toMinorIn(input.premiumAmount, currency),
       premiumFrequency: input.premiumFrequency,
       startDate: input.startDate,
       renewalDate: input.renewalDate ?? null,
@@ -42,7 +43,7 @@ export const addInsurancePolicyAction = defineFormAction(
       recurringRuleId: input.recurringRuleId ?? null,
     });
   },
-  { name: "finance:add-insurance-policy" },
+  { name: "finance:add-insurance-policy", idempotent: true },
 );
 
 /**
@@ -67,9 +68,9 @@ export const editInsurancePolicyAction = defineFormAction(
       name: input.name,
       policyNumber: input.policyNumber,
       sumAssuredMinor:
-        input.sumAssured === undefined ? undefined : toMinor(input.sumAssured, currency),
+        input.sumAssured === undefined ? undefined : toMinorIn(input.sumAssured, currency),
       premiumAmountMinor:
-        input.premiumAmount === undefined ? undefined : toMinor(input.premiumAmount, currency),
+        input.premiumAmount === undefined ? undefined : toMinorIn(input.premiumAmount, currency),
       premiumFrequency: input.premiumFrequency,
       startDate: input.startDate,
       renewalDate: input.renewalDate,

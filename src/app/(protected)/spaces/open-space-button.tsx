@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { switchVaultAction } from "@/modules/core/spaces/actions";
+import { callAction } from "@/lib/call-action";
 import { Button } from "@/components/ui/button";
 
 /** Switches the app to this space (or back to Personal) and goes to the dashboard. */
@@ -30,8 +31,8 @@ export function OpenSpaceButton({
         onClick={() => {
           setError(null);
           startTransition(async () => {
-            const result = await switchVaultAction(
-              active ? { kind: "user" } : { kind: "space", id: spaceId },
+            const result = await callAction(() =>
+              switchVaultAction(active ? { kind: "user" } : { kind: "space", id: spaceId }),
             );
             if (result.error) {
               setError(result.error);

@@ -17,5 +17,5 @@ export const addSchemeTemplateAction = defineFormAction(
       notes: input.notes ?? null,
     });
   },
-  { name: "finance:add-scheme-template" },
+  { name: "finance:add-scheme-template", idempotent: true },
 );

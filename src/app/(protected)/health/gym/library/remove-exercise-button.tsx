@@ -19,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { callAction } from "@/lib/call-action";
 
 export function RemoveExerciseButton({
   id,
@@ -44,7 +45,7 @@ export function RemoveExerciseButton({
           disabled={isPending}
           onClick={() =>
             startTransition(async () => {
-              const result = await restoreCustomExerciseAction({ id });
+              const result = await callAction(() => restoreCustomExerciseAction({ id }));
               setError(result.ok ? null : (result.error ?? "Couldn't restore this exercise."));
             })
           }
@@ -89,7 +90,7 @@ export function RemoveExerciseButton({
             disabled={isPending}
             onClick={() =>
               startTransition(async () => {
-                const result = await removeCustomExerciseAction({ id });
+                const result = await callAction(() => removeCustomExerciseAction({ id }));
                 if (!result.ok) {
                   setError(result.error ?? "Couldn't remove this exercise.");
                   return;
@@ -102,7 +103,7 @@ export function RemoveExerciseButton({
                   notify({
                     message: `Archived ${name}`,
                     undo: async () => {
-                      const restored = await restoreCustomExerciseAction({ id });
+                      const restored = await callAction(() => restoreCustomExerciseAction({ id }));
                       if (!restored.ok) {
                         notify({
                           message: `Couldn't undo: ${restored.error ?? "something went wrong."}`,

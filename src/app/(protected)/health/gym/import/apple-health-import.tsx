@@ -10,6 +10,7 @@ import { parseAppleHealthBlob } from "@/modules/health/contracts";
 import type { ParseResult } from "@/modules/health/contracts";
 import { dateRange, errorMessage, nf } from "./download";
 import { Collapsible, ErrorLine, ProgressStatus, Stats, SummaryBox } from "./shared";
+import { callAction } from "@/lib/call-action";
 
 const CHUNK = 5000;
 
@@ -60,7 +61,9 @@ export function AppleHealthImport() {
     let skipped = 0;
     try {
       for (let i = 0; i < parsed.weighIns.length; i += CHUNK) {
-        const res = await importWeighInsAction({ weighIns: parsed.weighIns.slice(i, i + CHUNK) });
+        const res = await callAction(() =>
+          importWeighInsAction({ weighIns: parsed.weighIns.slice(i, i + CHUNK) }),
+        );
         if (!res.ok || !res.data) {
           setError(
             `${res.error ?? "Import failed."} Imported ${nf.format(created)} weigh-ins before it stopped; re-running is safe.`,

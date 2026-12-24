@@ -2,7 +2,7 @@
 
 import { defineFormAction } from "@/modules/core/action/define-action";
 import type { ActionState } from "@/modules/core/action/types";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import { createBudget } from "../../service/domain/budgets";
 import { budgetSchema } from "../../validation/budgets";
 import { getBaseCurrency } from "../../db/queries/config/settings";
@@ -21,8 +21,8 @@ export const addBudgetAction = defineFormAction(
       categoryId: input.categoryId,
       effectiveFrom: input.effectiveFrom,
       currency,
-      monthlyLimitMinor: toMinor(input.monthlyLimit, currency),
+      monthlyLimitMinor: toMinorIn(input.monthlyLimit, currency),
     });
   },
-  { name: "finance:add-budget" },
+  { name: "finance:add-budget", idempotent: true },
 );

@@ -2,6 +2,10 @@
 
 Newest first. Three lines per entry: what changed and why, how it was verified, what is next. Keep the newest 20; move older entries to `session-log-archive.md`.
 
+## 2026-12-23: open findings
+
+Every open finding but F-62 is closed: import fixes (file names, re-import after a correction, untouched model guesses not learned), goal currency and finance-goal pickers (F-64), touch drag and visible floor-plan strokes (F-65), a `(type, date)` metrics index, lost-connection and lost-sign-in handling on every action call, idempotent Add forms that also refuse a form opened in another vault, Quick add replacing Add transaction on phones, settings side columns, on-device categorisation, unusual-spending flags and a weekly summary, per-currency decimals, the backup service run under Colima, and a clean install from the public registry. The design system artifact gained a "10 Shipped" group. Verified by `pnpm verify` (2433 tests) and the full e2e run (146 passed, no replay errors). Next: open the PRs for `fix/review-findings` then `fix/open-findings`; record real rep clips (F-62); F-66 and F-67 are open P3s.
+
 ## 2026-12-22: review findings
 
 A five-pass project review recorded F-43 to F-58; five parallel agents then fixed most of them and F-27 to F-42: encrypted backups and a restore test, Dependabot, a local error log and count, `exceljs` replaced (audit 10 to 5), archived categories refused, one money formatter, overlays and empty states restyled, shared house and medication code, large files split, a rep-counter accuracy harness, model checksums, serialised axe runs, bundle and debt ratchets, and canonical Tailwind classes. Also fixed: tests and `next build` were writing the new error log into the real `data/`. Verified by `pnpm verify` (2258 tests) and the full e2e run (145 passed). Next: a clean `pnpm install` with working registry auth (F-63), then the open P2s (F-08 onward) and F-59 to F-62.

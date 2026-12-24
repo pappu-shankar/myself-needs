@@ -6,8 +6,8 @@ import {
   getSchemeTemplates,
   getHoldingsWithValue,
   getHoldingHistories,
+  getGoals,
 } from "@/modules/finance";
-import { getGoals } from "@/modules/plans";
 import type { SearchParams } from "@/lib/list-params";
 import { listHref, parseListParams } from "@/lib/list-params";
 import { buttonVariants } from "@/components/ui/button";
@@ -36,8 +36,8 @@ export default async function HoldingsPage({
   const schemeTemplates = getSchemeTemplates();
   const allHoldings = getHoldingsWithValue(undefined, { includeArchived: true });
   const holdings = allHoldings.filter((h) => !h.archivedAt);
-  // Cross-module composition at the app layer, not a finance→plans import —
-  // see docs/prd/finance/goal-linked-investments.md.
+  // `linked_goal_id` references `finance_goals`, so the picker lists finance
+  // goals, never plans' life goals (docs/prd/finance/goals.md).
   const goals = getGoals();
   const goalNameById = new Map(goals.map((g) => [g.id, g.name]));
   const shown = filterHoldings(allHoldings, state);

@@ -24,6 +24,7 @@ import { FormNotice } from "@/components/ui/alert";
 import { FormField } from "@/components/ui/form-field";
 import { ContrastBadge } from "./contrast-badge";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
+import { callAction } from "@/lib/call-action";
 
 type Photo = NonNullable<ReturnType<typeof getPhoto>>;
 
@@ -95,7 +96,7 @@ export function EditorWorkspace({ photo }: { photo: Photo }) {
           formData.set("labL", String(sampledLab.l));
           formData.set("labA", String(sampledLab.a));
           formData.set("labB", String(sampledLab.b));
-          void updateSkinToneAction({}, formData).then((result) => {
+          void callAction(() => updateSkinToneAction({}, formData)).then((result) => {
             if (result.error) setErrorMessage(result.error);
           });
         }

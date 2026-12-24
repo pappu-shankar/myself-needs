@@ -52,7 +52,7 @@ describe("plans actions", () => {
 
     const state = await addGoalAction(
       {},
-      form({ ...goal, targetDate: "", targetAmount: "1500.50", note: "" }),
+      form({ ...goal, currency: "INR", targetDate: "", targetAmount: "1500.50", note: "" }),
     );
     await addGoalAction({}, form({ ...goal, type: "other", name: "Run", targetAmount: "" }));
 
@@ -91,5 +91,35 @@ describe("plans actions", () => {
 
     expect(state.error).toBe(VIEWER_READ_ONLY_MESSAGE);
     expect(await asUser("bob", () => getGoals())).toEqual([]);
+  });
+});
+
+describe("goal currency", () => {
+  it("stores the chosen currency and converts with its minor unit", async () => {
+    await setupAdmin("alice");
+
+    await addGoalAction({}, form({ ...goal, currency: "USD", targetAmount: "1500.50" }));
+    // The yen has no minor unit, so the amount is stored as typed.
+    await addGoalAction({}, form({ ...goal, name: "Trip", currency: "JPY", targetAmount: "1500" }));
+
+    const goals = await asUser("alice", () => getGoals());
+    expect(goals.find((g) => g.name === "Buy a house")).toMatchObject({
+      targetAmountMinor: 150050,
+      currency: "USD",
+    });
+    expect(goals.find((g) => g.name === "Trip")).toMatchObject({
+      targetAmountMinor: 1500,
+      currency: "JPY",
+    });
+  });
+
+  it("refuses an amount with a missing or unknown currency", async () => {
+    await setupAdmin("alice");
+
+    for (const currency of ["", "ABC"]) {
+      const state = await addGoalAction({}, form({ ...goal, currency, targetAmount: "10" }));
+      expect(state.fieldErrors?.currency).toEqual(["Choose a currency"]);
+    }
+    expect(await asUser("alice", () => getGoals())).toEqual([]);
   });
 });

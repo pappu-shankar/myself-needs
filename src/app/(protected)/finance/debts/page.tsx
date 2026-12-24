@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LoanAmortization } from "./loan-amortization";
+import { formatPercent } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Debts — Personal Life OS",
@@ -162,7 +163,9 @@ export default async function DebtsPage() {
                                 />
                               )}
                             </span>
-                            {utilization !== null && <span>{utilization.toFixed(0)}% used</span>}
+                            {utilization !== null && (
+                              <span>{formatPercent(utilization / 100, 0)} used</span>
+                            )}
                           </Folded>
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
@@ -186,7 +189,7 @@ export default async function DebtsPage() {
                           {utilization === null ? (
                             <span className="text-muted-foreground">—</span>
                           ) : (
-                            `${utilization.toFixed(0)}%`
+                            formatPercent(utilization / 100, 0)
                           )}
                         </TableCell>
                       </TableRow>
@@ -201,7 +204,7 @@ export default async function DebtsPage() {
                     <span key={currency}>
                       {i > 0 && ", "}
                       <span className="font-medium text-foreground tabular-nums">
-                        {percent.toFixed(0)}%
+                        {formatPercent(percent / 100, 0)}
                       </span>
                       {overallUtilization.length > 1 && ` (${currency})`}
                     </span>
@@ -263,7 +266,9 @@ export default async function DebtsPage() {
                               EMI <Money minor={t.emiMinor} currency={l.currency} />
                             </span>
                           )}
-                          {progress !== null && <span>{progress.toFixed(0)}% paid off</span>}
+                          {progress !== null && (
+                            <span>{formatPercent(progress / 100, 0)} paid off</span>
+                          )}
                         </Folded>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
@@ -280,7 +285,7 @@ export default async function DebtsPage() {
                         {progress === null ? (
                           <span className="text-muted-foreground">—</span>
                         ) : (
-                          `${progress.toFixed(0)}%`
+                          formatPercent(progress / 100, 0)
                         )}
                       </TableCell>
                       <TableCell className="hidden text-right tabular-nums md:table-cell">

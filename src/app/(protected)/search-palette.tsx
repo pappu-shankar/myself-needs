@@ -65,7 +65,8 @@ export function SearchPalette({
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      searchAction(query).then(setResults);
+      // Offline, the record results just stay as they were.
+      searchAction(query).then(setResults, () => {});
     }, 200);
     return () => clearTimeout(timeout);
   }, [query]);
