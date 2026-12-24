@@ -63,7 +63,7 @@ export function RestBar({ workoutId, sound, notifications }: RestBarProps) {
       </p>
       {(rest || showOver) && (
         <div className="fixed right-0 bottom-(--tab-bar) left-(--nav-width) z-sticky md:pb-safe">
-          <div className="border-t border-border bg-card/95 shadow-lg supports-backdrop-filter:backdrop-blur">
+          <div className="border-t border-border bg-card/95 shadow-lg supports-backdrop-filter:backdrop-blur-sm">
             {rest && (
               <div className="h-1 bg-muted" aria-hidden="true">
                 <div
@@ -77,7 +77,7 @@ export function RestBar({ workoutId, sound, notifications }: RestBarProps) {
                 <>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-muted-foreground">Rest</p>
-                    <p className="text-2xl leading-tight font-semibold tabular-nums">
+                    <p className="text-2xl/tight font-semibold tabular-nums">
                       {left === null ? formatDuration(rest.totalSec) : formatDuration(left)}
                     </p>
                   </div>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
+import { toMajor } from "@/lib/format";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 
 const KIND_LABELS: Record<(typeof GOAL_KINDS)[number], string> = {
@@ -85,7 +86,7 @@ export function GoalForm({ onSuccess, goal }: GoalFormProps) {
           step="any"
           name="targetAmount"
           required
-          defaultValue={goal ? goal.targetAmountMinor / 100 : undefined}
+          defaultValue={goal ? toMajor(goal.targetAmountMinor, goal.currency) : undefined}
           className="tabular-nums"
         />
       </FormField>

@@ -300,13 +300,13 @@ export function PhotoCamera({ pose, ghost, onCaptured, onCancel }: PhotoCameraPr
           muted
           playsInline
           aria-label="Camera preview"
-          className={cn("h-full w-full object-cover", mirrored && "-scale-x-100")}
+          className={cn("size-full object-cover", mirrored && "-scale-x-100")}
         />
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-0 h-full w-full",
+            "pointer-events-none absolute inset-0 size-full",
             mirrored && "-scale-x-100",
           )}
         />

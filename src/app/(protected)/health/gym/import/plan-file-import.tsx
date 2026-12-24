@@ -170,7 +170,7 @@ export function PlanFileImport() {
               ]}
             />
             {plan.routines.length > 0 ? (
-              <ul className="list-disc pl-5 text-sm break-words text-muted-foreground">
+              <ul className="list-disc pl-5 text-sm wrap-break-word text-muted-foreground">
                 {plan.routines.map((r, i) => (
                   <li key={i}>
                     {r.name} ({nf.format(r.entries.length)} exercises)

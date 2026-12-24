@@ -1,8 +1,8 @@
 import type { ImportCandidate } from "@/modules/finance/contracts";
+import { toMinor } from "@/lib/format";
 
 export const CHUNK = 200;
 export const PREVIEW_CHUNK = 500;
-export const nf = new Intl.NumberFormat("en-IN");
 
 export interface AccountOption {
   id: number;
@@ -50,11 +50,11 @@ export function toStatementRow(row: CandidateRow) {
   };
 }
 
-/** The amount typed for the other account's side, in minor units, or null when empty or invalid. */
-export function parseTransferAmount(text: string): number | null {
+/** The amount typed for the other account's side, in that account's minor units, or null when empty or invalid. */
+export function parseTransferAmount(text: string, currency: string): number | null {
   const value = Number(text.replace(/,/g, "").trim());
   if (!text.trim() || !Number.isFinite(value) || value <= 0) return null;
-  return Math.round(value * 100);
+  return toMinor(value, currency);
 }
 
 /** Why a row's transfer cannot be imported yet, or null when it is fine (or not a transfer). */
@@ -66,7 +66,10 @@ export function transferProblem(
   if (row.transferToAccountId == null) return null;
   const other = accounts.find((a) => a.id === row.transferToAccountId);
   if (!other) return "Pick the other account.";
-  if (other.currency !== statementCurrency && parseTransferAmount(row.transferAmount) == null) {
+  if (
+    other.currency !== statementCurrency &&
+    parseTransferAmount(row.transferAmount, other.currency) == null
+  ) {
     return `Enter the amount in ${other.currency}.`;
   }
   return null;

@@ -11,17 +11,21 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
+import { MAX_PHOTO_UPLOAD_BYTES, PHOTO_TOO_LARGE_MESSAGE } from "@/lib/upload-limits";
 
 const initialState: UploadPhotoState = {};
 
 function UploadForm({ onSuccess }: { onSuccess?: () => void }) {
   const [state, formAction, isPending] = useSafeActionState(uploadPhotoAction, initialState);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  // Checked here: a file over the server's body limit never reaches the action.
+  const [tooLarge, setTooLarge] = useState(false);
   useActionSuccess(state, () => onSuccess?.());
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) {
+    setTooLarge(Boolean(file && file.size > MAX_PHOTO_UPLOAD_BYTES));
+    if (!file || file.size > MAX_PHOTO_UPLOAD_BYTES) {
       setDimensions(null);
       return;
     }
@@ -48,7 +52,7 @@ function UploadForm({ onSuccess }: { onSuccess?: () => void }) {
       </FormField>
       <input type="hidden" name="widthPx" value={dimensions?.width ?? ""} />
       <input type="hidden" name="heightPx" value={dimensions?.height ?? ""} />
-      <FormNotice error={state.error} />
+      <FormNotice error={tooLarge ? PHOTO_TOO_LARGE_MESSAGE : state.error} />
       <Button type="submit" loading={isPending} disabled={!dimensions} className="self-end">
         Upload photo
       </Button>

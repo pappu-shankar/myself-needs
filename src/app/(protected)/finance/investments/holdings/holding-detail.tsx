@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { CashFlowSection } from "./cash-flow-section";
-import { formatUnits, type CashFlow, type Holding, type Valuation } from "./holding-format";
+import { formatUnits } from "@/modules/finance/contracts";
+import type { CashFlow, Holding, Valuation } from "./holding-format";
 import { ValuationSection } from "./valuation-section";
 
 /** Units held and anything the value is waiting on — shown above the ledger. */

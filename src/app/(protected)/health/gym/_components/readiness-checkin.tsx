@@ -54,7 +54,7 @@ export function ReadinessCheckinForm({
               {[1, 2, 3, 4, 5].map((n) => (
                 <label
                   key={n}
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-md border text-sm tabular-nums hover:bg-muted has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+                  className="flex size-9 cursor-pointer items-center justify-center rounded-md border text-sm tabular-nums hover:bg-muted has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
                 >
                   <input
                     type="radio"

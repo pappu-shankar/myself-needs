@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zHexColor } from "@/lib/validation";
 import { GARMENT_CATEGORIES } from "../contracts";
 import { MAX_PHOTO_BYTES, PHOTO_TOO_LARGE } from "./photos";
 
@@ -10,7 +11,7 @@ export const uploadGarmentSchema = z.object({
   representativeColorLabL: z.coerce.number(),
   representativeColorLabA: z.coerce.number(),
   representativeColorLabB: z.coerce.number(),
-  representativeColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  representativeColorHex: zHexColor(),
 });
 
 export const deleteGarmentSchema = z.object({

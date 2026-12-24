@@ -59,11 +59,6 @@
       "count": 1
     }
   },
-  "src/app/(protected)/fashion/photo-editor/[photoId]/editor-workspace.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 1
-    }
-  },
   "src/app/(protected)/finance/_components/money.tsx": {
     "better-tailwindcss/no-restricted-classes": {
       "count": 1
@@ -111,9 +106,6 @@
     }
   },
   "src/app/(protected)/health/gym/body/photos/photo-compare.tsx": {
-    "better-tailwindcss/no-restricted-classes": {
-      "count": 2
-    },
     "jsx-a11y/aria-role": {
       "count": 2
     }

@@ -20,8 +20,7 @@ export const designSystemRestrictions = [
   { pattern: `${VARIANTS}(?:min-|max-)?h-screen${END}`, message: "Use h-dvh or min-h-dvh." },
   {
     pattern: `${VARIANTS}-?z-(?:[1-9]\\d*|\\[\\d+\\])${END}`,
-    message:
-      "Numeric z-index: use z-sticky, z-sidebar, z-header, z-overlay, z-modal, z-popover or z-toast.",
+    message: "Numeric z-index: use z-sticky, z-header, z-overlay, z-modal, z-popover or z-toast.",
   },
   {
     pattern: `${VARIANTS}(?:text|bg|border|ring|fill|stroke|from|to|via|outline|decoration)-${PALETTE}-\\d{2,3}(?:/\\d+)?${END}`,

@@ -44,14 +44,6 @@ export function listImportBatches(limit = 25) {
 
 // Category mappings (learned auto-categorization)
 
-export function getCategoryMapping(normalizedPayee: string) {
-  return getDb()
-    .select({ categoryId: categoryMappings.categoryId, hitCount: categoryMappings.hitCount })
-    .from(categoryMappings)
-    .where(eq(categoryMappings.normalizedPayee, normalizedPayee))
-    .get();
-}
-
 /** All mappings — for batch lookups in the categorization service. */
 export function listCategoryMappings() {
   return getDb()

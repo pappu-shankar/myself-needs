@@ -67,7 +67,7 @@ export function CalendarView({ grid, items, today, selectedDay }: CalendarViewPr
                 <th
                   key={day.long}
                   scope="col"
-                  className="border-b px-2 py-2 text-left text-xs font-medium text-muted-foreground"
+                  className="border-b p-2 text-left text-xs font-medium text-muted-foreground"
                 >
                   <abbr title={day.long} className="no-underline">
                     {day.short}
@@ -156,7 +156,7 @@ export function CalendarView({ grid, items, today, selectedDay }: CalendarViewPr
                 aria-label={dayLabel(date)}
                 data-selected={date === selectedDay || undefined}
                 className={cn(
-                  "rounded-lg border p-3 data-[selected]:border-primary data-[selected]:ring-2 data-[selected]:ring-primary/30",
+                  "rounded-lg border p-3 data-selected:border-primary data-selected:ring-2 data-selected:ring-primary/30",
                 )}
               >
                 <h3 className="text-sm font-medium">

@@ -236,7 +236,7 @@ function ColorControl({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
-          className="h-9 w-14 rounded border border-input pointer-coarse:h-11 pointer-coarse:w-16"
+          className="h-9 w-14 rounded-sm border border-input pointer-coarse:h-11 pointer-coarse:w-16"
         />
         {verdict && <ContrastBadge verdict={verdict} />}
       </div>

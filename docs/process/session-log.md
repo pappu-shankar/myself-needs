@@ -2,6 +2,10 @@
 
 Newest first. Three lines per entry: what changed and why, how it was verified, what is next. Keep the newest 20; move older entries to `session-log-archive.md`.
 
+## 2026-12-22: review findings
+
+A five-pass project review recorded F-43 to F-58; five parallel agents then fixed most of them and F-27 to F-42: encrypted backups and a restore test, Dependabot, a local error log and count, `exceljs` replaced (audit 10 to 5), archived categories refused, one money formatter, overlays and empty states restyled, shared house and medication code, large files split, a rep-counter accuracy harness, model checksums, serialised axe runs, bundle and debt ratchets, and canonical Tailwind classes. Also fixed: tests and `next build` were writing the new error log into the real `data/`. Verified by `pnpm verify` (2258 tests) and the full e2e run (145 passed). Next: a clean `pnpm install` with working registry auth (F-63), then the open P2s (F-08 onward) and F-59 to F-62.
+
 ## 2026-12-11: more calculators
 
 Gym tools gained BMI, calories and macros, body fat and ideal weight; house gained a calculators section (land area with cent to acre, tiles, paint, concrete); finance gained step-up SIP, SWP, FD, RD, PPF and GST. Pure maths is tested in each module. Verified by `pnpm verify`, the full end-to-end run and a browser sweep (light and dark, phone and desktop, no accessibility or overflow issues). Nothing committed. Also fixed: the progress bar starting after a fast page load. Offline support added: a service worker that caches only public files, an offline page, a connection banner and a web worker for photo recoloring ([offline.md](../architecture/offline.md)).

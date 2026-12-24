@@ -10,8 +10,8 @@
 | Text, select, long text | `Input`, `NativeSelect`, `Textarea`, inside `FormField` |
 | Yes/no, one of few | `Checkbox`, `Radio`, `Choice`, `ChoiceGroup`; `Switch` only for instant settings |
 | Views held in the URL | `SegmentedControl` |
-| Overlays | `Dialog` (bottom sheet on phones), `ConfirmDialog`, `Sheet`, `Popover`, `DropdownMenu`, `Tooltip` |
-| Feedback | `Alert`, `FormNotice`, `Spinner`, `Badge`, `EmptyState`, `Skeleton` (hidden for the first 150ms so a fast load never flashes one) |
+| Overlays | `Dialog` (bottom sheet on phones), `ConfirmDialog`, `Sheet`, `Popover`, `DropdownMenu`, `Tooltip`; their shared surface, title and menu-row classes live in `src/components/ui/overlay-classes.ts` |
+| Feedback | `Alert`, `FormNotice`, `Spinner`, `Badge`, `EmptyState` (a card of its own; frameless inside a `Card`), `Skeleton` (hidden for the first 150ms so a fast load never flashes one) |
 | Change in value | `GainLoss` (sign, arrow and token colour; pass the formatted magnitude) |
 | Data | `Card`, `StatTile` in a `StatStrip`, `Table`, `DataTable`, `ChartCard`, `CursorPagination` |
 | A value against a limit, a trend | `Meter` (bar), `Sparkline` (line); both decorative, so state the figures in text beside them |
@@ -59,7 +59,7 @@ Persistent sidebar/topbar nav across the 4 modules + dashboard. Every module pag
 
 ## Page recipe
 
-1. **Template.** Browse a collection: `ListPage`. One record and its context: `DetailPage`. A long form: `FormPage`. Preferences: `SettingsPage`. A summary of many things: `DashboardPage`. Look at `app/(protected)/finance/categories/` first.
+1. **Template.** Browse a collection: `ListPage`. One record and its context: `DetailPage`. A long form: `FormPage` (`DetailPage`'s shape under the name of its purpose, ending in a `SaveBar` when it runs past a screen). Preferences: `SettingsPage`. A summary of many things: `DashboardPage`. Look at `app/(protected)/finance/categories/` first.
 2. **Toolbar.** Add `ListToolbar` with `parseListParams` only when the list can grow without limit or has several useful filters. A short fixed list gets `ListPage` and the two empty states (`NoRecords`, `NoMatches`).
 3. **Loading.** Every route that reads data has a `loading.tsx` using the skeleton that matches its template.
 4. **Add, edit, archive, delete.** `AddRecordDialog` and `RecordActions`. A record that has history can only be archived, never deleted.

@@ -17,7 +17,7 @@ import {
 import { createTransaction, getTransaction } from "./transactions";
 import { createInsurancePolicy } from "./insurance";
 import { createAccount } from "./accounts";
-import { createCategory } from "./categories";
+import { archiveCategoryById, createCategory } from "./categories";
 
 beforeEach(setupTestDb);
 afterEach(teardownTestDb);
@@ -106,6 +106,38 @@ describe("recurring service", () => {
       "Groceries — week of 2026-01-15",
       "Groceries — week of 2026-01-22",
     ]);
+  });
+
+  it("refuses to confirm a period while the rule's category is archived, and says how to fix it", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-02-20T00:00:00Z"));
+
+    const account = createAccount({ name: "Checking", type: "checking", openingBalanceMinor: 0 });
+    const category = createCategory({ name: "Old gym", type: "expense" });
+    const rule = createRecurringRule({
+      type: "expense",
+      accountId: account.id,
+      categoryId: category.id,
+      amountMinor: 50_000,
+      frequency: "monthly",
+      startDate: "2026-02-01",
+      note: null,
+    });
+    archiveCategoryById(category.id);
+
+    const input = {
+      ruleId: rule.id,
+      periodStart: "2026-02-01",
+      amountMinor: 50_000,
+      date: "2026-02-01",
+      note: null,
+    };
+    expect(() => confirmRecurringOccurrence(input)).toThrow(
+      /"Old gym" is archived\. Edit the rule/,
+    );
+    expect(getDueWorklist().map((i) => i.periodStart)).toEqual(["2026-02-01"]);
+
+    vi.useRealTimers();
   });
 
   it("confirming a specific due period marks off only that period, tagging the transaction with it", () => {

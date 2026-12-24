@@ -68,7 +68,7 @@ export default async function SecuritySettingsPage() {
                       )}
                     </p>
                     {(e.device || e.network) && (
-                      <p className="text-xs break-words text-muted-foreground">
+                      <p className="text-xs wrap-break-word text-muted-foreground">
                         {[e.device, e.network].filter(Boolean).join(" · ")}
                       </p>
                     )}

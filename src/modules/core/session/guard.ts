@@ -1,5 +1,5 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { getAccountStatusCached } from "@/modules/core/auth/accounts-store";
 import { touchSession } from "@/modules/core/auth/sessions-store";
 import { openVault } from "@/modules/core/db/client";
@@ -124,6 +124,9 @@ export async function getOptionalUser(): Promise<RequestScope | null> {
   try {
     return await resolveScope();
   } catch (err) {
+    // `cookies()` during prerendering throws Next's dynamic-usage signal; it is
+    // control flow, not a failure, so it goes back to Next unlogged.
+    unstable_rethrow(err);
     logError("session:optional", err);
     return null;
   }

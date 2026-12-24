@@ -1,18 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import {
+  RecordForm,
+  RecordFormFooter,
+  PositionFields,
+  NotesField,
+  useRecordForm,
+} from "./_components/record-form";
 import { addFixtureAction, updateFixtureAction } from "@/modules/house/actions/fixtures";
-import type { ActionState } from "@/modules/core/action/types";
-import { useActionSuccess } from "@/lib/use-action-success";
 import { FIXTURE_CATEGORIES, type FixtureCategory } from "@/modules/house/contracts";
-import { Button } from "@/components/ui/button";
-import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useSafeActionState } from "@/lib/use-safe-action-state";
-
-const initialState: ActionState = {};
 
 const CATEGORY_LABELS: Record<FixtureCategory, string> = {
   water_inlet: "Water inlet",
@@ -42,17 +41,14 @@ export function FixtureForm({
   fixture?: FixtureFormValues;
   onSuccess?: () => void;
 }) {
-  const action = fixture ? updateFixtureAction : addFixtureAction;
-  const [state, formAction, isPending] = useSafeActionState(action, initialState);
-  // Captured once on mount — see room-form.tsx for why.
-  const [initial] = useState(fixture);
-
-  useActionSuccess(state, () => onSuccess?.());
+  const { initial, state, formAction, isPending, editing } = useRecordForm(
+    fixture,
+    { add: addFixtureAction, update: updateFixtureAction },
+    onSuccess,
+  );
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-      {initial && <input type="hidden" name="id" value={initial.id} />}
-      <input type="hidden" name="floorId" value={floorId} />
+    <RecordForm action={formAction} id={initial?.id} parent={{ name: "floorId", value: floorId }}>
       <FormField label="Name" htmlFor="fixtureName">
         <Input type="text" name="name" id="fixtureName" defaultValue={initial?.name} required />
       </FormField>
@@ -70,41 +66,20 @@ export function FixtureForm({
         </NativeSelect>
       </FormField>
       <div />
-      <FormField label="Position X (m)" htmlFor="fixtureX" hint="From the floor's origin corner">
-        <Input
-          type="number"
-          step="any"
-          name="x"
-          id="fixtureX"
-          defaultValue={initial?.x ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Position Z (m)" htmlFor="fixtureZ" hint="From the floor's origin corner">
-        <Input
-          type="number"
-          step="any"
-          name="z"
-          id="fixtureZ"
-          defaultValue={initial?.z ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
+      <PositionFields
+        idPrefix="fixture"
+        x={initial?.x}
+        z={initial?.z}
+        hint="From the floor's origin corner"
+      />
       <div />
-      <FormField label="Notes" htmlFor="fixtureNotes" hint="Optional" className="sm:col-span-2">
-        <Input
-          type="text"
-          name="notes"
-          id="fixtureNotes"
-          defaultValue={initial?.notes ?? undefined}
-        />
-      </FormField>
-      <FormFieldAction label={fixture ? "Save changes" : "Add fixture"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : fixture ? "Save changes" : "Add fixture"}
-        </Button>
-      </FormFieldAction>
-      <FormNotice error={state.error} className="sm:col-span-2" />
-    </form>
+      <NotesField id="fixtureNotes" defaultValue={initial?.notes} />
+      <RecordFormFooter
+        editing={editing}
+        addLabel="Add fixture"
+        isPending={isPending}
+        error={state.error}
+      />
+    </RecordForm>
   );
 }

@@ -145,7 +145,7 @@ export function ExercisePicker({
               <button
                 type="button"
                 onClick={() => pick(exercise)}
-                className="flex w-full items-start justify-between gap-3 rounded-md px-2 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted"
+                className="flex w-full items-start justify-between gap-3 rounded-md p-2 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted"
               >
                 <span className="min-w-0">
                   <span className="block font-medium">{exercise.name}</span>

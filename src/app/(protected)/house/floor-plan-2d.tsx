@@ -255,7 +255,7 @@ export function FloorPlan2D({
         <svg
           ref={svgRef}
           viewBox={`${view.minX} ${view.minY} ${view.width} ${view.height}`}
-          className="h-full w-full bg-background"
+          className="size-full bg-background"
           onPointerDown={(e) => {
             setError(null);
             handleBackgroundPointerDown(e);

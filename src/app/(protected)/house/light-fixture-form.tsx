@@ -1,21 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import {
+  RecordForm,
+  RecordFormFooter,
+  NumberField,
+  PositionFields,
+  NotesField,
+  useRecordForm,
+} from "./_components/record-form";
 import {
   addLightFixtureAction,
   updateLightFixtureAction,
 } from "@/modules/house/actions/light-fixtures";
-import type { ActionState } from "@/modules/core/action/types";
-import { useActionSuccess } from "@/lib/use-action-success";
 import { LIGHT_FIXTURE_TYPES, type LightFixtureType } from "@/modules/house/contracts";
-import { Button } from "@/components/ui/button";
-import { FormNotice } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
-import { FormField, FormFieldAction } from "@/components/ui/form-field";
+import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useSafeActionState } from "@/lib/use-safe-action-state";
-
-const initialState: ActionState = {};
 
 const TYPE_LABELS: Record<LightFixtureType, string> = {
   ceiling: "Ceiling",
@@ -45,17 +45,14 @@ export function LightFixtureForm({
   lightFixture?: LightFixtureFormValues;
   onSuccess?: () => void;
 }) {
-  const action = lightFixture ? updateLightFixtureAction : addLightFixtureAction;
-  const [state, formAction, isPending] = useSafeActionState(action, initialState);
-  // Captured once on mount — see room-form.tsx for why.
-  const [initial] = useState(lightFixture);
-
-  useActionSuccess(state, () => onSuccess?.());
+  const { initial, state, formAction, isPending, editing } = useRecordForm(
+    lightFixture,
+    { add: addLightFixtureAction, update: updateLightFixtureAction },
+    onSuccess,
+  );
 
   return (
-    <form action={formAction} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-      {initial && <input type="hidden" name="id" value={initial.id} />}
-      <input type="hidden" name="roomId" value={roomId} />
+    <RecordForm action={formAction} id={initial?.id} parent={{ name: "roomId", value: roomId }}>
       <FormField label="Name" htmlFor="lightFixtureName">
         <Input
           type="text"
@@ -74,48 +71,19 @@ export function LightFixtureForm({
           ))}
         </NativeSelect>
       </FormField>
-      <FormField
+      <NumberField
         label="Height (m)"
-        htmlFor="lightFixtureHeight"
+        id="lightFixtureHeight"
+        name="height"
+        defaultValue={initial?.height}
         hint="Optional — mounting height, defaults per type"
-      >
-        <Input
-          type="number"
-          step="any"
-          name="height"
-          id="lightFixtureHeight"
-          defaultValue={initial?.height ?? undefined}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField
-        label="Position X (m)"
-        htmlFor="lightFixtureX"
+      />
+      <PositionFields
+        idPrefix="lightFixture"
+        x={initial?.x}
+        z={initial?.z}
         hint="From the room's origin corner"
-      >
-        <Input
-          type="number"
-          step="any"
-          name="x"
-          id="lightFixtureX"
-          defaultValue={initial?.x ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField
-        label="Position Z (m)"
-        htmlFor="lightFixtureZ"
-        hint="From the room's origin corner"
-      >
-        <Input
-          type="number"
-          step="any"
-          name="z"
-          id="lightFixtureZ"
-          defaultValue={initial?.z ?? 0}
-          className="tabular-nums"
-        />
-      </FormField>
+      />
       <div />
       <FormField label="Color" htmlFor="lightFixtureColor" hint="Optional — hex, e.g. #fff4d6">
         <Input
@@ -126,30 +94,20 @@ export function LightFixtureForm({
           placeholder="#fff4d6"
         />
       </FormField>
-      <FormField label="Intensity" htmlFor="lightFixtureIntensity" hint="Optional">
-        <Input
-          type="number"
-          step="any"
-          name="intensity"
-          id="lightFixtureIntensity"
-          defaultValue={initial?.intensity ?? undefined}
-          className="tabular-nums"
-        />
-      </FormField>
-      <FormField label="Notes" htmlFor="lightFixtureNotes" hint="Optional">
-        <Input
-          type="text"
-          name="notes"
-          id="lightFixtureNotes"
-          defaultValue={initial?.notes ?? undefined}
-        />
-      </FormField>
-      <FormFieldAction label={lightFixture ? "Save changes" : "Add light fixture"}>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving…" : lightFixture ? "Save changes" : "Add light fixture"}
-        </Button>
-      </FormFieldAction>
-      <FormNotice error={state.error} className="sm:col-span-2" />
-    </form>
+      <NumberField
+        label="Intensity"
+        id="lightFixtureIntensity"
+        name="intensity"
+        defaultValue={initial?.intensity}
+        hint="Optional"
+      />
+      <NotesField id="lightFixtureNotes" defaultValue={initial?.notes} fullWidth={false} />
+      <RecordFormFooter
+        editing={editing}
+        addLabel="Add light fixture"
+        isPending={isPending}
+        error={state.error}
+      />
+    </RecordForm>
   );
 }

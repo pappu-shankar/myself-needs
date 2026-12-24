@@ -20,18 +20,23 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
+      data-slot="empty-state"
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-card/50 px-6 py-16 text-center",
+        // A card of its own on the page; inside a card it drops the frame.
+        "flex flex-col items-center justify-center gap-4 rounded-xl border bg-card px-6 py-12 text-center shadow-xs",
+        "in-data-[slot=card]:border-0 in-data-[slot=card]:bg-transparent in-data-[slot=card]:py-8 in-data-[slot=card]:shadow-none",
         className,
       )}
       {...props}
     >
-      <Icon className="size-8 text-muted-foreground" aria-hidden="true" />
-      <div>
-        <p className="font-medium">{title}</p>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground ring-8 ring-accent/40">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <div className="flex max-w-sm flex-col gap-1">
+        <p className="font-heading text-base font-semibold tracking-tight">{title}</p>
+        {description && <p className="text-sm/relaxed text-muted-foreground">{description}</p>}
       </div>
-      {action}
+      {action && <div className="flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>
   );
 }

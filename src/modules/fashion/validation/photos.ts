@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { MAX_PHOTO_UPLOAD_BYTES, PHOTO_TOO_LARGE_MESSAGE } from "@/lib/upload-limits";
 import { PHOTO_MIME_TYPES } from "../contracts";
 
-export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
-export const PHOTO_TOO_LARGE = "Photo must be under 15 MB";
+/** Under the Server Action body limit, so a too-large photo gets this message, not a generic error. */
+export const MAX_PHOTO_BYTES = MAX_PHOTO_UPLOAD_BYTES;
+export const PHOTO_TOO_LARGE = PHOTO_TOO_LARGE_MESSAGE;
 
 const dimension = z.coerce
   .number({ error: "Missing photo dimensions" })

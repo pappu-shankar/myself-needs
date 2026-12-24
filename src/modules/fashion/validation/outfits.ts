@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { zHexColor } from "@/lib/validation";
 
-const HEX_MESSAGE = "Must be a hex color like #d4a373";
-const hexColor = z.string({ error: HEX_MESSAGE }).regex(/^#[0-9a-fA-F]{6}$/, HEX_MESSAGE);
+const hexColor = zHexColor("Must be a hex color like #d4a373");
 
 export const saveOutfitSchema = z.object({
   photoId: z.coerce.number().int(),

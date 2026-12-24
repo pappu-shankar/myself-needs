@@ -16,12 +16,14 @@
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm dup:check && pnpm coverage && pnpm build",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm dup:check && pnpm check:ratchet && pnpm coverage && pnpm build && pnpm check:bundle",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dup:check": "jscpd",
     "dead:check": "knip --no-exit-code",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check:ratchet": "node scripts/check-ratchet.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -34,7 +36,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
-    "exceljs": "^4.4.0",
+    "fflate": "^0.8.3",
     "iron-session": "^8.0.4",
     "lucide-react": "^1.33.0",
     "next": "16.4.6",

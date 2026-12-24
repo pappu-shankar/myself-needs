@@ -145,7 +145,7 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
               <img
                 src={photoSrc(before.id)}
                 alt={`Before: ${label} photo, ${photoDate(before.date)}`}
-                className="h-full w-full object-contain"
+                className="size-full object-contain"
               />
             </div>
             <Caption photo={before} role="Before" />
@@ -169,7 +169,7 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
                 <img
                   src={photoSrc(after.id)}
                   alt={`After: ${label} photo, ${photoDate(after.date)}`}
-                  className="h-full w-full object-contain"
+                  className="size-full object-contain"
                 />
               </div>
             )}
@@ -192,7 +192,7 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
               <img
                 src={photoSrc(before.id)}
                 alt=""
-                className="absolute inset-0 h-full w-full object-fill"
+                className="absolute inset-0 size-full object-fill"
               />
               <div
                 className="absolute inset-0 overflow-hidden"
@@ -205,10 +205,10 @@ export function PhotoCompare({ pose, photos }: { pose: PhotoPose; photos: Galler
                 className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary"
                 style={{ left: `${reveal}%` }}
               />
-              <span className="absolute top-2 left-2 rounded bg-background/90 px-2 py-0.5 text-xs font-medium">
+              <span className="absolute top-2 left-2 rounded-sm bg-background/90 px-2 py-0.5 text-xs font-medium">
                 Before
               </span>
-              <span className="absolute top-2 right-2 rounded bg-background/90 px-2 py-0.5 text-xs font-medium">
+              <span className="absolute top-2 right-2 rounded-sm bg-background/90 px-2 py-0.5 text-xs font-medium">
                 After
               </span>
             </div>

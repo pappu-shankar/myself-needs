@@ -49,7 +49,7 @@ function DeviceItem({ row }: { row: DeviceRow }) {
         <Laptop className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="min-w-0 space-y-1">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-            <span className="break-words">{row.device}</span>
+            <span className="wrap-break-word">{row.device}</span>
             {row.current && <Badge>This device</Badge>}
             {!row.live && <Badge variant="secondary">Signed out</Badge>}
           </p>

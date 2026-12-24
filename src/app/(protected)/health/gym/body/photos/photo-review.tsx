@@ -71,7 +71,7 @@ export function PhotoReview({ photo, pose, today, onRetake, onCancel, onSaved }:
         <img
           src={photo.previewUrl}
           alt={`Preview of the new ${PHOTO_POSE_LABELS[pose].toLowerCase()} photo`}
-          className="h-full w-full object-contain"
+          className="size-full object-contain"
         />
       </div>
       <p className="flex items-start gap-2 text-sm text-muted-foreground">

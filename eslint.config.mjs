@@ -56,6 +56,12 @@ const eslintConfig = defineConfig([
     settings: { "better-tailwindcss": { entryPoint: "src/app/globals.css" } },
     rules: {
       "better-tailwindcss/no-restricted-classes": ["error", { restrict: designSystemRestrictions }],
+      // F-39: catch class lists that repeat, contradict or use a long form.
+      "better-tailwindcss/no-duplicate-classes": "error",
+      "better-tailwindcss/no-conflicting-classes": "error",
+      "better-tailwindcss/no-deprecated-classes": "error",
+      "better-tailwindcss/enforce-canonical-classes": "error",
+      "better-tailwindcss/enforce-shorthand-classes": "error",
     },
   },
   {
@@ -74,6 +80,16 @@ const eslintConfig = defineConfig([
     },
   },
   { ...playwright.configs["flat/recommended"], files: ["e2e/**/*.ts"] },
+  {
+    // Helpers in e2e/helpers and local helpers that assert internally.
+    files: ["e2e/**/*.ts"],
+    rules: {
+      "playwright/expect-expect": [
+        "warn",
+        { assertFunctionNames: ["expectText", "createAccount", "addCategory"] },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

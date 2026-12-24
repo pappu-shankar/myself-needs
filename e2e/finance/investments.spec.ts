@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { loginAsAdmin } from "../helpers/auth";
-import { setField, openAndSubmit } from "../helpers/forms";
+import { setField, openAndSubmit, expectText } from "../helpers/forms";
 
 const RUN = Date.now().toString().slice(-6);
 const items = [
@@ -26,6 +26,7 @@ test.describe.serial("finance investments", () => {
         await setField(page, /interest rate/i, i.rate);
         await setField(page, /maturity/i, i.maturity);
       });
+      await expectText(page, i.name);
     });
   }
 

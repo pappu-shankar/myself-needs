@@ -1,5 +1,6 @@
 import { CURRENCY_EXPONENT, type Currency } from "../../db/schema/currency";
 import { divRound, pow10, toSafeNumber } from "./integer-math";
+import { formatNumber } from "@/lib/format";
 
 /**
  * Holding valuation in exact integers.
@@ -48,6 +49,11 @@ export function toPriceScaled(price: number): number {
 
 export function fromUnitsScaled(unitsScaled: number): number {
   return unitsScaled / UNITS_SCALE;
+}
+
+/** Units as a fund statement shows them: up to four decimals. */
+export function formatUnits(unitsScaled: number): string {
+  return formatNumber(fromUnitsScaled(unitsScaled), { maximumFractionDigits: 4 });
 }
 
 /** A rate the user typed as a percentage (7.5) → integer basis points (750).

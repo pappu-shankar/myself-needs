@@ -4,6 +4,14 @@ import { useRef, useState, useTransition } from "react";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  MODAL_CLASSES,
+  MODAL_DESCRIPTION_CLASSES,
+  MODAL_FOOTER_CLASSES,
+  MODAL_TITLE_CLASSES,
+  SCRIM_CLASSES,
+} from "@/components/ui/overlay-classes";
+import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -51,22 +59,19 @@ export function ConfirmDialog({
   return (
     <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop className="fixed inset-0 z-overlay bg-scrim supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:duration-200 data-open:ease-enter data-open:fade-in-0 data-closed:animate-out data-closed:duration-150 data-closed:ease-exit data-closed:fade-out-0" />
+        <AlertDialog.Backdrop className={SCRIM_CLASSES} />
         {/* Focus starts on Cancel, so Enter never destroys by accident. */}
-        <AlertDialog.Popup
-          initialFocus={cancelRef}
-          className="fixed inset-x-0 bottom-0 z-modal flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto rounded-t-2xl border bg-popover p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-sm text-popover-foreground shadow-lg outline-none sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-2rem)] sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 data-open:animate-in data-open:duration-200 data-open:ease-enter data-open:fade-in-0 data-closed:animate-out data-closed:duration-150 data-closed:ease-exit data-closed:fade-out-0"
-        >
-          <div className="flex flex-col gap-2">
-            <AlertDialog.Title className="font-heading text-lg font-semibold">
+        <AlertDialog.Popup initialFocus={cancelRef} className={cn(MODAL_CLASSES, "sm:max-w-sm")}>
+          <div className="flex flex-col gap-1.5">
+            <AlertDialog.Title className={cn(MODAL_TITLE_CLASSES, "pr-0")}>
               {title}
             </AlertDialog.Title>
-            <AlertDialog.Description className="text-muted-foreground">
+            <AlertDialog.Description className={MODAL_DESCRIPTION_CLASSES}>
               {description}
             </AlertDialog.Description>
           </div>
           <FormNotice error={error} />
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <div className={MODAL_FOOTER_CLASSES}>
             <Button
               ref={cancelRef}
               variant="outline"

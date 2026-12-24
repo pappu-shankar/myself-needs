@@ -35,8 +35,7 @@ test.describe.serial("finance categories", () => {
       .getByRole("button", { name: /add transaction|new transaction/i })
       .first()
       .click();
-    const type = page.getByLabel(/^type/i).first();
-    if (await type.count()) await type.selectOption({ label: "Expense" }).catch(() => {});
+    await page.getByLabel(/^type/i).first().selectOption({ label: "Expense" });
     const select = page.getByLabel(/category/i).first();
     await expect(select).toBeVisible();
     await expect(select.locator("option", { hasText: `E2E Pets ${RUN}` })).toHaveCount(1);

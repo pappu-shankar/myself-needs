@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { zHexColor } from "@/lib/validation";
 import { defineAction, defineFormAction } from "@/modules/core/action/define-action";
 import { changePassword, rotateRecoveryKey, unlockWithPassword } from "@/modules/core/db/crypto";
 import { getUserDir } from "@/modules/core/env/paths";
@@ -123,10 +124,7 @@ export const deleteMyAccountAction = defineFormAction(
 export const updateProfileAction = defineFormAction(
   z.object({
     displayName: z.string().max(200).optional(),
-    color: z
-      .string()
-      .regex(/^#[0-9a-fA-F]{6}$/, "Pick a colour in #rrggbb format")
-      .optional(),
+    color: zHexColor().optional(),
   }),
   ({ displayName, color }, scope) => {
     updateProfile(scope.userId, { displayName: displayName ?? null, color: color ?? null });

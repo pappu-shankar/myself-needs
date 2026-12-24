@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Heart } from "lucide-react";
 import { EmptyState } from "./empty-state";
 import { Button } from "./button";
+import { Card, CardContent, CardHeader, CardTitle } from "./card";
 
 const meta = {
   title: "UI/EmptyState",
@@ -42,5 +43,19 @@ export const CustomIconAndAction: Story = {
         action={<Button size="sm">Browse</Button>}
       />
     </div>
+  ),
+};
+
+/** Inside a card the empty state drops its own frame. */
+export const InsideCard: Story = {
+  render: () => (
+    <Card className="w-96">
+      <CardHeader>
+        <CardTitle>Loans</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <EmptyState title="No loans" description="Loans you add show here with what is left." />
+      </CardContent>
+    </Card>
   ),
 };

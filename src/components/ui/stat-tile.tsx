@@ -6,7 +6,7 @@ export function StatStrip({ className, ...props }: React.ComponentProps<"div">) 
   return (
     <div
       className={cn(
-        "flex flex-wrap gap-px overflow-hidden rounded-xl border bg-border shadow-xs *:grow *:basis-[9.5rem] *:rounded-none *:border-0 *:shadow-none",
+        "flex flex-wrap gap-px overflow-hidden rounded-xl border bg-border shadow-xs *:grow *:basis-38 *:rounded-none *:border-0 *:shadow-none",
         className,
       )}
       {...props}
@@ -34,7 +34,7 @@ export function StatTile({
       )}
     >
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-2xl font-semibold [overflow-wrap:anywhere] tabular-nums">{value}</p>
+      <p className="text-2xl font-semibold wrap-anywhere tabular-nums">{value}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );

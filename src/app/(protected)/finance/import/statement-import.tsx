@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ColumnMappingCard } from "./statement-mapping";
 import { ReviewCard, StatItem } from "./statement-review";
-import { nf, type AccountOption } from "./statement-types";
+import { formatNumber } from "@/lib/format";
+import { type AccountOption } from "./statement-types";
 import { useStatementImport } from "./use-statement-import";
 
 export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
@@ -108,10 +109,10 @@ export function StatementImport({ accounts }: { accounts: AccountOption[] }) {
             <div role="status" className="flex flex-col gap-3 rounded-lg bg-muted/50 p-4">
               <p className="font-medium">Import complete</p>
               <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3 text-sm">
-                <StatItem label="Committed" value={nf.format(totals.committed)} />
-                <StatItem label="Duplicates skipped" value={nf.format(totals.skipped)} />
+                <StatItem label="Committed" value={formatNumber(totals.committed)} />
+                <StatItem label="Duplicates skipped" value={formatNumber(totals.skipped)} />
                 {totals.errors.length > 0 && (
-                  <StatItem label="Errors" value={nf.format(totals.errors.length)} />
+                  <StatItem label="Errors" value={formatNumber(totals.errors.length)} />
                 )}
               </dl>
               {totals.errors.length > 0 && (

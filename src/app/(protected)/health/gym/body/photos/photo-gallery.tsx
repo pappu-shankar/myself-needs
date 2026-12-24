@@ -141,7 +141,7 @@ function PhotoCard({ photo }: { photo: GalleryPhoto }) {
         height={photo.height}
         loading="lazy"
         decoding="async"
-        className="aspect-[3/4] w-full bg-muted object-contain"
+        className="aspect-3/4 w-full bg-muted object-contain"
       />
       <div className="flex flex-1 flex-col gap-2 p-3">
         <p className="text-sm font-medium tabular-nums">
@@ -152,7 +152,7 @@ function PhotoCard({ photo }: { photo: GalleryPhoto }) {
         ) : (
           <>
             {photo.note && (
-              <p className="text-sm break-words text-muted-foreground">{photo.note}</p>
+              <p className="text-sm wrap-break-word text-muted-foreground">{photo.note}</p>
             )}
             <div className="mt-auto flex flex-wrap gap-1">
               <Button

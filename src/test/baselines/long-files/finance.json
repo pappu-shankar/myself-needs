@@ -1,6 +1,1 @@
-[
-  "src/modules/finance/importers/parse-csv.ts",
-  "src/modules/finance/service/domain/investments.ts",
-  "src/modules/finance/service/domain/tax.ts",
-  "src/modules/finance/service/domain/wealth-tree.ts"
-]
+["src/modules/finance/importers/parse-csv.ts", "src/modules/finance/service/domain/wealth-tree.ts"]

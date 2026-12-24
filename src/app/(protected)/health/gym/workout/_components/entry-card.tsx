@@ -94,7 +94,7 @@ export function EntryCard({
     <Card size="sm">
       <CardHeader>
         <CardTitle>
-          <h2 className="text-base leading-snug font-medium">
+          <h2 className="text-base/snug font-medium">
             <Link
               href={`/health/gym/library/${entry.exerciseId}`}
               className="underline-offset-4 hover:underline"

@@ -48,19 +48,27 @@ Invalid values stop the app at startup with an explanatory error.
 
 ## What the edge enforces
 
-Host must be loopback or a configured host; non-GET/HEAD requests need an allowed `Origin` (loopback http or the public origin); bodies over 64 KB are refused on `/login`, `/login/recover`, `/invite`, `/setup`, `/claim`; HSTS over https; `Cache-Control: no-store` on dynamic responses; CSP with nonce. `/healthz` returns only `{ok, version}`.
+Host must be loopback or a configured host; non-GET/HEAD requests need an allowed `Origin` (loopback http or the public origin); bodies over 64 KB are refused on `/login`, `/login/recover`, `/invite`, `/setup`, `/claim`; HSTS over https; `Cache-Control: no-store` on dynamic responses; CSP with nonce. `/healthz` returns only `{ok, version, errorsSinceStart}` (a count; messages stay in `data/logs/errors.log`).
 
 ## Backups
 
-Everything lives in the `appdata` volume (`/app/data`): `accounts.db`, `users/`, `spaces/`, `avatars/`, `session-secret.bin`. Back up all of it together, e.g. with the app stopped (or SQLite-consistent snapshots):
+Everything lives in the `appdata` volume (`/app/data`): `accounts.db`, `users/`, `spaces/`, `avatars/`, `session-secret.bin`. `scripts/backup.sh` makes an `age`-encrypted `tar.gz` of all of it and keeps the newest `BACKUP_KEEP` (default 14).
 
-```
-docker compose stop app
-docker run --rm -v <project>_appdata:/data -v "$PWD":/backup debian:stable-slim tar czf /backup/appdata-$(date +%F).tgz -C /data .
-docker compose start app
-```
+**Setup**
 
-Vaults are encrypted with per-user keys; a backup without users' passwords/recovery keys is unreadable by design. Losing `session-secret.bin` only signs everyone out. Test a restore occasionally.
+1. Generate a key pair on a machine that is *not* the server: `age-keygen -o backup-key.txt`. It prints the public key (`age1...`). Keep `backup-key.txt` somewhere safe (password manager, offline); without it the backups cannot be read.
+2. In `.env` set `BACKUP_AGE_RECIPIENT=age1...` (public key only; the server never holds the secret key). Optional: `BACKUP_KEEP`, `BACKUP_INTERVAL_HOURS` (default 24), `BACKUP_HOST_DIR` (default `./backups`).
+3. `docker compose --profile backup up -d backup`. It runs once at start, then every `BACKUP_INTERVAL_HOURS`. The appdata volume is mounted read-only. Copy `BACKUP_HOST_DIR` off the host (rsync, rclone, object storage) so a lost disk does not take the backups with it.
+
+Without Docker: `DATA_DIR=data BACKUP_DIR=backups BACKUP_AGE_RECIPIENT=age1... scripts/backup.sh` (needs `age`, `sqlite3`, `tar`), e.g. from cron.
+
+**How files are copied.** `accounts.db` is plaintext SQLite, so it is snapshotted with `sqlite3 .backup` (consistent while the app runs). Vault databases are SQLCipher-encrypted and the script has no keys, so each `app.db` is copied together with its `-wal`/`-shm`. If a vault is being written at that instant the copy can be torn; SQLite normally recovers from the WAL on open, and each vault also has automatic pre-migration backups. For a guaranteed-consistent snapshot, stop the app first (`docker compose stop app`, back up, `docker compose start app`).
+
+**Restore.** `age -d -i backup-key.txt appdata-<stamp>.tar.gz.age | tar -xzf - -C /tmp/restore`, then with the app stopped copy `/tmp/restore/data/.` into the volume (e.g. `docker run --rm -v <project>_appdata:/data -v /tmp/restore/data:/src alpine cp -a /src/. /data/`) and start the app.
+
+**Test a restore monthly** (never touches live data): `BACKUP_DIR=./backups BACKUP_AGE_IDENTITY=backup-key.txt scripts/restore-test.sh [archive]`. It decrypts the newest archive to a temp dir, checks `accounts.db` (SQLite header, `integrity_check`), `users/`, `session-secret.bin` and that every vault file is non-empty, prints a report and exits non-zero on problems. It cannot open vaults (they need users' passwords), so an occasional real sign-in on a restored copy is the full proof.
+
+Vaults are encrypted with per-user keys; a backup without users' passwords/recovery keys is unreadable by design. Losing `session-secret.bin` only signs everyone out.
 
 ## Upgrades
 
