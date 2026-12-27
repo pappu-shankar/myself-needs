@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { zCheckbox, zId, zIsoDate, zOptionalText, zPositiveAmount, zText } from "@/lib/validation";
+import {
+  zCheckbox,
+  zId,
+  zIsoDate,
+  zOptionalText,
+  zPositiveAmountAnyCurrency,
+  zText,
+} from "@/lib/validation";
 import { INSURANCE_TYPES, RECURRING_FREQUENCIES } from "../types";
 
 export const insurancePolicySchema = z.object({
@@ -27,8 +34,8 @@ export const editInsurancePolicySchema = z.object({
   provider: zText("Provider").optional(),
   name: zText("Name").optional(),
   policyNumber: zOptionalText(100),
-  sumAssured: zPositiveAmount.optional(),
-  premiumAmount: zPositiveAmount.optional(),
+  sumAssured: zPositiveAmountAnyCurrency.optional(),
+  premiumAmount: zPositiveAmountAnyCurrency.optional(),
   premiumFrequency: z.enum(RECURRING_FREQUENCIES).optional(),
   startDate: zIsoDate.optional(),
   renewalDate: zIsoDate.optional(),

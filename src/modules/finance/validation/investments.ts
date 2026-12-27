@@ -5,7 +5,7 @@ import {
   zIsoDate,
   zOptionalText,
   zPercent,
-  zPositiveAmount,
+  zPositiveAmountAnyCurrency,
   zPositiveNumber,
   zText,
 } from "@/lib/validation";
@@ -49,7 +49,7 @@ export const deleteHoldingSchema = z.object({ id: zId });
 const cashFlowFields = {
   holdingId: zId,
   date: zIsoDate,
-  amount: zPositiveAmount,
+  amount: zPositiveAmountAnyCurrency,
   flowType: z.enum(CASH_FLOW_TYPES, { error: "Pick a flow type" }),
   units: zPositiveNumber.optional(),
 };

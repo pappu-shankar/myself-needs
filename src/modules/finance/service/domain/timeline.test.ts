@@ -3,7 +3,7 @@ import { addDays, todayIso } from "@/lib/dates";
 import { countQueries, setupTestDb, teardownTestDb } from "@/test/db";
 import { createAccount } from "./accounts";
 import { createCategory } from "./categories";
-import { createGoal, retireGoal } from "./goals";
+import { archiveGoalById, createGoal } from "./goals";
 import { archiveInsurancePolicyById, createInsurancePolicy } from "./insurance";
 import { archiveRecurringRuleById, createRecurringRule, pauseRecurringRuleById } from "./recurring";
 import { getTimelineItems } from "./timeline";
@@ -88,7 +88,7 @@ describe("finance getTimelineItems", () => {
     });
     archiveRecurringRuleById(archived.id);
     archiveInsurancePolicyById(policy(addDays(today, 2)).id);
-    retireGoal(
+    archiveGoalById(
       createGoal({
         name: "Retired",
         kind: "other",

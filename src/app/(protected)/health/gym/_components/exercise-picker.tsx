@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { NativeSelect } from "@/components/ui/native-select";
+import { callAction } from "@/lib/call-action";
 
 const PAGE_SIZE = 30;
 
@@ -54,12 +55,14 @@ export function ExercisePicker({
     if (!open) return;
     const timeout = setTimeout(() => {
       setLoading(true);
-      searchExercisesAction({
-        query: query.trim() || undefined,
-        bodyPart: bodyPart || undefined,
-        ownedEquipmentOnly: ownedOnly || undefined,
-        limit: PAGE_SIZE,
-      }).then((state) => {
+      void callAction(() =>
+        searchExercisesAction({
+          query: query.trim() || undefined,
+          bodyPart: bodyPart || undefined,
+          ownedEquipmentOnly: ownedOnly || undefined,
+          limit: PAGE_SIZE,
+        }),
+      ).then((state) => {
         setLoading(false);
         if (state.ok && state.data) {
           setResults(state.data.rows);
@@ -75,13 +78,15 @@ export function ExercisePicker({
 
   async function loadMore() {
     setLoading(true);
-    const state = await searchExercisesAction({
-      query: query.trim() || undefined,
-      bodyPart: bodyPart || undefined,
-      ownedEquipmentOnly: ownedOnly || undefined,
-      limit: PAGE_SIZE,
-      offset: results.length,
-    });
+    const state = await callAction(() =>
+      searchExercisesAction({
+        query: query.trim() || undefined,
+        bodyPart: bodyPart || undefined,
+        ownedEquipmentOnly: ownedOnly || undefined,
+        limit: PAGE_SIZE,
+        offset: results.length,
+      }),
+    );
     setLoading(false);
     if (state.ok && state.data) setResults((prev) => [...prev, ...state.data!.rows]);
   }

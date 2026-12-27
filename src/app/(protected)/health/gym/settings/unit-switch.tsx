@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { patchGymSettingsAction } from "@/modules/health/actions/gym/settings";
 import { WEIGHT_UNITS, type WeightUnit } from "@/modules/health/contracts";
 import { cn } from "@/lib/utils";
+import { callAction } from "@/lib/call-action";
 
 /**
  * kg / lb switch. Saved on its own (not with the big form) so a fresh setup's
@@ -29,7 +30,9 @@ export function UnitSwitch({ unit }: { unit: WeightUnit }) {
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                const result = await patchGymSettingsAction({ weightUnit: option });
+                const result = await callAction(() =>
+                  patchGymSettingsAction({ weightUnit: option }),
+                );
                 setError(result.error ?? null);
               })
             }

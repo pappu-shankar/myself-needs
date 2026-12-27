@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { loginAsAdmin } from "../helpers/auth";
-import { setField, openAndSubmit, expectText } from "../helpers/forms";
+import { setField, openAndSubmit, expectText, openDialog } from "../helpers/forms";
 
 const RUN = Date.now().toString().slice(-6);
 const cats = [
@@ -18,7 +18,6 @@ test.describe.serial("finance categories", () => {
   for (const c of cats) {
     test(`creates ${c.type} category "${c.label}"`, async ({ page }) => {
       await page.goto("/finance/categories");
-      await page.waitForLoadState("networkidle");
       await openAndSubmit(page, /add category|new category/i, async () => {
         await setField(page, /name/i, c.name);
         await setField(page, /^type|kind/i, c.type);
@@ -30,11 +29,7 @@ test.describe.serial("finance categories", () => {
 
   test("created categories appear in the transaction form", async ({ page }) => {
     await page.goto("/finance/transactions");
-    await page.waitForLoadState("networkidle");
-    await page
-      .getByRole("button", { name: /add transaction|new transaction/i })
-      .first()
-      .click();
+    await openDialog(page, /add transaction|new transaction/i);
     await page.getByLabel(/^type/i).first().selectOption({ label: "Expense" });
     const select = page.getByLabel(/category/i).first();
     await expect(select).toBeVisible();

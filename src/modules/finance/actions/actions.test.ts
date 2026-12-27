@@ -63,6 +63,14 @@ describe("blank and checkbox fields", () => {
     ]);
   });
 
+  it("refuses an amount with more decimals than the account's currency", async () => {
+    await setupAdmin("alice");
+    expect(await addAccountAction({}, account({ openingBalance: "10.005" }))).toMatchObject({
+      error: "INR amounts use at most 2 decimal places.",
+    });
+    expect(await asUser("alice", () => getAccounts())).toEqual([]);
+  });
+
   it("keeps the required-field messages", async () => {
     await setupAdmin("alice");
     expect((await addAccountAction({}, account({ name: "" }))).error).toBe("Name is required");

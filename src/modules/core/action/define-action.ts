@@ -1,13 +1,23 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { unstable_rethrow } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { CredentialError, DomainError, VaultStateError } from "@/modules/core/errors";
 import { runWithScope } from "@/modules/core/db/request-scope";
-import type { RequestScope } from "@/modules/core/db/vault-types";
+import { vaultKey, type RequestScope } from "@/modules/core/db/vault-types";
 import { logError } from "@/modules/core/log";
-import { requireAdminForAction, requireUserForAction } from "@/modules/core/session/guard";
-import type { ActionState, FieldErrors } from "@/modules/core/action/types";
+import { getUserForAction } from "@/modules/core/session/guard";
+import {
+  ALREADY_SAVED_MESSAGE,
+  IDEMPOTENCY_FIELD,
+  VAULT_FIELD,
+  WRONG_VAULT_MESSAGE,
+  SIGNED_OUT_MESSAGE,
+  STILL_SAVING_MESSAGE,
+  type ActionState,
+  type FieldErrors,
+} from "@/modules/core/action/types";
+import { claimReplay, completeReplay, hashSubmission, releaseReplay } from "./replay-store";
 
 interface ActionOptions {
   /** Echo submitted text values back on failure (default true). Turn off for
@@ -22,6 +32,16 @@ interface ActionOptions {
    * settings), so it is allowed for a space's viewers. Default false: every
    * other action is refused while the session is looking at a space as a viewer. */
   readOnly?: boolean;
+  /** A create form (F-23): a retry carrying the same idempotency key gets the
+   * first result back instead of saving a second record. Only for
+   * `defineFormAction`; a submission without a key runs as usual. */
+  idempotent?: boolean;
+}
+
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9-]{16,64}$/;
+
+function isInternalField(key: string): boolean {
+  return key.startsWith("$ACTION") || key === IDEMPOTENCY_FIELD || key === VAULT_FIELD;
 }
 
 export const VIEWER_READ_ONLY_MESSAGE =
@@ -36,7 +56,7 @@ export const VIEWER_READ_ONLY_MESSAGE =
 export function formDataToObject(formData: FormData): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const key of new Set(formData.keys())) {
-    if (key.startsWith("$ACTION")) continue;
+    if (isInternalField(key)) continue;
     const values = formData
       .getAll(key)
       .map((value) =>
@@ -135,13 +155,19 @@ async function run<TSchema extends z.ZodType, TResult>(
   }
 }
 
-/** Signed-in user, refused (as an ActionState) when a viewer tries to write. */
-async function authorize(
-  options: ActionOptions,
-): Promise<{ scope: RequestScope; denied?: ActionState<never> }> {
-  const scope = await requireUserForAction();
+/** Nothing ran: no revalidation and no cookie write, either of which would
+ * re-render the page and send it to /login, losing the form. */
+const SIGNED_OUT: ActionState<never> = { error: SIGNED_OUT_MESSAGE, kind: "signedOut" };
+
+type Authorized =
+  { scope: RequestScope; denied?: undefined } | { scope?: undefined; denied: ActionState<never> };
+
+/** Signed-in user, refused (as an ActionState) when signed out or when a viewer tries to write. */
+async function authorize(options: ActionOptions): Promise<Authorized> {
+  const scope = await getUserForAction();
+  if (!scope) return { denied: SIGNED_OUT };
   if (scope.spaceRole === "viewer" && !options.readOnly) {
-    return { scope, denied: { error: VIEWER_READ_ONLY_MESSAGE } };
+    return { denied: { error: VIEWER_READ_ONLY_MESSAGE } };
   }
   return { scope };
 }
@@ -168,8 +194,67 @@ export function defineFormAction<TSchema extends z.ZodType, TResult = void>(
     const values = options.echoValues === false ? undefined : echoTextValues(raw);
     const { scope, denied } = await authorize(options);
     if (denied) return { ...denied, values };
-    return runWithScope(scope, () => run(schema, handler, raw, values, options, scope));
+    // Opened in one vault, submitted after the session moved to another (a
+    // fresh sign-in starts in Personal): refuse instead of saving elsewhere.
+    const openedIn = formData.get(VAULT_FIELD);
+    if (typeof openedIn === "string" && openedIn !== vaultKey(scope.vault)) {
+      return { error: WRONG_VAULT_MESSAGE, kind: "wrongVault", values };
+    }
+    const key = options.idempotent ? formData.get(IDEMPOTENCY_FIELD) : null;
+    if (typeof key !== "string" || !IDEMPOTENCY_KEY.test(key)) {
+      return runWithScope(scope, () => run(schema, handler, raw, values, options, scope));
+    }
+    return runWithScope(scope, () =>
+      runOnce(key, hashSubmission(formData, isInternalField), scope, values, options, () =>
+        run(schema, handler, raw, values, options, scope),
+      ),
+    );
   };
+}
+
+/**
+ * Runs `work` once per idempotency key in the current vault. The key is
+ * claimed before the handler runs (an upload can take long enough for a retry
+ * to overlap), completed on success and released on any failure, so only a
+ * save that went through is ever replayed.
+ */
+async function runOnce<T>(
+  key: string,
+  requestHash: string,
+  scope: RequestScope,
+  values: Record<string, string> | undefined,
+  options: ActionOptions,
+  work: () => Promise<ActionState<T>>,
+): Promise<ActionState<T>> {
+  let claim: ReturnType<typeof claimReplay>;
+  try {
+    claim = claimReplay(key, scope.userId, requestHash);
+  } catch (err) {
+    // The replay record is a safeguard, not the save: without it (a vault
+    // whose migration failed, say) the form still saves, as before F-23.
+    logError(`${options.name ?? "action"}:replay`, err);
+    return work();
+  }
+  if (claim.kind === "replay" || claim.kind === "changed") {
+    // The first response, and the refresh that would show the saved record, never arrived.
+    if (options.revalidate !== false) revalidatePath("/", "layout");
+    if (claim.kind === "replay") return claim.result as ActionState<T>;
+    return { error: ALREADY_SAVED_MESSAGE, kind: "alreadySaved", values };
+  }
+  if (claim.kind === "running") return { error: STILL_SAVING_MESSAGE, values };
+  let result: ActionState<T> | undefined;
+  try {
+    result = await work();
+    return result;
+  } finally {
+    try {
+      if (result?.ok) completeReplay(key, result);
+      else releaseReplay(key);
+    } catch (err) {
+      // The save itself stands; only a retry's replay is lost.
+      logError(`${options.name ?? "action"}:replay`, err);
+    }
+  }
 }
 
 /**
@@ -203,9 +288,11 @@ export function defineAdminAction<TSchema extends z.ZodType, TResult = void>(
     _prevState: ActionState<Awaited<TResult>>,
     formData: FormData,
   ): Promise<ActionState<Awaited<TResult>>> {
-    const scope = await requireAdminForAction();
     const raw = formDataToObject(formData);
     const values = options.echoValues === false ? undefined : echoTextValues(raw);
+    const scope = await getUserForAction();
+    if (!scope) return { ...SIGNED_OUT, values };
+    if (scope.role !== "admin") redirect("/dashboard");
     return run(schema, handler, raw, values, options, scope);
   };
 }

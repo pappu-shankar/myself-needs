@@ -20,6 +20,7 @@ import { suggestTrainingMaxAction } from "@/modules/health/actions/gym/exercise-
 import { ConfirmDeleteButton } from "./confirm-delete-button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
+import { callAction } from "@/lib/call-action";
 
 export interface LiftOption {
   id: number;
@@ -173,10 +174,12 @@ function TrainingMaxForm({
           setSelected(String(exercise.id));
           setPickerOpen(false);
           if (!suggestions[exercise.id]) {
-            void suggestTrainingMaxAction({ exerciseId: exercise.id }).then((result) => {
-              const data = result.ok ? result.data : null;
-              if (data) setPickedSuggestions((prev) => ({ ...prev, [exercise.id]: data }));
-            });
+            void callAction(() => suggestTrainingMaxAction({ exerciseId: exercise.id })).then(
+              (result) => {
+                const data = result.ok ? result.data : null;
+                if (data) setPickedSuggestions((prev) => ({ ...prev, [exercise.id]: data }));
+              },
+            );
           }
         }}
       />

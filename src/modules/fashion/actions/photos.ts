@@ -22,6 +22,7 @@ export const uploadPhotoAction = defineFormAction(
     });
     return { photoId: created.id };
   },
+  { idempotent: true },
 );
 
 /** Separate from uploadPhotoAction because skin-tone sampling only happens

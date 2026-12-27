@@ -38,7 +38,7 @@ export const addMeasurementsAction = defineFormAction(
     });
     addMeasurements({ date: input.date, entries, note: input.note });
   },
-  { name: "health:add-measurements" },
+  { name: "health:add-measurements", idempotent: true },
 );
 
 export const deleteMeasurementAction = defineAction(

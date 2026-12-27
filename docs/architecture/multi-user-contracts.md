@@ -117,6 +117,7 @@ Usernames: NFKC, lower-case, `^[a-z0-9][a-z0-9._-]{2,31}$`. Passwords: 12–256 
 requireUser(): Promise<RequestScope>     // pages, layouts, generateMetadata; binds render scope; redirects /login
 requireAdmin(): Promise<RequestScope>
 withUser(fn)                             // route handlers / ad-hoc actions: requireUser + runWithScope
-defineFormAction / defineAction          // requireUser + runWithScope; reject writes when spaceRole === "viewer"
-defineAdminAction                        // requireAdmin; never opens other vaults
+defineFormAction / defineAction          // getUserForAction + runWithScope; no session → { kind: "signedOut" }, no redirect;
+                                         // reject writes when spaceRole === "viewer"
+defineAdminAction                        // admin only (non-admin → /dashboard, no session → signedOut); never opens other vaults
 ```

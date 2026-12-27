@@ -2,7 +2,7 @@
 
 **Related:** [../../ROADMAP.md](../../ROADMAP.md) · [../prd/finance/](../prd/finance/) · [phase-2-finance.md](./phase-2-finance.md) · [../architecture/finance-module-assessment.md](../architecture/finance-module-assessment.md)
 
-**Status:** Phases 0, 1, 2, 3, **5** and **7** complete. Phase 4 has parser + transfer-detection + auto-categorization services and tests landed; UI not started — and per decision 35 it needs its own planning pass before it is attempted. Migrations `0027`–`0037`. `pnpm verify` green.
+**Status:** Phases 0, 1, 2, 3, **5** and **7** complete. Phase 4 is partly delivered through [Phase 11](./phase-11-finance-import.md) (CSV import, transfer detection, categorisation); PDF parsing and recurring detection are not. Phase 6 has only goal priority and funding; Phase 8 has not started. Migrations `0027`–`0037`. `pnpm verify` green.
 
 ## What this phase is
 
@@ -59,7 +59,7 @@ Docs only. Safe to do on `main` while Phase 1's branch is open.
 | 1.1 | Migration `finance_currency` — `base_currency` on settings; `currency` on the 6 money tables; `to_amount_minor`/`to_currency`; `finance_fx_rates`; currency on tax-settings/slabs and `plans_goals` | Done — the money tables, settings and `finance_fx_rates` in `0027`; tax-settings/slabs rebuilt to INR paise + basis points and `plans_goals.target_amount_minor` + `currency` in `0028`. Verified by `foundation-migration.test.ts` against seeded old-shape rows. `getBaseCurrency`/`setBaseCurrency` and `listFxRatesAsOf` are the read paths |
 | 1.2 | Migration `finance_units_scaling` — `units_scaled` (1e6), `price_scaled`, `price_currency`; rebuild of holdings + valuations | Done in `0028`. `units`/`interest_rate` on holdings and `units` on cash flows were nullable, so add/backfill/drop sufficed; `price_per_unit` was REAL NOT NULL and needed the rebuild, because renaming it would have left integer prices sitting in a column with REAL affinity — the exact defect `0023` existed to kill. Adversarial pairs asserted exactly, incl. the 1e7-unit case a float double-multiply gets wrong |
 | 1.3 | Migration `finance_entities` — entities / `entity_stakes` (integer basis points, dated) / institutions; seed `Self`; nullable `entity_id`/`institution_id` + backfill; `liquidity`, `kind`, `normal_balance` | Done — all three tables; `Self` seeded at 10000 bps from the `1970-01-01` sentinel; accounts and holdings attributed; `kind`/`normal_balance` backfilled from the existing `LIABILITY_TYPES` set with the stored sign untouched; `liquidity` mapped per type. Institutions seeded from distinct insurance `provider` and linked, accounts/holdings left NULL deliberately. Covered by `foundation-migration.test.ts` |
-| 1.4 | Migration `finance_provenance` — `source`, `method`, `confidence`, `as_of`, `import_batch_id`, `external_ref` as inline columns; import-batch tables | Columns done on transactions, cash flows, valuations, accounts and policies via `schema/provenance.ts`. `as_of` backfilled from each row's own date, never `now`, asserted in the test. Valuations default to `unknown` on all three provenance fields so the migration never fabricates provenance. **Outstanding:** the `import_batch` table, which belongs with Phase 4 |
+| 1.4 | Migration `finance_provenance` — `source`, `method`, `confidence`, `as_of`, `import_batch_id`, `external_ref` as inline columns; import-batch tables | Columns done on transactions, cash flows, valuations, accounts and policies via `schema/provenance.ts`. `as_of` backfilled from each row's own date, never `now`, asserted in the test. Valuations default to `unknown` on all three provenance fields so the migration never fabricates provenance. The `import_batch` table followed with Phase 11 (`src/modules/finance/db/schema/domain/import-batches.ts`) |
 | 1.5 | Migration `finance_lifecycle` — `voided_at`, `void_reason`, `superseded_by_id`, `updated_at` on the two ledger tables; `archived_at` on accounts/holdings/policies/entities | Done via `schema/lifecycle.ts`. Columns only: no query filters on `voided_at` yet, which is Phase 2 and is where the both-legs-of-the-UNION hazard lives |
 | 1.6 | Migration `finance_loan_terms` — create `finance_loan_terms`/`finance_credit_terms`, `INSERT … SELECT`, then drop the 5 per-type columns from `finance_accounts`. **Must be last.** | Done in `0028`. A satellite row is created only where a term actually had a value, so a savings account does not acquire an all-null loan row; `interest_rate` (REAL %) became `rate_bps`/`apr_bps` (8.65% → 865, 42.5% → 4250). The `finance_accounts` rebuild also added decision 11's CHECK and dropped the five columns, and is asserted to preserve the ledger-derived balance. `revolving_credit` is now in `ACCOUNT_TYPES` too, which it was not |
 | 1.7 | Retire `db/schema/money.ts`; introduce `(amount_minor, currency)` pairs and a `formatMoney({ minor, currency })` in `src/lib/format.ts`; delete the 11 copy-pasted local `formatAmount` helpers | Done — `money.ts` deleted, every column is `minorAmount()` + `currencyColumn()`, and the local `formatAmount` helpers are gone. `toMinor`/`toMajor` join `formatMoney` in `src/lib/format.ts` and take the exponent from `Intl`, the same source the formatter reads, so a round-trip cannot disagree with the display |
@@ -92,10 +92,10 @@ Fixes what `finance-module-assessment.md` calls "the strongest day-to-day usabil
 
 | # | Task | Status |
 |---|---|---|
-| 4.1 | CSV statement import reusing `src/modules/health/importers/{csv,detect,name-match}.ts` and the gym import UI harness (chunked, resumable, review-before-commit) | Not started |
+| 4.1 | CSV statement import reusing `src/modules/health/importers/{csv,detect,name-match}.ts` and the gym import UI harness (chunked, resumable, review-before-commit) | Done, with its own parser and UI rather than the gym harness: `src/modules/finance/importers/parse-csv.ts`, `src/app/(protected)/finance/import/`; reviewed before a chunked commit, and re-import is tested in `src/modules/finance/service/domain/import-reimport.test.ts` |
 | 4.2 | PDF statement parsing — text-layer only, deterministic per-institution layout rules, incl. password-protected files. Scanned/image PDFs are rejected with an explanation (OCR and AI extraction are future) | Not started |
-| 4.3 | Transfer detection — pair the two legs of an internal movement so it stops counting as spending | Not started |
-| 4.4 | Auto-categorization with user-editable categories and learned overrides | Not started |
+| 4.3 | Transfer detection — pair the two legs of an internal movement so it stops counting as spending | Done: `src/modules/finance/service/domain/transfer-detect.ts`, tested in `src/modules/finance/service/domain/import-transfers.test.ts` |
+| 4.4 | Auto-categorization with user-editable categories and learned overrides | Done: `src/modules/finance/service/domain/categorize.ts` with learned payee mappings in `src/modules/finance/db/schema/domain/category-mappings.ts` |
 | 4.5 | Recurring **detection** from transaction history (Phase 2 only generates from declared rules) | Not started |
 
 ## Phase 5 — Wealth analytics
@@ -113,9 +113,9 @@ Fixes what `finance-module-assessment.md` calls "the strongest day-to-day usabil
 
 | # | Task | Status |
 |---|---|---|
-| 6.1 | Six risk dimensions + composite score: market, liquidity, debt, concentration, currency, goal | Not started |
-| 6.2 | Goal priority, required funding, deadline | Not started |
-| 6.3 | Monte Carlo goal success probability (10k closed-form paths, visible editable return mean/vol) | Not started |
+| 6.1 | Six risk dimensions + composite score: market, liquidity, debt, concentration, currency, goal | Not started (only a concentration alert, `src/modules/finance/service/domain/insights/goals-and-portfolio.ts`) |
+| 6.2 | Goal priority, required funding, deadline | Done: priority, target date and required monthly funding in `src/modules/finance/service/domain/goals.ts`, shown on `/finance/goals` |
+| 6.3 | Monte Carlo goal success probability (10k closed-form paths, visible editable return mean/vol) | Not started (the goal table already has return and volatility columns) |
 | 6.4 | What-if scenarios — bounded to "what does this decision do to this goal" | Not started |
 
 ## Phase 7 — Alert centre
@@ -135,7 +135,7 @@ The AI planner that originally sat here is a future enhancement — see the defe
 | 8.1 | **Spike first:** market-data licensing and pricing for NSE/BSE + US + LSE/EU equity. Most free tiers forbid commercial use. ~1 day | Not started |
 | 8.2 | Shared plaintext reference DB alongside `data/accounts.db` (FX, NAV, equity, metals, indices) — needs no vault key | Not started |
 | 8.3 | First background job runner in the repo (none exists: `fashion_generation_jobs` is advanced by its own polling read; `pruneAudit`/`pruneSessions` run opportunistically on write) | Not started |
-| 8.4 | FX via the ECB daily reference series (public domain, EUR pivot, covers USD/GBP/INR); additional `PriceProvider` implementations | Not started |
+| 8.4 | FX via the ECB daily reference series (public domain, EUR pivot, covers USD/GBP/INR); additional `PriceProvider` implementations | Not started: no ECB fetch; the only `PriceProvider` is mutual-fund NAV (`src/modules/finance/service/utility/price-providers/mutual-fund-nav.ts`) |
 | 8.5 | Full data export — CSV / JSON / XLSX / PDF, modelled on `src/modules/health/importers/backup.ts` | Not started |
 
 ---

@@ -10,6 +10,7 @@ import {
   type GoalType,
   type GoalPriority,
 } from "@/modules/plans/contracts";
+import { keepFormValues } from "@/lib/keep-form-values";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { FormNotice } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -31,13 +32,24 @@ const PRIORITY_LABELS: Record<GoalPriority, string> = {
   aspirational: "Aspirational",
 };
 
-export function GoalForm({ onSuccess }: { onSuccess?: () => void }) {
+/** The currencies a goal can be set in, as the page composes them from finance. */
+export interface GoalCurrencies {
+  baseCurrency: string;
+  currencies: readonly string[];
+}
+
+export function GoalForm({
+  baseCurrency,
+  currencies,
+  onSuccess,
+}: GoalCurrencies & { onSuccess?: () => void }) {
   const [state, formAction, isPending] = useSafeActionState(addGoalAction, initialState);
   const [type, setType] = useState<GoalType>("other");
+  const [currency, setCurrency] = useState(baseCurrency);
   useActionSuccess(state, () => onSuccess?.());
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form ref={keepFormValues} action={formAction} className="flex flex-col gap-4">
       <FormField label="Name" htmlFor="goalName" required error={state.fieldErrors?.name?.[0]}>
         <Input type="text" name="name" required defaultValue={state.values?.name} />
       </FormField>
@@ -70,21 +82,40 @@ export function GoalForm({ onSuccess }: { onSuccess?: () => void }) {
         <Input type="date" name="targetDate" defaultValue={state.values?.targetDate} />
       </FormField>
 
-      {/* Entered in rupees, the major unit — the action converts it to the
-          stored integer minor amount. `step` matches the two-decimal limit the
+      {/* Entered in the major unit — the action converts it to the stored
+          integer minor amount. `step` matches the two-decimal limit the
           validator enforces, so the browser rejects 1.005 rather than letting
           the server round it away. */}
       {type === "financial" && (
-        <FormField label="Target amount" htmlFor="targetAmount" hint="Optional, in ₹">
-          <Input
-            type="number"
-            step="0.01"
-            min="0"
-            name="targetAmount"
-            className="tabular-nums"
-            defaultValue={state.values?.targetAmount}
-          />
-        </FormField>
+        <>
+          <FormField
+            label="Currency"
+            htmlFor="goalCurrency"
+            error={state.fieldErrors?.currency?.[0]}
+          >
+            <NativeSelect
+              name="currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+            >
+              {currencies.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField label="Target amount" htmlFor="targetAmount" hint={`Optional, in ${currency}`}>
+            <Input
+              type="number"
+              step="0.01"
+              min="0"
+              name="targetAmount"
+              className="tabular-nums"
+              defaultValue={state.values?.targetAmount}
+            />
+          </FormField>
+        </>
       )}
 
       <FormField label="Note" htmlFor="goalNote" hint="Optional">

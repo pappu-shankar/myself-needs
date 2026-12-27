@@ -9,7 +9,10 @@ import type { QuickCaptureOptions } from "./types";
 
 const options: QuickCaptureOptions = {
   accounts: [{ id: 1, name: "HDFC", currency: "INR" }],
-  categories: [{ id: 7, name: "Groceries" }],
+  categories: [
+    { id: 7, name: "Groceries", type: "expense" },
+    { id: 8, name: "Salary", type: "income" },
+  ],
   goals: [{ id: 3, name: "Run 5k", progressPercent: 20 }],
   metricTypes: [
     { value: "weight", label: "Weight", unit: "kg" },
@@ -85,7 +88,7 @@ describe("quick capture panel", () => {
     expect(optionsAction).not.toHaveBeenCalled();
     await openPanel();
     expect(optionsAction).toHaveBeenCalledWith(["expense", "metric", "checkin", "goal"]);
-    for (const name of ["Expense", "Weight", "Check-in", "Goal"]) {
+    for (const name of ["Money", "Weight", "Check-in", "Goal"]) {
       expect(screen.getByRole("tab", { name })).toBeTruthy();
     }
     expect(await screen.findByRole("button", { name: "Log expense" })).toBeTruthy();
@@ -94,7 +97,7 @@ describe("quick capture panel", () => {
   it("shows only the tabs of the space's enabled modules", async () => {
     setup({ modules: ["health"] });
     await openPanel();
-    expect(screen.queryByRole("tab", { name: "Expense" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Money" })).toBeNull();
     expect(screen.queryByRole("tab", { name: "Goal" })).toBeNull();
     expect(screen.getByRole("tab", { name: "Weight" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Check-in" })).toBeTruthy();
@@ -129,6 +132,31 @@ describe("quick capture panel", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Quick add" })).toBeNull());
     expect(screen.getByRole("status").textContent).toContain("Logged ₹450.00 to Groceries");
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+
+  it.each([
+    { type: "income", expected: { categoryId: "8" }, button: "Log income" },
+    { type: "transfer", expected: { toAccountId: "2" }, button: "Log transfer" },
+  ])("logs $type on any date", async ({ type, expected, button }) => {
+    optionsAction.mockResolvedValue({
+      ...options,
+      accounts: [...options.accounts, { id: 2, name: "Cash", currency: "INR" }],
+    });
+    setup();
+    await openPanel();
+    fireEvent.change(await screen.findByLabelText("Type"), { target: { value: type } });
+    fireEvent.change(screen.getByLabelText(/^Amount/), { target: { value: "90" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-01-05" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: button }));
+    });
+    await waitFor(() => expect(addTransaction).toHaveBeenCalled());
+    expect(Object.fromEntries(addTransaction.mock.calls[0][1] as FormData)).toMatchObject({
+      type,
+      date: "2026-01-05",
+      accountId: "1",
+      ...expected,
+    });
   });
 
   it("shows the action's validation error and stays open", async () => {

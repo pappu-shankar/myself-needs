@@ -19,7 +19,6 @@ test.describe.serial("finance transactions", () => {
   for (const t of txns) {
     test(`creates ${t.type} "${t.label}"`, async ({ page }) => {
       await page.goto("/finance/transactions");
-      await page.waitForLoadState("networkidle");
       await openAndSubmit(page, /add transaction|new transaction/i, async () => {
         const dialog = page.getByRole("dialog");
         await setField(page, /^type/i, t.type);
@@ -33,20 +32,17 @@ test.describe.serial("finance transactions", () => {
         }
       });
       await page.goto("/finance/transactions");
-      await page.waitForLoadState("networkidle");
       await expectText(page, t.desc);
     });
   }
 
   test("list shows all created entries", async ({ page }) => {
     await page.goto("/finance/transactions");
-    await page.waitForLoadState("networkidle");
     for (const t of txns) await expectText(page, t.desc);
   });
 
   test("page loads and shows heading", async ({ page }) => {
     await page.goto("/finance/transactions");
-    await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("heading", { name: /transactions/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Transactions" })).toBeVisible();
   });
 });

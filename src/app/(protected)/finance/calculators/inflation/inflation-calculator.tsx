@@ -8,7 +8,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { formatMoney, toMinor } from "@/lib/format";
+import { formatMoney, formatPercent, toMinor } from "@/lib/format";
 
 /** A calculator works in one currency the user implicitly chose by typing
  * rupees; it reads no stored money. Stated explicitly so the figure is
@@ -85,7 +85,7 @@ export function InflationCalculator() {
             />
           </FormField>
           <p className="mt-3 text-sm text-muted-foreground">Real rate of return</p>
-          <p className="text-xl font-semibold tabular-nums">{realRate.toFixed(2)}%</p>
+          <p className="text-xl font-semibold tabular-nums">{formatPercent(realRate / 100)}</p>
         </div>
       </CardContent>
     </Card>

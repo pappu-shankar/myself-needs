@@ -8,7 +8,7 @@ export default defineConfig({
     environment: "jsdom",
     passWithNoTests: true,
     setupFiles: ["./vitest.setup.ts"],
-    exclude: ["e2e/**", "node_modules/**"],
+    exclude: ["e2e/**", "node_modules/**", ".claude/**"],
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       reporter: ["text-summary"],

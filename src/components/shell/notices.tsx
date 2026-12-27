@@ -4,16 +4,22 @@ import * as React from "react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SIGNED_OUT_EVENT, signInAgainHref } from "@/lib/signed-out";
 
 export interface Notice {
   message: string;
   tone?: "info" | "success" | "error";
   /** When given, the notice offers "Undo" and stays a little longer. */
   undo?: () => void | Promise<void>;
+  /** A link the notice offers, opened in a new tab so this page keeps what was typed. */
+  link?: { href: string; label: string };
+  /** Stays until dismissed (a problem the person has to act on). */
+  sticky?: boolean;
 }
 
 interface Shown extends Notice {
   id: number;
+  signedOut?: boolean;
 }
 
 const NoticesContext = React.createContext<((notice: Notice) => void) | null>(null);
@@ -40,6 +46,27 @@ export function NoticesProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  // A save after the session ended: one notice, however many actions said so.
+  React.useEffect(() => {
+    function onSignedOut(event: Event) {
+      const message = (event as CustomEvent<string | undefined>).detail ?? "You were signed out.";
+      const id = nextId.current++;
+      const notice: Shown = {
+        message,
+        tone: "error",
+        sticky: true,
+        link: { href: signInAgainHref(), label: "Sign in" },
+        signedOut: true,
+        id,
+      };
+      setNotices((current) =>
+        current.some((n) => n.signedOut) ? current : [...current, notice].slice(-3),
+      );
+    }
+    window.addEventListener(SIGNED_OUT_EVENT, onSignedOut);
+    return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut);
+  }, []);
+
   return (
     <NoticesContext.Provider value={notify}>
       {children}
@@ -62,10 +89,10 @@ function NoticeCard({ notice, onDismiss }: { notice: Shown; onDismiss: () => voi
   const [undoing, setUndoing] = React.useState(false);
 
   React.useEffect(() => {
-    if (held || undoing) return;
+    if (held || undoing || notice.sticky) return;
     const timer = setTimeout(onDismiss, notice.undo ? SHOW_WITH_UNDO_MS : SHOW_MS);
     return () => clearTimeout(timer);
-  }, [held, undoing, notice.undo, onDismiss]);
+  }, [held, undoing, notice.undo, notice.sticky, onDismiss]);
 
   async function undo() {
     setUndoing(true);
@@ -89,6 +116,17 @@ function NoticeCard({ notice, onDismiss }: { notice: Shown; onDismiss: () => voi
       )}
     >
       <span className="min-w-0 flex-1">{notice.message}</span>
+      {notice.link && (
+        <a
+          href={notice.link.href}
+          target="_blank"
+          rel="noopener"
+          className="shrink-0 font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {notice.link.label}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
       {notice.undo && (
         <Button type="button" variant="outline" size="sm" onClick={undo} loading={undoing}>
           Undo

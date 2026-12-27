@@ -13,6 +13,7 @@ import { IMPORT_SOURCE_LABELS } from "@/modules/health/contracts";
 import { dateRange, errorMessage, nf } from "./download";
 import { Collapsible, ErrorLine, ProgressStatus, Stats, SummaryBox } from "./shared";
 import { NativeSelect } from "@/components/ui/native-select";
+import { callAction } from "@/lib/call-action";
 
 const CHUNK = 200;
 
@@ -87,10 +88,12 @@ export function WorkoutImport() {
       parsed.source === "hevy" || parsed.source === "fitnotes" ? parsed.source : "strong";
     try {
       for (let i = 0; i < parsed.workouts.length; i += CHUNK) {
-        const res = await importWorkoutsAction({
-          source,
-          workouts: parsed.workouts.slice(i, i + CHUNK),
-        });
+        const res = await callAction(() =>
+          importWorkoutsAction({
+            source,
+            workouts: parsed.workouts.slice(i, i + CHUNK),
+          }),
+        );
         if (!res.ok || !res.data) {
           setError(
             `${res.error ?? "Import failed."} Imported ${nf.format(acc.created)} workouts before it stopped; re-running is safe.`,

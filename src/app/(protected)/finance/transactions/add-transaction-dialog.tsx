@@ -24,6 +24,7 @@ export function AddTransactionDialog({ accounts, categories }: AddTransactionDia
   return (
     <AddRecordDialog
       label="Add transaction"
+      quickAddKind="transaction"
       title="Add transaction"
       description="Income, expenses, and transfers across your accounts."
     >

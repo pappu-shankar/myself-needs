@@ -9,6 +9,7 @@ import { toDisplayWeight } from "@/modules/health/contracts";
 import { SEXES, type Sex, type WeightUnit } from "@/modules/health/contracts";
 import { toStorageKg } from "./body-helpers";
 import { NativeSelect } from "@/components/ui/native-select";
+import { callAction } from "@/lib/call-action";
 
 interface ProfileFormProps {
   sex: Sex | null;
@@ -45,11 +46,13 @@ export function ProfileForm({ sex, heightCm, goalWeightKg, weightUnit }: Profile
       return;
     }
     startTransition(async () => {
-      const result = await patchGymSettingsAction({
-        sex: SEXES.find((s) => s === sexValue) ?? null,
-        heightCm: height,
-        goalWeightKg: goal === null ? null : toStorageKg(goal, weightUnit),
-      });
+      const result = await callAction(() =>
+        patchGymSettingsAction({
+          sex: SEXES.find((s) => s === sexValue) ?? null,
+          heightCm: height,
+          goalWeightKg: goal === null ? null : toStorageKg(goal, weightUnit),
+        }),
+      );
       setMessage(
         result.ok
           ? { ok: true, text: "Saved." }

@@ -54,11 +54,14 @@ async function seed() {
 }
 
 describe("quick capture options", () => {
-  it("lists the pickers lazily: accounts, expense categories, hand-tracked goals, metric types", async () => {
+  it("lists the pickers lazily: accounts, income and expense categories, hand-tracked goals, metric types", async () => {
     await seed();
     const options = await quickCaptureOptionsAction([...ALL]);
     expect(options.accounts).toMatchObject([{ name: "HDFC", currency: "INR" }]);
-    expect(options.categories.map((c) => c.name)).toEqual(["Groceries"]);
+    expect(options.categories).toMatchObject([
+      { name: "Groceries", type: "expense" },
+      { name: "Salary", type: "income" },
+    ]);
     expect(options.goals).toMatchObject([{ name: "Run 5k", progressPercent: 0 }]);
     expect(options.metricTypes.map((m) => m.value)).toEqual([
       "weight",

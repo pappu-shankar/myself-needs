@@ -24,7 +24,7 @@ import {
 import { closeVault, isVaultOpen } from "@/modules/core/db/client";
 import { dummyUnwrap } from "@/modules/core/db/crypto";
 import { resetConfigForTests } from "@/modules/core/env/config";
-import { isRecoveryKeyPending } from "@/modules/core/session/guard";
+import { isRecoveryKeyPending, withUser } from "@/modules/core/session/guard";
 import { getSession } from "@/modules/core/session/session";
 import {
   getLiveSession,
@@ -39,6 +39,9 @@ import {
   signOutAction,
   signOutEverywhereAction,
 } from "./actions";
+import { z } from "zod";
+import { defineFormAction } from "@/modules/core/action/define-action";
+import { SIGNED_OUT_MESSAGE } from "@/modules/core/action/types";
 import { signOutDeviceAction, changePasswordAction } from "./account-actions";
 import { createInvite, setUserStatus } from "./admin-service";
 import { countAccounts, findByUsername } from "./accounts-store";
@@ -134,6 +137,41 @@ describe("login", () => {
     expect(scope).toMatchObject({ userId: admin.id, role: "admin", spaceRole: null });
     expect(scope.vault).toEqual({ kind: "user", id: admin.id });
     expect(listAudit({ userId: admin.id, events: ["login.succeeded"] })).toHaveLength(2);
+  });
+
+  it("returns to a safe `next` after signing in, and never to another site", async () => {
+    await setupAdmin();
+    switchBrowser("tab");
+    await expectRedirect(
+      loginAction(
+        {},
+        form({ username: "admin", password: passwordFor("admin"), next: "/plans?tab=open" }),
+      ),
+      "/plans?tab=open",
+    );
+    for (const next of ["//evil.example/x", "https://evil.example", "/\\evil.example", "/login"]) {
+      switchBrowser(`tab-${next}`);
+      await expectRedirect(
+        loginAction({}, form({ username: "admin", password: passwordFor("admin"), next })),
+        "/dashboard",
+      );
+    }
+  });
+
+  it("a save after the session ended says so instead of redirecting, and runs nothing", async () => {
+    await setupAdmin();
+    await expectRedirect(login("laptop", "admin"), "/dashboard");
+    await expectRedirect(signOutAction(), "/login");
+    const handler = vi.fn();
+    const save = defineFormAction(z.object({ name: z.string() }), handler);
+    expect(await save({}, form({ name: "Run a 10k" }))).toEqual({
+      error: SIGNED_OUT_MESSAGE,
+      kind: "signedOut",
+      values: { name: "Run a 10k" },
+    });
+    expect(handler).not.toHaveBeenCalled();
+    // A background read (search) answers empty instead of redirecting the page.
+    expect(await withUser(() => ["found"], { signedOut: () => [] })).toEqual([]);
   });
 
   it("gives the same error for an unknown user and a wrong password", async () => {

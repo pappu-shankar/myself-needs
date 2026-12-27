@@ -40,7 +40,7 @@ export type UpdateRoutineEntryState = ActionState;
 export const createRoutineAction = defineFormAction(
   createRoutineSchema,
   (input) => ({ id: createRoutine({ ...input, notes: input.notes ?? null }).id }),
-  { name: "health:gym-create-routine" },
+  { name: "health:gym-create-routine", idempotent: true },
 );
 
 export const updateRoutineAction = defineFormAction(

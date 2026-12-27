@@ -5,6 +5,7 @@ import { todayIso } from "@/lib/dates";
 import { formatMoney, toMinor } from "@/lib/format";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { addTransactionAction } from "@/modules/finance/actions/domain/transactions";
+import { TRANSACTION_TYPES, type TransactionType } from "@/modules/finance/contracts";
 import { addMetricAction } from "@/modules/health/actions/metrics";
 import { upsertReadinessCheckinAction } from "@/modules/health/actions/gym/readiness";
 import { updateGoalProgressAction } from "@/modules/plans/actions/goals";
@@ -37,44 +38,59 @@ function fieldError(state: ActionState<void>, name: string) {
   return state.fieldErrors?.[name]?.[0];
 }
 
+const TYPE_LABEL: Record<TransactionType, string> = {
+  expense: "Expense",
+  income: "Income",
+  transfer: "Transfer",
+};
+
+/** Money in, out or between accounts: everything the Transactions page's form sets. */
 export function ExpenseForm({
   options,
   onDone,
 }: FormProps & { options: Pick<QuickCaptureOptions, "accounts" | "categories"> }) {
   const notify = useNotify();
   const [state, formAction, pending] = useSafeActionState(addTransactionAction, initial);
+  const [type, setType] = useState<TransactionType>("expense");
   const [accountId, setAccountId] = useState(String(options.accounts[0]?.id ?? ""));
-  const [categoryId, setCategoryId] = useState(String(options.categories[0]?.id ?? ""));
+  const [toAccountId, setToAccountId] = useState(
+    String((options.accounts[1] ?? options.accounts[0])?.id ?? ""),
+  );
+  const [pickedCategory, setCategoryId] = useState("");
   const [amount, setAmount] = useState("");
+  const [date, setDate] = useState(todayIso);
+  const categories = options.categories.filter((c) => c.type === type);
+  const category = categories.find((c) => String(c.id) === pickedCategory) ?? categories[0];
   const account = options.accounts.find((a) => String(a.id) === accountId);
-  const category = options.categories.find((c) => String(c.id) === categoryId);
+  const toAccount = options.accounts.find((a) => String(a.id) === toAccountId);
+  const transfer = type === "transfer";
 
   useActionSuccess(state, () => {
     const major = Number(amount);
     const logged =
       account && Number.isFinite(major)
         ? formatMoney({ minor: toMinor(major, account.currency), currency: account.currency })
-        : "expense";
+        : TYPE_LABEL[type].toLowerCase();
+    const target = transfer ? toAccount?.name : category?.name;
     notify({
       tone: "success",
-      message: category ? `Logged ${logged} to ${category.name}` : `Logged ${logged}`,
+      message: target ? `Logged ${logged} to ${target}` : `Logged ${logged}`,
     });
     onDone();
   });
 
-  if (options.accounts.length === 0 || options.categories.length === 0) {
-    return (
-      <Alert variant="info">
-        Add {options.accounts.length === 0 ? "an account" : "an expense category"} in Finance before
-        logging expenses.
-      </Alert>
-    );
+  if (options.accounts.length === 0) {
+    return <Alert variant="info">Add an account in Finance before logging money.</Alert>;
   }
+
+  const accountOptions = options.accounts.map((a) => (
+    <option key={a.id} value={a.id}>
+      {a.name} ({a.currency})
+    </option>
+  ));
 
   return (
     <form action={formAction} className={FORM}>
-      <input type="hidden" name="type" value="expense" />
-      <input type="hidden" name="date" value={todayIso()} />
       <FormField
         label={account ? `Amount (${account.currency})` : "Amount"}
         htmlFor="qc-amount"
@@ -92,39 +108,82 @@ export function ExpenseForm({
           className="tabular-nums"
         />
       </FormField>
-      <FormField label="Account" htmlFor="qc-account" error={fieldError(state, "accountId")}>
+      <FormField label="Type" htmlFor="qc-type" error={fieldError(state, "type")}>
+        <NativeSelect
+          name="type"
+          value={type}
+          onChange={(e) => setType(e.target.value as TransactionType)}
+        >
+          {TRANSACTION_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {TYPE_LABEL[t]}
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField
+        label={transfer ? "From account" : "Account"}
+        htmlFor="qc-account"
+        error={fieldError(state, "accountId")}
+      >
         <NativeSelect
           name="accountId"
           required
           value={accountId}
           onChange={(e) => setAccountId(e.target.value)}
         >
-          {options.accounts.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name} ({a.currency})
-            </option>
-          ))}
+          {accountOptions}
         </NativeSelect>
       </FormField>
-      <FormField label="Category" htmlFor="qc-category" error={fieldError(state, "categoryId")}>
-        <NativeSelect
-          name="categoryId"
-          required
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
+      {transfer ? (
+        <FormField
+          label="To account"
+          htmlFor="qc-to-account"
+          error={fieldError(state, "toAccountId")}
         >
-          {options.categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </NativeSelect>
+          <NativeSelect
+            name="toAccountId"
+            required
+            value={toAccountId}
+            onChange={(e) => setToAccountId(e.target.value)}
+          >
+            {accountOptions}
+          </NativeSelect>
+        </FormField>
+      ) : categories.length === 0 ? (
+        <Alert variant="info">Add an {type} category in Finance before logging this.</Alert>
+      ) : (
+        <FormField label="Category" htmlFor="qc-category" error={fieldError(state, "categoryId")}>
+          <NativeSelect
+            name="categoryId"
+            required
+            value={String(category?.id ?? "")}
+            onChange={(e) => setCategoryId(e.target.value)}
+          >
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+      )}
+      <FormField label="Date" htmlFor="qc-date" error={fieldError(state, "date")}>
+        <Input
+          type="date"
+          name="date"
+          required
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
       </FormField>
       <FormField label="Note" htmlFor="qc-note">
         <Input type="text" name="note" />
       </FormField>
       <FormNotice error={state.error} />
-      <Submit pending={pending}>Log expense</Submit>
+      {transfer || categories.length > 0 ? (
+        <Submit pending={pending}>{`Log ${type}`}</Submit>
+      ) : null}
     </form>
   );
 }

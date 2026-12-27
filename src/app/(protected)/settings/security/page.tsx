@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listMyAlerts, listMyAuditEvents, listMySessions } from "@/modules/core/auth/queries";
+import {
+  getMyProfile,
+  listMyAlerts,
+  listMyAuditEvents,
+  listMySessions,
+} from "@/modules/core/auth/queries";
 import { requireUser } from "@/modules/core/session/guard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { NextCard } from "@/components/ui/side-cards";
+import { Columns } from "@/components/patterns/page-templates";
+import { FactsCard, NextCard } from "@/components/ui/side-cards";
 import { formatWhen } from "../format-when";
 import { AlertList, type AlertRow } from "./alert-list";
 
@@ -23,8 +29,44 @@ export default async function SecuritySettingsPage() {
   const activity = listMyAuditEvents(scope.userId, { limit: 25 });
   const signedIn = listMySessions(scope).filter((s) => s.live).length;
 
+  const lastSignIn = getMyProfile(scope)?.lastLoginAt;
+  const failed = activity.find((e) => e.event === "login.failed");
+
   return (
-    <div className="space-y-6">
+    <Columns
+      aside={
+        <>
+          <FactsCard
+            title="At a glance"
+            rows={[
+              { label: "Unread alerts", value: alerts.length },
+              { label: "Devices signed in", value: signedIn },
+              ...(lastSignIn ? [{ label: "Last sign-in", value: formatWhen(lastSignIn) }] : []),
+              {
+                label: "Last wrong password",
+                value: failed ? formatWhen(failed.at) : "None recently",
+              },
+            ]}
+          />
+          <NextCard
+            items={[
+              {
+                title: "Check your recovery key",
+                detail: "It is the only way back in",
+                href: "/settings/password",
+                action: "Open",
+              },
+              {
+                title: "Review devices",
+                detail: `${signedIn} signed in`,
+                href: "/settings/devices",
+                action: "Open",
+              },
+            ]}
+          />
+        </>
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle>Security alerts</CardTitle>
@@ -85,23 +127,6 @@ export default async function SecuritySettingsPage() {
           )}
         </CardContent>
       </Card>
-
-      <NextCard
-        items={[
-          {
-            title: "Check your recovery key",
-            detail: "It is the only way back in",
-            href: "/settings/password",
-            action: "Open",
-          },
-          {
-            title: "Review devices",
-            detail: `${signedIn} signed in`,
-            href: "/settings/devices",
-            action: "Open",
-          },
-        ]}
-      />
-    </div>
+    </Columns>
   );
 }

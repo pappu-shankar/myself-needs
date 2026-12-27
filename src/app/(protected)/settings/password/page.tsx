@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { listMyAuditEvents } from "@/modules/core/auth/queries";
 import { getConfig } from "@/modules/core/env/config";
 import { requireUser } from "@/modules/core/session/guard";
+import { Columns } from "@/components/patterns/page-templates";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FactsCard, TipCard } from "@/components/ui/side-cards";
+import { formatWhen } from "../format-when";
 import { ChangePasswordForm } from "./change-password-form";
 import { RotateRecoveryKeyForm } from "./rotate-recovery-key-form";
 
@@ -10,11 +14,35 @@ export const metadata: Metadata = {
 };
 
 export default async function PasswordSettingsPage() {
-  await requireUser();
+  const scope = await requireUser();
   const { idleLockMinutes, sessionMaxHours } = getConfig();
+  // The security log is trimmed by age and size, so an older change can't be dated.
+  const events = listMyAuditEvents(scope.userId, { limit: 5000 });
+  const latest = (...names: string[]) => {
+    const found = events.find((e) => names.includes(e.event));
+    return found ? formatWhen(found.at) : "None on record";
+  };
 
   return (
-    <div className="space-y-6">
+    <Columns
+      aside={
+        <>
+          <FactsCard
+            title="Sign-in security"
+            rows={[
+              { label: "Password changed", value: latest("password.changed", "recovery.used") },
+              { label: "Recovery key replaced", value: latest("recovery.rotated") },
+              { label: "Signed out when idle", value: `${idleLockMinutes} minutes` },
+              { label: "Longest session", value: `${sessionMaxHours} hours` },
+            ]}
+          />
+          <TipCard title="Automatic sign-out">
+            Restarting the server signs everyone out. The server admin sets the times with
+            APP_IDLE_LOCK_MINUTES and APP_SESSION_MAX_HOURS.
+          </TipCard>
+        </>
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle>Password</CardTitle>
@@ -40,17 +68,6 @@ export default async function PasswordSettingsPage() {
           <RotateRecoveryKeyForm />
         </CardContent>
       </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Automatic sign-out</CardTitle>
-          <CardDescription>
-            You&apos;re signed out after {idleLockMinutes} minutes without activity, and after{" "}
-            {sessionMaxHours} hours at most. Restarting the server signs everyone out. The server
-            admin sets these with APP_IDLE_LOCK_MINUTES and APP_SESSION_MAX_HOURS.
-          </CardDescription>
-        </CardHeader>
-      </Card>
-    </div>
+    </Columns>
   );
 }

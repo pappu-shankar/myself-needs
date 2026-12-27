@@ -1,10 +1,10 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
 import { Star } from "lucide-react";
 import { setExerciseFavoriteAction } from "@/modules/health/actions/gym/exercises";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useOptimisticAction } from "@/lib/use-optimistic-action";
 
 export function FavoriteButton({
   id,
@@ -17,8 +17,12 @@ export function FavoriteButton({
   favorite: boolean;
   size?: "icon-sm" | "icon";
 }) {
-  const [isFavorite, setFavorite] = useOptimistic(favorite);
-  const [, startTransition] = useTransition();
+  // A refusal or a lost connection puts the star back and says why.
+  const { state: isFavorite, perform } = useOptimisticAction(
+    favorite,
+    (_current, next: boolean) => next,
+    (next) => setExerciseFavoriteAction({ id, favorite: next }),
+  );
 
   return (
     <Button
@@ -27,13 +31,7 @@ export function FavoriteButton({
       size={size}
       aria-pressed={isFavorite}
       aria-label={`Favorite ${name}`}
-      onClick={() =>
-        startTransition(async () => {
-          const next = !isFavorite;
-          setFavorite(next);
-          await setExerciseFavoriteAction({ id, favorite: next });
-        })
-      }
+      onClick={() => perform(!isFavorite)}
     >
       <Star
         aria-hidden="true"

@@ -25,6 +25,12 @@ export interface CommitCandidateInput extends StatementRow {
   /** User decision from the review UI. */
   type: "income" | "expense" | "transfer";
   categoryId: number | null;
+  /**
+   * Whether this row's category may become a payee rule. False when the
+   * category is still the learned model's guess: a wrong guess saved as a rule
+   * would come back as a certain "rule" next time. Defaults to true.
+   */
+  learnCategory?: boolean;
   /** For transfers: the OTHER account of the movement (never the statement's own). */
   toAccountId: number | null;
   /**
@@ -144,7 +150,12 @@ export function commitImportBatch(input: CommitBatchInput): CommitBatchResult {
         committed++;
 
         const payee = normalizeDescription(candidate.description);
-        if (candidate.type !== "transfer" && candidate.categoryId != null && payee) {
+        if (
+          candidate.type !== "transfer" &&
+          candidate.categoryId != null &&
+          candidate.learnCategory !== false &&
+          payee
+        ) {
           upsertCategoryMapping(payee, candidate.categoryId);
         }
       } catch (err) {
@@ -252,13 +263,31 @@ function countLedgerCopies(accountId: number, rows: RowIdentity[]): LedgerCopies
     accountId,
     rows.map((row) => row.date),
   );
+  // A corrected row and its replacement are one transaction: each identity it
+  // has had counts once, so a correction that kept the amount and day does not
+  // explain two statement rows. And when the chain became a transfer, a match on
+  // any of its identities uses up its transfer leg (see `heldFlags`), so an
+  // expense corrected into a transfer cannot explain a second row through it.
+  const chainLegs = new Map<number, Set<string>>();
+  for (const movement of movements) {
+    if (!movement.isTransfer) continue;
+    const legs = chainLegs.get(movement.chainId) ?? new Set<string>();
+    legs.add(transferLegKey(movement));
+    chainLegs.set(movement.chainId, legs);
+  }
+  const counted = new Set<string>();
+  const once = (kind: keyof LedgerCopies, chainId: number, key: string) => {
+    const tag = JSON.stringify([kind, chainId, key]);
+    if (counted.has(tag)) return;
+    counted.add(tag);
+    add(held[kind], key);
+  };
   for (const movement of movements) {
     const key = identityKey(movement);
-    add(held.exact, key);
-    if (movement.isTransfer) {
-      add(held.exactTransfers, key);
-      add(held.transferLegs, transferLegKey(movement));
-    }
+    const leg = transferLegKey(movement);
+    once("exact", movement.chainId, key);
+    if (chainLegs.get(movement.chainId)?.has(leg)) once("exactTransfers", movement.chainId, key);
+    if (movement.isTransfer) once("transferLegs", movement.chainId, leg);
   }
   return held;
 }

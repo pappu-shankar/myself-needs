@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { groupSupersets, movedOrder, summarizeEntry } from "../entry-summary";
-import { useRunAction } from "../use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
 import type { WeightUnit } from "@/modules/health/contracts";
 import { EntryEditor } from "./entry-editor";
 

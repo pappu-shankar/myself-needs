@@ -1,2 +1,10 @@
+# F-54: big batches are hard to review and easy to lose. Warn (never block)
+# when a single non-merge commit stages more than 60 files.
+if [ ! -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
+  staged=$(git diff --cached --name-only | wc -l | tr -d ' ')
+  if [ "$staged" -gt 60 ]; then
+    echo "pre-commit: warning: $staged files staged. Consider splitting this into smaller commits (docs/rules/coding.md)." >&2
+  fi
+fi
 pnpm exec lint-staged
 pnpm run typecheck

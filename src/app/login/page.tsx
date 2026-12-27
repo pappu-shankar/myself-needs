@@ -3,14 +3,20 @@ import { listProfilesForPicker } from "@/modules/core/auth/queries";
 import { AuthCard } from "@/app/(auth)/_components/auth-card";
 import { gateAuthPage } from "@/app/(auth)/_components/auth-gate";
 import { InstallBroken } from "@/app/(auth)/_components/install-broken";
+import { safeNextPath } from "@/lib/safe-next";
 import { LoginForm, type LoginProfile } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Sign in — Personal Life OS",
 };
 
-export default async function LoginPage() {
-  const gate = await gateAuthPage("login");
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const next = safeNextPath((await searchParams).next);
+  const gate = await gateAuthPage("login", next);
   if (gate.kind === "broken") return <InstallBroken />;
 
   // Empty unless APP_PROFILE_PICKER is on (it reveals who has an account).
@@ -30,7 +36,7 @@ export default async function LoginPage() {
           : "Sign in with your username and password."
       }
     >
-      <LoginForm profiles={profiles} />
+      <LoginForm profiles={profiles} next={next} />
     </AuthCard>
   );
 }

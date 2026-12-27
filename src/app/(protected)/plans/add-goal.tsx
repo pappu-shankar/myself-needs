@@ -1,16 +1,16 @@
 "use client";
 
 import { AddRecordDialog } from "@/components/patterns/add-record-dialog";
-import { GoalForm } from "./goal-form";
+import { GoalForm, type GoalCurrencies } from "./goal-form";
 
-export function AddGoal() {
+export function AddGoal(currencies: GoalCurrencies) {
   return (
     <AddRecordDialog
       label="Add goal"
       title="Add goal"
       description="A financial or non-financial goal, sorted by priority."
     >
-      {(close) => <GoalForm onSuccess={close} />}
+      {(close) => <GoalForm {...currencies} onSuccess={close} />}
     </AddRecordDialog>
   );
 }

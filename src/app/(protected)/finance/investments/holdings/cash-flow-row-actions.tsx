@@ -160,8 +160,8 @@ export function CashFlowRowActions({
               <Input
                 type="number"
                 id={`${idPrefix}-amount`}
-                step="0.01"
-                min="0.01"
+                step="any"
+                min="0"
                 name="amount"
                 required
                 className="tabular-nums"

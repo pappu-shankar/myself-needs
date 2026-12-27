@@ -11,20 +11,24 @@ import { deleteGarmentSchema, uploadGarmentSchema } from "../validation/garments
  * async model-loading dependency, so it's computed and submitted in the
  * same request as the file.
  */
-export const uploadGarmentAction = defineFormAction(uploadGarmentSchema, async (input) => {
-  const created = createGarment({
-    bytes: Buffer.from(await input.photo.arrayBuffer()),
-    originalName: input.photo.name || null,
-    category: input.category,
-    representativeColor: {
-      l: input.representativeColorLabL,
-      a: input.representativeColorLabA,
-      b: input.representativeColorLabB,
-      hex: input.representativeColorHex,
-    },
-  });
-  return { garmentId: created.id };
-});
+export const uploadGarmentAction = defineFormAction(
+  uploadGarmentSchema,
+  async (input) => {
+    const created = createGarment({
+      bytes: Buffer.from(await input.photo.arrayBuffer()),
+      originalName: input.photo.name || null,
+      category: input.category,
+      representativeColor: {
+        l: input.representativeColorLabL,
+        a: input.representativeColorLabA,
+        b: input.representativeColorLabB,
+        hex: input.representativeColorHex,
+      },
+    });
+    return { garmentId: created.id };
+  },
+  { idempotent: true },
+);
 
 export const deleteGarmentAction = defineFormAction(deleteGarmentSchema, ({ id }) => {
   deleteGarment(id);

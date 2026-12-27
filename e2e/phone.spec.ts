@@ -86,6 +86,52 @@ test("search opens on screen, lists pages, and goes to the one you pick", async 
   await expect(popup).toBeHidden();
 });
 
+test("money is logged through Quick add, not a button on the page", async ({ page }) => {
+  await loginAsAdmin(page);
+  const account = `Phone money ${Date.now().toString().slice(-6)}`;
+  await createAccount(page, { name: account, type: "Checking", openingBalance: 100 });
+
+  // Categories have no Quick add tab, so the page's own button is still there.
+  const category = `Phone income ${Date.now().toString().slice(-6)}`;
+  const dialog = page.getByRole("dialog");
+  await page.goto("/finance/categories");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Add category" }).first().click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await dialog.getByRole("textbox", { name: /^Name/ }).fill(category);
+  await dialog.getByLabel(/^Type/).selectOption({ label: "Income" });
+  await dialog.getByRole("button", { name: "Add category" }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto("/finance/transactions");
+  await expect(page.getByRole("heading", { level: 1, name: "Transactions" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add transaction" })).toBeHidden();
+
+  const tabs = page.getByRole("navigation", { name: "Primary" });
+  const panel = page.getByRole("dialog", { name: "Quick add" });
+  // Income, which only the page's form could record before.
+  const note = `phone income ${Date.now()}`;
+  await expect(async () => {
+    await tabs.getByRole("button", { name: "Quick add" }).click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await panel.getByRole("tab", { name: "Money" }).click();
+  await panel.getByLabel("Type").selectOption("income");
+  await panel.getByLabel(/^Amount/).fill("75");
+  const option = panel.getByLabel("Account").locator("option", { hasText: account });
+  await panel.getByLabel("Account").selectOption((await option.getAttribute("value")) ?? "");
+  await panel.getByLabel("Note").fill(note);
+  await panel.getByRole("button", { name: "Log income" }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("main").getByText(note).first()).toBeVisible();
+
+  // The button is still there where there is room for it.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole("button", { name: "Add transaction" })).toBeVisible();
+});
+
+// These records have no Quick add tab, so the page keeps its button on a phone.
 for (const { path, button } of [
   { path: "/finance/accounts", button: "Add account" },
   { path: "/finance/recurring", button: "Add recurring rule" },

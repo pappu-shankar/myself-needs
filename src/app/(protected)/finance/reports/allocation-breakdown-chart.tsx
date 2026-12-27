@@ -1,6 +1,7 @@
 "use client";
 
 import { ChartCard } from "@/components/ui/chart-card";
+import { formatPercent } from "@/lib/format";
 import { MoneyFigure } from "../_components/money";
 import type { getCurrentAllocation } from "@/modules/finance";
 
@@ -94,7 +95,7 @@ export function AllocationBreakdownChart({ allocation }: { allocation: Allocatio
           label: "% of net worth",
           align: "right",
           render: (r) =>
-            r.percentOfNetWorth === null ? "—" : `${r.percentOfNetWorth.toFixed(1)}%`,
+            r.percentOfNetWorth === null ? "—" : formatPercent(r.percentOfNetWorth / 100, 1),
         },
       ]}
       emptyTitle="Nothing to allocate yet"
@@ -115,7 +116,7 @@ export function AllocationBreakdownChart({ allocation }: { allocation: Allocatio
                 width: `${Math.max(0, s.percentOfNetWorth ?? 0)}%`,
                 backgroundColor: CHART_SLOTS[i % MAX_SLOTS],
               }}
-              title={`${CLASS_LABELS[s.assetClass] ?? s.assetClass}: ${(s.percentOfNetWorth ?? 0).toFixed(1)}%`}
+              title={`${CLASS_LABELS[s.assetClass] ?? s.assetClass}: ${formatPercent((s.percentOfNetWorth ?? 0) / 100, 1)}`}
             />
           ))}
         </div>
@@ -133,7 +134,7 @@ export function AllocationBreakdownChart({ allocation }: { allocation: Allocatio
               {s.percentOfNetWorth === null ? (
                 <MoneyFigure aggregate={s.value} />
               ) : (
-                `${s.percentOfNetWorth.toFixed(1)}%`
+                formatPercent(s.percentOfNetWorth / 100, 1)
               )}
             </span>
           </li>

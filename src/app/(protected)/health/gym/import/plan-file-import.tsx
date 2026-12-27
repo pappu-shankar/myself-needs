@@ -11,6 +11,7 @@ import { ImportFormatError } from "@/modules/health/contracts";
 import type { PlanFileV1 } from "@/modules/health/contracts";
 import { downloadJson, errorMessage, nf } from "./download";
 import { ErrorLine, Stats, SummaryBox } from "./shared";
+import { callAction } from "@/lib/call-action";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -56,7 +57,7 @@ export function PlanFileImport() {
     setError(null);
     setNote(null);
     try {
-      const res = await exportPlanFileAction({});
+      const res = await callAction(() => exportPlanFileAction({}));
       if (!res.ok || !res.data) return setError(res.error ?? "Couldn't export the plan.");
       setNote(`Downloaded ${downloadJson("gym-plan", res.data)}.`);
     } catch (err) {
@@ -74,7 +75,7 @@ export function PlanFileImport() {
     setError(null);
     setNote(null);
     try {
-      const res = await exportPlanFileAction({});
+      const res = await callAction(() => exportPlanFileAction({}));
       if (!res.ok || !res.data) {
         win.close();
         return setError(res.error ?? "Couldn't export the plan.");
@@ -117,7 +118,7 @@ export function PlanFileImport() {
     setBusy("import");
     setError(null);
     try {
-      const res = await importPlanFileAction({ plan });
+      const res = await callAction(() => importPlanFileAction({ plan }));
       if (!res.ok || !res.data) return setError(res.error ?? "Import failed.");
       setResult(res.data);
     } catch (err) {

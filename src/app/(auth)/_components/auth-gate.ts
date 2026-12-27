@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { getInstallState } from "@/modules/core/auth/queries";
 import { getOptionalUser, isRecoveryKeyPending } from "@/modules/core/session/guard";
+import { safeNextPath } from "@/lib/safe-next";
 
 export type AuthPage = "login" | "recover" | "invite" | "setup" | "claim";
 
@@ -22,20 +23,20 @@ const PAGES_FOR_STATE = {
 /**
  * The routing rules shared by every public auth page (call it first):
  *
- * - A signed-in visitor goes to /dashboard — except on /invite and /setup while
+ * - A signed-in visitor goes to `next` (when it is a safe path) or /dashboard — except on /invite and /setup while
  *   their brand-new recovery key is still waiting to be acknowledged (the
  *   action that created the account re-renders this page with the key).
  * - Otherwise the install state decides: an unclaimed legacy vault → /claim, a
  *   fresh install → /setup, accounts exist → /login (or /login/recover,
  *   /invite), a half-present legacy vault → an explanatory card.
  */
-export async function gateAuthPage(page: AuthPage): Promise<AuthGate> {
+export async function gateAuthPage(page: AuthPage, next?: unknown): Promise<AuthGate> {
   const user = await getOptionalUser();
   if (user) {
     if ((page === "invite" || page === "setup") && (await isRecoveryKeyPending())) {
       return { kind: "show", pendingReveal: true };
     }
-    redirect("/dashboard");
+    redirect(safeNextPath(next) ?? "/dashboard");
   }
 
   const state = getInstallState();

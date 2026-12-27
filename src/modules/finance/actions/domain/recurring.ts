@@ -19,7 +19,7 @@ import {
   recurringRuleIdSchema,
   recurringRuleSchema,
 } from "../../validation/recurring";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import { DomainError } from "@/modules/core/errors";
 import { getAccountCurrency } from "../../service/domain/accounts";
 
@@ -34,7 +34,7 @@ export const addRecurringRuleAction = defineFormAction(
       accountId: input.accountId,
       toAccountId: input.type === "transfer" ? (input.toAccountId ?? null) : null,
       categoryId: input.type === "transfer" ? null : (input.categoryId ?? null),
-      amountMinor: toMinor(input.amount, currency),
+      amountMinor: toMinorIn(input.amount, currency),
       currency,
       frequency: input.frequency,
       startDate: input.startDate,
@@ -43,7 +43,7 @@ export const addRecurringRuleAction = defineFormAction(
       linkedGoalId: input.linkedGoalId ?? null,
     });
   },
-  { name: "finance:add-recurring-rule" },
+  { name: "finance:add-recurring-rule", idempotent: true },
 );
 
 /**
@@ -60,11 +60,11 @@ export const confirmRecurringAction = defineFormAction(
     confirmRecurringOccurrence({
       ruleId: input.ruleId,
       periodStart: input.periodStart,
-      amountMinor: toMinor(input.amount, rule.currency),
+      amountMinor: toMinorIn(input.amount, rule.currency),
       toAmountMinor:
         input.toAmount === undefined || rule.toCurrency === null
           ? null
-          : toMinor(input.toAmount, rule.toCurrency),
+          : toMinorIn(input.toAmount, rule.toCurrency),
       date: input.date,
       note: input.note ?? null,
     });
@@ -98,7 +98,7 @@ export const editRecurringRuleAction = defineFormAction(
     const patch: Parameters<typeof editRecurringRule>[1] = {
       type: input.type,
       accountId: input.accountId,
-      amountMinor: input.amount === undefined ? undefined : toMinor(input.amount, currency),
+      amountMinor: input.amount === undefined ? undefined : toMinorIn(input.amount, currency),
       currency: input.accountId === undefined ? undefined : currency,
       frequency: input.frequency,
       startDate: input.startDate,

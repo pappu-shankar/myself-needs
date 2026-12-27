@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zId, zIsoDate, zOptionalText, zPositiveAmount, zText } from "@/lib/validation";
+import { zId, zIsoDate, zOptionalText, zPositiveAmountAnyCurrency, zText } from "@/lib/validation";
 import { TRANSACTION_TYPES } from "../types";
 
 const transactionFields = {
@@ -7,11 +7,11 @@ const transactionFields = {
   accountId: zId,
   toAccountId: zId.optional(),
   categoryId: zId.optional(),
-  amount: zPositiveAmount,
+  amount: zPositiveAmountAnyCurrency,
   /** Only for a transfer between accounts in different currencies: what
    * actually landed. The rate is then implied by the two legs, so no rate
    * lookup can disagree with what the bank did. */
-  toAmount: zPositiveAmount.optional(),
+  toAmount: zPositiveAmountAnyCurrency.optional(),
   date: zIsoDate,
   note: zOptionalText(),
 };

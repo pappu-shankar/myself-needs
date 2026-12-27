@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zId, zIsoDate, zOptionalText, zPositiveAmount } from "@/lib/validation";
+import { zId, zIsoDate, zOptionalText, zPositiveAmountAnyCurrency } from "@/lib/validation";
 import { TRANSACTION_TYPES, RECURRING_FREQUENCIES } from "../types";
 
 export const recurringRuleSchema = z
@@ -8,7 +8,7 @@ export const recurringRuleSchema = z
     accountId: zId,
     toAccountId: zId.optional(),
     categoryId: zId.optional(),
-    amount: zPositiveAmount,
+    amount: zPositiveAmountAnyCurrency,
     frequency: z.enum(RECURRING_FREQUENCIES, { error: "Pick a frequency" }),
     startDate: zIsoDate,
     endDate: zIsoDate.optional(),
@@ -36,9 +36,9 @@ export const recurringRuleSchema = z
 export const confirmRecurringSchema = z.object({
   ruleId: zId,
   periodStart: zIsoDate,
-  amount: zPositiveAmount,
+  amount: zPositiveAmountAnyCurrency,
   /** Only for a cross-currency rule: what actually landed. */
-  toAmount: zPositiveAmount.optional(),
+  toAmount: zPositiveAmountAnyCurrency.optional(),
   date: zIsoDate,
   note: zOptionalText(),
 });
@@ -49,7 +49,7 @@ export const editRecurringRuleSchema = z.object({
   accountId: zId.optional(),
   toAccountId: zId.optional(),
   categoryId: zId.optional(),
-  amount: zPositiveAmount.optional(),
+  amount: zPositiveAmountAnyCurrency.optional(),
   frequency: z.enum(RECURRING_FREQUENCIES).optional(),
   startDate: zIsoDate.optional(),
   endDate: zIsoDate.optional(),

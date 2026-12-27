@@ -17,7 +17,7 @@ export const addInstitutionAction = defineFormAction(
   (input) => {
     createInstitution(input);
   },
-  { name: "finance:add-institution" },
+  { name: "finance:add-institution", idempotent: true },
 );
 
 export const editInstitutionAction = defineFormAction(

@@ -19,7 +19,6 @@ test.describe.serial("finance investments", () => {
   for (const i of items) {
     test(`creates investment "${i.label}"`, async ({ page }) => {
       await page.goto("/finance/investments/holdings");
-      await page.waitForLoadState("networkidle");
       await openAndSubmit(page, /add holding|add investment|new holding/i, async () => {
         await setField(page, /name/i, i.name);
         await setField(page, /^type|investment type/i, i.type);
@@ -32,7 +31,6 @@ test.describe.serial("finance investments", () => {
 
   test("holdings page loads with heading", async ({ page }) => {
     await page.goto("/finance/investments/holdings");
-    await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("heading", { name: /holdings/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Holdings" })).toBeVisible();
   });
 });

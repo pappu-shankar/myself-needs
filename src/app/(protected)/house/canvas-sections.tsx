@@ -6,7 +6,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NoRecords } from "@/components/patterns/list-empty";
 import { FloorPlan2D } from "./floor-plan-2d";
-import { FurnitureCatalog } from "./furniture-catalog";
 import { SectionTitle } from "./record-section";
 import type { HouseSelection } from "./selection";
 import type { RoomFormValues } from "./room-form";
@@ -42,11 +41,8 @@ export function PlanSection({
         <p className="text-sm text-muted-foreground">
           Drag an empty area to draw a new room. Drag a room to move it, or its corner handle to
           resize it. Click a room or furniture item to edit it. Drag a category below onto a room to
-          place it there (on a touch screen, add furniture from the room&apos;s table instead).
+          place it there, or use &quot;Add furniture&quot; on the room&apos;s table.
         </p>
-      </div>
-      <div className="mb-3">
-        <FurnitureCatalog />
       </div>
       <FloorPlan2D
         floorId={floorId}

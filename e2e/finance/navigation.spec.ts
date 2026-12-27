@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { loginAsAdmin } from "../helpers/auth";
+import { expectPage } from "../helpers/forms";
 
 const topTabs = [
   { name: "Overview", href: "/finance" },
@@ -20,7 +21,7 @@ test.describe("finance navigation", () => {
   test.beforeEach(async ({ page }) => {
     await loginAsAdmin(page);
     await page.goto("/finance");
-    await page.waitForLoadState("networkidle");
+    await expectPage(page, "Finance overview");
   });
 
   test("top section tabs are present", async ({ page }) => {
@@ -43,8 +44,7 @@ test.describe("finance navigation", () => {
       const nav = page.locator('nav[aria-label="Finance sections"]');
       await nav.locator(`a[href="${tab.href}"]`).first().click();
       await expect(page).toHaveURL(new RegExp(tab.href.replace("/", "\\/")));
-      await page.waitForLoadState("networkidle");
-      await expect(page.getByRole("main")).toBeVisible();
+      await expectPage(page);
     });
   }
 });

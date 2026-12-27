@@ -1,5 +1,6 @@
 import { listCategoryMappings } from "../../db/queries/domain/import";
 import { listCategories } from "../../db/queries/domain/categories";
+import { categoryPredictor } from "./ml/category-model";
 
 // Types
 
@@ -9,7 +10,9 @@ export interface CategorySuggestion {
   categoryType: "income" | "expense";
   /** 0.0 to 1.0 */
   confidence: number;
-  source: "history" | "keyword";
+  /** `history` and `keyword` are payee rules; `model` was learned from the
+   * vault's categorised transactions and only fills rows no rule matched. */
+  source: "history" | "keyword" | "model";
 }
 
 // Batch suggestions
@@ -22,7 +25,9 @@ export interface CategorySuggestion {
  * 1. Exact match on normalizedPayee in category_mappings (confidence 1.0, source 'history').
  * 2. Partial match: any saved normalizedPayee is a substring of this description
  *    (confidence 0.7, source 'history'). Longest match wins, then the higher hit count.
- * 3. null if no confident match.
+ * 3. Learned: a naive Bayes model over the words of past categorised narrations
+ *    (source 'model'), only above its confidence gate — see ml/category-model.ts.
+ * 4. null if no confident match.
  *
  * A category is only suggested when its type matches the sign (debit = expense,
  * credit = income) and it is not archived; the commit rejects anything else.
@@ -39,6 +44,12 @@ export function suggestCategories(
   const categoryById = new Map(listCategories().map((c) => [c.id, c]));
 
   const payeeLookup = new Map(allMappings.map((m) => [m.normalizedPayee.trim().toLowerCase(), m]));
+  const candidatesByType = {
+    income: [...categoryById.values()].filter((c) => c.type === "income").map((c) => c.id),
+    expense: [...categoryById.values()].filter((c) => c.type === "expense").map((c) => c.id),
+  };
+  // Trained (or read from cache) only when some row is left without a rule.
+  let predict: ReturnType<typeof categoryPredictor> | undefined;
 
   for (let i = 0; i < items.length; i++) {
     const desc = items[i].normalizedDescription.trim().toLowerCase();
@@ -94,6 +105,20 @@ export function suggestCategories(
         });
         continue;
       }
+    }
+
+    predict ??= categoryPredictor();
+    const learned = predict(desc, candidatesByType[expectedType]);
+    const learnedCategory = learned ? categoryById.get(learned.categoryId) : undefined;
+    if (learned && learnedCategory) {
+      result.set(i, {
+        categoryId: learnedCategory.id,
+        categoryName: learnedCategory.name,
+        categoryType: learnedCategory.type,
+        confidence: learned.confidence,
+        source: "model",
+      });
+      continue;
     }
 
     result.set(i, null);

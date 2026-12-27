@@ -6,21 +6,25 @@ import { numberCopies, parseStatement } from "@/modules/finance/contracts";
 import {
   createImportBatchAction,
   commitImportChunkAction,
-  suggestCategoriesAction,
   saveColumnMappingAction,
   findDuplicateRowsAction,
 } from "@/modules/finance/actions/domain/import";
 import { formatNumber } from "@/lib/format";
-import { loadSavedMapping, loadTransferSuggestions } from "./statement-lookups";
+import {
+  loadCategorySuggestions,
+  loadSavedMapping,
+  loadTransferSuggestions,
+} from "./statement-lookups";
 import {
   CHUNK,
   PREVIEW_CHUNK,
+  isUntouchedModelGuess,
   toStatementRow,
   type AccountOption,
   type CandidateRow,
-  type CategorySuggestion,
   type CommitTotals,
   type Step,
+  batchFileName,
   headerSignature,
   parseTransferAmount,
   transferProblem,
@@ -141,24 +145,18 @@ export function useStatementImport(accounts: AccountOption[]) {
 
   async function fetchCategorySuggestions(rows: CandidateRow[]) {
     try {
-      const items = rows.map((r) => ({
-        normalizedDescription: r.normalizedDescription,
-        sign: (r.signedAmountMinor < 0 ? "debit" : "credit") as "debit" | "credit",
-      }));
-      const res = await suggestCategoriesAction({ items });
-      if (res.ok && res.data) {
-        const suggestions = res.data as Record<string, CategorySuggestion | null>;
-        setCandidates((prev) =>
-          prev.map((c, i) => {
-            const suggestion = suggestions[String(i)] ?? null;
-            return {
-              ...c,
-              categorySuggestion: suggestion,
-              categoryId: suggestion?.categoryId ?? c.categoryId,
-            };
-          }),
-        );
-      }
+      const suggestions = await loadCategorySuggestions(rows);
+      if (!suggestions) return;
+      setCandidates((prev) =>
+        prev.map((c, i) => {
+          const suggestion = suggestions[String(i)] ?? null;
+          return {
+            ...c,
+            categorySuggestion: suggestion,
+            categoryId: suggestion?.categoryId ?? c.categoryId,
+          };
+        }),
+      );
     } catch {
       // Category suggestions are best-effort
     }
@@ -287,7 +285,7 @@ export function useStatementImport(accounts: AccountOption[]) {
     try {
       const batchRes = await createImportBatchAction({
         accountId: selectedAccount.id,
-        fileName: fileName || "statement.csv",
+        fileName: batchFileName(fileName),
         fileType: "csv",
         institutionId: selectedAccount.institutionId ?? undefined,
         periodStart: parseResult.periodStart ?? undefined,
@@ -319,7 +317,13 @@ export function useStatementImport(accounts: AccountOption[]) {
             ...toStatementRow(c),
             occurrenceIndex: copies[i + offset],
             ...(c.transferToAccountId == null
-              ? { type: c.type, categoryId: c.categoryId, toAccountId: null, toAmountMinor: null }
+              ? {
+                  type: c.type,
+                  categoryId: c.categoryId,
+                  learnCategory: !isUntouchedModelGuess(c),
+                  toAccountId: null,
+                  toAmountMinor: null,
+                }
               : {
                   type: "transfer" as const,
                   categoryId: null,

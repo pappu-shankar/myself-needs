@@ -1,7 +1,7 @@
 "use server";
 
 import { defineFormAction } from "@/modules/core/action/define-action";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import { DomainError } from "@/modules/core/errors";
 import {
   archiveAccountById,
@@ -22,7 +22,7 @@ export const addAccountAction = defineFormAction(
     // reports in, which is the only choice that cannot surprise anyone.
     const currency = input.currency ?? getBaseCurrency();
     const minor = (major: number | undefined) =>
-      major === undefined ? undefined : toMinor(major, currency);
+      major === undefined ? undefined : toMinorIn(major, currency);
 
     // The five per-type fields no longer live on the account row — they moved
     // to the terms satellites in migration 0028.
@@ -47,13 +47,13 @@ export const addAccountAction = defineFormAction(
       name: input.name,
       type: input.type,
       currency,
-      openingBalanceMinor: toMinor(input.openingBalance, currency),
+      openingBalanceMinor: toMinorIn(input.openingBalance, currency),
       excludeFromNetWorth: input.type === "receivable" && !input.includeInNetWorth,
       loanTerms,
       creditTerms,
     });
   },
-  { name: "finance:add-account" },
+  { name: "finance:add-account", idempotent: true },
 );
 
 /**
@@ -76,7 +76,7 @@ export const editAccountAction = defineFormAction(
     const type = input.type ?? account.type;
     const currency = input.currency ?? account.currency;
     const minor = (major: number | undefined) =>
-      major === undefined ? undefined : toMinor(major, currency);
+      major === undefined ? undefined : toMinorIn(major, currency);
 
     const hasLoanFields =
       input.originalAmount !== undefined ||

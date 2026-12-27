@@ -13,10 +13,25 @@ export async function setField(page: Page, label: string | RegExp, value?: strin
   else await el.fill(String(value));
 }
 
-export async function openAndSubmit(page: Page, addButton: RegExp, fill: () => Promise<void>) {
-  await page.getByRole("button", { name: addButton }).first().click();
+/** The page is on screen under this title, not still a loading skeleton. */
+export async function expectPage(page: Page, title?: string) {
+  await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+}
+
+/** Clicks a button until its dialog shows: a click before hydration does nothing. */
+export async function openDialog(page: Page, button: RegExp) {
   const dialog = page.getByRole("dialog");
-  await dialog.waitFor({ state: "visible", timeout: 5000 });
+  await expect(async () => {
+    if (!(await dialog.isVisible()))
+      await page.getByRole("button", { name: button }).first().click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  return dialog;
+}
+
+export async function openAndSubmit(page: Page, addButton: RegExp, fill: () => Promise<void>) {
+  const dialog = await openDialog(page, addButton);
   await fill();
   await dialog
     .getByRole("button", { name: /^(save|add|create)/i })

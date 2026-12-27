@@ -106,7 +106,7 @@ export const addTaxSlabAction = defineFormAction(
       toRateBps(ratePercent),
     );
   },
-  { name: "finance:tax-slab-add" },
+  { name: "finance:tax-slab-add", idempotent: true },
 );
 
 export const updateTaxSlabAction = defineFormAction(

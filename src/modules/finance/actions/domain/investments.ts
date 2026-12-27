@@ -16,7 +16,7 @@ import {
   voidCashFlow,
 } from "../../service/domain/investments";
 import { ACCRUAL_TYPES, type CASH_FLOW_TYPES } from "../../types";
-import { toMinor } from "@/lib/format";
+import { toMinorIn } from "../../service/utility/minor";
 import { toPriceScaled, toRateBps, toUnitsScaled } from "../../service/utility/units";
 import { getHoldingCurrency } from "../../service/domain/investments";
 import { getBaseCurrency } from "../../db/queries/config/settings";
@@ -69,7 +69,7 @@ export const addHoldingAction = defineFormAction(
       linkedGoalId: input.linkedGoalId ?? null,
     });
   },
-  { name: "finance:add-holding" },
+  { name: "finance:add-holding", idempotent: true },
 );
 
 export const editHoldingAction = defineFormAction(
@@ -133,7 +133,7 @@ function toCashFlowInput(input: {
     holdingId: input.holdingId,
     date: input.date,
     flowType: input.flowType,
-    amountMinor: toMinor(input.amount, currency),
+    amountMinor: toMinorIn(input.amount, currency),
     unitsScaled: input.units === undefined ? undefined : toUnitsScaled(input.units),
   };
 }
@@ -144,7 +144,7 @@ export const addCashFlowAction = defineFormAction(
   (input) => {
     recordCashFlow(toCashFlowInput(input));
   },
-  { name: "finance:add-investment-cash-flow" },
+  { name: "finance:add-investment-cash-flow", idempotent: true },
 );
 
 /**
@@ -190,7 +190,7 @@ export const addValuationAction = defineFormAction(
       asOf: input.date,
     });
   },
-  { name: "finance:add-valuation" },
+  { name: "finance:add-valuation", idempotent: true },
 );
 
 export const refreshNavAction = defineFormAction(

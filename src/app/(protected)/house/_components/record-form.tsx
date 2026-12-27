@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ActionState } from "@/modules/core/action/types";
+import { keepFormValues } from "@/lib/keep-form-values";
 import { useActionSuccess } from "@/lib/use-action-success";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
 import { FormNotice } from "@/components/ui/alert";
@@ -51,7 +52,12 @@ export function RecordForm({
   children: React.ReactNode;
 }) {
   return (
-    <form action={action} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+    // Every house form is in a dialog that closes on success.
+    <form
+      ref={keepFormValues}
+      action={action}
+      className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+    >
       {id !== undefined && <input type="hidden" name="id" value={id} />}
       {parent && <input type="hidden" name={parent.name} value={parent.value} />}
       {children}

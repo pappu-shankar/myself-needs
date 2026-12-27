@@ -99,6 +99,15 @@ export async function requireUserForAction(): Promise<RequestScope> {
   return scope;
 }
 
+/**
+ * The signed-in user for a Server Action built with `define*Action`, or null.
+ * The wrapper turns null into a `signedOut` result rather than redirecting: a
+ * redirect from inside a save would throw away the page and what was typed.
+ */
+export async function getUserForAction(): Promise<RequestScope | null> {
+  return resolveScope();
+}
+
 /** Admin pages. A signed-in non-admin is sent to the dashboard. */
 export async function requireAdmin(): Promise<RequestScope> {
   const scope = await requireUser();
@@ -113,8 +122,21 @@ export async function requireAdminForAction(): Promise<RequestScope> {
   return scope;
 }
 
-/** Route handlers and hand-written actions: requireUser + `runWithScope`. */
-export async function withUser<T>(fn: (scope: RequestScope) => T | Promise<T>): Promise<T> {
+/**
+ * Route handlers and hand-written actions: requireUser + `runWithScope`.
+ * `signedOut` answers instead of the redirect to /login, for a background read
+ * (search, a panel's pickers) that must not take the page away from a form
+ * someone is still filling in after their session ended.
+ */
+export async function withUser<T>(
+  fn: (scope: RequestScope) => T | Promise<T>,
+  options: { signedOut?: () => T } = {},
+): Promise<T> {
+  if (options.signedOut) {
+    const scope = await resolveScope();
+    if (!scope) return options.signedOut();
+    return runWithScope(scope, () => fn(scope));
+  }
   const scope = await requireUserForAction();
   return runWithScope(scope, () => fn(scope));
 }

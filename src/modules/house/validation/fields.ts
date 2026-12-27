@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { zHexColor } from "@/lib/validation";
 
 /**
  * Field types shared by the house forms. Blank inputs arrive as `undefined` (see
@@ -10,6 +11,11 @@ export const zName = z.string({ error: "Name is required" }).min(1, "Name is req
 
 export const zNullableString = z
   .string()
+  .optional()
+  .transform((value) => value ?? null);
+
+/** A `#rrggbb` colour; blank clears it. Older rows may hold other text. */
+export const zNullableColor = zHexColor("Pick a colour in #rrggbb format, or clear it")
   .optional()
   .transform((value) => value ?? null);
 

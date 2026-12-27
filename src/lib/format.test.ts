@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney, formatMoneyAmount, formatNumber, toMajor, toMinor } from "./format";
+import {
+  currencyDecimals,
+  formatMoney,
+  formatMoneyAmount,
+  formatNumber,
+  formatPercent,
+  toMajor,
+  toMinor,
+} from "./format";
 
 describe("formatMoney", () => {
   it("formats rupees with Indian digit grouping", () => {
@@ -97,5 +105,21 @@ describe("formatNumber", () => {
 
   it("prints negative zero as zero", () => {
     expect(formatNumber(-0)).toBe("0");
+  });
+});
+
+describe("currencyDecimals", () => {
+  it("is the exponent toMinor converts with", () => {
+    expect(currencyDecimals("JPY")).toBe(0);
+    expect(currencyDecimals("INR")).toBe(2);
+    expect(currencyDecimals("KWD")).toBe(3);
+  });
+});
+
+describe("formatPercent for figures already in percent", () => {
+  it("takes the fraction, so a percent figure is divided by 100", () => {
+    expect(formatPercent(42.4 / 100, 0)).toBe("42%");
+    expect(formatPercent(12.36 / 100, 1)).toBe("12.4%");
+    expect(formatPercent(-0.001 / 100, 1)).toBe("0.0%");
   });
 });

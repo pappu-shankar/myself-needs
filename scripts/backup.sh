@@ -27,10 +27,26 @@ BACKUP_KEEP=${BACKUP_KEEP:-14}
 RECIPIENT=${BACKUP_AGE_RECIPIENT:-}
 
 [ -d "$DATA_DIR" ] || { echo "backup: DATA_DIR $DATA_DIR not found" >&2; exit 1; }
+# An unmounted or wrong volume shows up as an empty directory; backing that up
+# "succeeds" and quietly rotates real backups away. Require the account registry.
+if [ ! -s "$DATA_DIR/accounts.db" ] && [ "${BACKUP_ALLOW_EMPTY:-0}" != 1 ]; then
+  echo "backup: $DATA_DIR/accounts.db is missing or empty; is the data volume mounted?" >&2
+  exit 1
+fi
 if [ -z "$RECIPIENT" ] && [ "${BACKUP_ALLOW_PLAINTEXT:-0}" != 1 ]; then
   echo "backup: set BACKUP_AGE_RECIPIENT (age public key)" >&2
   exit 1
 fi
+# Post-quantum recipients (age1pq1...) need age 1.3 or newer; Alpine's stable
+# age (1.1/1.2) cannot use them and would fail on every run. Say so up front.
+case "$RECIPIENT" in
+  age1pq1*)
+    if ! printf '' | age -r "$RECIPIENT" >/dev/null 2>&1; then
+      echo "backup: this age ($(age --version 2>/dev/null)) cannot encrypt to a post-quantum key." >&2
+      echo "backup: generate a classic key with 'age-keygen -pq=false' and set BACKUP_AGE_RECIPIENT to it." >&2
+      exit 1
+    fi ;;
+esac
 case "$BACKUP_KEEP" in ''|*[!0-9]*) echo "backup: BACKUP_KEEP must be a number" >&2; exit 1 ;; esac
 
 umask 077

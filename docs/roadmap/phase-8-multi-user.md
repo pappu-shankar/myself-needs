@@ -4,7 +4,7 @@
 
 The app changed from one encrypted vault behind one passphrase, loopback only, to a multi-user service that can be exposed to the internet: username + password sign-in, admin-invited accounts, per-user encrypted vaults, shared spaces, devices and a security log, and a Docker/Caddy deploy. The existing vault becomes the admin's account (legacy claim).
 
-Status below was read from the code at the time of writing; the page layer was still landing (`src/app` had `admin/` and the redirecting `unlock` page, but no `login`, `invite`, `setup` or `claim` routes yet, and about 60 files still used the deprecated `requireUnlocked` alias).
+Status below was reconciled against the code and its tests. "Done" means the code is there; it is not a record of a live check, which is step 13.
 
 | # | Task | Status |
 |---|---|---|
@@ -14,15 +14,15 @@ Status below was read from the code at the time of writing; the page layer was s
 | 3 | Account registry: accounts, invites, sessions, audit, spaces, throttle; password and username policy | Done |
 | 4 | Edge: config parsing, host/origin allow-lists, body limits, HSTS, no-store (`proxy.ts`, `edge-policy.ts`) | Done |
 | 5 | Sessions and guards: in-memory registry, `requireUser`/`requireAdmin`/`withUser`, idle lock, absolute max age, device revocation | Done |
-| 6 | Auth service and actions: login, recovery, invite, first-admin setup, legacy claim | Core done; auth pages (`/login`, `/login/recover`, `/invite`, `/setup`, `/claim`) not yet present |
-| 7 | Shared spaces: service, actions, roles, module picker, re-key on removal | Core done; spaces UI not verified |
-| 8 | Admin area (`/admin`, users, invites, health) and `GET /healthz` | Admin pages present *(unverified)*; `/healthz` done |
-| 9 | Settings: change password, rotate recovery key, devices, security log, sign out everywhere, delete account, profile/avatar | Account actions present; settings pages still the single-vault forms |
-| 10 | Mechanical sweep: `requireUnlocked` to `requireUser`, `withUser` in route handlers and `search-action.ts`, `generateMetadata` guard, per-vault fashion paths | In progress |
-| 11 | Docker, Compose, Caddy, `.env.example`, deploy doc | Done (`Dockerfile`, `docker-compose.yml`, `deploy/Caddyfile`); not exercised end to end here |
+| 6 | Auth service and actions: login, recovery, invite, first-admin setup, legacy claim | Done: pages in `src/app/login/`, `src/app/invite/`, `src/app/setup/` and `src/app/claim/`; flows tested in `src/modules/core/auth/auth.e2e.test.ts` and `src/modules/core/auth/legacy-claim.test.ts` |
+| 7 | Shared spaces: service, actions, roles, module picker, re-key on removal | Done: `src/app/(protected)/spaces/`, tested in `src/modules/core/spaces/spaces.e2e.test.ts` |
+| 8 | Admin area (`/admin`, users, invites, health) and `GET /healthz` | Done: `src/app/(protected)/admin/` (layout and sideways-scroll test in `e2e/responsive.spec.ts`) and `src/app/healthz/route.ts` |
+| 9 | Settings: change password, rotate recovery key, devices, security log, sign out everywhere, delete account, profile/avatar | Done: `src/app/(protected)/settings/` (profile, password and recovery key, devices, security log, delete account) |
+| 10 | Mechanical sweep: `requireUnlocked` to `requireUser`, `withUser` in route handlers and `search-action.ts`, `generateMetadata` guard, per-vault fashion paths | Done: the `requireUnlocked` alias is gone and `src/test/architecture.test.ts` keeps it out |
+| 11 | Docker, Compose, Caddy, `.env.example`, deploy doc | Done (`Dockerfile`, `docker-compose.yml`, `deploy/Caddyfile`); not recorded as exercised end to end |
 | 12 | Docs (this pass) | Done |
-| 13 | Live check against `data-dev`: claim, invite second user, spaces, device sign-out, restart, header curl checks, `docker compose up` locally | Not run |
-| 14 | `pnpm verify` | Not run (was blocked by unrelated uncommitted finance type errors) |
+| 13 | Live check against `data-dev`: claim, invite second user, spaces, device sign-out, restart, header curl checks, `docker compose up` locally | Partial: claim, invites and spaces are covered by the tests in steps 6 and 7; no record of the live device sign-out, restart, header or `docker compose up` checks |
+| 14 | `pnpm verify` | Done: `docs/process/session-log.md` records `pnpm verify` passing |
 
 ## Notable decisions
 

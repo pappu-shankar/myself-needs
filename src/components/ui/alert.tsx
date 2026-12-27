@@ -1,6 +1,8 @@
 import * as React from "react";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SIGNED_OUT_MESSAGE } from "@/modules/core/action/types";
+import { SignInAgainLink } from "@/components/ui/sign-in-again-link";
 
 const VARIANTS = {
   info: { icon: InfoIcon, classes: "bg-info-soft [&>svg]:text-info" },
@@ -39,12 +41,22 @@ export function Alert({
   );
 }
 
-/** The one place a form says what went wrong. Renders nothing when there is no error. */
+/**
+ * The one place a form says what went wrong. Renders nothing when there is no
+ * error. After a save made once the session had ended it also links to sign in
+ * again: inside a dialog, that link is the only one the person can reach.
+ */
 export function FormNotice({ error, className }: { error?: string | null; className?: string }) {
   if (!error) return null;
   return (
     <Alert variant="error" className={className}>
       {error}
+      {error === SIGNED_OUT_MESSAGE && (
+        <>
+          {" "}
+          <SignInAgainLink />
+        </>
+      )}
     </Alert>
   );
 }

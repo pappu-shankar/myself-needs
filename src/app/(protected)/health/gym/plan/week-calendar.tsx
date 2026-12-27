@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
-import { useRunAction } from "../routines/use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
 import { dayKind, formatPlanDate, sourceLabel } from "./plan-format";
 import type { RoutineOption } from "./weekday-plan-form";
 import { NativeSelect } from "@/components/ui/native-select";

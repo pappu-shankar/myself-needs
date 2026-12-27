@@ -25,6 +25,7 @@ import { ConfirmDialog } from "../../workout/_components/confirm-dialog";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
+import { callAction } from "@/lib/call-action";
 
 interface WorkoutActionsProps {
   workout: {
@@ -46,7 +47,7 @@ export function WorkoutActions({ workout }: WorkoutActionsProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   async function remove(): Promise<string | null> {
-    const result = await deleteWorkoutAction({ workoutId: workout.id });
+    const result = await callAction(() => deleteWorkoutAction({ workoutId: workout.id }));
     if (!result.ok) return result.error ?? "The workout couldn't be deleted.";
     // Same transition as the delete, so the list replaces this page in one step.
     router.push("/health/gym/history");

@@ -48,10 +48,10 @@ export function listGoals(scope: LifecycleScope = {}) {
     .all();
 }
 
-/** Marks a goal archived rather than deleting it: holdings and recurring rules
- * reference it by foreign key, and history that pointed at a goal should not
- * lose what it was funding. */
-export function archiveGoal(id: number, archivedAt: string) {
+/** Marks a goal archived (or, with null, restores it) rather than deleting it:
+ * holdings and recurring rules reference it by foreign key, and history that
+ * pointed at a goal should not lose what it was funding. */
+export function archiveGoal(id: number, archivedAt: string | null) {
   return getDb().update(goals).set({ archivedAt }).where(eq(goals.id, id)).returning().get();
 }
 

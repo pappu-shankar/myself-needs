@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import type { CapturedPhoto } from "./photo-image";
+import { callAction } from "@/lib/call-action";
 
 export interface PhotoReviewProps {
   photo: CapturedPhoto;
@@ -30,16 +31,18 @@ export function PhotoReview({ photo, pose, today, onRetake, onCancel, onSaved }:
   function save() {
     setError(null);
     startTransition(async () => {
-      const result = await addProgressPhotoAction({
-        date,
-        pose,
-        imageBase64: photo.base64,
-        mimeType: photo.mimeType,
-        width: photo.width,
-        height: photo.height,
-        landmarks: photo.landmarks,
-        note: note.trim() || undefined,
-      });
+      const result = await callAction(() =>
+        addProgressPhotoAction({
+          date,
+          pose,
+          imageBase64: photo.base64,
+          mimeType: photo.mimeType,
+          width: photo.width,
+          height: photo.height,
+          landmarks: photo.landmarks,
+          note: note.trim() || undefined,
+        }),
+      );
       if (!result.ok) {
         setError(result.error ?? "Couldn't save the photo.");
         return;

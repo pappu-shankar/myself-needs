@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
 import { startWorkoutAction } from "@/modules/health/actions/gym/session";
 import { Button } from "@/components/ui/button";
-import { useRunAction } from "../use-run-action";
+import { useRunAction } from "@/lib/use-run-action";
 
 export function StartWorkoutButton({ routineId }: { routineId: number }) {
   const router = useRouter();

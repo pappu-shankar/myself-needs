@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   MoreHorizontalIcon,
@@ -36,6 +36,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSafeActionState } from "@/lib/use-safe-action-state";
+import { useRunAction } from "@/lib/use-run-action";
 
 const initial: ActionState = {};
 
@@ -50,22 +51,18 @@ interface Props {
 /** Enable/disable, promote/demote and delete for one account, in one menu. */
 export function UserActions({ userId, username, role, status, isSelf }: Props) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { pending, error, run } = useRunAction();
   const [deleting, setDeleting] = useState(false);
   const nextStatus = status === "active" ? "disabled" : "active";
   const nextRole = role === "admin" ? "member" : "admin";
 
-  function run(action: typeof setUserStatusAction, field: string, value: string) {
-    setError(null);
-    startTransition(async () => {
-      const formData = new FormData();
-      formData.set("userId", userId);
-      formData.set(field, value);
-      const result = await action({}, formData);
-      if (result.error) setError(result.error);
-      else router.refresh();
-    });
+  const refresh = () => router.refresh();
+
+  function form(field: string, value: string) {
+    const formData = new FormData();
+    formData.set("userId", userId);
+    formData.set(field, value);
+    return formData;
   }
 
   return (
@@ -78,14 +75,14 @@ export function UserActions({ userId, username, role, status, isSelf }: Props) {
         <DropdownMenuContent align="end">
           <DropdownMenuItem
             disabled={isSelf && status === "active"}
-            onClick={() => run(setUserStatusAction, "status", nextStatus)}
+            onClick={() => run(() => setUserStatusAction({}, form("status", nextStatus)), refresh)}
           >
             {status === "active" ? <UserXIcon /> : <UserCheckIcon />}
             {status === "active" ? "Disable" : "Enable"}
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={isSelf && role === "admin"}
-            onClick={() => run(setUserRoleAction, "role", nextRole)}
+            onClick={() => run(() => setUserRoleAction({}, form("role", nextRole)), refresh)}
           >
             {role === "admin" ? <ShieldOffIcon /> : <ShieldIcon />}
             {role === "admin" ? "Demote" : "Promote"}

@@ -79,6 +79,7 @@ export const commitImportChunkAction = defineAction(
           .extend({
             type: z.enum(["income", "expense", "transfer"]),
             categoryId: zId.nullable(),
+            learnCategory: z.boolean().optional(),
             /** A transfer's other account and, across currencies, the amount on its side. */
             toAccountId: zId.nullable().default(null),
             toAmountMinor: z.number().int().positive().nullable().default(null),

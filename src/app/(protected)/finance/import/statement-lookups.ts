@@ -2,9 +2,41 @@ import type { ColumnMapping } from "@/modules/finance/contracts";
 import { parseStatement } from "@/modules/finance/contracts";
 import {
   getColumnMappingAction,
+  suggestCategoriesAction,
   suggestTransfersAction,
 } from "@/modules/finance/actions/domain/import";
-import { headerSignature, type CandidateRow } from "./statement-types";
+import {
+  SUGGEST_CHUNK,
+  headerSignature,
+  type CandidateRow,
+  type CategorySuggestion,
+} from "./statement-types";
+
+/**
+ * Category suggestions for every row, keyed by the row's index in the whole
+ * statement. The action takes at most `SUGGEST_CHUNK` items, so a long
+ * statement is asked in pieces. Null when any piece fails: suggestions are
+ * best-effort and a partial set would look arbitrary.
+ */
+export async function loadCategorySuggestions(
+  rows: CandidateRow[],
+): Promise<Record<string, CategorySuggestion | null> | null> {
+  const items = rows.map((r) => ({
+    normalizedDescription: r.normalizedDescription,
+    sign: (r.signedAmountMinor < 0 ? "debit" : "credit") as "debit" | "credit",
+  }));
+  const suggestions: Record<string, CategorySuggestion | null> = {};
+  for (let start = 0; start < items.length; start += SUGGEST_CHUNK) {
+    const res = await suggestCategoriesAction({ items: items.slice(start, start + SUGGEST_CHUNK) });
+    if (!res.ok || !res.data) return null;
+    for (const [key, value] of Object.entries(
+      res.data as Record<string, CategorySuggestion | null>,
+    )) {
+      suggestions[String(start + Number(key))] = value;
+    }
+  }
+  return suggestions;
+}
 
 /**
  * The mapping saved for this file's column layout, if any. The file is read once

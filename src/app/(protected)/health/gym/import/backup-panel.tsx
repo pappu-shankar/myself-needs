@@ -10,6 +10,7 @@ import { parseBackup, splitBackup, type GymBackupV1 } from "@/modules/health/con
 import { ImportFormatError } from "@/modules/health/contracts";
 import { downloadJson, errorMessage, nf } from "./download";
 import { ErrorLine, ProgressStatus, Stats, SummaryBox } from "./shared";
+import { callAction } from "@/lib/call-action";
 
 interface Totals {
   workoutsCreated: number;
@@ -37,7 +38,7 @@ export function BackupPanel() {
     setError(null);
     setNote(null);
     try {
-      const res = await exportBackupAction({});
+      const res = await callAction(() => exportBackupAction({}));
       if (!res.ok || !res.data) return setError(res.error ?? "Couldn't export the backup.");
       setNote(`Downloaded ${downloadJson("gym-backup", res.data)}.`);
     } catch (err) {
@@ -88,7 +89,7 @@ export function BackupPanel() {
     };
     try {
       for (let i = 0; i < pieces.length; i++) {
-        const res = await importBackupAction({ backup: pieces[i] });
+        const res = await callAction(() => importBackupAction({ backup: pieces[i] }));
         if (!res.ok || !res.data) {
           setError(
             `${res.error ?? "Restore failed."} ${nf.format(i)} of ${nf.format(pieces.length)} pieces were restored; re-running is safe.`,

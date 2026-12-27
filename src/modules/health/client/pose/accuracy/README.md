@@ -40,3 +40,17 @@ A clip is a `LabelledClip` (see `labelled-clip.ts`) saved as JSON. Its `frames` 
 6. Run `pnpm test accuracy`. If the clip fails, decide whether the label or the counter is wrong. Change the thresholds in `../movement-configs-*.ts` only with several clips that agree.
 
 A clip holds body landmarks only, with no video or image. It is still a recording of a person, so commit only clips of people who agreed to share them.
+
+## Recording plan (F-62)
+
+Aim for at least 3 real clips per movement before trusting or tuning a threshold:
+
+| Vary | Cover |
+|---|---|
+| View | side and front (the camera page's own guidance first) |
+| Distance | whole body in frame, and close enough that feet or hands touch the edge |
+| Tempo | normal, slow eccentric, fast reps |
+| Set shape | a rest mid-set, one partial rep you would not log |
+| Light | daylight and indoor evening light |
+
+Record in `data-dev` only, label by eye from the replay, and keep the file name descriptive (`squat-side-slow.json`). F-62 stays open until each camera movement has its clips.
